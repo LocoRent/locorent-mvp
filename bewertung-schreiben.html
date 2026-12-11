@@ -4,471 +4,180 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Bewertung abgeben – Locorent</title>
-  <meta name="description" content="Bewertung für ein Inserat auf Locorent abgeben." />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="description" content="Gib eine faire Bewertung für einen Vermieter oder Mieter auf Locorent ab." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #2e7d32;
-      --primary-light: #66bb6a;
-      --primary-dark: #1b5e20;
-      --background: #f1f8e9;
-      --white: #fff;
-      --text-dark: #0f2e13;
-      --text-muted: #466843;
-      --accent: #b9f6ca;
-      --highlight: #a5d6a7;
-      --radius: 18px;
-      --shadow-light: rgba(46, 125, 50, 0.08);
-      --shadow-strong: rgba(46, 125, 50, 0.25);
-      --transition: 0.35s ease;
-      --font-primary: 'Poppins', sans-serif;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --danger: #b3261e; --star: #f2b01e;
+      --line: rgba(20, 40, 28, 0.12);
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
     }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button, textarea { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .narrow { max-width: 760px; }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      max-width: 100%;
-      word-wrap: break-word;
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+
+    main { padding: 2.25rem 0 1rem; }
+    .crumb { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-weight: 700; font-size: 0.92rem; color: var(--forest); margin-bottom: 0.9rem; }
+    .crumb:hover { text-decoration: underline; }
+    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.7rem); letter-spacing: -0.03em; line-height: 1.08; margin: 0; overflow-wrap: anywhere; }
+    .lead { color: var(--muted); margin: 0.6rem 0 1.5rem; max-width: 620px; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.07); }
+    .person { display: flex; align-items: center; gap: 0.9rem; padding-bottom: 1.25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); min-width: 0; }
+    .person img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #e3ece0; flex: none; }
+    .person strong { display: block; font-family: var(--font-display); font-size: 1.15rem; overflow-wrap: anywhere; }
+    .person span { color: var(--muted); font-size: 0.92rem; }
+    .person > div { min-width: 0; }
+
+    .edit-banner { background: #fff7dd; border: 1px solid #ecd98c; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.95rem; }
+
+    .field { margin-bottom: 1.5rem; }
+    .field > label, .field > .lbl { display: block; font-weight: 700; margin-bottom: 0.55rem; }
+    .field .opt { font-weight: 500; color: var(--muted); }
+
+    .stars { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+    .star { width: 52px; height: 52px; border: 0; background: none; padding: 6px; border-radius: 12px; cursor: pointer; display: grid; place-items: center; }
+    .star svg { width: 100%; height: 100%; fill: #dfe6dc; stroke: #c4d0c2; stroke-width: 1; stroke-linejoin: round; transition: fill 0.15s ease, transform 0.15s ease; }
+    .star.on svg { fill: var(--star); stroke: #d9961a; }
+    .star:hover svg { transform: scale(1.1); }
+    .rating-text { min-height: 1.6em; margin: 0.4rem 0 0; font-weight: 600; color: var(--forest); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink); }
+    .chip:hover { background: #eaf3e4; }
+
+    textarea { width: 100%; min-height: 130px; padding: 0.9rem 1rem; border-radius: var(--r-md); border: 1px solid var(--line); background: #fff; color: var(--ink); resize: vertical; line-height: 1.5; }
+    textarea:focus { border-color: var(--forest); }
+    .below { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.4rem; font-size: 0.88rem; color: var(--muted); }
+    .below .near { color: var(--danger); font-weight: 700; }
+
+    .rules { background: #eef5ea; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; font-size: 0.93rem; color: var(--ink); margin-bottom: 1.25rem; }
+    .rules strong { display: block; margin-bottom: 0.25rem; }
+    .rules ul { margin: 0.2rem 0 0; padding-left: 1.2rem; color: var(--muted); }
+    .rules a { color: var(--forest); font-weight: 700; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn:hover { background: #eaf3e4; }
+    .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .btn.primary:hover { background: var(--forest-deep); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .actions .primary { flex: 1 1 220px; }
+
+    .msg { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--r-md); font-weight: 600; }
+    .msg.err { background: #fdeceb; color: var(--danger); border: 1px solid #f3c4c1; }
+    .msg.ok { background: #e7f3df; color: var(--forest-deep); border: 1px solid #c8e0b8; }
+
+    .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 3rem 1.5rem; }
+    .state h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.4rem; }
+    .state p { color: var(--muted); margin: 0 auto 1.25rem; max-width: 460px; }
+    .skeleton .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 10px; height: 18px; margin-bottom: 1rem; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      main { padding-top: 1.5rem; }
+      .card { padding: 1.15rem; }
+      .star { width: 48px; height: 48px; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100vh;
-      font-family: var(--font-primary);
-      background: linear-gradient(to bottom, #e8f5e9 0%, #ffffff 100%);
-      color: var(--text-dark);
-      scroll-behavior: smooth;
-      display: flex;
-      flex-direction: column;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    textarea:focus-visible,
-    .star:focus-visible {
-      outline: 3px solid rgba(165, 214, 167, 0.95);
-      outline-offset: 3px;
-      border-radius: 10px;
-    }
-
-    /* HEADER UNVERÄNDERT */
-    header {
-      background-color: var(--primary);
-      color: var(--white);
-      padding: 1.5rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-      flex-wrap: wrap;
-    }
-
-    header h1 {
-      font-size: 1.8rem;
-      cursor: pointer;
-      user-select: none;
-      margin: 0;
-    }
-
-    #nav-toggle {
-      display: none;
-      background: none;
-      border: none;
-      font-size: 1.8rem;
-      color: var(--white);
-      cursor: pointer;
-    }
-
-    nav#nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    nav#nav-links a {
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1rem;
-      position: relative;
-      transition: color 0.3s ease;
-    }
-
-    nav#nav-links a::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: -4px;
-      width: 0;
-      height: 2px;
-      background-color: var(--accent);
-      transition: width 0.3s ease;
-    }
-
-    nav#nav-links a:hover::after,
-    nav#nav-links a:focus::after {
-      width: 100%;
-    }
-
-    nav#nav-links a:hover,
-    nav#nav-links a:focus {
-      color: var(--accent);
-      outline: none;
-    }
-
-    /* MAIN */
-    main {
-      width: 100%;
-      max-width: 920px;
-      margin: 2rem auto 4rem;
-      padding: 0 1rem;
-      flex: 1;
-    }
-
-    .review-hero {
-      background: rgba(255,255,255,0.96);
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      border-radius: 24px;
-      box-shadow: 0 12px 30px rgba(46, 125, 50, 0.08);
-      padding: 1.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: rgba(46, 125, 50, 0.08);
-      color: var(--primary-dark);
-      padding: 0.4rem 0.75rem;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .review-hero h2 {
-      margin: 0;
-      color: var(--primary-dark);
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-    }
-
-    .review-hero p {
-      margin: 0.85rem 0 0;
-      color: var(--text-muted);
-      line-height: 1.7;
-      font-size: 1.02rem;
-    }
-
-    .review-card {
-      background: rgba(255,255,255,0.98);
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      border-radius: 24px;
-      box-shadow: 0 12px 30px rgba(46, 125, 50, 0.08);
-      padding: 1.5rem;
-    }
-
-    .field-block {
-      margin-bottom: 1.4rem;
-    }
-
-    .field-block label {
-      display: block;
-      margin-bottom: 0.6rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-
-    .stars {
-      display: flex;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-    }
-
-    .star {
-      font-size: 2.7rem;
-      line-height: 1;
-      cursor: pointer;
-      color: #d7d7d7;
-      transition: transform 0.18s ease, color 0.18s ease;
-      user-select: none;
-    }
-
-    .star:hover,
-    .star:focus {
-      transform: scale(1.1);
-      color: gold;
-    }
-
-    .star.selected {
-      color: gold;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 150px;
-      padding: 1rem;
-      border-radius: 16px;
-      border: 1px solid rgba(46, 125, 50, 0.16);
-      font-family: var(--font-primary);
-      font-size: 1rem;
-      resize: vertical;
-      background: #fff;
-      color: var(--text-dark);
-    }
-
-    textarea:focus {
-      border-color: var(--primary);
-      outline: none;
-      box-shadow: 0 0 0 4px rgba(102, 187, 106, 0.14);
-    }
-
-    .char-count {
-      text-align: right;
-      margin-top: 0.45rem;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .review-note {
-      background: rgba(46, 125, 50, 0.06);
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      padding: 0.95rem 1rem;
-      border-radius: 16px;
-      color: var(--text-dark);
-      margin-bottom: 1rem;
-      line-height: 1.6;
-    }
-
-    .submit-btn {
-      width: 100%;
-      margin-top: 0.25rem;
-      padding: 0.95rem 1.2rem;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 16px;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .submit-btn:hover {
-      transform: translateY(-1px);
-      background: var(--primary-dark);
-      box-shadow: 0 12px 24px rgba(46, 125, 50, 0.16);
-    }
-
-    .message {
-      margin-top: 1rem;
-      padding: 0.9rem 1rem;
-      border-radius: 14px;
-      display: none;
-      font-weight: 600;
-    }
-
-    .message.success {
-      display: block;
-      background: rgba(46, 125, 50, 0.08);
-      color: var(--primary-dark);
-      border: 1px solid rgba(46, 125, 50, 0.12);
-    }
-
-    .message.error {
-      display: block;
-      background: rgba(198, 40, 40, 0.08);
-      color: #b71c1c;
-      border: 1px solid rgba(198, 40, 40, 0.12);
-    }
-
-    /* FOOTER UNVERÄNDERT */
-    footer {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 2rem 2rem 1rem;
-      border-radius: var(--radius);
-      background-color: var(--primary);
-      color: var(--white);
-      box-shadow: 0 8px 32px rgba(46, 125, 50, 0.22);
-      font-size: 0.92rem;
-      user-select: none;
-      text-align: center;
-      margin-top: auto;
-    }
-
-    footer > div {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 2rem;
-      text-align: left;
-    }
-
-    footer > div > div {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    footer h4 {
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    footer ul {
-      list-style: none;
-      padding: 0;
-      line-height: 1.8;
-    }
-
-    footer ul li a {
-      color: var(--white);
-      text-decoration: underline;
-      transition: color 0.3s ease;
-    }
-
-    footer ul li a:hover,
-    footer ul li a:focus {
-      color: var(--accent);
-      outline: none;
-    }
-
-    footer small {
-      display: block;
-      margin-top: 2rem;
-      text-align: center;
-      opacity: 0.85;
-    }
-
-    @media (max-width: 720px) {
-      #nav-toggle {
-        display: block;
-      }
-
-      nav#nav-links {
-        width: 100%;
-        flex-direction: column;
-        display: none;
-        margin-top: 1rem;
-      }
-
-      nav#nav-links.show {
-        display: flex;
-      }
-
-      nav#nav-links a {
-        margin: 0.4rem 0;
-        padding: 0.5rem 1rem;
-        background-color: rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
-        display: block;
-      }
-
-      footer > div {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .review-hero,
-      .review-card {
-        padding: 1.15rem;
-      }
-
-      .star {
-        font-size: 2.3rem;
-      }
-    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1 tabindex="0" role="banner" aria-label="Locorent Startseite" onclick="location.href='index.html'">Locorent</h1>
-    <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-    <nav id="nav-links" role="navigation" aria-label="Hauptnavigation"></nav>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+    </div>
   </header>
 
-  <main role="main">
-    <section class="review-hero">
-      <div class="eyebrow">⭐ Feedback geben</div>
-      <h2>Bewertung abgeben</h2>
-      <p>Hinterlasse eine faire Bewertung und einen kurzen Kommentar, damit andere Nutzer von deiner Erfahrung profitieren können.</p>
-    </section>
-
-    <section class="review-card">
-      <form id="review-form">
-        <div class="field-block">
-          <label>Sternebewertung</label>
-          <div class="stars" id="star-container" role="radiogroup" aria-label="Sternebewertung">
-            <span class="star" data-value="1" role="radio" aria-checked="false" tabindex="0">★</span>
-            <span class="star" data-value="2" role="radio" aria-checked="false" tabindex="-1">★</span>
-            <span class="star" data-value="3" role="radio" aria-checked="false" tabindex="-1">★</span>
-            <span class="star" data-value="4" role="radio" aria-checked="false" tabindex="-1">★</span>
-            <span class="star" data-value="5" role="radio" aria-checked="false" tabindex="-1">★</span>
-          </div>
-          <input type="hidden" id="rating" required />
-        </div>
-
-        <div class="field-block">
-          <label for="comment">Kommentar</label>
-          <textarea id="comment" maxlength="150" placeholder="Was möchtest du sagen? (max. 150 Zeichen)" required aria-describedby="charCount"></textarea>
-          <div class="char-count"><span id="charCount">0</span>/150</div>
-        </div>
-
-        <div class="review-note">
-          Bitte bleibe sachlich und fair. Kurze, hilfreiche Bewertungen sind für andere Nutzer am nützlichsten.
-        </div>
-
-        <button type="submit" class="submit-btn">Bewertung speichern</button>
-        <div id="message" class="message" role="alert" aria-live="polite"></div>
-      </form>
-    </section>
-  </main>
-
-  <footer role="contentinfo">
-    <div>
-      <div>
-        <h4>Mieten &amp; Vermieten</h4>
-        <ul>
-          <li><a href="so-funktionierts.html">So funktioniert's</a></li>
-          <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
-          <li><a href="kategorien.html">Beliebte Kategorien</a></li>
-          <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
-          <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Wissenswertes</h4>
-        <ul>
-          <li><a href="agb.html">AGB &amp; Impressum</a></li>
-          <li><a href="datenschutz.html">Datenschutz</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Über uns</h4>
-        <ul>
-          <li><a href="kontakt.html">Kontaktieren Sie uns</a></li>
-          <li><a href="social-media.html">Folgen Sie uns</a></li>
-          <li><a href="mission.html">Unsere Mission</a></li>
-        </ul>
+  <main>
+    <div class="wrap narrow">
+      <a class="crumb" id="back" href="index.html">← Zurück</a>
+      <h1>Bewertung abgeben</h1>
+      <p class="lead">Deine ehrliche Erfahrung hilft anderen bei der Entscheidung. Bleib sachlich und fair.</p>
+      <div id="view" aria-live="polite">
+        <div class="card skeleton" aria-hidden="true"><div class="sk" style="width:55%"></div><div class="sk" style="width:80%"></div><div class="sk" style="height:110px"></div></div>
       </div>
     </div>
-    <small>© 2025 Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+    </div>
   </footer>
 
   <script>
@@ -476,142 +185,248 @@
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
 
-    let userSession = null;
+    const MAX = 150;
+    const LABELS = ['', 'Nicht gut', 'Geht so', 'In Ordnung', 'Gut', 'Hervorragend'];
+    const SUGGESTIONS = ['Pünktlich', 'Freundlich', 'Zuverlässig', 'Gut erreichbar', 'Sauberer Zustand', 'Faire Preise'];
+    const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 
-    async function init() {
-      try {
-        const { data, error } = await sb.auth.getSession();
-        if (error) console.error('Auth Fehler:', error);
-        userSession = data?.session || null;
-        updateNav();
-        setupStars();
-        setupForm();
-        setupNavToggle();
-        setupCommentCounter();
-      } catch (err) {
-        console.error('Init Fehler:', err);
-      }
+    const params = new URLSearchParams(location.search);
+    const toUser = (params.get('id') || '').trim();
+    let user = null;
+    let rating = 0;
+    let isUpdate = false;
+    let dirty = false;
+    let toastTimer;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+    function avatarFallback(name) {
+      const letters = (String(name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e5a3a"/><text x="32" y="40" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#c8ea6a" text-anchor="middle">${esc(letters)}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    function safeImg(url) { return /^https:\/\//i.test(url || '') ? url : ''; }
 
-    function updateNav() {
-      const nav = document.getElementById('nav-links');
-      nav.innerHTML = userSession?.user ? `
+    /* ---------- Navigation ---------- */
+    function renderNav() {
+      $('nav-links').innerHTML = user ? `
         <a href="index.html">Start</a>
-        <a href="profil.html">Mein Profil</a>
+        <a href="favoriten.html">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
-        <a href="favoriten.html">Meine Favoriten</a>
         <a href="inserate.html">Meine Inserate</a>
-        <a href="#" onclick="logout(event)">Logout</a>
-      ` : `
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>` : `
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
-      `;
+        <a href="login.html">Einloggen</a>`;
+      const lo = $('logout-link');
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+    }
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
+
+    /* ---------- Zustände ---------- */
+    function showState(title, text, label, href) {
+      $('view').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${label ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : ''}</div>`;
     }
 
-    async function logout(event) {
-      event.preventDefault();
-      try {
-        await sb.auth.signOut();
-        window.location.href = "login.html";
-      } catch (err) {
-        console.error('Logout Fehler:', err);
+    /* ---------- Formular ---------- */
+    function renderForm(profile, existing) {
+      const name = profile.name || 'Nutzer';
+      const avatar = safeImg(profile.avatar_url) || avatarFallback(name);
+      isUpdate = !!existing;
+      rating = existing ? Number(existing.rating) || 0 : 0;
+
+      $('view').innerHTML = `
+        <form class="card" id="form" novalidate>
+          <div class="person">
+            <img src="${esc(avatar)}" alt="" id="p-avatar" />
+            <div><strong>${esc(name)}</strong><span>${profile.city ? esc(profile.city) : 'Mitglied bei Locorent'}</span></div>
+          </div>
+          ${isUpdate ? '<div class="edit-banner">Du hast diese Person schon bewertet. Du kannst deine Bewertung hier ändern.</div>' : ''}
+
+          <div class="field">
+            <span class="lbl" id="rating-lbl">Wie war deine Erfahrung?</span>
+            <div class="stars" id="stars" role="radiogroup" aria-labelledby="rating-lbl">
+              ${[1, 2, 3, 4, 5].map(v => `<button type="button" class="star" role="radio" data-v="${v}" aria-checked="false" aria-label="${v} von 5 Sternen, ${LABELS[v]}" tabindex="-1">${STAR}</button>`).join('')}
+            </div>
+            <p class="rating-text" id="rating-text" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="comment">Kommentar</label>
+            <div class="chips" aria-label="Schnellauswahl">
+              ${SUGGESTIONS.map(s => `<button type="button" class="chip" data-s="${esc(s)}">+ ${esc(s)}</button>`).join('')}
+            </div>
+            <textarea id="comment" maxlength="${MAX}" placeholder="Was lief gut, was weniger? (max. ${MAX} Zeichen)" aria-describedby="counter"></textarea>
+            <div class="below"><span>Keine persönlichen Daten wie Telefonnummern oder Adressen.</span><span id="counter">0 / ${MAX}</span></div>
+          </div>
+
+          <div class="rules">
+            <strong>Bitte beachten</strong>
+            <ul>
+              <li>Bewerte nur eigene Erfahrungen mit dieser Person.</li>
+              <li>Keine Beleidigungen oder Falschaussagen. Verstöße regeln die <a href="agb.html">AGB</a>.</li>
+              <li>Deine Bewertung ist öffentlich auf dem Profil sichtbar.</li>
+            </ul>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary" id="submit">${isUpdate ? 'Änderung speichern' : 'Bewertung speichern'}</button>
+            <a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(toUser)}">Abbrechen</a>
+          </div>
+          <div id="msg" role="alert"></div>
+        </form>`;
+
+      $('p-avatar').addEventListener('error', (e) => { e.target.src = avatarFallback(name); }, { once: true });
+      if (existing) $('comment').value = String(existing.comment || '').slice(0, MAX);
+      updateCounter();
+      setRating(rating);
+      dirty = false;
+      bindForm();
+    }
+
+    function setRating(v, focus) {
+      rating = v;
+      const btns = [...document.querySelectorAll('.star')];
+      btns.forEach(b => {
+        const n = Number(b.dataset.v);
+        b.classList.toggle('on', n <= v);
+        b.setAttribute('aria-checked', String(n === v));
+        b.tabIndex = (v ? n === v : n === 1) ? 0 : -1;
+        if (focus && n === v) b.focus();
+      });
+      $('rating-text').textContent = v ? `${v} von 5 – ${LABELS[v]}` : '';
+    }
+    function preview(v) {
+      document.querySelectorAll('.star').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= (v || rating)));
+    }
+
+    function updateCounter() {
+      const len = $('comment').value.length;
+      const c = $('counter');
+      c.textContent = `${len} / ${MAX}`;
+      c.className = len >= MAX - 15 ? 'near' : '';
+    }
+
+    function showMsg(text, ok) {
+      $('msg').innerHTML = text ? `<div class="msg ${ok ? 'ok' : 'err'}">${esc(text)}</div>` : '';
+    }
+
+    function bindForm() {
+      const stars = $('stars');
+      stars.addEventListener('click', (e) => {
+        const b = e.target.closest('.star'); if (!b) return;
+        setRating(Number(b.dataset.v)); dirty = true; showMsg('');
+      });
+      stars.addEventListener('mouseover', (e) => { const b = e.target.closest('.star'); if (b) preview(Number(b.dataset.v)); });
+      stars.addEventListener('mouseleave', () => preview(0));
+      stars.addEventListener('keydown', (e) => {
+        const keys = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+        if (e.key in keys) {
+          e.preventDefault();
+          setRating(Math.min(5, Math.max(1, (rating || 0) + keys[e.key])), true); dirty = true;
+        }
+      });
+
+      document.querySelector('.chips').addEventListener('click', (e) => {
+        const c = e.target.closest('[data-s]'); if (!c) return;
+        const ta = $('comment');
+        const base = ta.value.replace(/[\s,.;]+$/, '');
+        const next = base ? `${base}, ${c.dataset.s}` : c.dataset.s;
+        if (next.length > MAX) { toast('Dafür ist nicht mehr genug Platz.'); return; }
+        ta.value = next; updateCounter(); dirty = true; showMsg('');
+      });
+      $('comment').addEventListener('input', () => { updateCounter(); dirty = true; showMsg(''); });
+      $('form').addEventListener('submit', submit);
+    }
+
+    async function submit(e) {
+      e.preventDefault();
+      const btn = $('submit');
+      const comment = $('comment').value.trim();
+      if (!rating) { showMsg('Bitte vergib zuerst eine Sternebewertung.'); $('stars').querySelector('.star[tabindex="0"]').focus(); return; }
+      if (comment.length < 3) { showMsg('Bitte schreibe einen kurzen Kommentar.'); $('comment').focus(); return; }
+
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = 'Wird gespeichert…';
+      showMsg('');
+
+      let error = null;
+      if (isUpdate) {
+        const { data, error: err } = await sb.from('reviews')
+          .update({ rating, comment })
+          .eq('from_user_id', user.id).eq('to_user_id', toUser).select();
+        error = err;
+        if (!err && (!data || !data.length)) error = { code: '42501', message: 'no rows updated' };
+      } else {
+        const { error: err } = await sb.from('reviews').insert({
+          to_user_id: toUser, from_user_id: user.id, rating, comment, created_at: new Date().toISOString()
+        });
+        error = err;
       }
+
+      if (error) {
+        console.error(error);
+        btn.disabled = false; btn.textContent = oldText;
+        if (error.code === '23505') showMsg('Du hast diese Person bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.');
+        else if (error.code === '42501') showMsg('Das Speichern ist nicht erlaubt. Bitte melde dich erneut an oder kontaktiere uns.');
+        else showMsg('Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.');
+        return;
+      }
+      dirty = false;
+      showMsg(isUpdate ? 'Deine Bewertung wurde geändert. Du wirst weitergeleitet …' : 'Danke für deine Bewertung! Du wirst weitergeleitet …', true);
+      setTimeout(() => { location.href = `vermieter-profil.html?id=${encodeURIComponent(toUser)}`; }, 1300);
     }
 
-    function setupNavToggle() {
-      document.getElementById('nav-toggle').addEventListener('click', () => {
-        const nav = document.getElementById('nav-links');
-        nav.classList.toggle('show');
-        document.getElementById('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
-      });
+    window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+    /* ---------- Start ---------- */
+    async function init() {
+      try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; }
+      catch (err) { console.error(err); }
+      renderNav();
+
+      if (!toUser || toUser.length > 80) {
+        showState('Link unvollständig', 'Wir wissen nicht, wen du bewerten möchtest. Öffne die Bewertung bitte über ein Profil.', 'Zur Startseite', 'index.html');
+        return;
+      }
+      $('back').href = `vermieter-profil.html?id=${encodeURIComponent(toUser)}`;
+      $('back').textContent = '← Zum Profil';
+
+      if (!user) {
+        const ret = encodeURIComponent(location.pathname.split('/').pop() + location.search);
+        showState('Bitte melde dich an', 'Nur angemeldete Nutzer können Bewertungen abgeben.', 'Zum Login', `login.html?redirect=${ret}`);
+        return;
+      }
+      if (user.id === toUser) {
+        showState('Das geht leider nicht', 'Du kannst dich nicht selbst bewerten.', 'Zu deinem Profil', 'profil.html');
+        return;
+      }
+
+      const [pRes, rRes] = await Promise.all([
+        sb.from('profiles').select('id, name, city, avatar_url').eq('id', toUser).maybeSingle(),
+        sb.from('reviews').select('rating, comment').eq('from_user_id', user.id).eq('to_user_id', toUser).order('created_at', { ascending: false }).limit(1)
+      ]);
+      if (pRes.error) { console.error(pRes.error); showState('Laden fehlgeschlagen', 'Bitte versuche es gleich noch einmal.', 'Neu laden', location.pathname.split('/').pop() + location.search); return; }
+      if (!pRes.data) { showState('Profil nicht gefunden', 'Dieses Profil gibt es nicht mehr.', 'Zur Startseite', 'index.html'); return; }
+      if (rRes.error) console.error(rRes.error);
+      renderForm(pRes.data, (rRes.data && rRes.data[0]) || null);
     }
-
-    function setupStars() {
-      const stars = [...document.querySelectorAll('.star')];
-      const ratingInput = document.getElementById('rating');
-
-      const setRating = (value) => {
-        ratingInput.value = value;
-        stars.forEach(star => {
-          const starValue = Number(star.dataset.value);
-          star.classList.toggle('selected', starValue <= value);
-          star.setAttribute('aria-checked', String(starValue === value));
-          star.tabIndex = starValue === value ? 0 : -1;
-        });
-      };
-
-      stars.forEach(star => {
-        star.addEventListener('click', () => setRating(Number(star.dataset.value)));
-        star.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setRating(Number(star.dataset.value));
-          }
-        });
-      });
-    }
-
-    function setupCommentCounter() {
-      const comment = document.getElementById('comment');
-      const counter = document.getElementById('charCount');
-      comment.addEventListener('input', () => {
-        counter.textContent = comment.value.length;
-      });
-    }
-
-    function setupForm() {
-      document.getElementById('review-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        const message = document.getElementById('message');
-        const params = new URLSearchParams(window.location.search);
-        const toUser = params.get('id');
-        const rating = Number(document.getElementById('rating').value);
-        const comment = document.getElementById('comment').value.trim();
-
-        if (!userSession?.user || !toUser) {
-          message.className = 'message error';
-          message.textContent = 'Bitte einloggen oder den Link prüfen.';
-          return;
-        }
-
-        if (!rating || rating < 1 || rating > 5) {
-          message.className = 'message error';
-          message.textContent = 'Bitte eine Bewertung zwischen 1 und 5 Sternen abgeben.';
-          return;
-        }
-
-        if (!comment) {
-          message.className = 'message error';
-          message.textContent = 'Bitte einen Kommentar eingeben.';
-          return;
-        }
-
-        const { error } = await sb.from('reviews').insert({
-          to_user_id: toUser,
-          from_user_id: userSession.user.id,
-          rating,
-          comment,
-          created_at: new Date().toISOString()
-        });
-
-        if (error) {
-          console.error('Fehler beim Speichern:', error);
-          message.className = 'message error';
-          message.textContent = 'Fehler beim Speichern.';
-          return;
-        }
-
-        message.className = 'message success';
-        message.textContent = '✅ Bewertung gespeichert! Weiterleitung...';
-
-        setTimeout(() => {
-          window.location.href = `vermieter-profil.html?id=${toUser}`;
-        }, 1200);
-      });
-    }
-
     init();
   </script>
 </body>
