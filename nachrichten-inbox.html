@@ -3,697 +3,583 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nachrichteneingang – Locorent</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <title>Nachrichten – Locorent</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #2e7d32;
-      --primary-light: #66bb6a;
-      --primary-dark: #1b5e20;
-      --background: #f1f8e9;
-      --white: #fff;
-      --text-dark: #0f2e13;
-      --text-muted: #587156;
-      --accent: #b9f6ca;
-      --surface: rgba(255,255,255,0.86);
-      --border: rgba(46, 125, 50, 0.10);
-      --radius: 22px;
-      --font-primary: 'Poppins', sans-serif;
-      --shadow-soft: 0 12px 32px rgba(46, 125, 50, 0.08);
-      --shadow-hover: 0 18px 42px rgba(46, 125, 50, 0.14);
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
     }
-
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    body.lock { overflow: hidden; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 1.5rem; }
+    .wrap.wide { max-width: 1280px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    body {
-      margin: 0;
-      font-family: var(--font-primary);
-      background: linear-gradient(to bottom, #e8f5e9 0%, #ffffff 100%);
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
+    /* Header */
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
-    header {
-      background-color: var(--primary);
-      color: var(--white);
-      padding: 1.5rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-      flex-wrap: wrap;
-    }
+    /* Kopf */
+    main { padding: 2rem 0 1rem; min-height: 60vh; }
+    .page-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    h1.title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+    .subtitle { margin: 0.4rem 0 0; color: var(--muted); }
+    button.ghost { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.55rem 1.1rem; font-weight: 600; cursor: pointer; color: var(--ink); min-height: 44px; }
+    button.ghost:hover { background: #eaf3e4; }
+    button.ghost:disabled { opacity: 0.5; cursor: default; }
 
-    header h1 {
-      font-size: 1.8rem;
-      cursor: pointer;
-      user-select: none;
-      margin: 0;
-    }
+    .toolbar { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .search { position: relative; }
+    .search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+    .search input { width: 100%; font: inherit; padding: 0.8rem 1rem 0.8rem 2.6rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; min-height: 50px; color: var(--ink); }
+    .search input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .chips { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
+    .chipbtn { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.95rem; background: #fff; color: var(--ink); font-size: 0.92rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .chipbtn:hover { background: #eaf3e4; }
+    .chipbtn[aria-pressed="true"] { background: var(--forest); color: #fff; border-color: var(--forest); }
 
-    #nav-toggle {
-      display: none;
-      background: none;
-      border: none;
-      font-size: 1.8rem;
-      color: var(--white);
-      cursor: pointer;
-    }
+    /* Liste */
+    #inbox { display: grid; gap: 0.75rem; }
+    .chat { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 0.9rem 1rem; transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease; }
+    .chat:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.12); transform: translateY(-1px); }
+    .chat.unread { border-color: var(--leaf); background: #fbfef7; }
+    .thumbwrap { position: relative; width: 78px; height: 78px; flex: 0 0 auto; }
+    .thumb { width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: #e3ece0; display: grid; place-items: center; font-size: 1.6rem; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar { position: absolute; right: -8px; bottom: -8px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; background: var(--forest); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .body { min-width: 0; display: grid; gap: 0.1rem; }
+    .row1 { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .name { font-weight: 700; font-size: 1.05rem; }
+    .tag { background: #e2eddb; color: var(--forest-deep); font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.55rem; border-radius: 999px; }
+    a.ctitle { color: var(--muted); font-weight: 600; font-size: 0.92rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+    a.ctitle::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-lg); }
+    .preview { margin: 0.15rem 0 0; color: #3d4a40; font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .chat.unread .name, .chat.unread .preview { font-weight: 700; color: var(--ink); }
+    .side { display: grid; justify-items: end; gap: 0.4rem; align-self: stretch; align-content: space-between; }
+    time { font-size: 0.82rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .ubadge { background: var(--forest); color: #fff; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .del { position: relative; z-index: 2; width: 38px; height: 38px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .del:hover { background: rgba(179, 38, 30, 0.1); color: var(--danger); }
+    .del svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-    nav#nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
+    .skeleton .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
 
-    nav#nav-links a {
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1rem;
-      position: relative;
-      transition: color 0.3s ease;
-    }
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+    .empty strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 0.4rem; }
+    .empty a, .empty button { display: inline-block; margin-top: 1rem; background: var(--forest); color: #fff; border: 0; padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; }
 
-    nav#nav-links a::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: -4px;
-      width: 0;
-      height: 2px;
-      background-color: var(--accent);
-      transition: width 0.3s ease;
-    }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 1.75rem 0 0; }
+    .pagination button { padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; cursor: pointer; font-weight: 600; min-height: 44px; color: var(--ink); }
+    .pagination button:hover { background: #eaf3e4; }
+    .pagination span { color: var(--muted); font-weight: 600; padding: 0 0.5rem; }
 
-    nav#nav-links a:hover::after,
-    nav#nav-links a:focus::after {
-      width: 100%;
-    }
+    /* Dialog */
+    .modal { position: fixed; inset: 0; z-index: 400; background: rgba(8, 24, 17, 0.55); display: grid; place-items: center; padding: 1rem; }
+    .dialog { background: #fff; border-radius: var(--r-lg); padding: 1.6rem; max-width: 440px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
+    .dialog h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.5rem; }
+    .dialog p { margin: 0 0 1.25rem; color: #3d4a40; }
+    .actions { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
+    .actions button { border: 0; border-radius: 999px; padding: 0.75rem 1.3rem; font-weight: 700; cursor: pointer; min-height: 46px; }
+    .actions .cancel { background: #eaf3e4; color: var(--forest-deep); }
+    .actions .danger { background: var(--danger); color: #fff; }
 
-    nav#nav-links a:hover,
-    nav#nav-links a:focus {
-      color: var(--accent);
-      outline: none;
-    }
+    /* Toast */
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    main {
-      max-width: 1400px;
-      width: 100%;
-      margin: 2rem auto 4rem;
-      padding: 0 1rem;
-      flex: 1;
-    }
-
-    .page-head {
-      margin-bottom: 1.25rem;
-    }
-
-    h2 {
-      font-size: clamp(1.6rem, 2vw, 2.15rem);
-      margin: 0;
-      color: var(--primary-dark);
-    }
-
-    .subtitle {
-      margin: 0.45rem 0 0;
-      color: var(--text-muted);
-      font-size: 0.98rem;
-    }
-
-    #inbox {
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-      margin-top: 1.25rem;
-    }
-
-    .chat-item {
-      display: grid;
-      grid-template-columns: auto auto 1fr auto;
-      align-items: center;
-      gap: 1rem;
-      padding: 1rem 1.1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-soft);
-      cursor: pointer;
-      width: 100%;
-      overflow: hidden;
-      backdrop-filter: blur(10px);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-
-    .chat-item:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-      border-color: rgba(46, 125, 50, 0.18);
-      background: rgba(255,255,255,0.95);
-    }
-
-    .chat-avatar {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #dcedc8 0%, #c8e6c9 100%);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-weight: 700;
-      color: var(--primary-dark);
-      flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.65);
-    }
-
-    .chat-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .chat-image {
-      width: 110px;
-      height: 82px;
-      object-fit: cover;
-      border-radius: 14px;
-      flex-shrink: 0;
-      border: 1px solid rgba(46,125,50,0.08);
-    }
-
-    .chat-content {
-      min-width: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .chat-name {
-      font-weight: 700;
-      color: var(--primary-dark);
-      font-size: 1.06rem;
-      line-height: 1.2;
-    }
-
-    .chat-title {
-      font-weight: 600;
-      color: var(--primary);
-      font-size: 0.98rem;
-      line-height: 1.3;
-    }
-
-    .chat-preview {
-      font-size: 0.95rem;
-      color: #4f5f4d;
-      line-height: 1.45;
-      white-space: normal;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-    }
-
-    .chat-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.55rem;
-      margin-left: 0.5rem;
-    }
-
-    .chat-time {
-      font-size: 0.82rem;
-      color: #6f7f6d;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-
-    .new-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.38rem 0.75rem;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
-      color: white;
-      font-size: 0.88rem;
-      font-weight: 700;
-      white-space: nowrap;
-      border: 1px solid rgba(27, 94, 32, 0.28);
-      box-shadow: 0 8px 18px rgba(46, 125, 50, 0.18);
-      line-height: 1;
-    }
-
-    .delete-chat-btn {
-      background: rgba(229,57,53,0.08);
-      border: 1px solid rgba(229,57,53,0.12);
-      color: #d32f2f;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
-      display: grid;
-      place-items: center;
-      padding: 0;
-      line-height: 1;
-    }
-
-    .delete-chat-btn:hover {
-      background: rgba(229,57,53,0.14);
-      color: #b71c1c;
-      transform: scale(1.05);
-    }
-
-    #pagination {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      margin-top: 24px;
-      flex-wrap: wrap;
-    }
-
-    #pagination button {
-      border: 1px solid rgba(46,125,50,0.16);
-      background: white;
-      color: var(--primary-dark);
-      padding: 0.7rem 1rem;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      box-shadow: 0 8px 18px rgba(46,125,50,0.06);
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
-    #pagination button:hover {
-      transform: translateY(-1px);
-      background: #f6fbf6;
-    }
-
-    #pagination span {
-      color: var(--text-muted);
-      font-weight: 600;
-      padding: 0 0.5rem;
-    }
-
-    footer {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 2rem 2rem 1rem;
-      border-radius: var(--radius);
-      background-color: var(--primary);
-      color: var(--white);
-      box-shadow: 0 8px 32px rgba(46, 125, 50, 0.22);
-      font-size: 0.92rem;
-      text-align: center;
-      margin-top: auto;
-    }
-
-    footer > div {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 2rem;
-      text-align: left;
-    }
-
-    footer > div > div {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    footer h4 {
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    footer ul {
-      list-style: none;
-      padding: 0;
-      line-height: 1.8;
-    }
-
-    footer ul li a {
-      color: var(--white);
-      text-decoration: underline;
-      transition: color 0.3s ease;
-    }
-
-    footer ul li a:hover {
-      color: var(--accent);
-    }
-
-    footer small {
-      display: block;
-      margin-top: 2rem;
-      text-align: center;
-      opacity: 0.85;
-    }
-
-    @media (max-width: 900px) {
-      .chat-item {
-        grid-template-columns: auto 1fr auto;
-        grid-template-areas:
-          "avatar content right"
-          "image image image";
-        align-items: start;
-      }
-
-      .chat-avatar { grid-area: avatar; }
-      .chat-content { grid-area: content; }
-      .chat-right { grid-area: right; }
-      .chat-image { grid-area: image; width: 100%; height: 180px; margin-top: 0.25rem; }
-    }
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
     @media (max-width: 720px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
       #nav-toggle { display: block; }
-
-      nav#nav-links {
-        width: 100%;
-        flex-direction: column;
-        display: none;
-        margin-top: 1rem;
-      }
-
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
       nav#nav-links.show { display: flex; }
-
-      nav#nav-links a {
-        margin: 0.4rem 0;
-        padding: 0.5rem 1rem;
-        background-color: rgba(255,255,255,0.1);
-        border-radius: 6px;
-        display: block;
-      }
-
-      footer > div {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      footer > div > div {
-        width: 100%;
-      }
-
-      main {
-        margin: 1.25rem auto 3rem;
-        padding: 0 0.75rem;
-      }
-
-      .chat-item {
-        grid-template-columns: auto 1fr;
-        grid-template-areas:
-          "avatar right"
-          "content content"
-          "image image";
-        gap: 0.8rem;
-      }
-
-      .chat-right {
-        grid-area: right;
-        align-items: flex-end;
-      }
-
-      .chat-content {
-        grid-area: content;
-      }
-
-      .chat-avatar {
-        width: 58px;
-        height: 58px;
-      }
-
-      .chat-image {
-        width: 100%;
-        height: 160px;
-      }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      main { padding-top: 1.25rem; }
+      .chat { gap: 0.75rem; padding: 0.8rem; }
+      .thumbwrap { width: 62px; height: 62px; }
+      .avatar { width: 30px; height: 30px; font-size: 0.8rem; right: -6px; bottom: -6px; }
+      .foot-grid { grid-template-columns: 1fr; }
     }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html" aria-current="page">Nachrichten</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>
+      </nav>
+    </div>
+  </header>
 
-<header>
-  <h1 tabindex="0" onclick="location.href='index.html'">Locorent</h1>
-  <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-  <nav id="nav-links">
-    <a href="index.html">Start</a>
-    <a href="profil.html">Mein Profil</a>
-    <a href="nachrichten-inbox.html">Nachrichten</a>
-    <a href="favoriten.html">Meine Favoriten</a>
-    <a href="inserate.html">Meine Inserate</a>
-    <a href="#" onclick="logout(event)">Logout</a>
-  </nav>
-</header>
+  <main>
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <h1 class="title">Nachrichten</h1>
+          <p class="subtitle" id="subtitle">Deine Unterhaltungen auf einen Blick.</p>
+        </div>
+        <button type="button" class="ghost" id="mark-all" disabled>Alle als gelesen markieren</button>
+      </div>
 
-<main>
-  <div class="page-head">
-    <h2>📨 Nachrichteneingang</h2>
-    <p class="subtitle">Deine aktiven Unterhaltungen auf einen Blick.</p>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <label class="sr" for="q">Nachrichten durchsuchen</label>
+          <input type="search" id="q" placeholder="Name, Inserat oder Nachricht suchen" autocomplete="off" />
+        </div>
+        <div class="chips" id="filters" role="group" aria-label="Filter">
+          <button type="button" class="chipbtn" data-f="all" aria-pressed="true">Alle</button>
+          <button type="button" class="chipbtn" data-f="unread" aria-pressed="false">Ungelesen</button>
+          <button type="button" class="chipbtn" data-f="mine" aria-pressed="false">Zu meinen Inseraten</button>
+          <button type="button" class="chipbtn" data-f="sent" aria-pressed="false">Meine Anfragen</button>
+        </div>
+      </div>
+
+      <div id="inbox" aria-live="polite" aria-busy="true"></div>
+      <nav id="pagination" class="pagination" aria-label="Seiten"></nav>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
+      <h2 id="m-title">Chat löschen?</h2>
+      <p id="m-text"></p>
+      <div class="actions">
+        <button type="button" class="cancel" id="m-cancel">Abbrechen</button>
+        <button type="button" class="danger" id="m-ok">Endgültig löschen</button>
+      </div>
+    </div>
   </div>
 
-  <div id="inbox">Lade Nachrichten...</div>
-  <div id="pagination"></div>
-</main>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-<footer role="contentinfo">
-  <div>
-    <div>
-      <h4>Mieten &amp; Vermieten</h4>
-      <ul>
-        <li><a href="so-funktionierts.html">So funktioniert's</a></li>
-        <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
-        <li><a href="kategorien.html">Beliebte Kategorien</a></li>
-        <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
-        <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
-      </ul>
+  <footer class="site">
+    <div class="wrap wide">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
     </div>
-    <div>
-      <h4>Wissenswertes</h4>
-      <ul>
-        <li><a href="agb.html">AGB &amp; Impressum</a></li>
-        <li><a href="datenschutz.html">Datenschutz</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Über uns</h4>
-      <ul>
-        <li><a href="kontakt.html">Kontaktieren Sie uns</a></li>
-        <li><a href="social-media.html">Folgen Sie uns</a></li>
-        <li><a href="mission.html">Unsere Mission</a></li>
-      </ul>
-    </div>
-  </div>
-  <small>© 2025 Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
-</footer>
+  </footer>
 
-<script>
-  const sb = supabase.createClient(
-    'https://flnjalgqtkqycsaymmbd.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
-  );
+  <script>
+    const sb = supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
 
-  let currentPage = 1;
-  const pageSize = 20;
+    const $ = (id) => document.getElementById(id);
+    const pageSize = 20;
+    $('year').textContent = new Date().getFullYear();
 
-  document.getElementById('nav-toggle').addEventListener('click', () => {
-    const nav = document.getElementById('nav-links');
-    nav.classList.toggle('show');
-    document.getElementById('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
-  });
+    let me = null;
+    let chats = [];
+    let filter = 'all';
+    let query = '';
+    let page = 1;
+    let loadToken = 0;
+    let lastLoad = 0;
+    let reloadTimer;
+    let toastTimer;
+    let searchTimer;
 
-  async function logout(event) {
-    event.preventDefault();
-    try {
+    /* ---------- Hilfsfunktionen ---------- */
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startMsg = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const diffDays = Math.round((startToday - startMsg) / 86400000);
+      if (diffDays <= 0) return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      if (diffDays === 1) return 'Gestern';
+      if (diffDays < 7) return d.toLocaleDateString('de-DE', { weekday: 'short' });
+      return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    }
+
+    async function fetchIn(table, cols, ids) {
+      const out = [];
+      for (let i = 0; i < ids.length; i += 60) {
+        const { data, error } = await sb.from(table).select(cols).in('id', ids.slice(i, i + 60));
+        if (error) console.error(`Fehler beim Laden (${table}):`, error);
+        else out.push(...(data || []));
+      }
+      return out;
+    }
+
+    /* ---------- Navigation ---------- */
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
+    $('logout-link').addEventListener('click', async (e) => {
+      e.preventDefault();
       await sb.auth.signOut();
-      window.location.href = "login.html";
-    } catch(err) {
-      console.error('Logout Fehler:', err);
-    }
-  }
-
-  function timeAgo(dateString) {
-    const date = new Date(dateString);
-    const diff = (Date.now() - date.getTime()) / 1000;
-    if (diff < 60) return "gerade eben";
-    if (diff < 3600) return `${Math.floor(diff/60)} Min.`;
-    if (diff < 86400) return `${Math.floor(diff/3600)} Std.`;
-    return `${Math.floor(diff/86400)} Tg.`;
-  }
-
-  async function markChatAsRead(listingId, otherId) {
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return;
-
-    const { error } = await sb
-      .from('chat_reads')
-      .upsert({
-        user_id: user.id,
-        listing_id: listingId,
-        other_user_id: otherId,
-        last_read_at: new Date().toISOString()
-      }, {
-        onConflict: 'user_id,listing_id,other_user_id'
-      });
-
-    if (error) {
-      console.error('Fehler beim Markieren als gelesen:', error);
-    }
-  }
-
-  async function loadInboxList(page = 1) {
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return window.location.href = "login.html";
-
-    const { data: messages } = await sb.from('messages')
-      .select('*')
-      .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-      .order('created_at', { ascending: false });
-
-    const inbox = document.getElementById('inbox');
-    inbox.innerHTML = '';
-
-    if (!messages || messages.length === 0) {
-      inbox.innerHTML = "<p>Keine Nachrichten gefunden.</p>";
-      document.getElementById('pagination').innerHTML = '';
-      return;
-    }
-
-    const uniqueChats = new Map();
-    messages.forEach(msg => {
-      const otherId = msg.sender_id === user.id ? msg.receiver_id : msg.sender_id;
-      const key = `${msg.listing_id}_${otherId}`;
-      if (!uniqueChats.has(key)) uniqueChats.set(key, msg);
+      window.location.href = 'login.html';
     });
 
-    const chatArray = Array.from(uniqueChats.values());
-    const totalCount = chatArray.length;
-    const from = (page - 1) * pageSize;
-    const to = from + pageSize;
-    const pagedChats = chatArray.slice(from, to);
+    /* ---------- Laden ---------- */
+    function showSkeleton() {
+      $('inbox').setAttribute('aria-busy', 'true');
+      $('inbox').innerHTML = Array.from({ length: 5 }, () =>
+        '<div class="skeleton"><div class="sk" style="height:106px"></div></div>').join('');
+      $('pagination').innerHTML = '';
+    }
 
-    for (const msg of pagedChats) {
-      const otherId = msg.sender_id === user.id ? msg.receiver_id : msg.sender_id;
+    async function loadInbox({ silent = false } = {}) {
+      const token = ++loadToken;
+      if (!silent) showSkeleton();
 
-      const [{ data: userData }, { data: listingData }] = await Promise.all([
-        sb.from('profiles').select('name, avatar_url').eq('id', otherId).single(),
-        sb.from('listings').select('title, image_urls').eq('id', msg.listing_id).single()
+      // Alles in nur wenigen Abfragen laden
+      const [msgRes, readRes] = await Promise.all([
+        sb.from('messages')
+          .select('listing_id,sender_id,receiver_id,content,created_at')
+          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
+          .order('created_at', { ascending: false })
+          .limit(1000),
+        sb.from('chat_reads').select('listing_id,other_user_id,last_read_at').eq('user_id', me.id)
       ]);
+      if (token !== loadToken) return;
 
-      const name = userData?.name || 'Unbekannt';
-      const avatar = userData?.avatar_url || null;
-      const title = listingData?.title || 'Inserat gelöscht';
-      const image = listingData?.image_urls?.[0] || '';
+      if (msgRes.error) {
+        console.error('Fehler beim Laden der Nachrichten:', msgRes.error);
+        $('inbox').removeAttribute('aria-busy');
+        $('inbox').innerHTML = '<div class="empty"><strong>Das hat nicht geklappt.</strong>Die Nachrichten konnten nicht geladen werden.<br /><button type="button" id="retry">Erneut versuchen</button></div>';
+        $('retry').addEventListener('click', () => loadInbox());
+        return;
+      }
 
-      const { data: readData } = await sb
-        .from('chat_reads')
-        .select('last_read_at')
-        .eq('user_id', user.id)
-        .eq('listing_id', msg.listing_id)
-        .eq('other_user_id', otherId)
-        .maybeSingle();
+      const reads = new Map();
+      (readRes.data || []).forEach(r => reads.set(`${r.listing_id}_${r.other_user_id}`, new Date(r.last_read_at).getTime()));
 
-      const { data: lastMsg } = await sb
-        .from('messages')
-        .select('sender_id, created_at')
-        .eq('listing_id', msg.listing_id)
-        .or(`sender_id.eq.${user.id},sender_id.eq.${otherId}`)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      // Nachrichten pro Unterhaltung bündeln (neueste zuerst) und Ungelesene zählen
+      const groups = new Map();
+      for (const m of (msgRes.data || [])) {
+        const otherId = m.sender_id === me.id ? m.receiver_id : m.sender_id;
+        const key = `${m.listing_id}_${otherId}`;
+        let g = groups.get(key);
+        if (!g) {
+          g = { key, listingId: m.listing_id, otherId, last: m, unread: 0 };
+          groups.set(key, g);
+        }
+        if (m.sender_id !== me.id) {
+          const lr = reads.get(key);
+          if (lr === undefined || new Date(m.created_at).getTime() > lr) g.unread++;
+        }
+      }
 
-      const isNew = !!lastMsg && lastMsg.sender_id !== user.id && (!readData?.last_read_at || new Date(lastMsg.created_at) > new Date(readData.last_read_at));
+      const arr = [...groups.values()];
+      const [profiles, listings] = await Promise.all([
+        fetchIn('profiles', 'id,name,avatar_url', [...new Set(arr.map(g => g.otherId))]),
+        fetchIn('listings', 'id,title,image_urls,user_id', [...new Set(arr.map(g => g.listingId))])
+      ]);
+      if (token !== loadToken) return;
 
-      const item = document.createElement('div');
-      item.className = 'chat-item';
-      item.tabIndex = 0;
-      item.onclick = async () => {
-        await markChatAsRead(msg.listing_id, otherId);
-        window.location.href = `nachrichten.html?listing_id=${msg.listing_id}&with=${otherId}`;
-      };
+      const pMap = new Map(profiles.map(p => [String(p.id), p]));
+      const lMap = new Map(listings.map(l => [String(l.id), l]));
+      chats = arr.map(g => ({ ...g, profile: pMap.get(String(g.otherId)) || null, listing: lMap.get(String(g.listingId)) || null }));
+      lastLoad = Date.now();
 
-      item.innerHTML = `
-        <div class="chat-avatar">${avatar ? `<img src="${avatar}" alt="${name}" />` : `<span>${name.charAt(0)}</span>`}</div>
-        ${image ? `<img src="${image}" alt="${title}" class="chat-image">` : ''}
-        <div class="chat-content">
-          <div class="chat-name">${name}</div>
-          <div class="chat-title">${title}</div>
-          <div class="chat-preview">💬 ${msg.content.slice(0,80)}${msg.content.length > 80 ? '…' : ''}</div>
-        </div>
-        <div class="chat-right">
-          ${isNew ? '<div class="new-badge">● Neu</div>' : ''}
-          <div class="chat-time">${timeAgo(msg.created_at)}</div>
-          <button class="delete-chat-btn" onclick="deleteChat('${msg.listing_id}', '${otherId}', event)">✕</button>
-        </div>
-      `;
-
-      inbox.appendChild(item);
+      $('inbox').removeAttribute('aria-busy');
+      render();
     }
 
-    const pagination = document.getElementById('pagination');
-    pagination.innerHTML = '';
-    const totalPages = Math.ceil(totalCount / pageSize);
+    /* ---------- Anzeigen ---------- */
+    const isMine = (c) => !!c.listing && c.listing.user_id === me.id;
 
-    if (page > 1) {
-      const prevBtn = document.createElement('button');
-      prevBtn.textContent = "← Zurück";
-      prevBtn.onclick = () => { currentPage--; loadInboxList(currentPage); };
-      pagination.appendChild(prevBtn);
+    function visibleChats() {
+      let list = chats;
+      if (filter === 'unread') list = list.filter(c => c.unread > 0);
+      if (filter === 'mine') list = list.filter(isMine);
+      if (filter === 'sent') list = list.filter(c => !isMine(c));
+      const q = query.trim().toLowerCase();
+      if (q) {
+        list = list.filter(c => `${c.profile?.name || ''} ${c.listing?.title || ''} ${c.last.content || ''}`.toLowerCase().includes(q));
+      }
+      return list;
     }
 
-    const pageIndicator = document.createElement('span');
-    pageIndicator.textContent = `Seite ${page} von ${totalPages}`;
-    pagination.appendChild(pageIndicator);
-
-    if (page < totalPages) {
-      const nextBtn = document.createElement('button');
-      nextBtn.textContent = "Weiter →";
-      nextBtn.onclick = () => { currentPage++; loadInboxList(currentPage); };
-      pagination.appendChild(nextBtn);
-    }
-  }
-
-  async function deleteChat(listingId, otherId, event) {
-    event.stopPropagation();
-
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return;
-
-    const confirmDelete = confirm("Möchtest du diesen Chat wirklich löschen?");
-    if (!confirmDelete) return;
-
-    const { error } = await sb
-      .from('messages')
-      .delete()
-      .or(
-        `and(sender_id.eq.${user.id},receiver_id.eq.${otherId},listing_id.eq.${listingId}),` +
-        `and(sender_id.eq.${otherId},receiver_id.eq.${user.id},listing_id.eq.${listingId})`
-      );
-
-    if (error) {
-      console.error(error);
-      alert("Fehler beim Löschen");
-      return;
+    function updateMeta() {
+      const unreadChats = chats.filter(c => c.unread > 0).length;
+      document.title = unreadChats ? `(${unreadChats}) Nachrichten – Locorent` : 'Nachrichten – Locorent';
+      $('subtitle').textContent = !chats.length ? 'Hier erscheinen deine Unterhaltungen.'
+        : unreadChats ? `${unreadChats} ${unreadChats === 1 ? 'Unterhaltung mit neuen Nachrichten' : 'Unterhaltungen mit neuen Nachrichten'}.`
+        : 'Du bist auf dem neuesten Stand.';
+      $('mark-all').disabled = unreadChats === 0;
+      const unreadBtn = document.querySelector('#filters [data-f="unread"]');
+      unreadBtn.textContent = unreadChats ? `Ungelesen (${unreadChats})` : 'Ungelesen';
     }
 
-    loadInboxList(currentPage);
-  }
+    function render() {
+      updateMeta();
+      const box = $('inbox');
+      const list = visibleChats();
 
-  loadInboxList();
-</script>
+      if (!chats.length) {
+        box.innerHTML = '<div class="empty"><strong>Noch keine Nachrichten</strong>Wenn du ein Angebot anfragst oder dir jemand schreibt, erscheint die Unterhaltung hier.<br /><a href="search_results.html">Angebote entdecken</a></div>';
+        $('pagination').innerHTML = '';
+        return;
+      }
+      if (!list.length) {
+        box.innerHTML = '<div class="empty"><strong>Keine Treffer</strong>Mit diesem Filter gibt es keine Unterhaltungen.<br /><button type="button" id="clear-filter">Filter zurücksetzen</button></div>';
+        $('clear-filter').addEventListener('click', () => { query = ''; $('q').value = ''; setFilter('all'); });
+        $('pagination').innerHTML = '';
+        return;
+      }
 
+      const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+      page = Math.min(page, totalPages);
+      const slice = list.slice((page - 1) * pageSize, page * pageSize);
+
+      box.innerHTML = slice.map(c => {
+        const name = c.profile?.name || 'Unbekannt';
+        const title = c.listing?.title || 'Inserat gelöscht';
+        const img = c.listing?.image_urls?.[0] || '';
+        const avatar = c.profile?.avatar_url || '';
+        const own = c.last.sender_id === me.id;
+        const text = (c.last.content || '').slice(0, 160);
+        const href = `nachrichten.html?listing_id=${encodeURIComponent(c.listingId)}&with=${encodeURIComponent(c.otherId)}`;
+        return `
+          <article class="chat${c.unread ? ' unread' : ''}" data-key="${esc(c.key)}">
+            <div class="thumbwrap">
+              <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}</div>
+              <div class="avatar" aria-hidden="true">${avatar ? `<img src="${esc(avatar)}" alt="" />` : esc(name.charAt(0).toUpperCase())}</div>
+            </div>
+            <div class="body">
+              <div class="row1"><span class="name">${esc(name)}</span>${isMine(c) ? '<span class="tag">Dein Inserat</span>' : ''}</div>
+              <a class="ctitle" href="${esc(href)}">${esc(title)}</a>
+              <p class="preview">${own ? 'Du: ' : ''}${esc(text)}${(c.last.content || '').length > 160 ? '…' : ''}</p>
+            </div>
+            <div class="side">
+              <time datetime="${esc(c.last.created_at)}">${esc(formatTime(c.last.created_at))}</time>
+              ${c.unread ? `<span class="ubadge" aria-label="${c.unread} ungelesene Nachrichten">${c.unread}</span>` : '<span></span>'}
+              <button type="button" class="del" aria-label="Chat mit ${esc(name)} löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+            </div>
+          </article>`;
+      }).join('');
+
+      box.querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.remove(); }, { once: true }));
+
+      box.querySelectorAll('.chat').forEach(el => {
+        const chat = chats.find(c => c.key === el.dataset.key);
+        const link = el.querySelector('a.ctitle');
+        link.addEventListener('click', async (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          await Promise.race([markRead([chat]), new Promise(r => setTimeout(r, 800))]);
+          window.location.href = link.href;
+        });
+        el.querySelector('.del').addEventListener('click', () => askDelete(chat));
+      });
+
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      const nav = $('pagination');
+      nav.innerHTML = '';
+      if (totalPages <= 1) return;
+      if (page > 1) nav.appendChild(pageBtn('← Zurück', page - 1));
+      const info = document.createElement('span');
+      info.textContent = `Seite ${page} von ${totalPages}`;
+      nav.appendChild(info);
+      if (page < totalPages) nav.appendChild(pageBtn('Weiter →', page + 1));
+    }
+    function pageBtn(label, target) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', () => { page = target; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      return b;
+    }
+
+    /* ---------- Filter & Suche ---------- */
+    function setFilter(f) {
+      filter = f;
+      page = 1;
+      document.querySelectorAll('#filters .chipbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+      render();
+    }
+    document.querySelectorAll('#filters .chipbtn').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.f)));
+    $('q').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { query = $('q').value; page = 1; render(); }, 150);
+    });
+
+    /* ---------- Als gelesen markieren ---------- */
+    async function markRead(list) {
+      const now = new Date().toISOString();
+      const rows = list.map(c => ({ user_id: me.id, listing_id: c.listingId, other_user_id: c.otherId, last_read_at: now }));
+      if (!rows.length) return true;
+      const { error } = await sb.from('chat_reads').upsert(rows, { onConflict: 'user_id,listing_id,other_user_id' });
+      if (error) { console.error('Fehler beim Markieren als gelesen:', error); return false; }
+      return true;
+    }
+
+    $('mark-all').addEventListener('click', async () => {
+      const unread = chats.filter(c => c.unread > 0);
+      if (!unread.length) return;
+      $('mark-all').disabled = true;
+      if (await markRead(unread)) {
+        chats.forEach(c => { c.unread = 0; });
+        render();
+        toast('Alle Chats als gelesen markiert.');
+      } else {
+        toast('Das hat nicht geklappt. Bitte versuche es erneut.');
+        updateMeta();
+      }
+    });
+
+    /* ---------- Löschen ---------- */
+    let pendingDelete = null;
+    let lastFocus = null;
+
+    function askDelete(chat) {
+      pendingDelete = chat;
+      lastFocus = document.activeElement;
+      const name = chat.profile?.name || 'dieser Person';
+      $('m-text').textContent = `Alle Nachrichten mit ${name} zu „${chat.listing?.title || 'Inserat gelöscht'}" werden gelöscht, auch für ${name}. Das lässt sich nicht rückgängig machen.`;
+      $('modal').hidden = false;
+      document.body.classList.add('lock');
+      $('m-cancel').focus();
+    }
+    function closeModal() {
+      $('modal').hidden = true;
+      document.body.classList.remove('lock');
+      pendingDelete = null;
+      if (lastFocus) lastFocus.focus();
+    }
+    $('m-cancel').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+
+    $('m-ok').addEventListener('click', async () => {
+      const c = pendingDelete;
+      if (!c) return;
+      $('m-ok').disabled = true;
+      const { data, error } = await sb.from('messages').delete()
+        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${c.otherId},listing_id.eq.${c.listingId}),and(sender_id.eq.${c.otherId},receiver_id.eq.${me.id},listing_id.eq.${c.listingId})`)
+        .select('listing_id');
+      $('m-ok').disabled = false;
+      closeModal();
+      if (error || !data || !data.length) {
+        console.error('Löschen fehlgeschlagen:', error);
+        toast('Der Chat konnte nicht gelöscht werden.');
+        return;
+      }
+      toast('Chat gelöscht.');
+      await loadInbox({ silent: true });
+    });
+
+    /* ---------- Live-Updates ---------- */
+    function scheduleReload() {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => loadInbox({ silent: true }), 600);
+    }
+
+    function subscribeRealtime() {
+      try {
+        sb.channel('inbox-' + me.id)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${me.id}` }, scheduleReload)
+          .subscribe();
+      } catch (err) {
+        console.warn('Live-Updates nicht verfügbar:', err);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && me && Date.now() - lastLoad > 30000) loadInbox({ silent: true });
+    });
+
+    /* ---------- Start ---------- */
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.user) { window.location.href = 'login.html'; return; }
+      me = session.user;
+      await loadInbox();
+      subscribeRealtime();
+    }
+
+    init();
+  </script>
 </body>
 </html>
