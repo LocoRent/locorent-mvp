@@ -75,9 +75,17 @@
     .heart { position: absolute; top: 0.7rem; right: 0.7rem; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); cursor: pointer; display: grid; place-items: center; }
     .heart:hover { background: #fff; transform: scale(1.06); }
     .heart svg { width: 22px; height: 22px; fill: #d6336c; stroke: #d6336c; stroke-width: 1.5; stroke-linejoin: round; }
-    .badge { position: absolute; top: 0.7rem; left: 0.7rem; background: var(--forest-deep); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px; }
+    .badge { position: absolute; top: 0.7rem; left: 0.7rem; background: rgba(18, 57, 42, 0.92); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px; max-width: calc(100% - 4.5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .thumb-wrap { position: relative; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+    .saved { font-size: 0.82rem; color: var(--muted); }
+    .go { font-weight: 700; font-size: 0.9rem; color: var(--forest); }
+    .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .sum { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; }
+    .sum b { display: block; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
+    .sum span { color: var(--muted); font-size: 0.85rem; }
     .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.25rem; flex: 1; align-content: start; }
-    .cat { font-size: 0.8rem; font-weight: 700; color: var(--leaf); text-transform: uppercase; letter-spacing: 0.04em; }
+    .cat { font-size: 0.82rem; font-weight: 700; color: var(--leaf); }
     .body h3 { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.25; margin: 0; }
     .body h3 a { text-decoration: none; }
     .body h3 a::after { content: ''; position: absolute; inset: 0; }
@@ -120,6 +128,7 @@
       nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
       .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+      .summary { grid-template-columns: 1fr; }
       .foot-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
@@ -143,6 +152,8 @@
         </div>
         <button type="button" class="btn text-danger" id="clear-all" hidden>Alle entfernen</button>
       </div>
+
+      <div class="summary" id="summary" hidden></div>
 
       <div class="tools" id="tools" hidden>
         <div class="search">
@@ -229,6 +240,35 @@
     let shown = PAGE;
     let activeCat = '';
     let toastTimer, modalAction = null, lastFocus = null;
+
+    const CATEGORY_LABELS = {
+      'anhaenger-transportmittel': 'Anhänger & Transportmittel', 'audio-dj-equipment': 'Audio & DJ-Equipment', 'auto-suv': 'Auto & SUV',
+      'basteln-diy': 'Basteln & DIY', 'beauty': 'Beauty', 'boote-wassersport': 'Boote & Wassersport',
+      'brettspiele-spielzeug': 'Brettspiele & Spielzeug', 'camping-wandern': 'Camping & Wandern', 'computer-laptops': 'Computer & Laptops',
+      'drohnen-modellbau': 'Drohnen & Modellbau', 'event-partyausstattung': 'Event- & Partyausstattung', 'fahrrad-ebike': 'Fahrrad & E-Bike',
+      'fitnessgeraete': 'Fitnessgeräte', 'foto-film-kameraequipment': 'Foto-, Film- & Kameraequipment', 'gaming-unterhaltung': 'Gaming & Unterhaltung',
+      'garten-aussenbereich': 'Garten & Außenbereich', 'kursraeume-seminarraum': 'Kursräume & Seminarraum', 'medien-kultur': 'Medien & Kultur',
+      'mode-accessoires': 'Mode & Accessoires', 'motorrad-roller': 'Motorrad & Roller', 'musikinstrumente': 'Musikinstrumente',
+      'smartphones-tablets': 'Smartphones & Tablets', 'sonstiges': 'Sonstiges', 'sport': 'Sport',
+      'technik-praesentationen': 'Technik für Präsentationen', 'tiere': 'Tiere', 'werkzeuge-maschinen': 'Werkzeuge & Maschinen',
+      'wohnmobil-camper': 'Wohnmobil & Camper', 'workshop-schulungsmaterial': 'Workshop- & Schulungsmaterial'
+    };
+    function catLabel(c) {
+      if (!c) return '';
+      if (CATEGORY_LABELS[c]) return CATEGORY_LABELS[c];
+      const t = String(c).replace(/-/g, ' ');
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    function ago(iso) {
+      const t = new Date(iso).getTime();
+      if (!isFinite(t)) return '';
+      const d = Math.floor((Date.now() - t) / 86400000);
+      if (d <= 0) return 'Heute gespeichert';
+      if (d === 1) return 'Gestern gespeichert';
+      if (d < 7) return `Vor ${d} Tagen gespeichert`;
+      if (d < 30) { const w = Math.floor(d / 7); return `Vor ${w} ${w === 1 ? 'Woche' : 'Wochen'} gespeichert`; }
+      return 'Gespeichert am ' + new Date(t).toLocaleDateString('de-DE');
+    }
 
     const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>';
     const PLACEHOLDER = '<div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div>';
@@ -320,7 +360,7 @@
     }
 
     function showState(title, text, btnLabel, fn, href) {
-      $('tools').hidden = true; $('chips').hidden = true; $('more').hidden = true; $('clear-all').hidden = true;
+      $('tools').hidden = true; $('summary').hidden = true; $('chips').hidden = true; $('more').hidden = true; $('clear-all').hidden = true;
       $('list').className = '';
       $('list').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${btnLabel ? (href ? `<a class="btn primary" href="${esc(href)}">${esc(btnLabel)}</a>` : '<button type="button" class="btn primary" id="state-btn">' + esc(btnLabel) + '</button>') : ''}</div>`;
       const b = $('state-btn');
@@ -334,7 +374,7 @@
         const l = it.listing;
         if (activeCat && (!l || l.category !== activeCat)) return false;
         if (q) {
-          const hay = l ? `${l.title || ''} ${l.city || ''} ${l.location || ''}`.toLowerCase() : '';
+          const hay = l ? `${l.title || ''} ${l.city || ''} ${l.location || ''} ${catLabel(l.category)}`.toLowerCase() : '';
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -353,12 +393,12 @@
     function renderChips() {
       const counts = {};
       items.forEach(it => { const c = it.listing?.category; if (c) counts[c] = (counts[c] || 0) + 1; });
-      const cats = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'de'));
+      const cats = Object.keys(counts).sort((a, b) => catLabel(a).localeCompare(catLabel(b), 'de'));
       if (activeCat && !counts[activeCat]) activeCat = '';
       if (cats.length < 2) { $('chips').hidden = true; $('chips').innerHTML = ''; activeCat = cats.length ? activeCat : ''; return; }
       $('chips').hidden = false;
       $('chips').innerHTML = `<button type="button" class="chip" data-cat="" aria-pressed="${activeCat === ''}">Alle (${items.length})</button>` +
-        cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${activeCat === c}">${esc(c)} (${counts[c]})</button>`).join('');
+        cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${activeCat === c}">${esc(catLabel(c))} (${counts[c]})</button>`).join('');
     }
 
     function cardHtml(it) {
@@ -375,14 +415,28 @@
       const place = l.city || l.location || '';
       return `<article class="card" data-id="${esc(l.id)}">
         <div class="thumb">${img}</div>
+        ${l.category ? `<span class="badge">${esc(catLabel(l.category))}</span>` : ''}
         <button type="button" class="heart" data-remove="${esc(l.id)}" aria-label="${esc(l.title || 'Inserat')} aus Favoriten entfernen">${HEART}</button>
         <div class="body">
-          ${l.category ? `<span class="cat">${esc(l.category)}</span>` : ''}
           <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
           ${place ? `<span class="loc">📍 ${esc(place)}</span>` : ''}
           <div class="price">${esc(fmtPrice(l.price_per_day))} <small>/ Tag</small></div>
+          <div class="meta"><span class="saved">${esc(ago(it.created_at))}</span><span class="go" aria-hidden="true">Ansehen →</span></div>
         </div>
       </article>`;
+    }
+
+    function renderSummary() {
+      const live = items.filter(it => it.listing);
+      const prices = live.map(it => Number(it.listing.price_per_day)).filter(n => isFinite(n));
+      const cats = new Set(live.map(it => it.listing.category).filter(Boolean));
+      const el = $('summary');
+      if (!live.length) { el.hidden = true; return; }
+      el.hidden = false;
+      el.innerHTML = `
+        <div class="sum"><b>${live.length}</b><span>${live.length === 1 ? 'verfügbares Angebot' : 'verfügbare Angebote'}</span></div>
+        <div class="sum"><b>${cats.size}</b><span>${cats.size === 1 ? 'Kategorie' : 'Kategorien'}</span></div>
+        <div class="sum"><b>${prices.length ? esc(fmtPrice(Math.min(...prices))) : '–'}</b><span>günstigstes Angebot pro Tag</span></div>`;
     }
 
     function render() {
@@ -397,12 +451,13 @@
       $('tools').hidden = false;
       $('clear-all').hidden = false;
       renderChips();
+      renderSummary();
 
       const list = visibleItems();
       $('list').className = 'grid';
       if (!list.length) {
         showState('Keine Treffer', 'Passe die Suche oder den Kategorie-Filter an.', 'Filter zurücksetzen', () => { $('q').value = ''; activeCat = ''; shown = PAGE; render(); });
-        $('tools').hidden = false; $('clear-all').hidden = false; renderChips();
+        $('tools').hidden = false; $('clear-all').hidden = false; renderChips(); renderSummary();
         return;
       }
       $('list').innerHTML = list.slice(0, shown).map(cardHtml).join('');
