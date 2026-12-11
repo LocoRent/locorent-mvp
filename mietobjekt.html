@@ -1,694 +1,831 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mietobjekt – Locorent</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mietobjekt – Locorent</title>
+  <meta name="description" content="Mietobjekt bei Locorent ansehen und anfragen." />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12);
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    body.lock { overflow: hidden; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-<style>
-:root {
-  --primary: #2e7d32;
-  --primary-dark: #1b5e20;
-  --primary-soft: #edf7ee;
-  --background: linear-gradient(180deg, #f3f9f1 0%, #eef6ea 100%);
-  --white: #ffffff;
-  --text-dark: #12301a;
-  --text-muted: #5f6f62;
-  --accent: #b9f6ca;
-  --radius: 20px;
-  --shadow-light: 0 10px 28px rgba(0,0,0,0.06);
-  --shadow-strong: 0 18px 40px rgba(46,125,50,0.14);
-  --font-primary: 'Poppins', sans-serif;
-}
+    /* Header */
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
-*, *::before, *::after { box-sizing: border-box; }
+    /* Seite */
+    #page { padding-top: 1.25rem; padding-bottom: 1rem; min-height: 60vh; }
+    a.back { display: inline-block; text-decoration: none; font-weight: 600; color: var(--forest); margin-bottom: 1rem; }
+    a.back:hover { text-decoration: underline; }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-height: 100vh;
-  font-family: var(--font-primary);
-  background: var(--background);
-  color: var(--text-dark);
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-}
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 0 2.5rem;
+      grid-template-areas: "gallery aside" "head aside" "info aside";
+      grid-template-rows: auto auto 1fr;
+    }
+    .area-gallery { grid-area: gallery; min-width: 0; }
+    .area-head { grid-area: head; min-width: 0; padding-top: 1.25rem; }
+    .area-aside { grid-area: aside; min-width: 0; align-self: start; position: sticky; top: 92px; display: grid; gap: 1rem; }
+    .area-info { grid-area: info; min-width: 0; }
 
-body {
-  line-height: 1.65;
-}
+    /* Galerie */
+    .stage { position: relative; background: #e3ece0; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 4 / 3; max-height: 620px; width: 100%; }
+    .main-img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
+    .stage .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); color: var(--ink); }
+    .stage .nav:hover { background: #fff; }
+    .stage .prev { left: 0.75rem; }
+    .stage .next { right: 0.75rem; }
+    .stage .count { position: absolute; left: 0.75rem; bottom: 0.75rem; background: rgba(18, 57, 42, 0.8); color: #fff; font-size: 0.85rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; }
+    .stage .zoom { position: absolute; right: 0.75rem; bottom: 0.75rem; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); cursor: pointer; font-size: 1.1rem; color: var(--ink); }
+    .thumbs { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.75rem 0 0.25rem; scroll-snap-type: x mandatory; }
+    .thumb { flex: 0 0 auto; width: 88px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; cursor: pointer; background: #e3ece0; scroll-snap-align: start; opacity: 0.75; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb.active { border-color: var(--forest); opacity: 1; }
 
-/* Header */
-header {
-  background: rgba(46,125,50,0.96);
-  backdrop-filter: blur(10px);
-  color: var(--white);
-  padding: 1rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 700;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: 0 10px 24px rgba(0,0,0,0.12);
-  flex-wrap: wrap;
-}
+    /* Kopf */
+    .head-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .chip { background: #e2eddb; color: var(--forest-deep); padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; text-decoration: none; }
+    a.chip:hover { background: #d3e5c9; }
+    .icons { display: flex; gap: 0.5rem; }
+    .iconbtn { display: inline-flex; align-items: center; gap: 0.4rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 0.95rem; font-weight: 600; font-size: 0.92rem; cursor: pointer; color: var(--ink); min-height: 42px; }
+    .iconbtn:hover { background: #eaf3e4; }
+    .iconbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .iconbtn[aria-pressed="true"] svg { fill: #d6455d; stroke: #d6455d; }
+    h1.title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.5rem); letter-spacing: -0.025em; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+    .sub { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.95rem; }
 
-header h1 {
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin: 0;
-  cursor: pointer;
-  letter-spacing: 0.2px;
-}
+    /* Aside-Karten */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.4rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.07); }
+    .price-line { display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 1rem; }
+    .price-line strong { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--forest); letter-spacing: -0.02em; }
+    .price-line span { color: var(--muted); font-weight: 500; }
+    .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .dates label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
+    .dates input { width: 100%; font: inherit; padding: 0.7rem 0.75rem; border: 1px solid var(--line); border-radius: var(--r-sm); min-height: 48px; background: #fff; color: var(--ink); }
+    .dates input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .calc { min-height: 1.5em; margin: 0.9rem 0 0.2rem; font-size: 0.95rem; color: var(--muted); }
+    .calc strong { color: var(--ink); font-size: 1.05rem; }
+    .calc.warn { color: #a3331f; }
+    button.primary { width: 100%; background: var(--forest); color: #fff; border: 0; border-radius: var(--r-md); font-weight: 700; padding: 0.95rem 1.2rem; min-height: 54px; cursor: pointer; margin-top: 0.5rem; text-align: center; text-decoration: none; display: inline-block; }
+    button.primary:hover { background: var(--leaf); }
+    a.primary { display: block; width: 100%; background: var(--forest); color: #fff; border-radius: var(--r-md); font-weight: 700; padding: 0.95rem 1.2rem; text-align: center; text-decoration: none; margin-top: 0.5rem; }
+    a.primary:hover { background: var(--leaf); }
+    .hint { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .owner-note { margin: 0; color: var(--muted); }
 
-#nav-toggle {
-  display: none;
-  background: none;
-  border: none;
-  font-size: 1.6rem;
-  color: var(--white);
-  font-weight: 700;
-  cursor: pointer;
-}
+    .vendor-head { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.75rem; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--forest); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; flex: 0 0 auto; }
+    .vendor-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; }
+    .vendor-head h2 a { text-decoration: none; }
+    .vendor-head h2 a:hover { text-decoration: underline; }
+    .vendor-head small { color: var(--muted); }
+    .bio { margin: 0 0 0.75rem; color: #3d4a40; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+    a.textlink { color: var(--forest); font-weight: 700; }
 
-nav#nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
+    /* Info-Bereich */
+    .block { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+    .area-info .block:first-child { margin-top: 1.25rem; }
+    .block h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.015em; margin: 0 0 0.85rem; }
+    .desc { white-space: pre-wrap; overflow-wrap: anywhere; color: #2d3d32; }
+    .desc.clamped { max-height: 9.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+    button.link { background: none; border: 0; color: var(--forest); font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0.5rem 0; }
+    dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 0; }
+    dl.facts dt { color: var(--muted); font-weight: 600; }
+    dl.facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+    .mapbox { margin-top: 1rem; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); background: #e3ece0; }
+    .mapbox iframe { display: block; width: 100%; height: 320px; border: 0; }
+    .mapnote { font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 0; }
+    .safety ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; color: #2d3d32; }
+    .safety .report { display: inline-block; margin-top: 1rem; font-size: 0.9rem; color: var(--muted); }
 
-nav#nav-links a {
-  color: var(--white);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1rem;
-  position: relative;
-  transition: color 0.25s ease, transform 0.2s ease;
-}
+    /* Ähnliche Angebote */
+    .related { margin-top: 1.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+    .related h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; margin: 0 0 1rem; }
+    .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.1rem; margin-bottom: 2rem; }
+    .rcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; text-decoration: none; display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+    .rcard:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.14); transform: translateY(-2px); }
+    .rimg { aspect-ratio: 4 / 3; background: #e3ece0; }
+    .rimg img { width: 100%; height: 100%; object-fit: cover; }
+    .rbody { padding: 0.8rem 0.95rem 1rem; display: grid; gap: 0.15rem; }
+    .rbody h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+    .rloc { color: var(--muted); font-size: 0.88rem; }
+    .rprice { color: var(--forest); font-weight: 700; }
+    .rprice small { color: var(--muted); font-weight: 500; }
 
-nav#nav-links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 0;
-  height: 2px;
-  background-color: var(--accent);
-  transition: width 0.25s ease;
-}
+    /* Zustände */
+    .skeleton .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .state { max-width: 560px; margin: 4rem auto; text-align: center; }
+    .state h1 { font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; margin: 0 0 0.5rem; }
+    .state p { color: var(--muted); }
+    .state a { display: inline-block; margin: 0.5rem 0.4rem 0; background: var(--forest); color: #fff; padding: 0.8rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; }
+    .state a.alt { background: #eaf3e4; color: var(--forest-deep); }
 
-nav#nav-links a:hover::after,
-nav#nav-links a:focus::after {
-  width: 100%;
-}
+    /* Lightbox */
+    .lightbox { position: fixed; inset: 0; z-index: 500; background: rgba(8, 24, 17, 0.94); display: flex; align-items: center; justify-content: center; }
+    .lightbox img { max-width: 94vw; max-height: 86vh; object-fit: contain; border-radius: 8px; user-select: none; -webkit-user-drag: none; }
+    .lightbox button { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.6rem; cursor: pointer; line-height: 1; }
+    .lightbox button:hover { background: rgba(255, 255, 255, 0.28); }
+    .lb-close { top: 1rem; right: 1rem; font-size: 1.2rem !important; }
+    .lb-prev { left: 1rem; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 1rem; top: 50%; transform: translateY(-50%); }
+    .lb-count { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); color: #fff; font-weight: 600; }
 
-nav#nav-links a:hover,
-nav#nav-links a:focus {
-  color: var(--accent);
-  outline: none;
-}
+    /* Toast */
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #toast a { color: var(--lime); margin-left: 0.5rem; }
 
-/* Main */
-main {
-  width: 100%;
-  max-width: 1400px;
-  margin: 2.5rem auto 4rem;
-  padding: 0 1.5rem;
-  display: grid;
-  grid-template-columns: 1.25fr 1.2fr 0.9fr;
-  gap: 1.8rem;
-  align-items: start;
-}
+    /* Mobile Leiste */
+    .mbar { display: none; }
 
-.gallery,
-.content,
-.vendor-info {
-  background: rgba(255,255,255,0.88);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(46,125,50,0.08);
-  padding: 1.6rem;
-  border-radius: 24px;
-  box-shadow: var(--shadow-light);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
-.gallery:hover,
-.content:hover,
-.vendor-info:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-strong);
-}
-
-/* Galerie */
-.gallery {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
-.main-image {
-  width: 100%;
-  max-height: 560px;
-  object-fit: contain;
-  border-radius: 18px;
-  cursor: pointer;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-  background: #fff;
-}
-
-.main-image:hover {
-  transform: scale(1.02);
-}
-
-.thumbnails {
-  display: flex;
-  gap: 0.6rem;
-  overflow-x: auto;
-  margin-top: 0.9rem;
-  padding-bottom: 0.4rem;
-  scroll-snap-type: x mandatory;
-}
-
-.thumbnails img {
-  width: 92px;
-  height: 66px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  flex-shrink: 0;
-  scroll-snap-align: start;
-}
-
-.thumbnails img.active {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(46,125,50,0.12);
-  transform: scale(1.04);
-}
-
-/* Content */
-.content h2 {
-  font-size: 2.1rem;
-  font-weight: 700;
-  color: var(--primary);
-  margin: 0 0 0.8rem;
-  line-height: 1.2;
-}
-
-.content p {
-  margin: 0.35rem 0;
-  color: var(--text-dark);
-}
-
-.content .description {
-  white-space: pre-wrap;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
-  padding: 1.1rem;
-  border-radius: 18px;
-  border: 1px solid rgba(0,0,0,0.04);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4);
-  max-height: 280px;
-  overflow-y: auto;
-  font-size: 1rem;
-  color: #3d4a40;
-}
-
-.meta-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1rem 0 1.2rem;
-}
-
-.meta-tags span {
-  background: var(--primary-soft);
-  color: var(--primary-dark);
-  padding: 0.55rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  border: 1px solid rgba(46,125,50,0.08);
-}
-
-/* Vendor */
-.vendor-info h3 {
-  font-size: 1.3rem;
-  font-weight: 700;
-  margin: 0 0 0.8rem;
-}
-
-.vendor-info p {
-  margin: 0.45rem 0;
-  color: var(--text-dark);
-}
-
-.vendor-info a {
-  color: var(--primary-dark);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.vendor-info a:hover {
-  text-decoration: underline;
-}
-
-/* Buttons */
-button {
-  padding: 0.85rem 1.15rem;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  border-radius: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
-  margin-top: 0.75rem;
-  font-size: 1rem;
-  box-shadow: 0 10px 20px rgba(46,125,50,0.15);
-}
-
-button:hover {
-  background: var(--primary-dark);
-  transform: translateY(-1px);
-}
-
-button:active {
-  transform: translateY(0);
-}
-
-/* Footer */
-footer {
-  background: linear-gradient(180deg, #2e7d32 0%, #276a2b 100%);
-  color: var(--white);
-  padding: 2rem;
-  margin-top: auto;
-  box-shadow: 0 8px 32px rgba(46,125,50,0.22);
-  text-align: left;
-  user-select: none;
-}
-
-footer > div {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-}
-
-footer > div > div {
-  flex: 1;
-  min-width: 200px;
-  display: flex;
-  flex-direction: column;
-}
-
-footer h4 {
-  margin-bottom: 0.5rem;
-  font-weight: 700;
-}
-
-footer ul {
-  list-style: none;
-  padding: 0;
-  line-height: 1.8;
-  margin: 0;
-}
-
-footer ul li {
-  margin-bottom: 0.25rem;
-}
-
-footer ul li a {
-  color: var(--white);
-  text-decoration: underline;
-}
-
-footer ul li a:hover {
-  color: var(--accent);
-}
-
-footer small {
-  display: block;
-  margin-top: 2rem;
-  text-align: center;
-  opacity: 0.9;
-}
-
-/* Loading */
-.loading-box {
-  padding: 2rem;
-  text-align: center;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-/* Responsive */
-@media (max-width: 1100px) {
-  main {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .vendor-info {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 900px) {
-  main {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding: 0 1rem;
-  }
-}
-
-@media (max-width: 720px) {
-  header {
-    padding: 0.85rem 1.1rem;
-  }
-
-  header h1 {
-    font-size: 1.55rem;
-  }
-
-  #nav-toggle {
-    display: block;
-    margin-left: auto;
-  }
-
-  nav#nav-links {
-    display: none;
-    flex-direction: column;
-    width: 100%;
-    margin-top: 0.8rem;
-  }
-
-  nav#nav-links.show {
-    display: flex;
-  }
-
-  nav#nav-links a {
-    margin: 0.35rem 0;
-    padding: 0.6rem 1rem;
-    background: rgba(255,255,255,0.1);
-    border-radius: 10px;
-  }
-
-  .main-image {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-  }
-
-  .gallery,
-  .content,
-  .vendor-info {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding: 1.2rem;
-  }
-
-  .content h2 {
-    font-size: 1.7rem;
-  }
-
-  .thumbnails img {
-    width: 74px;
-    height: 54px;
-  }
-}
-
-/* Extra smoothness */
-img {
-  -webkit-user-drag: none;
-  user-select: none;
-}
-</style>
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "gallery" "head" "aside" "info"; grid-template-rows: none; }
+      .area-aside { position: static; margin-top: 1.25rem; }
+      .stage { border-radius: var(--r-md); }
+      .mbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #fff; border-top: 1px solid var(--line); padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08); }
+      .mbar strong { font-family: var(--font-display); font-size: 1.35rem; color: var(--forest); }
+      .mbar span { color: var(--muted); font-size: 0.9rem; }
+      .mbar button { margin: 0; width: auto; padding: 0.8rem 1.4rem; min-height: 50px; }
+      body.has-mbar #page { padding-bottom: 5.5rem; }
+      body.has-mbar #toast { bottom: 5.5rem; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      .stage .nav { display: none; }
+      .thumb { width: 72px; height: 54px; }
+      .foot-grid { grid-template-columns: 1fr; }
+      dl.facts { grid-template-columns: 1fr; gap: 0.1rem; }
+      dl.facts dd { margin-bottom: 0.6rem; }
+      .mapbox iframe { height: 260px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
 </head>
 <body>
-
-<header>
-  <h1 tabindex="0" onclick="location.href='index.html'">Locorent</h1>
-  <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-  <nav id="nav-links" role="navigation" aria-label="Hauptnavigation"></nav>
-</header>
-
-<main id="listing-details" aria-live="polite" aria-busy="true">
-  <div class="loading-box">Lade Inserat…</div>
-</main>
-
-<footer>
-  <div>
-    <div>
-      <h4>Mieten & Vermieten</h4>
-      <ul>
-        <li><a href="so-funktionierts.html">So funktioniert's</a></li>
-        <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
-        <li><a href="kategorien.html">Beliebte Kategorien</a></li>
-        <li><a href="vermieter-tipps.html">Tipps & Tricks für Vermieter</a></li>
-        <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
-      </ul>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
     </div>
-    <div>
-      <h4>Wissenswertes</h4>
-      <ul>
-        <li><a href="agb.html">AGB & Impressum</a></li>
-        <li><a href="datenschutz.html">Datenschutz</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Über uns</h4>
-      <ul>
-        <li><a href="kontakt.html">Kontaktieren Sie uns</a></li>
-        <li><a href="social-media.html">Folgen Sie uns</a></li>
-        <li><a href="mission.html">Unsere Mission</a></li>
-      </ul>
-    </div>
+  </header>
+
+  <main class="wrap" id="page" aria-live="polite" aria-busy="true"></main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Bildansicht" hidden>
+    <button type="button" class="lb-close" id="lb-close" aria-label="Schließen">✕</button>
+    <button type="button" class="lb-prev" id="lb-prev" aria-label="Vorheriges Bild">‹</button>
+    <img id="lb-img" alt="" />
+    <button type="button" class="lb-next" id="lb-next" aria-label="Nächstes Bild">›</button>
+    <div class="lb-count" id="lb-count"></div>
   </div>
-  <small>© 2025 Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
-</footer>
 
-<script>
-if (!window.supabaseClient) {
-  window.supabaseClient = window.supabase.createClient(
-    'https://flnjalgqtkqycsaymmbd.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
-  );
-}
-var supabase = window.supabaseClient;
+  <div id="toast" role="status" aria-live="polite"></div>
 
-let currentUser = null;
-let listingOwnerId = null;
-let isFavorite = false;
-
-document.getElementById('nav-toggle').addEventListener('click', () => {
-  const nav = document.getElementById('nav-links');
-  nav.classList.toggle('show');
-  document.getElementById('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
-});
-
-const categoryMap = {
-  "anhaenger-transportmittel": "Anhänger & Transportmittel",
-  "audio-dj-equipment": "Audio & DJ-Equipment",
-  "auto-suv": "Auto & SUV",
-  "basteln-diy": "Basteln & DIY",
-  "beauty": "Beauty",
-  "brettspiele-spielzeug": "Brettspiele & Spielzeug",
-  "camping-wandern": "Camping & Wandern",
-  "computer-laptops": "Computer & Laptops",
-  "drohnen-modellbau": "Drohnen & Modellbau",
-  "event-partyausstattung": "Event- & Partyausstattung",
-  "fitnessgeraete": "Fitnessgeräte",
-  "foto-film-kameraequipment": "Foto-, Film- & Kameraequipment",
-  "gaming-unterhaltung": "Gaming & Unterhaltung",
-  "garten-aussenbereich": "Garten & Außenbereich",
-  "fahrrad-ebike": "Fahrrad & E-Bike",
-  "kursraeume-seminarraum": "Kursräume & Seminarraum",
-  "medien-kultur": "Medien & Kultur",
-  "motorrad-roller": "Motorrad & Roller",
-  "musikinstrumente": "Musikinstrumente",
-  "smartphones-tablets": "Smartphones & Tablets",
-  "sport": "Sport",
-  "technik-praesentationen": "Technik für Präsentationen",
-  "workshop-schulungsmaterial": "Workshop- & Schulungsmaterial",
-  "tiere": "Tiere",
-  "wohnmobil-camper": "Wohnmobil & Camper",
-  "boote-wassersport": "Boote & Wassersport",
-  "mode-accessoires": "Mode & Accessoires",
-  "sonstiges": "Sonstiges",
-  "werkzeuge-maschinen": "Werkzeuge & Maschinen"
-};
-
-async function updateNav() {
-  const { data: { session } } = await supabase.auth.getSession();
-  const nav = document.getElementById('nav-links');
-  if (session?.user) {
-    currentUser = session.user;
-    nav.innerHTML = `
-      <a href="index.html">Start</a>
-      <a href="profil.html">Mein Profil</a>
-      <a href="nachrichten-inbox.html">Nachrichten</a>
-      <a href="favoriten.html">Meine Favoriten</a>
-      <a href="inserate.html">Meine Inserate</a>
-      <a href="#" onclick="logout()">Logout</a>
-    `;
-  } else {
-    nav.innerHTML = `<a href="login.html">Einloggen</a><a href="register.html">Registrieren</a>`;
-  }
-}
-
-async function logout() {
-  await supabase.auth.signOut();
-  window.location.href = "login.html";
-}
-
-function capitalize(str) {
-  return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return 'Unbekannt';
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
-}
-
-async function loadListing() {
-  const params = new URLSearchParams(location.search);
-  const listingId = params.get('id');
-
-  const { data: listing, error } = await supabase
-    .from('listings')
-    .select('*')
-    .eq('id', listingId)
-    .single();
-
-  if (error || !listing) {
-    document.getElementById('listing-details').innerHTML = `
-      <div class="loading-box">
-        <p>Fehler beim Laden des Inserats.</p>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
       </div>
-    `;
-    return;
-  }
-
-  listingOwnerId = listing.user_id;
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('name,city,bio')
-    .eq('id', listing.user_id)
-    .single();
-
-  const images = listing.image_urls || (listing.image_url ? [listing.image_url] : ['https://via.placeholder.com/600x400?text=Kein+Bild']);
-  const thumbs = images.map((url, i) =>
-    `<img src="${url}" class="${i === 0 ? 'active' : ''}" alt="Vorschaubild ${i + 1}" onclick="switchImage('${url}', this)">`
-  ).join('');
-
-  const categoryText = categoryMap[listing.category] || capitalize(listing.category);
-
-  document.getElementById('listing-details').innerHTML = `
-    <div class="gallery">
-      <img src="${images[0]}" class="main-image" id="mainImage" alt="Bild des Mietobjekts">
-      ${images.length > 1 ? `<div class="thumbnails">${thumbs}</div>` : ''}
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
     </div>
+  </footer>
 
-    <div class="content">
-      <h2>${listing.title}</h2>
+  <script>
+    const sb = window.supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
 
-      <div class="meta-tags">
-        <span>📦 ${categoryText}</span>
-        <span>💶 ${listing.price_per_day} € / Tag</span>
-        <span>📍 ${listing.location || '–'}</span>
-        <span>📅 Seit ${formatDate(listing.created_at)}</span>
-      </div>
+    const $ = (id) => document.getElementById(id);
+    const eur = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+    const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e3ece0"/><path d="M150 190l35-45 25 30 20-22 40 37z" fill="#b9d3bd"/><circle cx="165" cy="120" r="14" fill="#b9d3bd"/></svg>'
+    );
+    const categoryMap = {
+      "anhaenger-transportmittel": "Anhänger & Transportmittel",
+      "audio-dj-equipment": "Audio & DJ-Equipment",
+      "auto-suv": "Auto & SUV",
+      "basteln-diy": "Basteln & DIY",
+      "beauty": "Beauty",
+      "boote-wassersport": "Boote & Wassersport",
+      "brettspiele-spielzeug": "Brettspiele & Spielzeug",
+      "camping-wandern": "Camping & Wandern",
+      "computer-laptops": "Computer & Laptops",
+      "drohnen-modellbau": "Drohnen & Modellbau",
+      "event-partyausstattung": "Event- & Partyausstattung",
+      "fahrrad-ebike": "Fahrrad & E-Bike",
+      "fitnessgeraete": "Fitnessgeräte",
+      "foto-film-kameraequipment": "Foto-, Film- & Kameraequipment",
+      "gaming-unterhaltung": "Gaming & Unterhaltung",
+      "garten-aussenbereich": "Garten & Außenbereich",
+      "kursraeume-seminarraum": "Kursräume & Seminarraum",
+      "medien-kultur": "Medien & Kultur",
+      "mode-accessoires": "Mode & Accessoires",
+      "motorrad-roller": "Motorrad & Roller",
+      "musikinstrumente": "Musikinstrumente",
+      "smartphones-tablets": "Smartphones & Tablets",
+      "sonstiges": "Sonstiges",
+      "sport": "Sport",
+      "technik-praesentationen": "Technik für Präsentationen",
+      "tiere": "Tiere",
+      "werkzeuge-maschinen": "Werkzeuge & Maschinen",
+      "wohnmobil-camper": "Wohnmobil & Camper",
+      "workshop-schulungsmaterial": "Workshop- & Schulungsmaterial"
+    };
 
-      <p><strong>Beschreibung:</strong></p>
-      <p class="description">${listing.description || 'Keine Beschreibung vorhanden.'}</p>
+    $('year').textContent = new Date().getFullYear();
 
-      <button onclick="goToChat()">Nachricht an Vermieter</button>
-      ${currentUser ? `<button id="add-to-favorites" onclick="toggleFavorite('${listing.id}')">Lade Favoritenstatus...</button>` : ''}
-    </div>
+    let currentUser = null;
+    let listing = null;
+    let profile = null;
+    let images = [];
+    let hasRealImages = false;
+    let gi = 0;
+    let isFavorite = false;
+    let isOwner = false;
+    let toastTimer;
 
-    <div class="vendor-info">
-      <h3>Vermieter</h3>
-      <p><strong>Name:</strong> <a href="vermieter-profil.html?id=${listing.user_id}">${profile?.name || '–'}</a></p>
-      <p><strong>Ort:</strong> ${profile?.city || '–'}</p>
-      <p><strong>Über mich:</strong> ${profile?.bio || '–'}</p>
-    </div>
-  `;
-
-  if (currentUser) await updateFavoriteButton(listing.id);
-}
-
-function switchImage(url, element) {
-  document.getElementById("mainImage").src = url;
-  document.querySelectorAll(".thumbnails img").forEach(img => img.classList.remove("active"));
-  element.classList.add("active");
-}
-
-async function updateFavoriteButton(listingId) {
-  const { data } = await supabase
-    .from('favorites')
-    .select('*')
-    .eq('user_id', currentUser.id)
-    .eq('listing_id', listingId)
-    .maybeSingle();
-
-  isFavorite = !!data;
-  const btn = document.getElementById("add-to-favorites");
-  if (btn) btn.textContent = isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen";
-}
-
-async function toggleFavorite(listingId) {
-  if (!currentUser) return alert("Bitte einloggen.");
-
-  const btn = document.getElementById("add-to-favorites");
-
-  if (isFavorite) {
-    const { error } = await supabase
-      .from('favorites')
-      .delete()
-      .eq('user_id', currentUser.id)
-      .eq('listing_id', listingId);
-
-    if (!error) {
-      isFavorite = false;
-      btn.textContent = "Zu Favoriten hinzufügen";
-    } else {
-      alert("Fehler beim Entfernen aus Favoriten.");
+    /* ---------- Hilfsfunktionen ---------- */
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-  } else {
-    const { error } = await supabase
-      .from('favorites')
-      .insert({ user_id: currentUser.id, listing_id: listingId });
 
-    if (!error) {
-      isFavorite = true;
-      btn.textContent = "Aus Favoriten entfernen";
-    } else {
-      alert("Fehler beim Hinzufügen zu Favoriten.");
+    function toast(msg, href, linkText) {
+      const t = $('toast');
+      t.innerHTML = esc(msg) + (href ? ` <a href="${esc(href)}">${esc(linkText || 'Weiter')}</a>` : '');
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), href ? 5000 : 2800);
     }
-  }
-}
 
-function goToChat() {
-  if (!currentUser) return alert("Bitte einloggen, um Nachrichten zu senden.");
-  const params = new URLSearchParams(location.search);
-  const listingId = params.get('id');
-  const chatWith = listingOwnerId;
-  window.location.href = `nachrichten.html?listing_id=${listingId}&with=${chatWith}`;
-}
+    function formatDate(dateStr) {
+      if (!dateStr) return 'Unbekannt';
+      const d = new Date(dateStr);
+      if (isNaN(d)) return 'Unbekannt';
+      return d.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
 
-updateNav();
-loadListing();
-</script>
+    function getDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function fixImages(root) {
+      root.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.src = PLACEHOLDER; }, { once: true }));
+    }
+
+    function addSwipe(node, onLeft, onRight) {
+      let x = null;
+      node.addEventListener('touchstart', e => { x = e.changedTouches[0].clientX; }, { passive: true });
+      node.addEventListener('touchend', e => {
+        if (x === null) return;
+        const dx = e.changedTouches[0].clientX - x;
+        x = null;
+        if (Math.abs(dx) > 50) (dx < 0 ? onLeft : onRight)();
+      }, { passive: true });
+    }
+
+    /* ---------- Navigation ---------- */
+    function updateNav() {
+      const nav = $('nav-links');
+      nav.innerHTML = currentUser ? `
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>
+      ` : `
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      `;
+      const out = $('logout-link');
+      if (out) out.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await sb.auth.signOut();
+        window.location.href = 'login.html';
+      });
+    }
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
+
+    /* ---------- Zustände ---------- */
+    function renderSkeleton() {
+      $('page').innerHTML = `
+        <div class="skeleton layout" aria-hidden="true">
+          <div class="area-gallery"><div class="sk" style="aspect-ratio:4/3;max-height:560px"></div></div>
+          <div class="area-head"><div class="sk" style="height:42px;width:70%;margin-bottom:12px"></div><div class="sk" style="height:18px;width:40%"></div></div>
+          <div class="area-aside"><div class="sk" style="height:260px"></div></div>
+          <div class="area-info"></div>
+        </div>`;
+    }
+
+    function renderState(title, text) {
+      $('page').removeAttribute('aria-busy');
+      document.body.classList.remove('has-mbar');
+      $('page').innerHTML = `
+        <div class="state">
+          <h1>${esc(title)}</h1>
+          <p>${esc(text)}</p>
+          <a href="search_results.html">Alle Angebote ansehen</a>
+          <a href="index.html" class="alt">Zur Startseite</a>
+        </div>`;
+    }
+
+    /* ---------- Laden ---------- */
+    async function init() {
+      const params = new URLSearchParams(location.search);
+      const listingId = params.get('id');
+      renderSkeleton();
+
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      updateNav();
+
+      if (!listingId) return renderState('Kein Inserat ausgewählt', 'Der Link ist unvollständig. Such dir ein Angebot aus der Liste aus.');
+
+      const { data, error } = await sb.from('listings').select('*').eq('id', listingId).maybeSingle();
+      if (error) {
+        console.error('Fehler beim Laden des Inserats:', error);
+        return renderState('Das hat nicht geklappt', 'Das Inserat konnte nicht geladen werden. Bitte versuche es später erneut.');
+      }
+      if (!data) return renderState('Inserat nicht gefunden', 'Dieses Inserat gibt es nicht mehr oder der Link ist falsch.');
+
+      listing = data;
+      isOwner = !!currentUser && currentUser.id === listing.user_id;
+
+      const [profRes] = await Promise.all([
+        sb.from('profiles').select('name,city,bio').eq('id', listing.user_id).maybeSingle(),
+        currentUser ? checkFavorite() : Promise.resolve()
+      ]);
+      profile = profRes.data || null;
+
+      render();
+      loadRelated();
+    }
+
+    async function checkFavorite() {
+      const { data } = await sb.from('favorites').select('listing_id')
+        .eq('user_id', currentUser.id).eq('listing_id', listing.id).maybeSingle();
+      isFavorite = !!data;
+    }
+
+    /* ---------- Rendern ---------- */
+    function render() {
+      const L = listing;
+      const search = new URLSearchParams(location.search);
+      search.delete('id');
+      const back = search.toString()
+        ? { href: `search_results.html?${search.toString()}`, label: 'Zurück zu den Suchergebnissen' }
+        : { href: 'index.html', label: 'Zur Startseite' };
+
+      // Bilder
+      let list = Array.isArray(L.image_urls) ? L.image_urls.filter(Boolean)
+        : (typeof L.image_urls === 'string' && L.image_urls ? [L.image_urls] : []);
+      if (!list.length && L.image_url) list = [L.image_url];
+      hasRealImages = list.length > 0;
+      images = hasRealImages ? list : [PLACEHOLDER];
+      gi = 0;
+
+      const priceNum = Number(L.price_per_day);
+      const hasPrice = L.price_per_day !== null && L.price_per_day !== undefined && L.price_per_day !== '' && !isNaN(priceNum);
+      const priceText = hasPrice ? eur.format(priceNum) : 'Auf Anfrage';
+      const categoryText = categoryMap[L.category] || (L.category ? L.category.charAt(0).toUpperCase() + L.category.slice(1) : 'Sonstiges');
+      const name = profile?.name || 'Locorent-Mitglied';
+      const loc = L.location || L.city || '';
+
+      // Entfernung zum gesuchten Ort (kommt aus der Suche in der URL)
+      let distanceChip = '';
+      const sLat = parseFloat(search.get('lat')), sLon = parseFloat(search.get('lon'));
+      const lLat = parseFloat(L.latitude), lLon = parseFloat(L.longitude);
+      if (![sLat, sLon, lLat, lLon].some(isNaN)) {
+        const km = getDistance(sLat, sLon, lLat, lLon);
+        const from = (search.get('location') || '').split(',')[0].trim();
+        distanceChip = `<span class="chip">🧭 ${km < 1 ? 'unter 1' : 'ca. ' + Math.round(km)} km${from ? ' von ' + esc(from) : ''}</span>`;
+      }
+
+      const views = Number(L.views);
+      const viewsText = Number.isFinite(views) && L.views !== null && views > 0 ? ` · 👁 ${views} Aufrufe` : '';
+
+      const thumbs = hasRealImages && images.length > 1
+        ? `<div class="thumbs" id="thumbs">${images.map((u, i) =>
+            `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Bild ${i + 1} anzeigen"><img src="${esc(u)}" alt="" loading="lazy" /></button>`).join('')}</div>`
+        : '';
+      const multi = hasRealImages && images.length > 1;
+
+      const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1.1 4.2 2.4h.1C11.1 6.1 12.5 5 14.5 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z" transform="translate(0 -1)"/></svg>';
+      const shareIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+
+      const bookingCard = isOwner ? `
+        <div class="card">
+          <div class="price-line"><strong>${esc(priceText)}</strong>${hasPrice ? '<span>/ Tag</span>' : ''}</div>
+          <p class="owner-note">Das ist dein Inserat. So sehen es andere Mitglieder.</p>
+          <a class="primary" href="inserate.html">Meine Inserate verwalten</a>
+        </div>` : `
+        <div class="card">
+          <div class="price-line"><strong>${esc(priceText)}</strong>${hasPrice ? '<span>/ Tag</span>' : ''}</div>
+          <div class="dates">
+            <div><label for="d-from">Von</label><input type="date" id="d-from" /></div>
+            <div><label for="d-to">Bis</label><input type="date" id="d-to" /></div>
+          </div>
+          <div class="calc" id="calc" aria-live="polite"></div>
+          <button type="button" class="primary" id="btn-request">Anfrage senden</button>
+          <p class="hint">Die Anfrage ist unverbindlich. Preis und Übergabe klärst du direkt mit dem Vermieter.</p>
+        </div>`;
+
+      const vendorCard = `
+        <div class="card">
+          <div class="vendor-head">
+            <div class="avatar" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</div>
+            <div>
+              <h2><a href="vermieter-profil.html?id=${encodeURIComponent(L.user_id)}">${esc(name)}</a></h2>
+              <small>${profile?.city ? '📍 ' + esc(profile.city) : 'Vermieter'}</small>
+            </div>
+          </div>
+          ${profile?.bio ? `<p class="bio">${esc(profile.bio)}</p>` : ''}
+          <a class="textlink" href="vermieter-profil.html?id=${encodeURIComponent(L.user_id)}">Profil ansehen</a>
+        </div>`;
+
+      const mapBlock = hasMapCoords()
+        ? `<div id="map-slot"><button type="button" class="iconbtn" id="btn-map">🗺️ Karte anzeigen</button>
+           <p class="mapnote">Beim Anzeigen werden Daten von OpenStreetMap geladen. Die genaue Adresse erhältst du vom Vermieter.</p></div>`
+        : `<p class="mapnote">Die genaue Adresse erhältst du vom Vermieter.</p>`;
+
+      $('page').innerHTML = `
+        <a class="back" href="${esc(back.href)}">← ${esc(back.label)}</a>
+        <div class="layout">
+          <section class="area-gallery" aria-label="Bilder">
+            <div class="stage" id="stage">
+              <img class="main-img" id="main-img" src="${esc(images[0])}" alt="${esc(L.title || 'Bild des Mietobjekts')}" />
+              ${multi ? `<button type="button" class="nav prev" id="g-prev" aria-label="Vorheriges Bild">‹</button>
+                         <button type="button" class="nav next" id="g-next" aria-label="Nächstes Bild">›</button>
+                         <span class="count" id="g-count">1 / ${images.length}</span>` : ''}
+              ${hasRealImages ? '<button type="button" class="zoom" id="g-zoom" aria-label="Bild vergrößern">⤢</button>' : ''}
+            </div>
+            ${thumbs}
+          </section>
+
+          <section class="area-head">
+            <div class="head-top">
+              <div class="chips">
+                <a class="chip" href="search_results.html?category=${encodeURIComponent(L.category || '')}">📦 ${esc(categoryText)}</a>
+                ${loc ? `<span class="chip">📍 ${esc(loc)}</span>` : ''}
+                ${distanceChip}
+              </div>
+              <div class="icons">
+                <button type="button" class="iconbtn" id="btn-fav" aria-pressed="${isFavorite}">${heart}<span id="fav-label">${isFavorite ? 'Gemerkt' : 'Merken'}</span></button>
+                <button type="button" class="iconbtn" id="btn-share">${shareIcon}Teilen</button>
+              </div>
+            </div>
+            <h1 class="title">${esc(L.title || 'Ohne Titel')}</h1>
+            <p class="sub">Online seit ${esc(formatDate(L.created_at))}${viewsText}</p>
+          </section>
+
+          <aside class="area-aside" aria-label="Anfrage und Vermieter">
+            ${bookingCard}
+            ${vendorCard}
+          </aside>
+
+          <div class="area-info">
+            <section class="block">
+              <h2>Beschreibung</h2>
+              <div class="desc" id="desc">${esc(L.description || 'Keine Beschreibung vorhanden.')}</div>
+              <button type="button" class="link" id="desc-toggle" hidden>Mehr anzeigen</button>
+            </section>
+
+            <section class="block">
+              <h2>Eckdaten</h2>
+              <dl class="facts">
+                <dt>Kategorie</dt><dd>${esc(categoryText)}</dd>
+                <dt>Preis pro Tag</dt><dd>${esc(priceText)}</dd>
+                <dt>Standort</dt><dd>${esc(loc || '–')}</dd>
+                <dt>Online seit</dt><dd>${esc(formatDate(L.created_at))}</dd>
+              </dl>
+            </section>
+
+            <section class="block">
+              <h2>Lage</h2>
+              <p style="margin:0 0 .75rem">${esc(loc || 'Kein Ort angegeben')}</p>
+              ${mapBlock}
+            </section>
+
+            <section class="block safety">
+              <h2>Sicher mieten</h2>
+              <ul>
+                <li>Prüft den Zustand bei der Übergabe gemeinsam und haltet ihn mit Fotos fest.</li>
+                <li>Halte Preis, Zeitraum und Kaution schriftlich im Chat fest.</li>
+                <li>Gib nichts heraus und zahle nichts, bevor ihr alles geklärt habt.</li>
+              </ul>
+              <a class="report" href="kontakt.html?thema=meldung&amp;inserat=${encodeURIComponent(L.id)}">Etwas stimmt nicht? Inserat melden</a>
+            </section>
+          </div>
+        </div>
+
+        <div id="related"></div>
+      ` + (isOwner ? '' : `
+        <div class="mbar" id="mbar">
+          <div><strong>${esc(priceText)}</strong> ${hasPrice ? '<span>/ Tag</span>' : ''}</div>
+          <button type="button" class="primary" id="btn-request-m">Anfrage senden</button>
+        </div>`);
+
+      document.body.classList.toggle('has-mbar', !isOwner);
+      $('page').removeAttribute('aria-busy');
+      document.title = `${L.title || 'Mietobjekt'} – Locorent`;
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute('content', `${L.title || 'Mietobjekt'} mieten${loc ? ' in ' + loc : ''} ab ${priceText}${hasPrice ? ' pro Tag' : ''} bei Locorent.`);
+
+      fixImages($('page'));
+      bindPage();
+    }
+
+    function hasMapCoords() {
+      return !isNaN(parseFloat(listing.latitude)) && !isNaN(parseFloat(listing.longitude));
+    }
+
+    /* ---------- Interaktionen ---------- */
+    function bindPage() {
+      // Galerie
+      showImage(0);
+      const prev = $('g-prev'), next = $('g-next');
+      if (prev) prev.addEventListener('click', () => showImage(gi - 1));
+      if (next) next.addEventListener('click', () => showImage(gi + 1));
+      document.querySelectorAll('.thumb').forEach(t => t.addEventListener('click', () => showImage(parseInt(t.dataset.i, 10))));
+      $('main-img').addEventListener('click', () => { if (hasRealImages) openLightbox(gi); });
+      const zoom = $('g-zoom');
+      if (zoom) zoom.addEventListener('click', () => openLightbox(gi));
+      if (images.length > 1 && hasRealImages) addSwipe($('stage'), () => showImage(gi + 1), () => showImage(gi - 1));
+
+      // Merken & Teilen
+      $('btn-fav').addEventListener('click', toggleFavorite);
+      $('btn-share').addEventListener('click', shareListing);
+
+      // Beschreibung ein-/ausklappen
+      const desc = $('desc'), dt = $('desc-toggle');
+      if ((listing.description || '').length > 380 || (listing.description || '').split('\n').length > 7) {
+        desc.classList.add('clamped');
+        dt.hidden = false;
+        dt.addEventListener('click', () => {
+          const open = desc.classList.toggle('clamped');
+          dt.textContent = open ? 'Mehr anzeigen' : 'Weniger anzeigen';
+        });
+      }
+
+      // Karte erst nach Klick laden (Datenschutz)
+      const mapBtn = $('btn-map');
+      if (mapBtn) mapBtn.addEventListener('click', loadMap);
+
+      // Anfrage
+      if (!isOwner) {
+        const from = $('d-from'), to = $('d-to');
+        const today = todayISO();
+        from.min = today; to.min = today;
+        from.addEventListener('change', () => {
+          if (from.value) { to.min = from.value; if (to.value && to.value < from.value) to.value = ''; }
+          updateCalc();
+        });
+        to.addEventListener('change', updateCalc);
+        $('btn-request').addEventListener('click', sendRequest);
+        $('btn-request-m').addEventListener('click', sendRequest);
+        updateCalc();
+      }
+    }
+
+    function showImage(i) {
+      gi = (i + images.length) % images.length;
+      const img = $('main-img');
+      img.src = images[gi];
+      const count = $('g-count');
+      if (count) count.textContent = `${gi + 1} / ${images.length}`;
+      document.querySelectorAll('.thumb').forEach((t, k) => {
+        t.classList.toggle('active', k === gi);
+        if (k === gi) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    }
+
+    /* ---------- Lightbox ---------- */
+    let lastFocus = null;
+    function openLightbox(i) {
+      lastFocus = document.activeElement;
+      $('lightbox').hidden = false;
+      document.body.classList.add('lock');
+      lbShow(i);
+      $('lb-close').focus();
+    }
+    function closeLightbox() {
+      $('lightbox').hidden = true;
+      document.body.classList.remove('lock');
+      if (lastFocus) lastFocus.focus();
+    }
+    function lbShow(i) {
+      gi = (i + images.length) % images.length;
+      $('lb-img').src = images[gi];
+      $('lb-count').textContent = images.length > 1 ? `${gi + 1} / ${images.length}` : '';
+      const single = images.length < 2;
+      $('lb-prev').hidden = single;
+      $('lb-next').hidden = single;
+      showImage(gi);
+    }
+    $('lb-close').addEventListener('click', closeLightbox);
+    $('lb-prev').addEventListener('click', () => lbShow(gi - 1));
+    $('lb-next').addEventListener('click', () => lbShow(gi + 1));
+    $('lightbox').addEventListener('click', (e) => { if (e.target === $('lightbox')) closeLightbox(); });
+    addSwipe($('lightbox'), () => lbShow(gi + 1), () => lbShow(gi - 1));
+    document.addEventListener('keydown', (e) => {
+      if ($('lightbox').hidden) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') lbShow(gi - 1);
+      if (e.key === 'ArrowRight') lbShow(gi + 1);
+    });
+
+    /* ---------- Favorit, Teilen ---------- */
+    async function toggleFavorite() {
+      if (!currentUser) return toast('Bitte logge dich ein, um Inserate zu merken.', 'login.html', 'Einloggen');
+      const btn = $('btn-fav');
+      btn.disabled = true;
+      if (isFavorite) {
+        const { error } = await sb.from('favorites').delete().eq('user_id', currentUser.id).eq('listing_id', listing.id);
+        if (error) toast('Das hat nicht geklappt. Bitte versuche es erneut.'); else isFavorite = false;
+      } else {
+        const { error } = await sb.from('favorites').insert({ user_id: currentUser.id, listing_id: listing.id });
+        if (error) toast('Das hat nicht geklappt. Bitte versuche es erneut.'); else { isFavorite = true; toast('Zu deinen Favoriten hinzugefügt.', 'favoriten.html', 'Ansehen'); }
+      }
+      btn.setAttribute('aria-pressed', String(isFavorite));
+      $('fav-label').textContent = isFavorite ? 'Gemerkt' : 'Merken';
+      btn.disabled = false;
+    }
+
+    async function shareListing() {
+      const url = `${location.origin}${location.pathname}?id=${encodeURIComponent(listing.id)}`;
+      const data = { title: listing.title || 'Mietobjekt', text: `${listing.title || 'Mietobjekt'} bei Locorent`, url };
+      try {
+        if (navigator.share) { await navigator.share(data); return; }
+        await navigator.clipboard.writeText(url);
+        toast('Link kopiert.');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        toast('Link konnte nicht kopiert werden.');
+      }
+    }
+
+    /* ---------- Karte ---------- */
+    function loadMap() {
+      const lat = parseFloat(listing.latitude), lon = parseFloat(listing.longitude);
+      const bbox = [lon - 0.03, lat - 0.02, lon + 0.03, lat + 0.02].join('%2C');
+      const slot = $('map-slot');
+      slot.innerHTML = `<div class="mapbox"><iframe title="Karte der ungefähren Lage" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&amp;layer=mapnik"></iframe></div>
+        <p class="mapnote">Ungefähre Lage. Die genaue Adresse erhältst du vom Vermieter. © OpenStreetMap-Mitwirkende</p>`;
+    }
+
+    /* ---------- Anfrage & Preisrechner ---------- */
+    function todayISO() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+
+    function rentalDays(from, to) {
+      if (!from || !to) return 0;
+      const [fy, fm, fd] = from.split('-').map(Number);
+      const [ty, tm, td] = to.split('-').map(Number);
+      const diff = (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000;
+      return diff < 0 ? -1 : diff + 1; // Abhol- und Rückgabetag zählen mit
+    }
+
+    function updateCalc() {
+      const calc = $('calc');
+      if (!calc) return;
+      const days = rentalDays($('d-from').value, $('d-to').value);
+      const price = Number(listing.price_per_day);
+      calc.classList.remove('warn');
+      if (days === -1) { calc.classList.add('warn'); calc.textContent = 'Das Enddatum muss nach dem Startdatum liegen.'; return; }
+      if (days === 0) { calc.textContent = 'Wähle deinen Zeitraum, um den Preis zu sehen.'; return; }
+      if (listing.price_per_day === null || listing.price_per_day === '' || isNaN(price)) { calc.textContent = `${days} ${days === 1 ? 'Tag' : 'Tage'} · Preis auf Anfrage`; return; }
+      calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))} = <strong>${esc(eur.format(days * price))}</strong>`;
+    }
+
+    function sendRequest() {
+      if (!currentUser) return toast('Bitte logge dich ein, um eine Anfrage zu senden.', 'login.html', 'Einloggen');
+      const from = $('d-from') ? $('d-from').value : '';
+      const to = $('d-to') ? $('d-to').value : '';
+      if (from && to && rentalDays(from, to) === -1) { updateCalc(); return toast('Bitte prüfe deinen Zeitraum.'); }
+      let url = `nachrichten.html?listing_id=${encodeURIComponent(listing.id)}&with=${encodeURIComponent(listing.user_id)}`;
+      if (from && to) url += `&from=${from}&to=${to}`;
+      window.location.href = url;
+    }
+
+    /* ---------- Weitere Angebote ---------- */
+    function relatedCard(it) {
+      const n = Number(it.price_per_day);
+      const price = (it.price_per_day === null || it.price_per_day === '' || isNaN(n))
+        ? '<small>Preis auf Anfrage</small>' : `${esc(eur.format(n))} <small>/ Tag</small>`;
+      const img = (Array.isArray(it.image_urls) && it.image_urls[0]) || PLACEHOLDER;
+      return `<a class="rcard" href="mietobjekt.html?id=${encodeURIComponent(it.id)}">
+        <div class="rimg"><img src="${esc(img)}" alt="" loading="lazy" /></div>
+        <div class="rbody"><h3>${esc(it.title || 'Ohne Titel')}</h3><div class="rloc">${esc(it.location || '')}</div><div class="rprice">${price}</div></div>
+      </a>`;
+    }
+
+    async function loadRelated() {
+      const cols = 'id,title,location,price_per_day,image_urls';
+      const [own, sim] = await Promise.all([
+        sb.from('listings').select(cols).eq('user_id', listing.user_id).neq('id', listing.id).order('created_at', { ascending: false }).limit(4),
+        listing.category
+          ? sb.from('listings').select(cols).eq('category', listing.category).neq('id', listing.id).order('created_at', { ascending: false }).limit(8)
+          : Promise.resolve({ data: [] })
+      ]);
+      const ownItems = own.data || [];
+      const ownIds = new Set(ownItems.map(i => String(i.id)));
+      const simItems = (sim.data || []).filter(i => !ownIds.has(String(i.id))).slice(0, 4);
+
+      let html = '';
+      if (ownItems.length) html += `<h2>Weitere Angebote von ${esc(profile?.name || 'diesem Vermieter')}</h2><div class="rgrid">${ownItems.map(relatedCard).join('')}</div>`;
+      if (simItems.length) html += `<h2>Ähnliche Angebote</h2><div class="rgrid">${simItems.map(relatedCard).join('')}</div>`;
+      const slot = $('related');
+      if (slot && html) {
+        slot.className = 'related';
+        slot.innerHTML = html;
+        fixImages(slot);
+      }
+    }
+
+    init();
+  </script>
 </body>
 </html>
