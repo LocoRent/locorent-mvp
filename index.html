@@ -98,6 +98,7 @@
       font: inherit; font-weight: 700; padding: 0 1.75rem; min-height: 56px; cursor: pointer;
     }
     form.search-form button.go:hover { background: var(--leaf); }
+    form.search-form button.go:disabled { opacity: 0.6; cursor: wait; }
     #suggestions {
       position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 30;
       background: #fff; border: 1px solid var(--line); border-radius: var(--r-md);
@@ -591,9 +592,43 @@
       });
     }
 
+    /* ---------- Geocoding (Photon, auf Deutschland begrenzt) ---------- */
+    let selectedPlace = null; // { label, lat, lon }
+    const PHOTON_URL = 'https://photon.komoot.io/api/';
+    const DE_BBOX = '5.8,47.2,15.1,55.1';
+
+    function placeLabel(p) {
+      const parts = [p.name, p.city && p.city !== p.name ? p.city : null, p.state && p.state !== p.name ? p.state : null];
+      return [...new Set(parts.filter(Boolean))].join(', ');
+    }
+
+    async function geocode(query, limit = 5, signal) {
+      const url = `${PHOTON_URL}?q=${encodeURIComponent(query)}&limit=${limit * 2}&lang=de&bbox=${DE_BBOX}`;
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error('Geocoding-Fehler ' + res.status);
+      const json = await res.json();
+      const seen = new Set();
+      const out = [];
+      for (const f of json.features || []) {
+        const p = f.properties || {};
+        if (p.countrycode && p.countrycode !== 'DE') continue;
+        if (['house', 'street', 'county', 'state', 'country'].includes(p.type)) continue;
+        const label = placeLabel(p);
+        if (!label || seen.has(label)) continue;
+        seen.add(label);
+        out.push({ label, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] });
+        if (out.length >= limit) break;
+      }
+      return out;
+    }
+
     /* ---------- Suche ---------- */
-    document.querySelector('.search-form').addEventListener('submit', (e) => {
+    const searchForm = document.querySelector('.search-form');
+    searchForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const goBtn = searchForm.querySelector('button.go');
+      goBtn.disabled = true;
+
       const params = new URLSearchParams();
       const title = document.getElementById('search-input').value.trim();
       const category = document.getElementById('category-select').value.trim();
@@ -601,8 +636,23 @@
       const radius = document.getElementById('radius-select').value.trim();
       if (title) params.set('title', title);
       if (category) params.set('category', category);
-      if (location) params.set('location', location);
-      if (radius) params.set('radius', radius);
+
+      if (location) {
+        let place = (selectedPlace && selectedPlace.label === location) ? selectedPlace : null;
+        if (!place) {
+          // Freitext ohne Auswahl: einmal nachschlagen, damit der Umkreis trotzdem funktioniert
+          try { place = (await geocode(location, 1))[0] || null; } catch (err) { console.error(err); }
+        }
+        if (place) {
+          params.set('location', place.label);
+          params.set('lat', place.lat.toFixed(5));
+          params.set('lon', place.lon.toFixed(5));
+        } else {
+          params.set('location', location);
+        }
+        if (radius) params.set('radius', radius);
+      }
+
       window.location.href = `search_results.html?${params.toString()}`;
     });
 
@@ -619,8 +669,14 @@
       suggestionBox.classList.add('open');
       locationInput.setAttribute('aria-expanded', 'true');
     }
+    function pickPlace(place) {
+      selectedPlace = place;
+      locationInput.value = place.label;
+      closeSuggestions();
+    }
 
     locationInput.addEventListener('input', () => {
+      selectedPlace = null;
       clearTimeout(debounceTimer);
       const value = locationInput.value.trim();
       if (value.length < 2) { closeSuggestions(); return; }
@@ -629,39 +685,23 @@
         if (searchAbort) searchAbort.abort();
         searchAbort = new AbortController();
         try {
-          const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=5&q=${encodeURIComponent(value)}`;
-          const res = await fetch(url, { signal: searchAbort.signal, headers: { 'Accept-Language': 'de' } });
-          const results = await res.json();
+          const places = await geocode(value, 5, searchAbort.signal);
           suggestionBox.innerHTML = '';
-
-          const seen = new Set();
-          results.forEach(r => {
-            const a = r.address || {};
-            const city = a.city || a.town || a.village || a.municipality || r.display_name.split(',')[0];
-            const display = [city, a.state, 'Deutschland'].filter(Boolean).join(', ');
-            if (seen.has(display)) return;
-            seen.add(display);
-
+          places.forEach(place => {
             const opt = document.createElement('div');
             opt.setAttribute('role', 'option');
             opt.tabIndex = -1;
-            opt.textContent = display;
-            opt.addEventListener('mousedown', (e) => {
-              e.preventDefault();
-              locationInput.value = display;
-              closeSuggestions();
-            });
+            opt.textContent = place.label;
+            opt._place = place;
+            opt.addEventListener('mousedown', (e) => { e.preventDefault(); pickPlace(place); });
             suggestionBox.appendChild(opt);
           });
-
-          if (!suggestionBox.children.length) {
-            suggestionBox.innerHTML = '<div class="empty">Kein Ort gefunden</div>';
-          }
+          if (!places.length) suggestionBox.innerHTML = '<div class="empty">Kein Ort gefunden</div>';
           openSuggestions();
         } catch (err) {
           if (err.name !== 'AbortError') console.error('Fehler bei der Ortssuche:', err);
         }
-      }, 350);
+      }, 300);
     });
 
     locationInput.addEventListener('keydown', (e) => {
@@ -676,8 +716,7 @@
         opts[next].scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter' && cur > -1) {
         e.preventDefault();
-        locationInput.value = opts[cur].textContent;
-        closeSuggestions();
+        pickPlace(opts[cur]._place);
       } else if (e.key === 'Escape') {
         closeSuggestions();
       }
