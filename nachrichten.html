@@ -2,617 +2,410 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Nachrichten – Locorent</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Chat – Locorent</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #2e7d32;
-      --primary-light: #66bb6a;
-      --primary-dark: #1b5e20;
-      --background: #f1f8e9;
-      --white: #fff;
-      --text-dark: #0f2e13;
-      --text-muted: #466843;
-      --accent: #b9f6ca;
-      --radius: 12px;
-      --shadow-light: rgba(46, 125, 50, 0.08);
-      --shadow-strong: rgba(46, 125, 50, 0.25);
-      --font-primary: 'Poppins', sans-serif;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
     }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.5; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; height: 100dvh; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
 
-    * {
-      box-sizing: border-box;
+    header.site { flex: 0 0 auto; background: rgba(244, 247, 242, 0.95); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    .back { text-decoration: none; font-weight: 600; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+    .back:hover { background: #eaf3e4; }
+
+    main { flex: 1 1 auto; min-height: 0; width: min(900px, 100%); margin: 1rem auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); display: flex; flex-direction: column; overflow: hidden; }
+
+    .chat-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding: 0.8rem 1rem; background: #eef5ea; border-bottom: 1px solid var(--line); }
+    .who, .what { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; padding: 0.3rem 0.5rem; border-radius: 14px; min-width: 0; }
+    .who:hover, .what:hover { background: rgba(30, 90, 58, 0.08); }
+    .what img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: #dbe6d6; flex: 0 0 auto; }
+    .who img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #dbe6d6; flex: 0 0 auto; }
+    .meta { display: grid; min-width: 0; }
+    .meta strong { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta small { color: var(--muted); }
+
+    .log { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.25rem; background: #fafcf8; overscroll-behavior: contain; }
+    .state { margin: auto; text-align: center; color: var(--muted); max-width: 340px; padding: 1.5rem 1rem; }
+    .state.error { color: var(--danger); }
+    .state strong { display: block; font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); margin-bottom: 0.3rem; }
+    .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+    .quick button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.5rem 0.95rem; font-weight: 600; cursor: pointer; color: var(--ink); }
+    .quick button:hover { background: #eaf3e4; }
+
+    .day { align-self: center; margin: 0.9rem 0 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); background: #e9f0e5; padding: 0.2rem 0.8rem; border-radius: 999px; }
+    .row { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 0.1rem; }
+    .row.first { margin-top: 0.55rem; }
+    .row.me { flex-direction: row-reverse; }
+    .row .av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #dbe6d6; flex: 0 0 auto; visibility: hidden; }
+    .row.show-av .av { visibility: visible; }
+    .row.me .av { display: none; }
+    .bubble { max-width: min(75%, 520px); padding: 0.55rem 0.9rem; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.97rem; }
+    .row:not(.me) .bubble { background: #eceee9; border-bottom-left-radius: 6px; }
+    .row.me .bubble { background: var(--forest); color: #fff; border-bottom-right-radius: 6px; }
+    .row.pending .bubble { opacity: 0.6; }
+    .row.failed .bubble { background: #fbe9e7; color: var(--danger); border: 1px solid var(--danger); }
+    .stamp { display: block; font-size: 0.7rem; margin-top: 0.15rem; opacity: 0.7; text-align: right; }
+    .retry { border: 0; background: none; color: var(--danger); font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
+
+    #jump { position: sticky; bottom: 0.5rem; align-self: center; background: var(--forest-deep); color: #fff; border: 0; border-radius: 999px; padding: 0.5rem 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+
+    .notice { flex: 0 0 auto; margin: 0; padding: 0.55rem 1rem; font-size: 0.85rem; background: #fff8e1; color: #5d4a00; border-top: 1px solid #f0e2a8; }
+    .notice a { font-weight: 700; }
+    .notice.warn { background: #fbe9e7; color: var(--danger); border-top-color: #f3c5be; }
+
+    .composer { flex: 0 0 auto; padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
+    .compose-row { display: flex; gap: 0.6rem; align-items: flex-end; }
+    .composer textarea { flex: 1; font: inherit; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: 20px; resize: none; min-height: 48px; max-height: 150px; color: var(--ink); background: #fff; }
+    .composer textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    #send { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--forest); color: #fff; cursor: pointer; display: grid; place-items: center; }
+    #send:hover:not(:disabled) { background: var(--forest-deep); }
+    #send:disabled { opacity: 0.4; cursor: default; }
+    #send svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0.5rem 0; font-size: 0.78rem; color: var(--muted); }
+    .hint .count.near { color: var(--danger); font-weight: 700; }
+
+    #toast { position: fixed; left: 50%; bottom: 6rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .bar { padding: 0.6rem 1rem; }
+      main { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }
+      .bubble { max-width: 84%; }
+      .meta small { display: none; }
     }
-
-    body {
-      font-family: var(--font-primary);
-      background: var(--background);
-      margin: 0;
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      background-color: var(--primary);
-      color: var(--white);
-      padding: 1.2rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    header h1 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      margin: 0;
-      cursor: pointer;
-    }
-
-    nav a {
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1rem;
-    }
-
-    main {
-      width: min(900px, calc(100% - 2rem));
-      margin: 2rem auto;
-      background: white;
-      border-radius: var(--radius);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      display: flex;
-      flex-direction: column;
-      height: 85vh;
-      overflow: hidden;
-    }
-
-    .chat-header {
-      padding: 1.2rem 1.5rem;
-      border-bottom: 1px solid #ccc;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      background: #e8f5e9;
-      gap: 1rem;
-    }
-
-    .listing-info,
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      cursor: pointer;
-      text-decoration: none;
-      color: var(--text-dark);
-      padding: 0.35rem;
-      border-radius: 8px;
-    }
-
-    .listing-info img,
-    .user-info img {
-      width: 60px;
-      height: 60px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: #ddd;
-    }
-
-    .listing-info div,
-    .user-info div {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .listing-info .title {
-      font-weight: 600;
-      font-size: 1rem;
-      color: var(--text-dark);
-    }
-
-    .listing-info small,
-    .user-info small {
-      color: var(--text-muted);
-    }
-
-    .listing-info:hover,
-    .user-info:hover {
-      background-color: #f0f4c3;
-      transition: background 0.3s ease;
-    }
-
-    .chat-area {
-      flex: 1;
-      padding: 1rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      background: #fafafa;
-      scroll-behavior: smooth;
-    }
-
-    .empty-state,
-    .loading-state,
-    .error-state {
-      margin: auto;
-      text-align: center;
-      color: var(--text-muted);
-      padding: 2rem 1rem;
-      max-width: 320px;
-      line-height: 1.5;
-    }
-
-    .error-state {
-      color: #b00020;
-    }
-
-    .message-wrapper {
-      display: flex;
-      align-items: flex-end;
-      gap: 0.6rem;
-      width: 100%;
-    }
-
-    .sent {
-      flex-direction: row-reverse;
-    }
-
-    .received {
-      flex-direction: row;
-    }
-
-    .message-wrapper img {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex: 0 0 auto;
-      background: #ddd;
-    }
-
-    .message {
-      padding: 0.7rem 1rem;
-      border-radius: 12px;
-      max-width: min(70%, 520px);
-      font-size: 0.95rem;
-      position: relative;
-      word-break: break-word;
-      white-space: pre-wrap;
-      line-height: 1.4;
-    }
-
-    .sent .message {
-      background: #c8e6c9;
-      border-bottom-right-radius: 4px;
-    }
-
-    .received .message {
-      background: #eeeeee;
-      border-bottom-left-radius: 4px;
-    }
-
-    .message time {
-      display: block;
-      font-size: 0.7rem;
-      color: #555;
-      margin-top: 0.3rem;
-      text-align: right;
-    }
-
-    .input-bar {
-      padding: 1rem;
-      border-top: 1px solid #ccc;
-      display: flex;
-      gap: 0.5rem;
-      background: white;
-      align-items: flex-end;
-    }
-
-    .input-bar textarea {
-      flex: 1;
-      padding: 0.8rem;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      resize: none;
-      min-height: 48px;
-      max-height: 140px;
-      font-family: var(--font-primary);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .input-bar textarea:focus {
-      border-color: var(--primary-light);
-      box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.18);
-    }
-
-    .input-bar button {
-      background: var(--primary);
-      color: var(--white);
-      padding: 0.8rem 1.2rem;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-      min-width: 96px;
-    }
-
-    .input-bar button:hover {
-      background: var(--primary-dark);
-    }
-
-    .input-bar button:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .char-counter {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 0.35rem;
-      margin-left: 1rem;
-      margin-bottom: 0.2rem;
-    }
-
-    @media (max-width: 600px) {
-      main {
-        width: calc(100% - 1rem);
-        margin: 0.5rem auto 1rem;
-        height: calc(100vh - 92px);
-      }
-
-      .listing-info,
-      .user-info {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .message {
-        max-width: 82%;
-      }
-
-      .input-bar {
-        flex-direction: row;
-      }
-
-      .input-bar button {
-        min-width: 84px;
-      }
-    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-
-<header>
-  <h1 onclick="location.href='index.html'">Locorent</h1>
-  <nav>
-    <a href="nachrichten-inbox.html">← Zurück</a>
-  </nav>
-</header>
-
-<main>
-  <div class="chat-header">
-    <a class="listing-info" id="listing-link" href="#">
-      <img id="listing-image" src="" alt="Bild" />
-      <div>
-        <span class="title" id="listing-title">Titel</span>
-        <small id="listing-price">–</small>
-      </div>
-    </a>
-
-    <div class="user-info" id="partner-link">
-      <img id="partner-avatar" src="" alt="Avatar" />
-      <div>
-        <span id="partner-name">Name</span>
-        <small>Dein Chatpartner</small>
-      </div>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <a class="back" href="nachrichten-inbox.html">← Alle Nachrichten</a>
     </div>
-  </div>
+  </header>
 
-  <div class="chat-area" id="chat" role="log" aria-live="polite">
-    <div class="loading-state" id="chat-state">Lade Nachrichten...</div>
-  </div>
+  <main>
+    <div class="chat-head">
+      <a class="what" id="listing-link" href="#">
+        <img id="listing-image" src="" alt="" />
+        <span class="meta"><strong id="listing-title">Inserat</strong><small id="listing-price">–</small></span>
+      </a>
+      <a class="who" id="partner-link" href="#">
+        <img id="partner-avatar" src="" alt="" />
+        <span class="meta"><strong id="partner-name">Name</strong><small>Dein Chatpartner</small></span>
+      </a>
+    </div>
 
-  <div class="char-counter" id="char-counter">0 / 500 Zeichen</div>
+    <div class="log" id="log" role="log" aria-live="polite" aria-label="Unterhaltung">
+      <div class="state" id="state">Lade Nachrichten …</div>
+    </div>
 
-  <div class="input-bar">
-    <textarea id="message-input" placeholder="Nachricht schreiben..." maxlength="500" aria-label="Nachricht schreiben"></textarea>
-    <button id="send-btn" onclick="sendMessage()">Senden</button>
-  </div>
-</main>
+    <p class="notice" id="safety">🔒 Zahle und kommuniziere nur über Locorent. Gib keine Zugangsdaten weiter und überweise nichts vorab an Unbekannte. <a href="kontakt.html" id="report-link">Etwas gemeldet?</a></p>
+    <p class="notice warn" id="profile-warn" hidden>Bitte ergänze Name und Wohnort in deinem <a href="profil.html">Profil</a>, damit du schreiben kannst.</p>
 
-<script>
-  const sb = supabase.createClient(
-    'https://flnjalgqtkqycsaymmbd.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
-  );
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="compose-row">
+        <label class="sr" for="input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nachricht schreiben</label>
+        <textarea id="input" rows="1" maxlength="500" placeholder="Nachricht schreiben …" disabled></textarea>
+        <button type="submit" id="send" aria-label="Senden" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+      <div class="hint"><span>Enter sendet, Shift+Enter macht eine neue Zeile.</span><span class="count" id="count">0 / 500</span></div>
+    </form>
+  </main>
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const listingId = urlParams.get('listing_id');
-  const chatWith = urlParams.get('with');
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  let currentUser = null;
-  let partnerName = "";
-  let partnerAvatar = "";
-  let channel = null;
-  let userProfile = null;
-  let isSending = false;
+  <script>
+    const sb = supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
 
-  function setChatState(type, text) {
-    const chat = document.getElementById('chat');
-    chat.innerHTML = '';
-    const div = document.createElement('div');
-    div.className = `${type}-state`;
-    div.id = 'chat-state';
-    div.textContent = text;
-    chat.appendChild(div);
-  }
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const listingId = params.get('listing_id');
+    const chatWith = params.get('with');
+    const MAX = 500;
 
-  function clearChatState() {
-    const state = document.getElementById('chat-state');
-    if (state) state.remove();
-  }
+    let me = null;
+    let myProfile = null;
+    let partner = { name: 'Unbekannt', avatar: '' };
+    let listing = null;
+    let msgs = [];            // { id, tmp, sender_id, content, created_at, status }
+    let canWrite = false;
+    let sending = false;
+    let tmpCounter = 0;
+    let toastTimer;
+    let readTimer;
+    let channel = null;
 
-  function formatTime(ts) {
-    return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-
-  async function markChatAsRead() {
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return;
-
-    const { error } = await sb
-      .from('chat_reads')
-      .upsert({
-        user_id: user.id,
-        listing_id: listingId,
-        other_user_id: chatWith,
-        last_read_at: new Date().toISOString()
-      }, {
-        onConflict: 'user_id,listing_id,other_user_id'
-      });
-
-    if (error) {
-      console.error('Fehler beim Markieren als gelesen:', error);
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-  }
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+    function avatarFallback(name) {
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1e5a3a&color=c8ea6a`;
+    }
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+    function dayKey(iso) { const d = new Date(iso); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+    function dayLabel(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      const diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+      if (diff <= 0) return 'Heute';
+      if (diff === 1) return 'Gestern';
+      return d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    }
+    function validDate(s) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return null;
+      const d = new Date(s + 'T00:00:00');
+      return isNaN(d) ? null : d;
+    }
+    const fmtDate = (d) => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-  async function init() {
-    try {
-      if (!listingId || !chatWith) {
-        setChatState('error', 'Ungültiger Chat-Link.');
-        return;
-      }
+    function setState(kind, title, text) {
+      $('log').innerHTML = `<div class="state ${kind === 'error' ? 'error' : ''}" id="state">${title ? `<strong>${esc(title)}</strong>` : ''}${esc(text || '')}</div>`;
+    }
 
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) {
-        window.location.href = "login.html";
-        return;
-      }
+    /* ---------- Rendering ---------- */
+    function nearBottom() {
+      const l = $('log');
+      return l.scrollHeight - l.scrollTop - l.clientHeight < 120;
+    }
+    function scrollBottom() { const l = $('log'); l.scrollTop = l.scrollHeight; }
 
-      currentUser = user;
-
-      const [{ data: partner, error: partnerError }, { data: listing, error: listingError }, { data: profile, error: profileError }] = await Promise.all([
-        sb.from('profiles').select('name, avatar_url').eq('id', chatWith).single(),
-        sb.from('listings').select('title, price_per_day, image_urls').eq('id', listingId).single(),
-        sb.from('profiles').select('name, city').eq('id', user.id).single()
-      ]);
-
-      if (partnerError) console.error(partnerError);
-      if (listingError) console.error(listingError);
-      if (profileError) console.error(profileError);
-
-      userProfile = profile;
-
-      partnerName = partner?.name || "Unbekannt";
-      partnerAvatar = partner?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(partnerName)}&background=66bb6a&color=fff`;
-
-      document.getElementById('partner-name').textContent = partnerName;
-      document.getElementById('partner-avatar').src = partnerAvatar;
-
-      document.getElementById('listing-title').textContent = listing?.title || 'Kein Titel';
-      document.getElementById('listing-price').textContent = `${listing?.price_per_day || '?'} € / Tag`;
-      document.getElementById('listing-image').src = listing?.image_urls?.[0] || 'https://via.placeholder.com/60';
-      document.getElementById('listing-link').href = `mietobjekt.html?id=${listingId}`;
-
-      document.getElementById('partner-link').addEventListener('click', () => {
-        window.location.href = `vermieter-profil.html?id=${chatWith}`;
+    function render() {
+      const log = $('log');
+      if (!msgs.length) { renderEmpty(); return; }
+      let html = '';
+      let lastDay = '';
+      msgs.forEach((m, i) => {
+        const dk = dayKey(m.created_at);
+        if (dk !== lastDay) { html += `<div class="day">${esc(dayLabel(m.created_at))}</div>`; lastDay = dk; }
+        const mine = m.sender_id === me.id;
+        const prev = msgs[i - 1], next = msgs[i + 1];
+        const first = !prev || prev.sender_id !== m.sender_id || dayKey(prev.created_at) !== dk;
+        const last = !next || next.sender_id !== m.sender_id || dayKey(next.created_at) !== dk;
+        const cls = ['row', mine ? 'me' : '', first ? 'first' : '', !mine && last ? 'show-av' : '', m.status === 'pending' ? 'pending' : '', m.status === 'failed' ? 'failed' : ''].filter(Boolean).join(' ');
+        const stamp = m.status === 'failed'
+          ? `Nicht gesendet · <button type="button" class="retry" data-tmp="${esc(m.tmp)}">Erneut versuchen</button>`
+          : m.status === 'pending' ? 'Wird gesendet …' : esc(fmtTime(m.created_at));
+        html += `<div class="${cls}">${mine ? '' : `<img class="av" src="${esc(partner.avatar)}" alt="" />`}<div class="bubble">${esc(m.content)}<span class="stamp">${stamp}</span></div></div>`;
       });
+      html += '<button type="button" id="jump" hidden>Neue Nachricht ↓</button>';
+      log.innerHTML = html;
+      log.querySelectorAll('img.av').forEach(i => i.addEventListener('error', () => { i.src = avatarFallback(partner.name); }, { once: true }));
+      $('jump').addEventListener('click', () => { scrollBottom(); $('jump').hidden = true; });
+    }
 
-      document.getElementById('listing-image').onerror = () => {
-        document.getElementById('listing-image').src = 'https://via.placeholder.com/60';
-      };
+    function renderEmpty() {
+      const quick = ['Ist das noch verfügbar?', 'Kann ich es abholen?', 'Gibt es eine Kaution?'];
+      $('log').innerHTML = `<div class="state"><strong>Noch keine Nachrichten</strong>Schreib ${esc(partner.name)} die erste Nachricht.<div class="quick">${quick.map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+    }
 
-      document.getElementById('partner-avatar').onerror = () => {
-        document.getElementById('partner-avatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(partnerName)}&background=66bb6a&color=fff`;
-      };
+    $('log').addEventListener('click', (e) => {
+      const q = e.target.closest('[data-q]');
+      if (q && canWrite) { $('input').value = q.dataset.q; onInput(); $('input').focus(); return; }
+      const r = e.target.closest('.retry');
+      if (r) retry(r.dataset.tmp);
+    });
+    $('log').addEventListener('scroll', () => { const j = $('jump'); if (j && nearBottom()) j.hidden = true; });
 
-      await markChatAsRead();
+    /* ---------- Laden ---------- */
+    async function init() {
+      if (!listingId || !chatWith) { setState('error', 'Ungültiger Link', 'Dieser Chat konnte nicht geöffnet werden.'); return; }
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.user) { location.href = 'login.html'; return; }
+      me = session.user;
+      if (me.id === chatWith) { setState('error', 'Nicht möglich', 'Du kannst dir nicht selbst schreiben.'); return; }
+
+      const [p, l, mine] = await Promise.all([
+        sb.from('profiles').select('name, avatar_url').eq('id', chatWith).maybeSingle(),
+        sb.from('listings').select('title, price_per_day, image_urls, user_id').eq('id', listingId).maybeSingle(),
+        sb.from('profiles').select('name, city').eq('id', me.id).maybeSingle()
+      ]);
+      listing = l.data;
+      myProfile = mine.data;
+      partner.name = p.data?.name || 'Unbekannt';
+      partner.avatar = p.data?.avatar_url || avatarFallback(partner.name);
+
+      $('partner-name').textContent = partner.name;
+      $('partner-avatar').src = partner.avatar;
+      $('partner-avatar').addEventListener('error', () => { $('partner-avatar').src = avatarFallback(partner.name); }, { once: true });
+      $('partner-link').href = `vermieter-profil.html?id=${encodeURIComponent(chatWith)}`;
+      $('listing-title').textContent = listing?.title || 'Inserat nicht mehr verfügbar';
+      $('listing-price').textContent = listing?.price_per_day != null ? `${listing.price_per_day} € / Tag` : '–';
+      if (listing?.image_urls?.[0]) $('listing-image').src = listing.image_urls[0];
+      else $('listing-image').style.visibility = 'hidden';
+      $('listing-image').addEventListener('error', () => { $('listing-image').style.visibility = 'hidden'; }, { once: true });
+      if (listing) $('listing-link').href = `mietobjekt.html?id=${encodeURIComponent(listingId)}`;
+      $('report-link').href = `kontakt.html?report=chat&listing_id=${encodeURIComponent(listingId)}&user=${encodeURIComponent(chatWith)}`;
+      $('report-link').textContent = 'Problem melden';
+      document.title = `${partner.name} – Chat – Locorent`;
+
+      canWrite = !!(myProfile?.name?.trim() && myProfile?.city?.trim());
+      $('profile-warn').hidden = canWrite;
+      $('input').disabled = !canWrite;
 
       await loadMessages();
-      setupRealtime();
-
-      const input = document.getElementById('message-input');
-      input.focus();
-    } catch (err) {
-      console.error(err);
-      setChatState('error', 'Beim Laden des Chats ist ein Fehler aufgetreten.');
+      prefillRequest();
+      subscribe();
+      if (canWrite && window.matchMedia('(min-width: 721px)').matches) $('input').focus();
     }
-  }
 
-  async function loadMessages() {
-    try {
-      setChatState('loading', 'Lade Nachrichten...');
-      const { data, error } = await sb
-        .from('messages')
-        .select('*')
+    async function loadMessages() {
+      const { data, error } = await sb.from('messages')
+        .select('id,sender_id,receiver_id,content,created_at')
         .eq('listing_id', listingId)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-
-      const relevant = (data || []).filter(m =>
-        (m.sender_id === currentUser.id && m.receiver_id === chatWith) ||
-        (m.sender_id === chatWith && m.receiver_id === currentUser.id)
-      );
-
-      const container = document.getElementById('chat');
-      container.innerHTML = '';
-
-      if (!relevant.length) {
-        setChatState('empty', 'Noch keine Nachrichten. Schreib die erste Nachricht 🙂');
+        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${chatWith}),and(sender_id.eq.${chatWith},receiver_id.eq.${me.id})`)
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (error) {
+        console.error(error);
+        $('log').innerHTML = '<div class="state error"><strong>Das hat nicht geklappt</strong>Die Nachrichten konnten nicht geladen werden.<div class="quick"><button type="button" id="reload">Erneut versuchen</button></div></div>';
+        $('reload').addEventListener('click', async () => { setState('', '', 'Lade Nachrichten …'); await loadMessages(); });
         return;
       }
-
-      clearChatState();
-      relevant.forEach(renderMessage);
-      container.scrollTop = container.scrollHeight;
-    } catch (err) {
-      console.error(err);
-      setChatState('error', 'Nachrichten konnten nicht geladen werden.');
+      const pending = msgs.filter(m => m.status);
+      msgs = (data || []).reverse().map(m => ({ ...m, tmp: null, status: null })).concat(pending);
+      render();
+      scrollBottom();
+      markRead();
     }
-  }
 
-  function renderMessage(msg) {
-    const chat = document.getElementById('chat');
-    clearChatState();
-
-    const wrapper = document.createElement('div');
-    wrapper.className = `message-wrapper ${msg.sender_id === currentUser.id ? 'sent' : 'received'}`;
-
-    const avatar = document.createElement('img');
-    avatar.alt = msg.sender_id === currentUser.id ? 'Dein Avatar' : 'Avatar';
-    avatar.src = msg.sender_id === currentUser.id
-      ? `https://ui-avatars.com/api/?name=Ich&background=66bb6a&color=fff`
-      : partnerAvatar;
-
-    const bubble = document.createElement('div');
-    bubble.className = 'message';
-    bubble.textContent = msg.content || '';
-
-    const time = document.createElement('time');
-    time.textContent = formatTime(msg.created_at);
-    bubble.appendChild(time);
-
-    wrapper.appendChild(avatar);
-    wrapper.appendChild(bubble);
-    chat.appendChild(wrapper);
-  }
-
-  async function sendMessage() {
-    const input = document.getElementById('message-input');
-    const btn = document.getElementById('send-btn');
-    const content = input.value.trim();
-    const charCounter = document.getElementById('char-counter');
-
-    if (!content) return;
-    if (content.length < 2) {
-      alert("Bitte mindestens 2 Zeichen eingeben.");
-      return;
+    // Anfrage aus dem Mietobjekt vorausfüllen (from/to)
+    function prefillRequest() {
+      if (msgs.length || !canWrite || $('input').value) return;
+      const from = validDate(params.get('from')), to = validDate(params.get('to'));
+      if (!from || !to || to < from || !listing?.title) return;
+      $('input').value = `Hallo ${partner.name}, ich würde gern „${listing.title}" vom ${fmtDate(from)} bis ${fmtDate(to)} mieten. Ist der Zeitraum frei?`.slice(0, MAX);
+      onInput();
     }
-    if (content.length > 500) {
-      alert("Maximal 500 Zeichen erlaubt.");
-      return;
+
+    /* ---------- Gelesen ---------- */
+    async function markReadNow() {
+      const { error } = await sb.from('chat_reads').upsert(
+        { user_id: me.id, listing_id: listingId, other_user_id: chatWith, last_read_at: new Date().toISOString() },
+        { onConflict: 'user_id,listing_id,other_user_id' });
+      if (error) console.error('Fehler beim Markieren als gelesen:', error);
     }
-    if (currentUser.id === chatWith) {
-      alert("Du kannst dir selbst keine Nachrichten schreiben.");
-      return;
+    function markRead() { clearTimeout(readTimer); readTimer = setTimeout(markReadNow, 300); }
+
+    /* ---------- Senden ---------- */
+    function onInput() {
+      const i = $('input');
+      i.style.height = 'auto';
+      i.style.height = Math.min(i.scrollHeight, 150) + 'px';
+      const n = i.value.length;
+      $('count').textContent = `${n} / ${MAX}`;
+      $('count').classList.toggle('near', n > MAX - 50);
+      $('send').disabled = !canWrite || !i.value.trim();
     }
-    if (!userProfile?.name?.trim() || !userProfile?.city?.trim()) {
-      alert("Bitte fülle dein Profil aus (Name und Wohnort).");
-      return;
-    }
-    if (isSending) return;
-
-    isSending = true;
-    btn.disabled = true;
-    btn.textContent = "Sende...";
-
-    try {
-      const { data, error } = await sb
-        .from('messages')
-        .insert({
-          sender_id: currentUser.id,
-          receiver_id: chatWith,
-          listing_id: listingId,
-          content
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      input.value = '';
-      charCounter.textContent = '0 / 500 Zeichen';
-      renderMessage(data);
-      document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
-      await markChatAsRead();
-    } catch (err) {
-      console.error(err);
-      alert("Nachricht konnte nicht gesendet werden.");
-    } finally {
-      isSending = false;
-      btn.disabled = false;
-      btn.textContent = "Senden";
-    }
-  }
-
-  function setupRealtime() {
-    channel = sb
-      .channel('chat-' + listingId)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'messages',
-        filter: `listing_id=eq.${listingId}`
-      }, payload => {
-        const msg = payload.new;
-        if (
-          msg.sender_id !== currentUser.id &&
-          msg.receiver_id === currentUser.id &&
-          msg.listing_id === listingId
-        ) {
-          renderMessage(msg);
-          document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
-          markChatAsRead();
-        }
-      })
-      .subscribe(status => {
-        console.log('Realtime status:', status);
-      });
-  }
-
-  window.addEventListener('beforeunload', () => {
-    if (channel) sb.removeChannel(channel);
-  });
-
-  document.getElementById('message-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    $('input').addEventListener('input', onInput);
+    $('input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); }
+    });
+    $('composer').addEventListener('submit', (e) => {
       e.preventDefault();
-      sendMessage();
+      const content = $('input').value.trim();
+      if (!canWrite || !content) return;
+      if (content.length < 2) { toast('Bitte mindestens 2 Zeichen eingeben.'); return; }
+      if (content.length > MAX) { toast(`Maximal ${MAX} Zeichen erlaubt.`); return; }
+      const m = { id: null, tmp: 't' + (++tmpCounter), sender_id: me.id, content, created_at: new Date().toISOString(), status: 'pending' };
+      msgs.push(m);
+      $('input').value = '';
+      onInput();
+      render();
+      scrollBottom();
+      deliver(m);
+    });
+
+    async function deliver(m) {
+      m.status = 'pending';
+      const { data, error } = await sb.from('messages')
+        .insert({ sender_id: me.id, receiver_id: chatWith, listing_id: listingId, content: m.content })
+        .select('id,sender_id,content,created_at').single();
+      const stick = nearBottom();
+      if (error || !data) {
+        console.error(error);
+        m.status = 'failed';
+      } else {
+        // Realtime kann die Nachricht schon eingetragen haben
+        const dup = msgs.find(x => x !== m && x.id === data.id);
+        if (dup) msgs = msgs.filter(x => x !== m);
+        else { m.id = data.id; m.created_at = data.created_at; m.status = null; }
+        markRead();
+      }
+      render();
+      if (stick) scrollBottom();
     }
-  });
 
-  document.getElementById('message-input').addEventListener('input', () => {
-    const input = document.getElementById('message-input');
-    document.getElementById('char-counter').textContent = `${input.value.length} / 500 Zeichen`;
-  });
+    function retry(tmp) {
+      const m = msgs.find(x => x.tmp === tmp);
+      if (!m || m.status !== 'failed') return;
+      m.status = 'pending';
+      render();
+      deliver(m);
+    }
 
-  init();
-</script>
+    /* ---------- Live ---------- */
+    function subscribe() {
+      try {
+        channel = sb.channel(`chat-${listingId}-${me.id}-${chatWith}`)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `listing_id=eq.${listingId}` }, (payload) => {
+            const m = payload.new;
+            const fromPartner = m.sender_id === chatWith && m.receiver_id === me.id;
+            if (!fromPartner) return;
+            if (msgs.some(x => x.id === m.id)) return;
+            const stick = nearBottom();
+            msgs.push({ id: m.id, tmp: null, sender_id: m.sender_id, content: m.content, created_at: m.created_at, status: null });
+            render();
+            if (stick) scrollBottom(); else if ($('jump')) $('jump').hidden = false;
+            if (document.visibilityState === 'visible') markRead();
+          })
+          .subscribe();
+      } catch (err) { console.warn('Live-Updates nicht verfügbar:', err); }
+    }
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && me) { loadMessages(); }
+    });
+    window.addEventListener('beforeunload', () => { if (channel) sb.removeChannel(channel); });
+
+    init();
+  </script>
 </body>
 </html>
