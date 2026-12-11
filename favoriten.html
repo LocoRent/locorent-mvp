@@ -4,501 +4,215 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Meine Favoriten – Locorent</title>
-  <meta name="description" content="Gespeicherte Favoriten auf Locorent verwalten." />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <meta name="description" content="Deine gespeicherten Mietangebote auf Locorent." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #2e7d32;
-      --primary-light: #66bb6a;
-      --primary-dark: #1b5e20;
-      --background: #f1f8e9;
-      --white: #fff;
-      --text-dark: #0f2e13;
-      --text-muted: #466843;
-      --accent: #b9f6ca;
-      --highlight: #a5d6a7;
-      --radius: 18px;
-      --shadow-light: rgba(46, 125, 50, 0.08);
-      --shadow-strong: rgba(46, 125, 50, 0.25);
-      --transition: 0.4s ease;
-      --font-primary: 'Poppins', sans-serif;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
     }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      max-width: 100%;
-      word-wrap: break-word;
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+
+    main { padding: 2rem 0 1rem; min-height: 60vh; }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+    .sub { margin: 0.4rem 0 0; color: var(--muted); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn:hover { background: #eaf3e4; }
+    .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .btn.primary:hover { background: var(--forest-deep); }
+    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn.danger:hover { background: #8f1d17; }
+    .btn.text-danger { color: var(--danger); }
+    .btn.text-danger:hover { background: rgba(179, 38, 30, 0.08); }
+
+    .tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+    .search { flex: 1 1 240px; position: relative; }
+    .search input { width: 100%; min-height: 46px; padding: 0.6rem 1rem 0.6rem 2.6rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); }
+    .search input:focus, .sort select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .search svg { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
+    .sort select { min-height: 46px; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); }
+    .chip:hover { background: #eaf3e4; }
+    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+    .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(18, 57, 42, 0.12); }
+    .card.gone { opacity: 0.8; }
+    .thumb { display: block; aspect-ratio: 4 / 3; background: #e3ece0; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--leaf); }
+    .thumb .ph svg { width: 44px; height: 44px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+    .heart { position: absolute; top: 0.7rem; right: 0.7rem; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); cursor: pointer; display: grid; place-items: center; }
+    .heart:hover { background: #fff; transform: scale(1.06); }
+    .heart svg { width: 22px; height: 22px; fill: #d6336c; stroke: #d6336c; stroke-width: 1.5; stroke-linejoin: round; }
+    .badge { position: absolute; top: 0.7rem; left: 0.7rem; background: var(--forest-deep); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px; }
+    .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.25rem; flex: 1; align-content: start; }
+    .cat { font-size: 0.8rem; font-weight: 700; color: var(--leaf); text-transform: uppercase; letter-spacing: 0.04em; }
+    .body h3 { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.25; margin: 0; }
+    .body h3 a { text-decoration: none; }
+    .body h3 a::after { content: ''; position: absolute; inset: 0; }
+    .loc { color: var(--muted); font-size: 0.92rem; }
+    .price { margin-top: 0.35rem; font-weight: 700; font-size: 1.05rem; }
+    .price small { color: var(--muted); font-weight: 500; }
+    .heart { z-index: 2; }
+
+    .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 3rem 1.5rem; }
+    .state h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.4rem; }
+    .state p { color: var(--muted); margin: 0 auto 1.25rem; max-width: 460px; }
+    .more { display: flex; justify-content: center; margin-top: 1.5rem; }
+    .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(10, 25, 17, 0.55); display: grid; place-items: center; z-index: 500; padding: 1rem; }
+    .modal { background: #fff; border-radius: var(--r-lg); padding: 1.6rem; max-width: 420px; width: 100%; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); }
+    .modal h2 { font-family: var(--font-display); margin: 0 0 0.5rem; font-size: 1.3rem; }
+    .modal p { margin: 0 0 1.25rem; color: var(--muted); }
+    .modal .row { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; }
+
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.7rem 0.9rem 0.7rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 94vw; display: flex; align-items: center; gap: 0.8rem; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #toast button { background: var(--lime); color: var(--forest-deep); border: 0; border-radius: 999px; padding: 0.35rem 0.9rem; font-weight: 700; cursor: pointer; }
+
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      main { padding-top: 1.25rem; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+      .foot-grid { grid-template-columns: 1fr; }
     }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100vh;
-      font-family: var(--font-primary);
-      background: linear-gradient(to bottom, #e8f5e9 0%, #ffffff 100%);
-      color: var(--text-dark);
-      scroll-behavior: smooth;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-      overflow-wrap: anywhere;
-    }
-
-    a:focus-visible,
-    button:focus-visible {
-      outline: 3px solid rgba(185, 246, 202, 0.95);
-      outline-offset: 3px;
-      border-radius: 10px;
-    }
-
-    /* HEADER */
-    header {
-      background-color: var(--primary);
-      color: var(--white);
-      padding: 1.5rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-      flex-wrap: wrap;
-    }
-
-    header h1 {
-      font-size: 1.8rem;
-      cursor: pointer;
-      user-select: none;
-      margin: 0;
-    }
-
-    #nav-toggle {
-      display: none;
-      background: none;
-      border: none;
-      font-size: 1.8rem;
-      color: var(--white);
-      cursor: pointer;
-    }
-
-    nav#nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    nav#nav-links a {
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1rem;
-      position: relative;
-      transition: color 0.3s ease;
-    }
-
-    nav#nav-links a::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: -4px;
-      width: 0;
-      height: 2px;
-      background-color: var(--accent);
-      transition: width 0.3s ease;
-    }
-
-    nav#nav-links a:hover::after,
-    nav#nav-links a:focus::after {
-      width: 100%;
-    }
-
-    nav#nav-links a:hover,
-    nav#nav-links a:focus {
-      color: var(--accent);
-      outline: none;
-    }
-
-    /* MAIN */
-    main {
-      width: 100%;
-      max-width: 1320px;
-      margin: 2rem auto 4rem;
-      padding: 0 1rem 3rem;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .favorites-hero {
-      background: rgba(255,255,255,0.96);
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      border-radius: 24px;
-      box-shadow: 0 12px 30px rgba(46, 125, 50, 0.08);
-      padding: 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 1.25rem;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: rgba(46, 125, 50, 0.08);
-      color: var(--primary-dark);
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .favorites-hero h2 {
-      margin: 0;
-      color: var(--primary-dark);
-      font-size: clamp(2rem, 4vw, 2.6rem);
-      line-height: 1.15;
-    }
-
-    .favorites-hero p {
-      margin: 0.7rem 0 0;
-      color: var(--text-muted);
-      max-width: 760px;
-    }
-
-    .favorites-stat {
-      background: linear-gradient(135deg, rgba(46,125,50,0.08), rgba(185,246,202,0.2));
-      color: var(--primary-dark);
-      font-weight: 700;
-      border-radius: 18px;
-      padding: 0.9rem 1.1rem;
-      white-space: nowrap;
-    }
-
-    .favorites-panel {
-      background: rgba(255,255,255,0.92);
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      border-radius: 24px;
-      box-shadow: 0 10px 24px rgba(46, 125, 50, 0.06);
-      padding: 1.2rem;
-    }
-
-    .category-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1rem;
-      align-items: stretch;
-    }
-
-    .result-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: var(--white);
-      border-radius: 22px;
-      box-shadow: 0 8px 24px rgba(46, 125, 50, 0.08);
-      padding: 1rem;
-      cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      height: 100%;
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      min-width: 0;
-    }
-
-    .result-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 34px rgba(46, 125, 50, 0.14);
-    }
-
-    .result-card img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      border-radius: 16px;
-      margin-bottom: 1rem;
-      background: #eef6ee;
-    }
-
-    .result-card h3 {
-      font-size: 1.05rem;
-      line-height: 1.4;
-      margin: 0.5rem 0;
-      color: var(--text-dark);
-    }
-
-    .result-card .info {
-      margin-top: 0.25rem;
-      color: var(--text-muted);
-    }
-
-    .result-card .info p {
-      margin: 0.25rem 0;
-    }
-
-    .result-card .btn-group {
-      display: flex;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      margin-top: 0.9rem;
-    }
-
-    .result-card .btn-group button {
-      flex: 1 1 120px;
-      border: none;
-      border-radius: 14px;
-      padding: 0.75rem 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease;
-    }
-
-    .result-card .btn-group .primary {
-      background: var(--primary);
-      color: white;
-    }
-
-    .result-card .btn-group .primary:hover {
-      background: var(--primary-dark);
-      transform: translateY(-1px);
-    }
-
-    .result-card .btn-group .secondary {
-      background: rgba(46, 125, 50, 0.08);
-      color: var(--primary-dark);
-    }
-
-    .result-card .btn-group .secondary:hover {
-      background: rgba(46, 125, 50, 0.12);
-      transform: translateY(-1px);
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      background: rgba(255,255,255,0.96);
-      border: 1px dashed rgba(46, 125, 50, 0.18);
-      border-radius: 22px;
-      padding: 2rem 1.4rem;
-      text-align: center;
-      color: var(--text-muted);
-    }
-
-    .empty-state strong {
-      display: block;
-      color: var(--primary-dark);
-      margin-bottom: 0.4rem;
-      font-size: 1.05rem;
-    }
-
-    .pagination {
-      grid-column: 1 / -1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 0.75rem;
-      margin-top: 20px;
-      padding: 1rem;
-      background: rgba(255,255,255,0.96);
-      border-radius: 18px;
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      flex-wrap: wrap;
-    }
-
-    .pagination button {
-      border: none;
-      border-radius: 999px;
-      padding: 0.7rem 1rem;
-      font-weight: 700;
-      background: rgba(46,125,50,0.08);
-      color: var(--primary-dark);
-      cursor: pointer;
-      transition: background 0.25s ease, transform 0.2s ease;
-    }
-
-    .pagination button:hover {
-      background: rgba(46,125,50,0.12);
-      transform: translateY(-1px);
-    }
-
-    /* FOOTER */
-    footer {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 2rem 2rem 1rem;
-      border-radius: var(--radius);
-      background-color: var(--primary);
-      color: var(--white);
-      box-shadow: 0 8px 32px rgba(46, 125, 50, 0.22);
-      font-size: 0.92rem;
-      user-select: none;
-      text-align: center;
-      margin-top: auto;
-      overflow-x: hidden;
-    }
-
-    footer > div {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 2rem;
-      text-align: left;
-    }
-
-    footer > div > div {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    footer h4 {
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    footer ul {
-      list-style: none;
-      padding: 0;
-      line-height: 1.8;
-    }
-
-    footer ul li a {
-      color: var(--white);
-      text-decoration: underline;
-      transition: color 0.3s ease;
-    }
-
-    footer ul li a:hover {
-      color: var(--accent);
-    }
-
-    footer small {
-      display: block;
-      margin-top: 2rem;
-      text-align: center;
-      opacity: 0.85;
-    }
-
-    @media (max-width: 720px) {
-      #nav-toggle {
-        display: block;
-      }
-
-      nav#nav-links {
-        width: 100%;
-        flex-direction: column;
-        display: none;
-        margin-top: 1rem;
-      }
-
-      nav#nav-links.show {
-        display: flex;
-      }
-
-      nav#nav-links a {
-        margin: 0.4rem 0;
-        padding: 0.5rem 1rem;
-        background-color: rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
-        display: block;
-      }
-
-      main {
-        padding: 0 0.75rem 3rem;
-      }
-
-      .favorites-hero,
-      .favorites-panel {
-        padding: 1rem;
-      }
-
-      .favorites-stat {
-        width: 100%;
-        text-align: center;
-      }
-
-      .result-card img {
-        height: 170px;
-      }
-
-      footer > div {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      footer > div > div {
-        width: 100%;
-      }
-    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1 tabindex="0" role="banner" aria-label="Locorent Startseite" onclick="location.href='index.html'">Locorent</h1>
-    <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-    <nav id="nav-links" role="navigation" aria-label="Hauptnavigation"></nav>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+    </div>
   </header>
 
   <main>
-    <section class="favorites-hero">
-      <div>
-        <p class="eyebrow">⭐ Gespeicherte Inserate</p>
-        <h2>Meine Favoriten</h2>
-        <p>Hier findest du alle Inserate, die du gespeichert hast. Öffne Details oder entferne Einträge direkt aus deiner Liste.</p>
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h1>Meine Favoriten</h1>
+          <p class="sub" id="sub">Deine gespeicherten Angebote an einem Ort.</p>
+        </div>
+        <button type="button" class="btn text-danger" id="clear-all" hidden>Alle entfernen</button>
       </div>
-      <div class="favorites-stat" id="favorites-count">0 Favoriten</div>
-    </section>
 
-    <section class="favorites-panel">
-      <div id="favorites-list" class="category-grid">
-        <div class="empty-state">
-          <strong>Lade Favoriten…</strong>
-          Bitte einen Moment, die gespeicherten Inserate werden geladen.
+      <div class="tools" id="tools" hidden>
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">In Favoriten suchen</label>
+          <input type="search" id="q" placeholder="In Favoriten suchen (Titel, Ort)" autocomplete="off" />
+        </div>
+        <div class="sort">
+          <label for="sort" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sortieren</label>
+          <select id="sort">
+            <option value="new">Zuletzt gespeichert</option>
+            <option value="old">Zuerst gespeichert</option>
+            <option value="priceUp">Preis aufsteigend</option>
+            <option value="priceDown">Preis absteigend</option>
+            <option value="title">Titel A–Z</option>
+          </select>
         </div>
       </div>
-    </section>
+      <div class="chips" id="chips" role="group" aria-label="Kategorie filtern" hidden></div>
+
+      <div id="list" class="grid" aria-live="polite">
+        <div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div>
+      </div>
+      <div class="more" id="more" hidden><button type="button" class="btn" id="more-btn">Mehr anzeigen</button></div>
+    </div>
   </main>
 
-  <footer role="contentinfo">
-    <div>
-      <div>
-        <h4>Mieten &amp; Vermieten</h4>
-        <ul>
-          <li><a href="so-funktionierts.html">So funktioniert's</a></li>
-          <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
-          <li><a href="kategorien.html">Beliebte Kategorien</a></li>
-          <li><a href="vermieter-tipps.html">Tipps & Tricks für Vermieter</a></li>
-          <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Wissenswertes</h4>
-        <ul>
-          <li><a href="agb.html">AGB & Impressum</a></li>
-          <li><a href="datenschutz.html">Datenschutz</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Über uns</h4>
-        <ul>
-          <li><a href="kontakt.html">Kontaktieren Sie uns</a></li>
-          <li><a href="social-media.html">Folgen Sie uns</a></li>
-          <li><a href="mission.html">Unsere Mission</a></li>
-        </ul>
+  <div id="modal" class="modal-bg" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <h2 id="m-title">Alle Favoriten entfernen?</h2>
+      <p id="m-text"></p>
+      <div class="row">
+        <button type="button" class="btn" id="m-cancel">Abbrechen</button>
+        <button type="button" class="btn danger" id="m-ok">Ja, entfernen</button>
       </div>
     </div>
-    <small>© 2025 Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+    </div>
   </footer>
 
   <script>
@@ -506,207 +220,261 @@
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
 
-    let userSession = null;
-    let currentPage = 1;
-    const itemsPerPage = 12;
+    const PAGE = 12;
+    let user = null;
+    let items = [];          // { listing_id, created_at, listing | null }
+    let shown = PAGE;
+    let activeCat = '';
+    let toastTimer, modalAction = null, lastFocus = null;
 
-    async function init() {
-      try {
-        const { data, error } = await sb.auth.getSession();
-        if (error) console.error('Auth Fehler:', error);
-        userSession = data?.session || null;
-        updateNav();
-        loadFavorites();
-      } catch (err) {
-        console.error('Init Fehler:', err);
+    const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>';
+    const PLACEHOLDER = '<div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div>';
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function fmtPrice(v) {
+      const n = Number(v);
+      if (!isFinite(n)) return 'Preis auf Anfrage';
+      return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+    }
+    function toast(msg, action) {
+      const t = $('toast');
+      t.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      t.appendChild(span);
+      if (action) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = action.label;
+        b.addEventListener('click', () => { t.classList.remove('show'); action.fn(); });
+        t.appendChild(b);
       }
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), action ? 7000 : 3200);
     }
 
-    function updateNav() {
-      const nav = document.getElementById('nav-links');
-      nav.innerHTML = userSession?.user ? `
+    /* ---------- Modal ---------- */
+    function openModal(title, text, okLabel, fn) {
+      lastFocus = document.activeElement;
+      $('m-title').textContent = title;
+      $('m-text').textContent = text;
+      $('m-ok').textContent = okLabel;
+      modalAction = fn;
+      $('modal').hidden = false;
+      $('m-cancel').focus();
+    }
+    function closeModal() { $('modal').hidden = true; modalAction = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+    $('m-cancel').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+    $('m-ok').addEventListener('click', async () => { const fn = modalAction; closeModal(); if (fn) await fn(); });
+
+    /* ---------- Navigation ---------- */
+    function renderNav() {
+      $('nav-links').innerHTML = user ? `
         <a href="index.html">Start</a>
-        <a href="profil.html">Mein Profil</a>
+        <a href="favoriten.html" aria-current="page">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
-        <a href="favoriten.html">Meine Favoriten</a>
         <a href="inserate.html">Meine Inserate</a>
-        <a href="#" onclick="logout(event)">Logout</a>
-      ` : `
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>` : `
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
-      `;
+        <a href="login.html">Einloggen</a>`;
+      const lo = $('logout-link');
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
     }
-
-    async function logout(event) {
-      event.preventDefault();
-      try {
-        await sb.auth.signOut();
-        window.location.href = "login.html";
-      } catch (err) {
-        console.error('Logout Fehler:', err);
-      }
-    }
-
-    document.getElementById('nav-toggle').addEventListener('click', () => {
-      const nav = document.getElementById('nav-links');
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
       nav.classList.toggle('show');
-      document.getElementById('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
     });
 
-    async function loadFavorites() {
-      const list = document.getElementById('favorites-list');
-      const count = document.getElementById('favorites-count');
-
-      if (!userSession?.user) {
-        list.innerHTML = `
-          <div class="empty-state">
-            <strong>Bitte einloggen</strong>
-            Du musst eingeloggt sein, um deine Favoriten zu sehen.
-          </div>
-        `;
-        count.textContent = '0 Favoriten';
-        return;
-      }
-
-      const { data: favorites, error: favError } = await sb
+    /* ---------- Daten ---------- */
+    async function load() {
+      const { data: favs, error } = await sb
         .from('favorites')
         .select('listing_id, created_at')
-        .eq('user_id', userSession.user.id)
-        .order('created_at', { ascending: false });
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (error) { console.error(error); showState('Favoriten konnten nicht geladen werden', 'Bitte lade die Seite neu oder versuche es später noch einmal.', 'Neu laden', () => location.reload()); return; }
 
-      if (favError) {
-        console.error('Fehler beim Laden der Favoriten:', favError);
-        list.innerHTML = `
-          <div class="empty-state">
-            <strong>Fehler beim Laden</strong>
-            Die Favoriten konnten nicht geladen werden.
-          </div>
-        `;
-        count.textContent = '0 Favoriten';
-        return;
+      const ids = (favs || []).map(f => f.listing_id);
+      const map = new Map();
+      if (ids.length) {
+        const { data: ls, error: lErr } = await sb
+          .from('listings')
+          .select('id, title, price_per_day, city, location, category, image_urls, user_id')
+          .in('id', ids);
+        if (lErr) { console.error(lErr); showState('Inserate konnten nicht geladen werden', 'Bitte lade die Seite neu.', 'Neu laden', () => location.reload()); return; }
+        (ls || []).forEach(l => map.set(String(l.id), l));
       }
+      items = (favs || []).map(f => ({ listing_id: f.listing_id, created_at: f.created_at, listing: map.get(String(f.listing_id)) || null }));
+      render();
+    }
 
-      if (!favorites || favorites.length === 0) {
-        list.innerHTML = `
-          <div class="empty-state">
-            <strong>Noch keine Favoriten gespeichert</strong>
-            Speichere interessante Inserate mit dem Herzsymbol, damit du sie später schnell wiederfindest.
-          </div>
-        `;
-        count.textContent = '0 Favoriten';
-        return;
-      }
+    function showState(title, text, btnLabel, fn, href) {
+      $('tools').hidden = true; $('chips').hidden = true; $('more').hidden = true; $('clear-all').hidden = true;
+      $('list').className = '';
+      $('list').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${btnLabel ? (href ? `<a class="btn primary" href="${esc(href)}">${esc(btnLabel)}</a>` : '<button type="button" class="btn primary" id="state-btn">' + esc(btnLabel) + '</button>') : ''}</div>`;
+      const b = $('state-btn');
+      if (b && fn) b.addEventListener('click', fn);
+    }
 
-      const start = (currentPage - 1) * itemsPerPage;
-      const end = start + itemsPerPage;
-      const pagedFavorites = favorites.slice(start, end);
-
-      const favoriteListings = await Promise.all(
-        pagedFavorites.map(async (favorite) => {
-          const { data } = await sb
-            .from('listings')
-            .select('*')
-            .eq('id', favorite.listing_id)
-            .single();
-          return { favorite, listing: data };
-        })
-      );
-
-      count.textContent = `${favorites.length} Favorit${favorites.length === 1 ? '' : 'en'}`;
-      list.innerHTML = '';
-
-      favoriteListings.forEach(({ favorite, listing }) => {
-        if (!listing) return;
-
-        const card = document.createElement('article');
-        card.className = 'result-card';
-
-        const img = (listing.image_urls && listing.image_urls[0])
-          ? listing.image_urls[0]
-          : 'https://via.placeholder.com/600x400?text=Locorent';
-
-        card.innerHTML = `
-          <img src="${img}" alt="${listing.title || 'Inserat'}" />
-          <h3>${listing.title || 'Kein Titel'}</h3>
-          <div class="info">
-            <p><strong>${listing.price_per_day || 'k. A.'} € / Tag</strong></p>
-            <p>${listing.location || ''}</p>
-          </div>
-          <div class="btn-group">
-            <button class="primary" onclick="openListingDetails('${listing.id}')">Details</button>
-            <button class="secondary" onclick="removeFavorite('${favorite.listing_id}')">Entfernen</button>
-          </div>
-        `;
-
-        list.appendChild(card);
+    /* ---------- Anzeige ---------- */
+    function visibleItems() {
+      const q = $('q').value.trim().toLowerCase();
+      let list = items.filter(it => {
+        const l = it.listing;
+        if (activeCat && (!l || l.category !== activeCat)) return false;
+        if (q) {
+          const hay = l ? `${l.title || ''} ${l.city || ''} ${l.location || ''}`.toLowerCase() : '';
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-
-      renderPagination(favorites.length);
+      const s = $('sort').value;
+      const price = (it) => (it.listing && isFinite(Number(it.listing.price_per_day)) ? Number(it.listing.price_per_day) : Infinity);
+      const time = (it) => new Date(it.created_at || 0).getTime();
+      if (s === 'old') list.sort((a, b) => time(a) - time(b));
+      else if (s === 'priceUp') list.sort((a, b) => price(a) - price(b));
+      else if (s === 'priceDown') list.sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)));
+      else if (s === 'title') list.sort((a, b) => (a.listing?.title || '~').localeCompare(b.listing?.title || '~', 'de'));
+      else list.sort((a, b) => time(b) - time(a));
+      return list;
     }
 
-    function openListingDetails(id) {
-      window.location.href = `mietobjekt.html?id=${id}`;
+    function renderChips() {
+      const counts = {};
+      items.forEach(it => { const c = it.listing?.category; if (c) counts[c] = (counts[c] || 0) + 1; });
+      const cats = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'de'));
+      if (activeCat && !counts[activeCat]) activeCat = '';
+      if (cats.length < 2) { $('chips').hidden = true; $('chips').innerHTML = ''; activeCat = cats.length ? activeCat : ''; return; }
+      $('chips').hidden = false;
+      $('chips').innerHTML = `<button type="button" class="chip" data-cat="" aria-pressed="${activeCat === ''}">Alle (${items.length})</button>` +
+        cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${activeCat === c}">${esc(c)} (${counts[c]})</button>`).join('');
     }
 
-    function renderPagination(totalItems) {
-      const list = document.getElementById('favorites-list');
-      const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
-      if (totalPages <= 1) return;
-
-      const pagination = document.createElement('div');
-      pagination.className = 'pagination';
-
-      const prev = document.createElement('button');
-      prev.textContent = '← Zurück';
-      prev.disabled = currentPage === 1;
-      prev.onclick = () => {
-        if (currentPage > 1) {
-          currentPage--;
-          loadFavorites();
-        }
-      };
-
-      const next = document.createElement('button');
-      next.textContent = 'Weiter →';
-      next.disabled = currentPage === totalPages;
-      next.onclick = () => {
-        if (currentPage < totalPages) {
-          currentPage++;
-          loadFavorites();
-        }
-      };
-
-      const pageInfo = document.createElement('span');
-      pageInfo.textContent = `Seite ${currentPage} von ${totalPages}`;
-      pageInfo.style.fontWeight = '700';
-      pageInfo.style.color = 'var(--primary-dark)';
-
-      pagination.appendChild(prev);
-      pagination.appendChild(pageInfo);
-      pagination.appendChild(next);
-      list.appendChild(pagination);
+    function cardHtml(it) {
+      const l = it.listing;
+      if (!l) {
+        return `<article class="card gone" data-id="${esc(it.listing_id)}">
+          <div class="thumb">${PLACEHOLDER}</div>
+          <button type="button" class="heart" data-remove="${esc(it.listing_id)}" aria-label="Aus Favoriten entfernen">${HEART}</button>
+          <div class="body"><span class="cat">Nicht mehr verfügbar</span><h3>Dieses Inserat wurde gelöscht</h3><span class="loc">Du kannst es aus deinen Favoriten entfernen.</span></div>
+        </article>`;
+      }
+      const img = Array.isArray(l.image_urls) && l.image_urls[0]
+        ? `<img src="${esc(l.image_urls[0])}" alt="" loading="lazy" decoding="async" />` : PLACEHOLDER;
+      const place = l.city || l.location || '';
+      return `<article class="card" data-id="${esc(l.id)}">
+        <div class="thumb">${img}</div>
+        <button type="button" class="heart" data-remove="${esc(l.id)}" aria-label="${esc(l.title || 'Inserat')} aus Favoriten entfernen">${HEART}</button>
+        <div class="body">
+          ${l.category ? `<span class="cat">${esc(l.category)}</span>` : ''}
+          <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
+          ${place ? `<span class="loc">📍 ${esc(place)}</span>` : ''}
+          <div class="price">${esc(fmtPrice(l.price_per_day))} <small>/ Tag</small></div>
+        </div>
+      </article>`;
     }
 
-    async function removeFavorite(listingId) {
-      const ok = confirm('Möchtest du diesen Favoriten wirklich entfernen?');
-      if (!ok) return;
+    function render() {
+      $('sub').textContent = items.length
+        ? `${items.length} ${items.length === 1 ? 'gespeichertes Angebot' : 'gespeicherte Angebote'}`
+        : 'Deine gespeicherten Angebote an einem Ort.';
 
-      const { error } = await sb
-        .from('favorites')
-        .delete()
-        .eq('user_id', userSession.user.id)
-        .eq('listing_id', listingId);
-
-      if (error) {
-        alert('Fehler beim Entfernen.');
+      if (!items.length) {
+        showState('Noch keine Favoriten', 'Tippe bei einem Angebot auf das Herz, dann findest du es hier wieder.', 'Angebote entdecken', null, 'search_results.html');
         return;
       }
+      $('tools').hidden = false;
+      $('clear-all').hidden = false;
+      renderChips();
 
-      currentPage = 1;
-      loadFavorites();
+      const list = visibleItems();
+      $('list').className = 'grid';
+      if (!list.length) {
+        showState('Keine Treffer', 'Passe die Suche oder den Kategorie-Filter an.', 'Filter zurücksetzen', () => { $('q').value = ''; activeCat = ''; shown = PAGE; render(); });
+        $('tools').hidden = false; $('clear-all').hidden = false; renderChips();
+        return;
+      }
+      $('list').innerHTML = list.slice(0, shown).map(cardHtml).join('');
+      $('list').querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.replaceWith(Object.assign(document.createElement('div'), { className: 'ph', innerHTML: PLACEHOLDER.replace(/^<div class="ph">|<\/div>$/g, '') })); }, { once: true }));
+      $('more').hidden = list.length <= shown;
+      $('more-btn').textContent = `Mehr anzeigen (${list.length - shown} weitere)`;
     }
 
+    /* ---------- Aktionen ---------- */
+    async function removeFavorite(id) {
+      const idx = items.findIndex(it => String(it.listing_id) === String(id));
+      if (idx < 0) return;
+      const removed = items[idx];
+      items.splice(idx, 1);
+      render();
+      const { data, error } = await sb.from('favorites').delete().eq('user_id', user.id).eq('listing_id', removed.listing_id).select('listing_id');
+      if (error || !data || !data.length) {
+        console.error(error);
+        items.splice(idx, 0, removed);
+        render();
+        toast('Der Favorit konnte nicht entfernt werden.');
+        return;
+      }
+      toast('Aus Favoriten entfernt.', { label: 'Rückgängig', fn: () => undo([removed]) });
+    }
+    async function undo(list) {
+      const rows = list.map(it => ({ user_id: user.id, listing_id: it.listing_id }));
+      const { error } = await sb.from('favorites').insert(rows);
+      if (error) { console.error(error); toast('Wiederherstellen hat nicht geklappt.'); return; }
+      items.push(...list);
+      render();
+      toast('Wiederhergestellt.');
+    }
+    async function clearAll() {
+      const backup = items.slice();
+      const { error } = await sb.from('favorites').delete().eq('user_id', user.id);
+      if (error) { console.error(error); toast('Die Favoriten konnten nicht entfernt werden.'); return; }
+      items = [];
+      render();
+      toast('Alle Favoriten entfernt.', { label: 'Rückgängig', fn: () => undo(backup) });
+    }
+
+    $('list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-remove]');
+      if (b) removeFavorite(b.dataset.remove);
+    });
+    $('chips').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-cat]');
+      if (!c) return;
+      activeCat = c.dataset.cat; shown = PAGE; render();
+    });
+    let qTimer;
+    $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { shown = PAGE; render(); }, 150); });
+    $('sort').addEventListener('change', () => { shown = PAGE; render(); });
+    $('more-btn').addEventListener('click', () => { shown += PAGE; render(); });
+    $('clear-all').addEventListener('click', () => openModal(
+      'Alle Favoriten entfernen?',
+      `Es werden ${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'} aus deiner Liste entfernt. Die Inserate selbst bleiben bestehen.`,
+      'Ja, entfernen', clearAll
+    ));
+
+    /* ---------- Start ---------- */
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      user = session?.user || null;
+      renderNav();
+      if (!user) {
+        showState('Bitte einloggen', 'Melde dich an, um deine Favoriten zu sehen.', 'Zum Login', null, 'login.html');
+        return;
+      }
+      await load();
+    }
     init();
   </script>
 </body>
