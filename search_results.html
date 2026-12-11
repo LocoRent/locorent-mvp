@@ -22,11 +22,14 @@
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    body.lock { overflow: hidden; }
     img { max-width: 100%; display: block; }
     a { color: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+    /* Header */
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
     .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
@@ -38,35 +41,82 @@
     nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
-    /* Filter */
+    /* Suchleiste */
     .top { background: var(--forest-deep); color: #fff; padding: 2rem 0 2.25rem; }
-    .top h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.03em; margin: 0; line-height: 1.05; }
-    .top .sub { margin: 0.5rem 0 0; color: rgba(255, 255, 255, 0.8); min-height: 1.5em; }
-    form.filters { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; align-items: end; }
-    .field { position: relative; display: flex; flex-direction: column; gap: 0.3rem; }
-    .field.wide { grid-column: span 2; }
-    .field label { font-size: 0.8rem; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
-    .field input, .field select {
-      width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: #fff;
-      border: 2px solid transparent; border-radius: var(--r-md); padding: 0.75rem 0.9rem; min-height: 50px; outline: none;
+    .top h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.03em; margin: 0 0 1.25rem; line-height: 1.05; }
+
+    .searchbar {
+      background: var(--card); color: var(--ink); border-radius: var(--r-lg); padding: 0.6rem;
+      display: grid; grid-template-columns: 1.6fr 1.4fr 0.9fr auto auto; gap: 0.25rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
     }
-    .field input:focus, .field select:focus { border-color: var(--lime); }
-    button.go { background: var(--lime); color: var(--forest-deep); border: 0; border-radius: var(--r-md); font: inherit; font-weight: 700; min-height: 50px; padding: 0 1.5rem; cursor: pointer; }
-    button.go:hover { background: #d7f27f; }
+    .field { position: relative; padding: 0.5rem 1rem; border-radius: var(--r-md); }
+    .field:hover { background: #f2f6ef; }
+    .field:focus-within { background: #eaf3e4; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .field input, .field select {
+      width: 100%; border: 0; background: transparent; font: inherit; font-size: 1rem; font-weight: 500;
+      color: var(--ink); padding: 0.15rem 0; outline: none; appearance: none; -webkit-appearance: none;
+    }
+    .field select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 1.4rem; cursor: pointer; }
+
+    button.go { background: var(--forest); color: #fff; border: 0; border-radius: var(--r-md); font: inherit; font-weight: 700; padding: 0 1.75rem; min-height: 56px; cursor: pointer; }
+    button.go:hover { background: var(--leaf); }
     button.go:disabled { opacity: 0.6; cursor: wait; }
-    #suggestions { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); max-height: 240px; overflow-y: auto; display: none; }
+    button.filter-toggle {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: #eaf3e4; color: var(--forest-deep); border: 0; border-radius: var(--r-md);
+      font: inherit; font-weight: 700; padding: 0 1.25rem; min-height: 56px; cursor: pointer;
+    }
+    button.filter-toggle:hover { background: #dcebd3; }
+    button.filter-toggle[aria-expanded="true"] { background: var(--forest-deep); color: #fff; }
+    button.filter-toggle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+    .badge { display: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--lime); color: var(--forest-deep); font-size: 0.8rem; align-items: center; justify-content: center; }
+    .badge.show { display: inline-flex; }
+
+    #suggestions { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 30; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); max-height: 240px; overflow-y: auto; display: none; }
     #suggestions.open { display: block; }
     #suggestions [role="option"] { padding: 0.7rem 1rem; cursor: pointer; font-size: 0.95rem; }
     #suggestions [role="option"]:hover, #suggestions [role="option"][aria-selected="true"] { background: #eaf3e4; }
     #suggestions .empty { padding: 0.7rem 1rem; color: var(--muted); font-size: 0.95rem; }
 
+    /* Filterpanel */
+    .panel { display: none; margin-top: 0.75rem; background: var(--card); color: var(--ink); border-radius: var(--r-lg); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28); }
+    .panel.open { display: block; }
+    .panel-head { display: none; }
+    .panel-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; padding: 1.5rem 1.75rem; }
+    .group { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .group.wide { grid-column: 1 / -1; }
+    .group legend { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; padding: 0; margin-bottom: 0.75rem; }
+    .group legend small { font-family: var(--font-body); font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .chipbtn { border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.9rem; background: #fff; color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .chipbtn:hover { background: #eaf3e4; }
+    .chipbtn[aria-pressed="true"] { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .price-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
+    .price-row input { width: 100%; font: inherit; font-size: 1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--r-sm); min-height: 46px; }
+    .price-row input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .check { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; cursor: pointer; font-weight: 500; }
+    .check input { width: 20px; height: 20px; accent-color: var(--forest); }
+    .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.75rem; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--card); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+    button.link { background: none; border: 0; font: inherit; font-weight: 700; color: var(--forest); text-decoration: underline; cursor: pointer; padding: 0.5rem; }
+
     /* Ergebnisse */
-    main { padding: 1.5rem 0 0; min-height: 50vh; }
-    #result-count { color: var(--muted); font-weight: 600; margin: 0 0 1rem; min-height: 1.5em; }
+    main { padding: 1.25rem 0 0; min-height: 50vh; }
+    .active-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+    .active-row:empty { display: none; }
+    .af { display: inline-flex; align-items: center; gap: 0.4rem; background: #e2eddb; border-radius: 999px; padding: 0.3rem 0.4rem 0.3rem 0.85rem; font-size: 0.9rem; font-weight: 600; }
+    .af button { border: 0; background: rgba(18, 57, 42, 0.14); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8rem; line-height: 1; color: var(--ink); }
+    .af button:hover { background: rgba(18, 57, 42, 0.28); }
+    .results-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    #result-count { color: var(--muted); font-weight: 600; margin: 0; min-height: 1.5em; }
+    .sort { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+    .sort select { font: inherit; font-weight: 600; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.5rem 0.75rem; min-height: 42px; cursor: pointer; }
+
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.25rem; }
     .grid .msg { grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
     .grid .msg strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.4rem; }
-    .grid .msg a { color: var(--forest); font-weight: 700; }
+    .grid .msg .go { margin-top: 1rem; min-height: 46px; }
 
     .card { position: relative; background: var(--card); border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; }
     .card:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.14); transform: translateY(-2px); }
@@ -103,6 +153,12 @@
     footer a:hover { color: var(--lime); text-decoration: underline; }
     footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
+    @media (max-width: 1000px) {
+      .searchbar { grid-template-columns: 1fr 1fr; }
+      .searchbar .field.wide { grid-column: 1 / -1; }
+      .searchbar button { grid-column: auto; }
+      .panel-body { grid-template-columns: 1fr; }
+    }
     @media (max-width: 720px) {
       .wrap { padding: 0 1rem; }
       .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
@@ -110,9 +166,18 @@
       nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
-      form.filters { grid-template-columns: 1fr 1fr; }
-      .field.wide { grid-column: 1 / -1; }
-      button.go { grid-column: 1 / -1; }
+      .searchbar { grid-template-columns: 1fr; border-radius: var(--r-md); }
+      .searchbar button.go { width: 100%; }
+      .searchbar .filter-toggle { width: 100%; }
+
+      /* Filter als Vollbild-Sheet */
+      .panel { position: fixed; inset: 0; z-index: 300; margin: 0; border-radius: 0; overflow-y: auto; box-shadow: none; }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 1; }
+      .panel-head strong { font-family: var(--font-display); font-size: 1.25rem; }
+      .panel-head button { width: 44px; height: 44px; border: 0; background: #eaf3e4; border-radius: 50%; font-size: 1.1rem; cursor: pointer; color: var(--ink); }
+      .panel-body { padding: 1.25rem; }
+      .panel-foot { border-radius: 0; padding: 1rem 1.25rem; }
+      .panel-foot .go { flex: 1; }
       .grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
       .foot-grid { grid-template-columns: 1fr; }
     }
@@ -132,75 +197,83 @@
   <section class="top" aria-label="Suche und Filter">
     <div class="wrap">
       <h1>Suchergebnisse</h1>
-      <p class="sub" id="current-category"></p>
 
-      <form class="filters" role="search" aria-label="Suche verfeinern">
-        <div class="field wide">
-          <label for="search-input">Suchbegriff</label>
-          <input type="text" id="search-input" placeholder="Was suchst du?" />
+      <form id="filters" role="search" aria-label="Mietobjekte suchen">
+        <div class="searchbar">
+          <div class="field">
+            <label for="search-input">Was suchst du?</label>
+            <input type="text" id="search-input" placeholder="z. B. Akkuschrauber" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="location-input">Ort</label>
+            <input type="text" id="location-input" placeholder="Stadt oder PLZ" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" />
+            <div id="suggestions" role="listbox" aria-label="Ortsvorschläge"></div>
+          </div>
+          <div class="field">
+            <label for="radius-select">Umkreis</label>
+            <select id="radius-select">
+              <option value="">Ganzer Ort</option>
+              <option value="5">5 km</option>
+              <option value="10">10 km</option>
+              <option value="20">20 km</option>
+              <option value="30">30 km</option>
+              <option value="50">50 km</option>
+              <option value="100">100 km</option>
+              <option value="200">200 km</option>
+            </select>
+          </div>
+          <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            Filter <span class="badge" id="filter-badge" aria-label="Aktive Filter"></span>
+          </button>
+          <button type="submit" class="go" id="submit-btn">Suchen</button>
         </div>
-        <div class="field">
-          <label for="category-select">Kategorie</label>
-          <select id="category-select">
-            <option value="">Alle Kategorien</option>
-            <option value="anhaenger-transportmittel">Anhänger &amp; Transportmittel</option>
-            <option value="audio-dj-equipment">Audio &amp; DJ-Equipment</option>
-            <option value="auto-suv">Auto &amp; SUV</option>
-            <option value="basteln-diy">Basteln &amp; DIY</option>
-            <option value="beauty">Beauty</option>
-            <option value="boote-wassersport">Boote &amp; Wassersport</option>
-            <option value="brettspiele-spielzeug">Brettspiele &amp; Spielzeug</option>
-            <option value="camping-wandern">Camping &amp; Wandern</option>
-            <option value="computer-laptops">Computer &amp; Laptops</option>
-            <option value="drohnen-modellbau">Drohnen &amp; Modellbau</option>
-            <option value="event-partyausstattung">Event- &amp; Partyausstattung</option>
-            <option value="fahrrad-ebike">Fahrrad &amp; E-Bike</option>
-            <option value="fitnessgeraete">Fitnessgeräte</option>
-            <option value="foto-film-kameraequipment">Foto-, Film- &amp; Kameraequipment</option>
-            <option value="gaming-unterhaltung">Gaming &amp; Unterhaltung</option>
-            <option value="garten-aussenbereich">Garten &amp; Außenbereich</option>
-            <option value="kursraeume-seminarraum">Kursräume &amp; Seminarraum</option>
-            <option value="medien-kultur">Medien &amp; Kultur</option>
-            <option value="motorrad-roller">Motorrad &amp; Roller</option>
-            <option value="musikinstrumente">Musikinstrumente</option>
-            <option value="mode-accessoires">Mode &amp; Accessoires</option>
-            <option value="smartphones-tablets">Smartphones &amp; Tablets</option>
-            <option value="sport">Sport</option>
-            <option value="tiere">Tiere</option>
-            <option value="werkzeuge-maschinen">Werkzeuge &amp; Maschinen</option>
-            <option value="wohnmobil-camper">Wohnmobil &amp; Camper</option>
-            <option value="sonstiges">Sonstiges</option>
-          </select>
+
+        <div class="panel" id="filter-panel" role="region" aria-label="Weitere Filter">
+          <div class="panel-head">
+            <strong>Filter</strong>
+            <button type="button" id="panel-close" aria-label="Filter schließen">✕</button>
+          </div>
+          <div class="panel-body">
+            <fieldset class="group wide">
+              <legend>Kategorie <small>(Mehrfachauswahl möglich)</small></legend>
+              <div class="chip-row" id="cat-chips"></div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Preis pro Tag</legend>
+              <div class="price-row">
+                <label class="sr" for="min-price">Mindestpreis</label>
+                <input type="number" id="min-price" placeholder="Von (€)" min="0" inputmode="decimal" />
+                <span aria-hidden="true">–</span>
+                <label class="sr" for="max-price">Höchstpreis</label>
+                <input type="number" id="max-price" placeholder="Bis (€)" min="0" inputmode="decimal" />
+              </div>
+              <div class="chip-row" id="price-presets"></div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Weitere Optionen</legend>
+              <label class="check"><input type="checkbox" id="f-photo" /> Nur Inserate mit Foto</label>
+              <label class="check"><input type="checkbox" id="f-recent" /> Neu eingestellt (letzte 7 Tage)</label>
+            </fieldset>
+          </div>
+          <div class="panel-foot">
+            <button type="button" class="link" id="reset-btn">Alles zurücksetzen</button>
+            <button type="submit" class="go">Ergebnisse anzeigen</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="min-price">Min. Preis pro Tag</label>
-          <input type="number" id="min-price" placeholder="0 €" min="0" inputmode="decimal" />
-        </div>
-        <div class="field">
-          <label for="max-price">Max. Preis pro Tag</label>
-          <input type="number" id="max-price" placeholder="100 €" min="0" inputmode="decimal" />
-        </div>
-        <div class="field wide">
-          <label for="location-input">Ort</label>
-          <input type="text" id="location-input" placeholder="Stadt oder PLZ" autocomplete="off"
-                 role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" />
-          <div id="suggestions" role="listbox" aria-label="Ortsvorschläge"></div>
-        </div>
-        <div class="field">
-          <label for="radius-select">Umkreis</label>
-          <select id="radius-select">
-            <option value="">Ganzer Ort</option>
-            <option value="5">5 km</option>
-            <option value="10">10 km</option>
-            <option value="20">20 km</option>
-            <option value="30">30 km</option>
-            <option value="50">50 km</option>
-            <option value="100">100 km</option>
-            <option value="200">200 km</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="sort-select">Sortieren</label>
+      </form>
+    </div>
+  </section>
+
+  <main>
+    <div class="wrap">
+      <div id="active-filters" class="active-row" aria-label="Aktive Filter"></div>
+      <div class="results-head">
+        <p id="result-count" aria-live="polite"></p>
+        <label class="sort">Sortieren
           <select id="sort-select">
             <option value="newest">Neueste</option>
             <option value="price_asc">Günstigste</option>
@@ -208,15 +281,8 @@
             <option value="popular">Beliebteste</option>
             <option value="distance">Nächste zuerst</option>
           </select>
-        </div>
-        <button type="submit" class="go">Suchen</button>
-      </form>
-    </div>
-  </section>
-
-  <main>
-    <div class="wrap">
-      <p id="result-count" aria-live="polite"></p>
+        </label>
+      </div>
       <div id="results" class="grid" aria-live="polite" aria-busy="true"></div>
       <nav id="pagination" class="pagination" aria-label="Seiten"></nav>
     </div>
@@ -262,12 +328,41 @@
     );
 
     const pageSize = 24;
-    let userSession = null;
-    let favoriteIds = new Set();
-    let currentPage = 1;
-    let selectedPlace = null; // { label, lat, lon }
-    let debounceTimer;
-    let searchAbort;
+    const CATEGORIES = [
+      ['anhaenger-transportmittel', 'Anhänger & Transportmittel'],
+      ['audio-dj-equipment', 'Audio & DJ-Equipment'],
+      ['auto-suv', 'Auto & SUV'],
+      ['basteln-diy', 'Basteln & DIY'],
+      ['beauty', 'Beauty'],
+      ['boote-wassersport', 'Boote & Wassersport'],
+      ['brettspiele-spielzeug', 'Brettspiele & Spielzeug'],
+      ['camping-wandern', 'Camping & Wandern'],
+      ['computer-laptops', 'Computer & Laptops'],
+      ['drohnen-modellbau', 'Drohnen & Modellbau'],
+      ['event-partyausstattung', 'Event- & Partyausstattung'],
+      ['fahrrad-ebike', 'Fahrrad & E-Bike'],
+      ['fitnessgeraete', 'Fitnessgeräte'],
+      ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment'],
+      ['gaming-unterhaltung', 'Gaming & Unterhaltung'],
+      ['garten-aussenbereich', 'Garten & Außenbereich'],
+      ['kursraeume-seminarraum', 'Kursräume & Seminarraum'],
+      ['medien-kultur', 'Medien & Kultur'],
+      ['motorrad-roller', 'Motorrad & Roller'],
+      ['musikinstrumente', 'Musikinstrumente'],
+      ['mode-accessoires', 'Mode & Accessoires'],
+      ['smartphones-tablets', 'Smartphones & Tablets'],
+      ['sport', 'Sport'],
+      ['tiere', 'Tiere'],
+      ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'],
+      ['wohnmobil-camper', 'Wohnmobil & Camper'],
+      ['sonstiges', 'Sonstiges']
+    ];
+    const PRICE_PRESETS = [
+      ['bis 10 €', '0', '10'],
+      ['10–25 €', '10', '25'],
+      ['25–50 €', '25', '50'],
+      ['ab 50 €', '50', '']
+    ];
 
     const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e3ece0"/><path d="M150 190l35-45 25 30 20-22 40 37z" fill="#b9d3bd"/><circle cx="165" cy="120" r="14" fill="#b9d3bd"/></svg>'
@@ -275,41 +370,269 @@
     const eur = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    /* ---------- Hilfsfunktionen ---------- */
-    function getFilters() {
+    const $ = (id) => document.getElementById(id);
+    const isMobile = () => window.matchMedia('(max-width: 720px)').matches;
+
+    let userSession = null;
+    let favoriteIds = new Set();
+    let state = readState();
+    let selectedPlace = null; // { label, lat, lon }
+    let loadToken = 0;
+    let debounceTimer;
+    let searchAbort;
+
+    /* ---------- Zustand <-> URL ---------- */
+    function readState() {
       const p = new URLSearchParams(window.location.search);
       return {
         title: p.get('title') || '',
-        category: p.get('category') || '',
+        categories: (p.get('category') || '').split(',').map(s => s.trim()).filter(Boolean),
         minPrice: p.get('minPrice') || '',
         maxPrice: p.get('maxPrice') || '',
         location: p.get('location') || '',
         lat: p.get('lat') || '',
         lon: p.get('lon') || '',
         radius: p.get('radius') || '',
-        sort: p.get('sort') || 'newest'
+        sort: p.get('sort') || 'newest',
+        photo: p.get('photo') === '1',
+        recent: p.get('recent') === '1',
+        page: Math.max(1, parseInt(p.get('page') || '1', 10) || 1)
       };
     }
 
-    function getCategoryLabel(value) {
-      const opt = document.querySelector(`#category-select option[value="${CSS.escape(value)}"]`);
-      return opt ? opt.textContent : value;
+    function emptyState() {
+      return { title: '', categories: [], minPrice: '', maxPrice: '', location: '', lat: '', lon: '', radius: '', sort: 'newest', photo: false, recent: false, page: 1 };
     }
 
-    function updateUrlPage(page) {
-      const params = new URLSearchParams(window.location.search);
-      params.set('page', page);
-      window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+    function stateToParams(s) {
+      const p = new URLSearchParams();
+      if (s.title) p.set('title', s.title);
+      if (s.categories.length) p.set('category', s.categories.join(','));
+      if (s.minPrice) p.set('minPrice', s.minPrice);
+      if (s.maxPrice) p.set('maxPrice', s.maxPrice);
+      if (s.location) {
+        p.set('location', s.location);
+        if (s.lat && s.lon) { p.set('lat', s.lat); p.set('lon', s.lon); }
+        if (s.radius) p.set('radius', s.radius);
+      }
+      if (s.sort && s.sort !== 'newest') p.set('sort', s.sort);
+      if (s.photo) p.set('photo', '1');
+      if (s.recent) p.set('recent', '1');
+      if (s.page > 1) p.set('page', String(s.page));
+      return p;
     }
 
-    function getDistance(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const toRad = d => d * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    function pushUrl(replace) {
+      const qs = stateToParams(state).toString();
+      const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
     }
+
+    // Übernimmt den Zustand in alle Anzeigen und lädt die Ergebnisse neu
+    async function commit({ replace = false } = {}) {
+      pushUrl(replace);
+      syncForm();
+      renderActiveFilters();
+      showSkeleton();
+      await loadListings();
+    }
+
+    window.addEventListener('popstate', () => {
+      state = readState();
+      commit({ replace: true });
+    });
+
+    /* ---------- Formular <-> Zustand ---------- */
+    function labelFor(value) {
+      const c = CATEGORIES.find(c => c[0] === value);
+      return c ? c[1] : value;
+    }
+
+    function buildCategoryChips() {
+      const row = $('cat-chips');
+      CATEGORIES.forEach(([value, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chipbtn';
+        b.dataset.value = value;
+        b.textContent = label;
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+        });
+        row.appendChild(b);
+      });
+    }
+
+    function buildPricePresets() {
+      const row = $('price-presets');
+      PRICE_PRESETS.forEach(([label, min, max]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chipbtn';
+        b.dataset.min = min;
+        b.dataset.max = max;
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          const active = b.getAttribute('aria-pressed') === 'true';
+          $('min-price').value = active ? '' : min;
+          $('max-price').value = active ? '' : max;
+          syncPresets();
+        });
+        row.appendChild(b);
+      });
+      ['min-price', 'max-price'].forEach(id => $(id).addEventListener('input', syncPresets));
+    }
+
+    function syncPresets() {
+      const min = $('min-price').value.trim(), max = $('max-price').value.trim();
+      document.querySelectorAll('#price-presets .chipbtn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.min === min && b.dataset.max === max));
+      });
+    }
+
+    function syncForm() {
+      $('search-input').value = state.title;
+      $('location-input').value = state.location;
+      $('radius-select').value = state.radius;
+      $('min-price').value = state.minPrice;
+      $('max-price').value = state.maxPrice;
+      $('f-photo').checked = state.photo;
+      $('f-recent').checked = state.recent;
+      $('sort-select').value = state.sort;
+      document.querySelectorAll('#cat-chips .chipbtn').forEach(b => {
+        b.setAttribute('aria-pressed', String(state.categories.includes(b.dataset.value)));
+      });
+      syncPresets();
+
+      const lat = parseFloat(state.lat), lon = parseFloat(state.lon);
+      selectedPlace = (state.location && !isNaN(lat) && !isNaN(lon)) ? { label: state.location, lat, lon } : null;
+      $('sort-select').querySelector('option[value="distance"]').disabled = !selectedPlace;
+
+      const n = countPanelFilters();
+      const badge = $('filter-badge');
+      badge.textContent = n ? String(n) : '';
+      badge.classList.toggle('show', n > 0);
+    }
+
+    function countPanelFilters() {
+      let n = 0;
+      if (state.categories.length) n++;
+      if (state.minPrice || state.maxPrice) n++;
+      if (state.photo) n++;
+      if (state.recent) n++;
+      return n;
+    }
+
+    /* ---------- Panel ein-/ausklappen ---------- */
+    function setPanel(open) {
+      $('filter-panel').classList.toggle('open', open);
+      $('filter-toggle').setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('lock', open && isMobile());
+    }
+    $('filter-toggle').addEventListener('click', () => setPanel($('filter-panel').classList.contains('open') ? false : true));
+    $('panel-close').addEventListener('click', () => setPanel(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('filter-panel').classList.contains('open')) { setPanel(false); $('filter-toggle').focus(); } });
+    window.addEventListener('resize', () => { if (!isMobile()) document.body.classList.remove('lock'); });
+
+    /* ---------- Aktive Filter als Chips ---------- */
+    function renderActiveFilters() {
+      const row = $('active-filters');
+      row.innerHTML = '';
+      const items = [];
+
+      if (state.title) items.push([`„${state.title}"`, () => { state.title = ''; }]);
+      state.categories.forEach(c => items.push([labelFor(c), () => { state.categories = state.categories.filter(x => x !== c); }]));
+      if (state.minPrice || state.maxPrice) {
+        const txt = state.minPrice && state.maxPrice ? `${state.minPrice}–${state.maxPrice} €`
+          : state.minPrice ? `ab ${state.minPrice} €` : `bis ${state.maxPrice} €`;
+        items.push([`Preis: ${txt}`, () => { state.minPrice = ''; state.maxPrice = ''; }]);
+      }
+      if (state.location) {
+        items.push([`Ort: ${state.location.split(',')[0]}`, () => {
+          state.location = ''; state.lat = ''; state.lon = ''; state.radius = '';
+          if (state.sort === 'distance') state.sort = 'newest';
+        }]);
+        if (state.radius) items.push([`Umkreis: ${state.radius} km`, () => { state.radius = ''; }]);
+      }
+      if (state.photo) items.push(['Mit Foto', () => { state.photo = false; }]);
+      if (state.recent) items.push(['Neu (7 Tage)', () => { state.recent = false; }]);
+
+      items.forEach(([label, remove]) => {
+        const chip = document.createElement('span');
+        chip.className = 'af';
+        chip.append(document.createTextNode(label));
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.textContent = '✕';
+        x.setAttribute('aria-label', `Filter entfernen: ${label}`);
+        x.addEventListener('click', () => { remove(); state.page = 1; commit(); });
+        chip.appendChild(x);
+        row.appendChild(chip);
+      });
+
+      if (items.length > 1) {
+        const all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'link';
+        all.textContent = 'Alle entfernen';
+        all.addEventListener('click', resetAll);
+        row.appendChild(all);
+      }
+    }
+
+    function resetAll() {
+      state = emptyState();
+      setPanel(false);
+      commit();
+    }
+    $('reset-btn').addEventListener('click', resetAll);
+
+    /* ---------- Absenden ---------- */
+    $('filters').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const buttons = $('filters').querySelectorAll('button.go');
+      buttons.forEach(b => b.disabled = true);
+
+      const next = emptyState();
+      next.title = $('search-input').value.trim();
+      next.categories = [...document.querySelectorAll('#cat-chips .chipbtn[aria-pressed="true"]')].map(b => b.dataset.value);
+      next.minPrice = $('min-price').value.trim();
+      next.maxPrice = $('max-price').value.trim();
+      next.photo = $('f-photo').checked;
+      next.recent = $('f-recent').checked;
+      next.sort = $('sort-select').value;
+
+      const location = $('location-input').value.trim();
+      if (location) {
+        let place = (selectedPlace && selectedPlace.label === location) ? selectedPlace : null;
+        if (!place) {
+          try { place = (await geocode(location, 1))[0] || null; } catch (err) { console.error(err); }
+        }
+        if (place) {
+          next.location = place.label;
+          next.lat = place.lat.toFixed(5);
+          next.lon = place.lon.toFixed(5);
+        } else {
+          next.location = location;
+        }
+        next.radius = $('radius-select').value;
+      } else if (next.sort === 'distance') {
+        next.sort = 'newest';
+      }
+
+      state = next;
+      setPanel(false);
+      buttons.forEach(b => b.disabled = false);
+      await commit();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    $('sort-select').addEventListener('change', () => {
+      state.sort = $('sort-select').value;
+      state.page = 1;
+      commit();
+    });
 
     /* ---------- Geocoding (Photon, nur Deutschland) ---------- */
     const PHOTON_URL = 'https://photon.komoot.io/api/';
@@ -340,92 +663,9 @@
       return out;
     }
 
-    /* ---------- Init ---------- */
-    async function init() {
-      const filters = getFilters();
-      currentPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('page') || '1', 10) || 1);
-
-      document.getElementById('search-input').value = filters.title;
-      document.getElementById('category-select').value = filters.category;
-      document.getElementById('min-price').value = filters.minPrice;
-      document.getElementById('max-price').value = filters.maxPrice;
-      document.getElementById('location-input').value = filters.location;
-      document.getElementById('radius-select').value = filters.radius;
-      document.getElementById('sort-select').value = filters.sort;
-
-      const lat = parseFloat(filters.lat), lon = parseFloat(filters.lon);
-      if (filters.location && !isNaN(lat) && !isNaN(lon)) selectedPlace = { label: filters.location, lat, lon };
-
-      document.getElementById('current-category').textContent = filters.category
-        ? `Kategorie: ${getCategoryLabel(filters.category)}` : '';
-
-      showSkeleton();
-      const { data: { session } } = await sb.auth.getSession();
-      userSession = session;
-      updateNav();
-      await loadFavoriteIds();
-      await loadListings(filters, currentPage);
-    }
-
-    function updateNav() {
-      const nav = document.getElementById('nav-links');
-      nav.innerHTML = userSession?.user ? `
-        <a href="index.html">Start</a>
-        <a href="favoriten.html">Favoriten</a>
-        <a href="nachrichten-inbox.html">Nachrichten</a>
-        <a href="inserate.html">Meine Inserate</a>
-        <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>
-      ` : `
-        <a href="index.html">Start</a>
-        <a href="vermieter-werden.html">Vermieten</a>
-        <a href="login.html" class="cta">Einloggen</a>
-      `;
-      const out = document.getElementById('logout-link');
-      if (out) out.addEventListener('click', async (e) => {
-        e.preventDefault();
-        await sb.auth.signOut();
-        window.location.href = 'login.html';
-      });
-    }
-
-    /* ---------- Suche absenden ---------- */
-    const form = document.querySelector('form.filters');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const goBtn = form.querySelector('button.go');
-      goBtn.disabled = true;
-
-      const params = new URLSearchParams();
-      const set = (k, v) => { if (v) params.set(k, v); };
-      set('title', document.getElementById('search-input').value.trim());
-      set('category', document.getElementById('category-select').value);
-      set('minPrice', document.getElementById('min-price').value.trim());
-      set('maxPrice', document.getElementById('max-price').value.trim());
-      set('sort', document.getElementById('sort-select').value);
-
-      const location = document.getElementById('location-input').value.trim();
-      if (location) {
-        let place = (selectedPlace && selectedPlace.label === location) ? selectedPlace : null;
-        if (!place) {
-          try { place = (await geocode(location, 1))[0] || null; } catch (err) { console.error(err); }
-        }
-        if (place) {
-          params.set('location', place.label);
-          params.set('lat', place.lat.toFixed(5));
-          params.set('lon', place.lon.toFixed(5));
-        } else {
-          params.set('location', location);
-        }
-        set('radius', document.getElementById('radius-select').value);
-      }
-      params.set('page', '1');
-      window.location.href = `search_results.html?${params.toString()}`;
-    });
-
     /* ---------- Ortsvorschläge ---------- */
-    const locationInput = document.getElementById('location-input');
-    const suggestionBox = document.getElementById('suggestions');
+    const locationInput = $('location-input');
+    const suggestionBox = $('suggestions');
 
     function closeSuggestions() {
       suggestionBox.classList.remove('open');
@@ -486,7 +726,29 @@
     });
     locationInput.addEventListener('blur', () => setTimeout(closeSuggestions, 120));
 
-    /* ---------- Favoriten ---------- */
+    /* ---------- Nav & Favoriten ---------- */
+    function updateNav() {
+      const nav = $('nav-links');
+      nav.innerHTML = userSession?.user ? `
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>
+      ` : `
+        <a href="index.html">Start</a>
+        <a href="vermieter-werden.html">Vermieten</a>
+        <a href="login.html" class="cta">Einloggen</a>
+      `;
+      const out = $('logout-link');
+      if (out) out.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await sb.auth.signOut();
+        window.location.href = 'login.html';
+      });
+    }
+
     async function loadFavoriteIds() {
       favoriteIds = new Set();
       if (!userSession?.user) return;
@@ -517,41 +779,59 @@
     }
 
     /* ---------- Laden ---------- */
+    function getDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
     function showSkeleton() {
-      const c = document.getElementById('results');
+      const c = $('results');
       c.setAttribute('aria-busy', 'true');
       c.innerHTML = Array.from({ length: 8 }, () =>
         '<div class="card skeleton"><div class="card-img"></div><div class="card-body"><div class="line"></div><div class="line s"></div></div></div>'
       ).join('');
-      document.getElementById('pagination').innerHTML = '';
+      $('pagination').innerHTML = '';
     }
 
-    async function loadListings(filters, page) {
+    async function loadListings() {
+      const token = ++loadToken;
+      const page = state.page;
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
-      const hasLocation = !!filters.location;
+      const hasLocation = !!state.location;
 
-      // Koordinaten: aus der URL, sonst einmal nachschlagen
+      // Koordinaten: aus dem Zustand, sonst einmal nachschlagen
       let place = null;
       if (hasLocation) {
-        const lat = parseFloat(filters.lat), lon = parseFloat(filters.lon);
+        const lat = parseFloat(state.lat), lon = parseFloat(state.lon);
         if (!isNaN(lat) && !isNaN(lon)) {
           place = { lat, lon };
         } else {
-          try { place = (await geocode(filters.location, 1))[0] || null; } catch (err) { console.error('Geocoding fehlgeschlagen:', err); }
+          try { place = (await geocode(state.location, 1))[0] || null; } catch (err) { console.error('Geocoding fehlgeschlagen:', err); }
         }
       }
-      const radius = filters.radius ? parseFloat(filters.radius) : null;
+      const radius = state.radius ? parseFloat(state.radius) : null;
       const useRadius = !!(place && radius);
-      const cityName = filters.location.split(',')[0].trim().toLowerCase();
+      const cityName = state.location.split(',')[0].trim().toLowerCase();
+      // Diese Filter lassen sich nicht in der Datenbank abbilden, deshalb wird dann im Browser geschnitten
+      const clientSide = hasLocation || state.photo;
 
       let query = sb.from('listings').select('*', { count: 'exact' });
-      if (filters.title) query = query.ilike('title', `%${filters.title.replace(/[%,]/g, ' ')}%`);
-      if (filters.category) query = query.eq('category', filters.category);
+      if (state.title) query = query.ilike('title', `%${state.title.replace(/[%,]/g, ' ')}%`);
+      if (state.categories.length === 1) query = query.eq('category', state.categories[0]);
+      if (state.categories.length > 1) query = query.in('category', state.categories);
 
-      const min = parseFloat(filters.minPrice), max = parseFloat(filters.maxPrice);
+      const min = parseFloat(state.minPrice), max = parseFloat(state.maxPrice);
       if (!isNaN(min)) query = query.gte('price_per_day', min);
       if (!isNaN(max)) query = query.lte('price_per_day', max);
+
+      if (state.recent) {
+        query = query.gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+      }
 
       // Grobe Vorauswahl per Rechteck, die genaue Entfernung wird danach berechnet
       if (useRadius) {
@@ -561,22 +841,24 @@
                      .gte('longitude', place.lon - dLon).lte('longitude', place.lon + dLon);
       }
 
-      switch (filters.sort) {
+      switch (state.sort) {
         case 'price_asc': query = query.order('price_per_day', { ascending: true }); break;
         case 'price_desc': query = query.order('price_per_day', { ascending: false }); break;
         case 'popular': query = query.order('views', { ascending: false, nullsFirst: false }); break;
         default: query = query.order('created_at', { ascending: false });
       }
 
-      // Ohne Ortsfilter paginiert die Datenbank, mit Ortsfilter wird danach im Browser geschnitten
-      if (!hasLocation) query = query.range(from, to);
+      query = clientSide ? query.range(0, 999) : query.range(from, to);
 
       const { data, error, count } = await query;
-      const container = document.getElementById('results');
+      if (token !== loadToken) return; // eine neuere Suche läuft bereits
+
+      const container = $('results');
       container.removeAttribute('aria-busy');
 
       if (error) {
         console.error('Fehler beim Laden der Inserate:', error);
+        $('result-count').textContent = '';
         container.innerHTML = '<p class="msg"><strong>Das hat nicht geklappt.</strong>Die Inserate konnten nicht geladen werden. Bitte versuche es erneut.</p>';
         return;
       }
@@ -584,7 +866,7 @@
       let items = data || [];
       let total = count ?? items.length;
 
-      if (hasLocation) {
+      if (clientSide) {
         if (place) {
           items.forEach(it => {
             const la = parseFloat(it.latitude), lo = parseFloat(it.longitude);
@@ -592,19 +874,25 @@
           });
         }
         items = items.filter(it => {
-          if (useRadius) return it._km !== null && it._km <= radius;
-          const hay = `${it.city || ''} ${it.location || ''}`.toLowerCase();
-          return hay.includes(cityName);
+          if (state.photo) {
+            const imgs = it.image_urls;
+            if (!(Array.isArray(imgs) ? imgs.length > 0 : !!imgs)) return false;
+          }
+          if (hasLocation) {
+            if (useRadius) return it._km !== null && it._km <= radius;
+            const hay = `${it.city || ''} ${it.location || ''}`.toLowerCase();
+            return hay.includes(cityName);
+          }
+          return true;
         });
-        if (filters.sort === 'distance' && place) {
+        if (state.sort === 'distance' && place) {
           items.sort((a, b) => (a._km ?? Infinity) - (b._km ?? Infinity));
         }
         total = items.length;
         items = items.slice(from, to + 1);
       }
 
-      updateUrlPage(page);
-      renderResults(items, total, page, place);
+      renderResults(items, total, page);
     }
 
     /* ---------- Rendern ---------- */
@@ -614,20 +902,21 @@
       return `<span class="price">${eur.format(n)} <small>/ Tag</small></span>`;
     }
 
-    function renderResults(items, total, page, place) {
-      const container = document.getElementById('results');
-      const countEl = document.getElementById('result-count');
+    function renderResults(items, total, page) {
+      const container = $('results');
+      const countEl = $('result-count');
       container.innerHTML = '';
 
       if (!items.length) {
-        countEl.textContent = '';
-        container.innerHTML = '<p class="msg"><strong>Keine passenden Inserate gefunden.</strong>Versuche einen größeren Umkreis oder weniger Filter. <a href="index.html">Zur Startseite</a></p>';
-        document.getElementById('pagination').innerHTML = '';
+        countEl.textContent = '0 Ergebnisse';
+        container.innerHTML = '<div class="msg"><strong>Keine passenden Inserate gefunden.</strong>Versuche einen größeren Umkreis oder weniger Filter.<br /><button type="button" class="go" id="empty-reset">Filter zurücksetzen</button></div>';
+        $('empty-reset').addEventListener('click', resetAll);
+        $('pagination').innerHTML = '';
         return;
       }
 
       countEl.textContent = total === 1 ? '1 Ergebnis' : `${total} Ergebnisse`;
-      const currentQuery = new URLSearchParams(window.location.search).toString();
+      const currentQuery = window.location.search.replace(/^\?/, '');
       const loggedIn = !!userSession?.user;
 
       items.forEach(item => {
@@ -648,7 +937,7 @@
 
         const h3 = document.createElement('h3');
         const link = document.createElement('a');
-        link.href = `mietobjekt.html?id=${encodeURIComponent(item.id)}&${currentQuery}`;
+        link.href = `mietobjekt.html?id=${encodeURIComponent(item.id)}${currentQuery ? '&' + currentQuery : ''}`;
         link.textContent = item.title || 'Ohne Titel';
         h3.appendChild(link);
 
@@ -689,7 +978,7 @@
     }
 
     function renderPagination(total, page) {
-      const nav = document.getElementById('pagination');
+      const nav = $('pagination');
       nav.innerHTML = '';
       const totalPages = Math.ceil(total / pageSize);
       if (totalPages <= 1) return;
@@ -712,19 +1001,33 @@
     }
 
     async function goToPage(page) {
-      currentPage = page;
-      showSkeleton();
+      state.page = page;
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      await loadListings(getFilters(), currentPage);
+      await commit();
     }
 
     /* ---------- Mobile-Menü ---------- */
-    const toggle = document.getElementById('nav-toggle');
-    toggle.addEventListener('click', () => {
-      const nav = document.getElementById('nav-links');
+    const navToggle = $('nav-toggle');
+    navToggle.addEventListener('click', () => {
+      const nav = $('nav-links');
       nav.classList.toggle('show');
-      toggle.setAttribute('aria-expanded', nav.classList.contains('show'));
+      navToggle.setAttribute('aria-expanded', nav.classList.contains('show'));
     });
+
+    /* ---------- Start ---------- */
+    async function init() {
+      buildCategoryChips();
+      buildPricePresets();
+      syncForm();
+      renderActiveFilters();
+      showSkeleton();
+
+      const { data: { session } } = await sb.auth.getSession();
+      userSession = session;
+      updateNav();
+      await loadFavoriteIds();
+      await loadListings();
+    }
 
     init();
   </script>
