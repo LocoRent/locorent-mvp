@@ -14,7 +14,7 @@
     :root {
       --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e; --warn-bg: #fff8e1; --warn-ink: #5d4a00;
       --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
@@ -52,29 +52,49 @@
     .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
     .btn.primary:hover { background: var(--forest-deep); }
     .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn.small { min-height: 38px; padding: 0.35rem 0.9rem; font-size: 0.88rem; }
     .btn:disabled { opacity: 0.55; cursor: default; }
+    .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
-    .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1.1rem; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1.1rem; min-width: 0; }
     .stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; }
     .stat span { color: var(--muted); font-size: 0.9rem; }
+
+    .notice { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1rem; }
+    .notice a, .notice .linkbtn { color: var(--forest); font-weight: 700; }
+    .notice.ok { background: #eef5ea; color: var(--forest-deep); border-color: #c9dfc0; }
 
     /* Formular */
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 2rem; }
     .panel h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 1rem; }
+    .panel h3 { font-family: var(--font-display); font-size: 1.05rem; margin: 0.4rem 0 0; grid-column: 1 / -1; padding-top: 0.6rem; border-top: 1px solid var(--line); }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    .field { display: grid; gap: 0.35rem; position: relative; align-content: start; }
+    .field { display: grid; gap: 0.35rem; position: relative; align-content: start; min-width: 0; }
     .field.full { grid-column: 1 / -1; }
     .lab { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-    .lab label { font-weight: 700; font-size: 0.95rem; }
+    .lab label, .lab .lbl { font-weight: 700; font-size: 0.95rem; }
+    .opt { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
     .count { font-size: 0.82rem; color: var(--muted); }
-    .field input, .field select, .field textarea { width: 100%; font: inherit; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); min-height: 50px; }
+    .field input[type=text], .field select, .field textarea { width: 100%; font: inherit; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); min-height: 50px; }
     .field textarea { min-height: 150px; resize: vertical; }
     .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
-    .err { color: var(--danger); font-size: 0.85rem; min-height: 0; }
+    .err { color: var(--danger); font-size: 0.85rem; }
     .help { color: var(--muted); font-size: 0.85rem; }
     .okloc { color: var(--forest); font-weight: 700; font-size: 0.85rem; }
+    .pricehint { font-size: 0.86rem; background: #f1f7ee; border-radius: 10px; padding: 0.5rem 0.7rem; color: var(--muted); }
+    .pricehint b { color: var(--ink); }
+    .pricehint .hi { color: #8a5a00; font-weight: 700; }
+
+    .seg { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .seg label { display: inline-flex; align-items: center; gap: 0.45rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.55rem 1rem; cursor: pointer; background: #fff; font-weight: 600; min-height: 44px; }
+    .seg input { accent-color: var(--forest); width: 18px; height: 18px; margin: 0; }
+    .seg label:has(input:checked) { border-color: var(--forest); background: #eef5ea; }
+    .switch { display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; background: #f8fbf5; border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 1rem; }
+    .switch input { width: 20px; height: 20px; accent-color: var(--forest); flex: none; margin: 2px 0 0; }
+    .switch b { display: block; }
+    .switch small { color: var(--muted); }
 
     .suggest { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 34px rgba(18, 57, 42, 0.16); z-index: 30; overflow: hidden; }
     .suggest div { padding: 0.7rem 1rem; cursor: pointer; border-bottom: 1px solid #f0f3ee; }
@@ -86,38 +106,62 @@
     .drop.over, .drop:hover { border-color: var(--leaf); background: #eef6e8; }
     .drop strong { display: block; font-family: var(--font-display); font-size: 1.1rem; }
     .drop span { color: var(--muted); font-size: 0.9rem; }
-    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; margin-top: 0.9rem; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.9rem; }
     .thumb { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 2px solid transparent; background: #e3ece0; }
     .thumb.cover { border-color: var(--forest); }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .thumb .badge { position: absolute; left: 6px; top: 6px; background: var(--forest); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; }
-    .thumb .tb { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.65); color: #fff; cursor: pointer; font-size: 1rem; line-height: 1; }
+    .thumb .tb { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.65); color: #fff; cursor: pointer; font-size: 1rem; line-height: 1; }
     .thumb .mk { position: absolute; left: 6px; bottom: 6px; border: 0; background: rgba(255, 255, 255, 0.92); border-radius: 999px; font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.55rem; cursor: pointer; }
-    .formactions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    .formactions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; align-items: center; }
+    .formactions .draft { margin-right: auto; color: var(--muted); font-size: 0.85rem; }
     .progress { color: var(--forest); font-weight: 700; margin-top: 0.75rem; text-align: right; }
-    .notice { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1rem; }
+
+    /* Werkzeugleiste */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .tabs { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem; gap: 0.15rem; max-width: 100%; overflow-x: auto; }
+    .tabs button { border: 0; background: none; border-radius: 999px; padding: 0.45rem 0.95rem; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; min-height: 38px; }
+    .tabs button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+    .tools { display: flex; gap: 0.5rem; flex-wrap: wrap; flex: 1 1 260px; justify-content: flex-end; min-width: 0; max-width: 100%; }
+    .tools input, .tools select { max-width: 100%; font: inherit; min-height: 42px; padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); min-width: 0; }
+    .tools input { flex: 1; max-width: 260px; }
 
     /* Liste */
-    .listgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.1rem; }
-    .lcard { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+    .listgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.1rem; }
+    .lcard { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; min-width: 0; }
     .lcard:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.14); transform: translateY(-2px); }
-    .lcard .ph { aspect-ratio: 4 / 3; background: #e3ece0; display: grid; place-items: center; font-size: 2.2rem; }
+    .lcard .ph { position: relative; aspect-ratio: 4 / 3; background: #e3ece0; display: grid; place-items: center; font-size: 2.2rem; }
     .lcard .ph img { width: 100%; height: 100%; object-fit: cover; }
-    .lbody { padding: 0.9rem 1rem 1rem; display: grid; gap: 0.35rem; flex: 1; align-content: start; }
+    .lcard.paused .ph img { filter: grayscale(0.8) opacity(0.7); }
+    .state { position: absolute; left: 10px; top: 10px; font-size: 0.78rem; font-weight: 800; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--lime); color: var(--forest-deep); }
+    .lcard.paused .state { background: #3d4a40; color: #fff; }
+    .imgcount { position: absolute; right: 10px; bottom: 10px; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; }
+    .lbody { padding: 0.9rem 1rem 0.8rem; display: grid; gap: 0.4rem; flex: 1; align-content: start; }
     .lbody h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .tag { justify-self: start; background: #e2eddb; color: var(--forest-deep); font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 999px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tag { background: #e2eddb; color: var(--forest-deep); font-size: 0.76rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 999px; }
+    .tag.alt { background: #eef1f6; color: #34405a; }
     .lprice { font-weight: 800; font-family: var(--font-display); font-size: 1.1rem; }
     .lprice small { font-family: var(--font-body); font-weight: 500; color: var(--muted); }
     .lmeta { color: var(--muted); font-size: 0.85rem; display: flex; gap: 0.9rem; flex-wrap: wrap; }
-    .lact { display: flex; gap: 0.5rem; padding: 0 1rem 1rem; }
+    .quality { display: grid; gap: 0.25rem; margin-top: 0.2rem; }
+    .quality .qbar { height: 6px; border-radius: 99px; background: #e6ece3; overflow: hidden; }
+    .quality .qbar i { display: block; height: 100%; }
+    .quality small { color: var(--muted); font-size: 0.8rem; }
+    .quality small a { color: var(--forest); font-weight: 700; }
+    .lact { display: flex; gap: 0.5rem; padding: 0 1rem 0.6rem; flex-wrap: wrap; }
     .lact .btn { flex: 1; min-height: 42px; padding: 0.4rem 0.6rem; font-size: 0.92rem; }
-    .lact .del { flex: 0 0 auto; color: var(--danger); }
-    .lact .del:hover { background: rgba(179, 38, 30, 0.1); }
+    .lmore { display: flex; gap: 0.25rem; padding: 0.55rem 0.75rem; border-top: 1px solid var(--line); background: #fbfdfa; flex-wrap: wrap; }
+    .lmore button { flex: 1; border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 0.85rem; padding: 0.45rem 0.3rem; border-radius: 10px; cursor: pointer; min-height: 38px; white-space: nowrap; }
+    .lmore button:hover { background: #eef5ea; color: var(--ink); }
+    .lmore .del:hover { background: rgba(179, 38, 30, 0.1); color: var(--danger); }
 
     .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
     @keyframes shimmer { to { background-position: -200% 0; } }
     .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: var(--r-lg); }
     .empty strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .empty .tips { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; font-size: 0.9rem; }
+    .empty .tips a { color: var(--forest); font-weight: 700; }
 
     .modal { position: fixed; inset: 0; z-index: 400; background: rgba(8, 24, 17, 0.55); display: grid; place-items: center; padding: 1rem; }
     .dialog { background: #fff; border-radius: var(--r-lg); padding: 1.6rem; max-width: 440px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
@@ -125,17 +169,19 @@
     .dialog p { margin: 0 0 1.25rem; color: #3d4a40; }
     .dialog .row { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
 
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; display: flex; gap: 0.8rem; align-items: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #toast button { border: 0; background: none; color: var(--lime); font-weight: 800; cursor: pointer; padding: 0; }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
     footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
     footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
     footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
     footer a:hover { color: var(--lime); text-decoration: underline; }
     footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
+    @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
       .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
@@ -144,13 +190,16 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
-      .grid2 { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
-      .stat { padding: 0.7rem; }
-      .stat b { font-size: 1.3rem; }
+      .grid2 { grid-template-columns: minmax(0, 1fr); }
+      .stat { padding: 0.7rem 0.8rem; }
+      .stat b { font-size: 1.35rem; }
       .panel { padding: 1.1rem; }
       .formactions .btn { flex: 1; }
-      .foot-grid { grid-template-columns: 1fr; }
+      .formactions .draft { flex-basis: 100%; }
+      .tools { justify-content: stretch; }
+      .tools input { max-width: none; flex-basis: 100%; }
+      .tools select { flex: 1; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
@@ -176,13 +225,21 @@
       <div class="page-head">
         <div>
           <h1 class="title">Meine Inserate</h1>
-          <p class="subtitle">Lege Inserate an, bearbeite sie und behalte den Überblick.</p>
+          <p class="subtitle">Lege Inserate an, pausiere sie bei Bedarf und behalte den Überblick.</p>
         </div>
         <button type="button" class="btn primary" id="toggle-form" aria-expanded="false" aria-controls="form-panel">＋ Neues Inserat</button>
       </div>
 
+      <div class="notice" id="profile-notice" hidden>
+        <b>Fast startklar:</b> Bevor du ein Inserat veröffentlichen kannst, fülle bitte dein <a href="profil.html">Profil</a> aus (mindestens deinen Namen). Mieter möchten wissen, mit wem sie es zu tun haben.
+      </div>
+      <div class="notice" id="schema-notice" hidden>
+        Hinweis: Die neuen Felder (Zustand, Kaution, Lieferung, Pausieren) sind in der Datenbank noch nicht angelegt. Die Seite funktioniert trotzdem, diese Funktionen sind bis dahin ausgeblendet.
+      </div>
+
       <div class="stats" id="stats" hidden>
-        <div class="stat"><b id="st-count">0</b><span>von 15 Inseraten</span></div>
+        <div class="stat"><b id="st-count">0</b><span id="st-count-l">von 15 Inseraten</span></div>
+        <div class="stat"><b id="st-active">0</b><span>aktiv</span></div>
         <div class="stat"><b id="st-views">0</b><span>Aufrufe gesamt</span></div>
         <div class="stat"><b id="st-price">–</b><span>Ø Preis / Tag</span></div>
       </div>
@@ -190,11 +247,13 @@
       <section class="panel" id="form-panel" hidden aria-labelledby="form-h">
         <h2 id="form-h">Neues Inserat</h2>
         <div class="notice" id="limit-notice" hidden>Du hast das Limit von 15 Inseraten erreicht. Lösche ein Inserat, um ein neues anzulegen.</div>
+        <div class="notice ok" id="draft-notice" hidden>Dein letzter Entwurf wurde wiederhergestellt. <button type="button" class="linkbtn" id="draft-discard">Verwerfen</button></div>
         <form id="listing-form" novalidate>
           <div class="grid2">
             <div class="field full" id="f-title">
               <div class="lab"><label for="title">Titel</label><span class="count" id="c-title">0 / 80</span></div>
-              <input type="text" id="title" maxlength="80" placeholder="z. B. Bohrmaschine Bosch Professional" autocomplete="off" />
+              <input type="text" id="title" maxlength="80" placeholder="z. B. Bosch Akku-Bohrhammer mit 2 Akkus" autocomplete="off" />
+              <div class="help">Konkret ist besser: Marke, Modell und das Wichtigste.</div>
               <div class="err" id="e-title"></div>
             </div>
 
@@ -207,6 +266,7 @@
             <div class="field" id="f-price">
               <div class="lab"><label for="price">Preis pro Tag (€)</label></div>
               <input type="text" inputmode="decimal" id="price" placeholder="z. B. 15 oder 7,50" autocomplete="off" />
+              <div class="pricehint" id="price-hint" hidden aria-live="polite"></div>
               <div class="err" id="e-price"></div>
             </div>
 
@@ -214,38 +274,95 @@
               <div class="lab"><label for="location">Ort</label><span class="okloc" id="loc-ok" hidden>✓ Ort bestätigt</span></div>
               <input type="text" id="location" maxlength="80" placeholder="Stadt oder Ort eingeben und aus der Liste wählen" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" />
               <div class="suggest" id="suggest" role="listbox" hidden></div>
-              <div class="help">Der Ort macht dein Inserat in der Umkreissuche auffindbar.</div>
+              <div class="help">Der Ort macht dein Inserat in der Umkreissuche auffindbar. Deine genaue Adresse wird nicht angezeigt.</div>
               <div class="err" id="e-location"></div>
             </div>
 
             <div class="field full" id="f-description">
               <div class="lab"><label for="description">Beschreibung</label><span class="count" id="c-description">0 / 500</span></div>
-              <textarea id="description" maxlength="500" placeholder="Zustand, Zubehör, Abholung, Kaution … je genauer, desto mehr Anfragen."></textarea>
+              <textarea id="description" maxlength="500" placeholder="Was ist es, in welchem Zustand, welches Zubehör ist dabei, wofür eignet es sich, wann kann man abholen?"></textarea>
+              <div class="help">Tipp: Unsere <a href="vermieter-tipps.html#vorlage" target="_blank" rel="noopener">Vorlage für Beschreibungen</a> hilft dir.</div>
               <div class="err" id="e-description"></div>
+            </div>
+
+            <h3 class="xf">Details für Mieter</h3>
+
+            <div class="field xf" id="f-condition">
+              <div class="lab"><label for="condition">Zustand <span class="opt">(optional)</span></label></div>
+              <select id="condition">
+                <option value="">Keine Angabe</option>
+                <option value="neu">Neu</option>
+                <option value="sehr_gut">Sehr gut</option>
+                <option value="gut">Gut</option>
+                <option value="gebraucht">Gebraucht</option>
+              </select>
+            </div>
+
+            <div class="field xf" id="f-deposit">
+              <div class="lab"><label for="deposit">Kaution (€) <span class="opt">(optional)</span></label></div>
+              <input type="text" inputmode="decimal" id="deposit" placeholder="Leer lassen = keine Kaution" autocomplete="off" />
+              <div class="err" id="e-deposit"></div>
+            </div>
+
+            <div class="field xf" id="f-delivery">
+              <div class="lab"><span class="lbl">Übergabe</span></div>
+              <label class="switch"><input type="checkbox" id="delivery" /><span><b>Lieferung möglich</b><small>Sonst nur Abholung bei dir. Details klärt ihr im Chat.</small></span></label>
+            </div>
+
+            <div class="field xf" id="f-seller">
+              <div class="lab"><span class="lbl" id="seller-l">Anbieter</span></div>
+              <div class="seg" role="radiogroup" aria-labelledby="seller-l">
+                <label><input type="radio" name="seller" value="privat" checked /> Privat</label>
+                <label><input type="radio" name="seller" value="gewerblich" /> Gewerblich</label>
+              </div>
+              <div class="help" id="seller-help" hidden>Als gewerblicher Anbieter musst du gesetzliche Pflichtangaben (z. B. Impressum, Widerrufsbelehrung) bereitstellen.</div>
             </div>
 
             <div class="field full" id="f-images">
               <div class="lab"><label for="images">Bilder</label><span class="count" id="c-images">0 / 8</span></div>
               <div class="drop" id="drop" tabindex="0" role="button" aria-label="Bilder auswählen oder hierher ziehen">
                 <strong>Bilder hierher ziehen oder tippen</strong>
-                <span>Bis zu 8 Bilder. Das erste ist dein Titelbild. Große Bilder werden automatisch verkleinert.</span>
+                <span>Bis zu 8 Bilder. Das erste ist dein Titelbild. Mindestens 3 Bilder bringen deutlich mehr Anfragen.</span>
                 <input type="file" id="images" accept="image/*" multiple class="sr" tabindex="-1" />
               </div>
               <div class="thumbs" id="thumbs"></div>
               <div class="err" id="e-images"></div>
             </div>
+
+            <div class="field full xf">
+              <label class="switch"><input type="checkbox" id="active" checked /><span><b>Sofort sichtbar schalten</b><small>Ohne Haken wird das Inserat gespeichert, aber erst sichtbar, wenn du es aktivierst.</small></span></label>
+            </div>
           </div>
 
           <div class="progress" id="progress" hidden aria-live="polite"></div>
           <div class="formactions">
+            <span class="draft" id="draft-state" aria-live="polite"></span>
             <button type="button" class="btn" id="reset-btn">Zurücksetzen</button>
             <button type="submit" class="btn primary" id="save-btn">Inserat veröffentlichen</button>
           </div>
         </form>
       </section>
 
+      <div class="toolbar" id="toolbar" hidden>
+        <div class="tabs" role="group" aria-label="Inserate filtern">
+          <button type="button" data-filter="all" aria-pressed="true">Alle <span id="n-all"></span></button>
+          <button type="button" data-filter="active" aria-pressed="false" class="xf">Aktiv <span id="n-active"></span></button>
+          <button type="button" data-filter="paused" aria-pressed="false" class="xf">Pausiert <span id="n-paused"></span></button>
+        </div>
+        <div class="tools">
+          <input type="search" id="q" placeholder="In meinen Inseraten suchen" aria-label="In meinen Inseraten suchen" hidden />
+          <select id="sort" aria-label="Sortierung">
+            <option value="new">Neueste zuerst</option>
+            <option value="views">Meiste Aufrufe</option>
+            <option value="price-asc">Preis aufsteigend</option>
+            <option value="price-desc">Preis absteigend</option>
+            <option value="quality">Zuerst verbessern</option>
+          </select>
+        </div>
+      </div>
+
       <div id="listings" class="listgrid" aria-live="polite" aria-busy="true">
-        <div class="sk" style="height:320px"></div><div class="sk" style="height:320px"></div><div class="sk" style="height:320px"></div>
+        <div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div>
       </div>
     </div>
   </main>
@@ -261,7 +378,7 @@
     </div>
   </div>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-btn" hidden></button></div>
 
   <footer class="site">
     <div class="wrap wide">
@@ -314,32 +431,47 @@
       ['camping-wandern', 'Camping & Wandern'], ['computer-laptops', 'Computer & Laptops'], ['drohnen-modellbau', 'Drohnen & Modellbau'],
       ['event-partyausstattung', 'Event- & Partyausstattung'], ['fahrrad-ebike', 'Fahrrad & E-Bike'], ['fitnessgeraete', 'Fitnessgeräte'],
       ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment'], ['gaming-unterhaltung', 'Gaming & Unterhaltung'], ['garten-aussenbereich', 'Garten & Außenbereich'],
-      ['kursraeume-seminarraum', 'Kursräume & Seminarraum'], ['medien-kultur', 'Medien & Kultur'], ['motorrad-roller', 'Motorrad & Roller'],
-      ['musikinstrumente', 'Musikinstrumente'], ['mode-accessoires', 'Mode & Accessoires'], ['smartphones-tablets', 'Smartphones & Tablets'], ['sport', 'Sport'],
-      ['tiere', 'Tiere'], ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'], ['wohnmobil-camper', 'Wohnmobil & Camper'], ['sonstiges', 'Sonstiges']
+      ['kursraeume-seminarraum', 'Kursräume & Seminarraum'], ['medien-kultur', 'Medien & Kultur'], ['mode-accessoires', 'Mode & Accessoires'],
+      ['motorrad-roller', 'Motorrad & Roller'], ['musikinstrumente', 'Musikinstrumente'], ['smartphones-tablets', 'Smartphones & Tablets'],
+      ['sonstiges', 'Sonstiges'], ['sport', 'Sport'], ['technik-praesentationen', 'Technik für Präsentationen'], ['tiere', 'Tiere'],
+      ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'], ['wohnmobil-camper', 'Wohnmobil & Camper'], ['workshop-schulungsmaterial', 'Workshop- & Schulungsmaterial']
     ];
+    const CONDITION_LABELS = { neu: 'Neu', sehr_gut: 'Sehr gut', gut: 'Gut', gebraucht: 'Gebraucht' };
     const catLabel = (v) => (CATEGORIES.find(c => c[0] === v) || [, v || 'Sonstiges'])[1];
     $('category').insertAdjacentHTML('beforeend', CATEGORIES.map(c => `<option value="${c[0]}">${c[1]}</option>`).join(''));
 
+    const BASE_COLS = 'id, title, category, price_per_day, image_urls, views, created_at, description, location, city, latitude, longitude';
+    const NEW_COLS = 'is_available, delivery, deposit, condition, seller_type';
+
     let user = null;
+    let hasNewCols = true;     // false, wenn die neuen Spalten in der Datenbank noch fehlen
+    let profileOk = true;
     let listings = [];
-    let images = [];          // { id, file, url }
-    let place = null;         // { label, city, lat, lon }
-    let saving = false;
-    let dirty = false;
-    let toastTimer, geoTimer, geoToken = 0, imgId = 0, pendingDelete = null, lastFocus = null;
+    let images = [];           // { id, file, url }
+    let place = null;          // { label, city, lat, lon }
+    let saving = false, dirty = false;
+    let filter = 'all', sortBy = 'new', query = '';
+    let toastTimer, geoTimer, geoToken = 0, imgId = 0, pendingDelete = null, lastFocus = null, draftTimer;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    function toast(msg) {
-      const t = $('toast');
-      t.textContent = msg;
-      t.classList.add('show');
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    function toast(msg, action) {
+      $('toast-msg').textContent = msg;
+      const b = $('toast-btn');
+      b.hidden = !action;
+      if (action) { b.textContent = action.label; b.onclick = () => { $('toast').classList.remove('show'); action.fn(); }; }
+      $('toast').classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+      toastTimer = setTimeout(() => $('toast').classList.remove('show'), action ? 6000 : 3200);
     }
     const money = (v) => Number(v).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } },
+      set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* egal */ } }
+    };
+    const isActive = (l) => !hasNewCols || l.is_available !== false;
 
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -358,26 +490,37 @@
     $('toggle-form').addEventListener('click', () => openForm($('form-panel').hidden));
 
     /* ---------- Validierung ---------- */
+    const FIELDS = ['title', 'category', 'price', 'location', 'description', 'deposit', 'images'];
     function setErr(field, msg) {
-      $('f-' + field).classList.toggle('invalid', !!msg);
-      $('e-' + field).textContent = msg || '';
+      const f = $('f-' + field), e = $('e-' + field);
+      if (f) f.classList.toggle('invalid', !!msg);
+      if (e) e.textContent = msg || '';
     }
-    function parsePrice(v) {
-      const s = String(v).trim().replace(',', '.');
-      if (!/^\d{1,5}(\.\d{1,2})?$/.test(s)) return null;
+    function parseMoney(v, { allowZero = false, max = 99999.99 } = {}) {
+      const s = String(v).trim().replace(/\s/g, '').replace(',', '.');
+      if (!/^\d{1,6}(\.\d{1,2})?$/.test(s)) return null;
       const n = parseFloat(s);
-      return n > 0 ? n : null;
+      if (n > max) return null;
+      return (allowZero ? n >= 0 : n > 0) ? n : null;
+    }
+    function depositValue() {
+      const raw = $('deposit').value.trim();
+      if (!raw) return { ok: true, value: null };
+      const n = parseMoney(raw, { allowZero: true, max: 100000 });
+      if (n === null) return { ok: false };
+      return { ok: true, value: n > 0 ? n : null };
     }
     function validate() {
       let first = null;
       const fail = (f, m) => { setErr(f, m); if (!first) first = f; };
       const title = $('title').value.trim(), desc = $('description').value.trim();
-      setErr('title', ''); setErr('category', ''); setErr('price', ''); setErr('location', ''); setErr('description', ''); setErr('images', '');
+      FIELDS.forEach(f => setErr(f, ''));
       if (title.length < 5) fail('title', 'Bitte gib einen Titel mit mindestens 5 Zeichen ein.');
       if (!$('category').value) fail('category', 'Bitte wähle eine Kategorie.');
-      if (parsePrice($('price').value) === null) fail('price', 'Bitte gib einen Preis größer 0 ein, z. B. 15 oder 7,50 (max. 99999,99).');
+      if (parseMoney($('price').value) === null) fail('price', 'Bitte gib einen Preis größer 0 ein, z. B. 15 oder 7,50 (max. 99999,99).');
       if (!$('location').value.trim()) fail('location', 'Bitte gib einen Ort ein.');
       if (desc.length < 20) fail('description', 'Bitte beschreibe dein Inserat in mindestens 20 Zeichen.');
+      if (hasNewCols && !depositValue().ok) fail('deposit', 'Bitte gib die Kaution als Zahl ein, z. B. 50 (max. 100000), oder lass das Feld leer.');
       if (!images.length) fail('images', 'Bitte lade mindestens ein Bild hoch.');
       if (first) { const el = $('f-' + first); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const inp = el.querySelector('input,select,textarea'); if (inp) inp.focus({ preventScroll: true }); }
       return !first;
@@ -388,13 +531,81 @@
       $('c-description').textContent = `${$('description').value.length} / ${DESC_MAX}`;
       $('c-images').textContent = `${images.length} / ${MAX_IMAGES}`;
     }
-    ['title', 'description', 'price', 'category'].forEach(id => $(id).addEventListener('input', () => { dirty = true; counters(); const f = id === 'price' ? 'price' : id; if ($('f-' + f)?.classList.contains('invalid')) setErr(f, ''); }));
-    $('category').addEventListener('change', () => { dirty = true; setErr('category', ''); });
-    window.addEventListener('beforeunload', (e) => { if (dirty && !saving) { e.preventDefault(); e.returnValue = ''; } });
+    ['title', 'description', 'price', 'deposit'].forEach(id => $(id).addEventListener('input', () => {
+      dirty = true; counters();
+      if ($('f-' + id)?.classList.contains('invalid')) setErr(id, '');
+      saveDraftSoon();
+    }));
+    ['category', 'condition', 'delivery', 'active'].forEach(id => $(id).addEventListener('change', () => { dirty = true; if (id === 'category') setErr('category', ''); saveDraftSoon(); }));
+    document.querySelectorAll('input[name=seller]').forEach(r => r.addEventListener('change', () => {
+      $('seller-help').hidden = sellerValue() !== 'gewerblich'; dirty = true; saveDraftSoon();
+    }));
+    const sellerValue = () => (document.querySelector('input[name=seller]:checked') || {}).value || 'privat';
+    window.addEventListener('beforeunload', (e) => { if (dirty && !saving && images.length) { e.preventDefault(); e.returnValue = ''; } });
+
+    /* ---------- Entwurf (ohne Bilder) im Browser sichern ---------- */
+    const draftKey = () => 'locorent_draft_' + (user ? user.id : 'x');
+    function collectDraft() {
+      return {
+        title: $('title').value, category: $('category').value, price: $('price').value,
+        location: $('location').value, place, description: $('description').value,
+        condition: $('condition').value, deposit: $('deposit').value, delivery: $('delivery').checked,
+        seller: sellerValue(), active: $('active').checked
+      };
+    }
+    function saveDraftSoon() {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => {
+        const d = collectDraft();
+        const hasContent = d.title.trim() || d.description.trim() || d.price.trim();
+        store.set(draftKey(), hasContent ? d : null);
+        $('draft-state').textContent = hasContent ? 'Entwurf gespeichert (ohne Bilder)' : '';
+      }, 600);
+    }
+    function applyDraft(d) {
+      $('title').value = d.title || ''; $('category').value = d.category || ''; $('price').value = d.price || '';
+      $('location').value = d.location || ''; place = d.place && Number.isFinite(d.place.lat) ? d.place : null; $('loc-ok').hidden = !place;
+      $('description').value = d.description || ''; $('condition').value = d.condition || ''; $('deposit').value = d.deposit || '';
+      $('delivery').checked = !!d.delivery; $('active').checked = d.active !== false;
+      const r = document.querySelector(`input[name=seller][value="${d.seller === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
+      $('seller-help').hidden = sellerValue() !== 'gewerblich';
+      counters(); updatePriceHint();
+    }
+    $('draft-discard').addEventListener('click', () => { resetForm(); $('draft-notice').hidden = true; toast('Entwurf verworfen.'); });
+
+    /* ---------- Preis-Hinweis aus echten Inseraten ---------- */
+    const priceCache = {};
+    let hintReq = 0;
+    function quantile(s, q) { const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
+    const r05 = (n) => n < 10 ? Math.round(n * 2) / 2 : Math.round(n);
+    async function updatePriceHint() {
+      const cat = $('category').value, box = $('price-hint');
+      if (!cat) { box.hidden = true; return; }
+      const req = ++hintReq;
+      if (!priceCache[cat]) {
+        try {
+          const { data, error } = await sb.from('listings').select('price_per_day').eq('category', cat).limit(1000);
+          if (error) throw error;
+          priceCache[cat] = (data || []).map(r => Number(r.price_per_day)).filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+        } catch (e) { console.error(e); box.hidden = true; return; }
+      }
+      if (req !== hintReq) return;
+      const p = priceCache[cat];
+      if (p.length < 3) { box.hidden = false; box.innerHTML = 'Noch wenige Vergleichspreise in dieser Kategorie. Du hast kaum Konkurrenz.'; return; }
+      const med = r05(quantile(p, 0.5)), q1 = r05(quantile(p, 0.25)), q3 = r05(quantile(p, 0.75));
+      const mine = parseMoney($('price').value);
+      let verdict = '';
+      if (mine !== null && mine > q3 * 1.5) verdict = ' <span class="hi">Dein Preis liegt deutlich darüber.</span>';
+      else if (mine !== null && mine < q1 * 0.5) verdict = ' <span class="hi">Dein Preis liegt deutlich darunter.</span>';
+      box.hidden = false;
+      box.innerHTML = `Üblich in dieser Kategorie: <b>${money(med)} €</b> pro Tag (meist ${money(q1)}–${money(q3)} €, ${p.length} Inserate).${verdict}`;
+    }
+    $('category').addEventListener('change', updatePriceHint);
+    $('price').addEventListener('input', () => { clearTimeout(updatePriceHint.t); updatePriceHint.t = setTimeout(updatePriceHint, 400); });
 
     /* ---------- Ortssuche (Photon) ---------- */
     let sugItems = [], sugIndex = -1;
-    function closeSuggest() { $('suggest').hidden = true; $('location').setAttribute('aria-expanded', 'false'); sugIndex = -1; }
+    function closeSuggest() { $('suggest').hidden = true; $('location').setAttribute('aria-expanded', 'false'); $('location').removeAttribute('aria-activedescendant'); sugIndex = -1; }
     function featureToPlace(f) {
       const p = f.properties || {}, c = f.geometry?.coordinates;
       if (!c || p.countrycode !== 'DE') return null;
@@ -431,12 +642,13 @@
       $('loc-ok').hidden = false;
       setErr('location', '');
       closeSuggest();
-      dirty = true;
+      dirty = true; saveDraftSoon();
     }
     let geoCtl = null;
     $('location').addEventListener('input', () => {
       place = null; $('loc-ok').hidden = true; dirty = true;
       setErr('location', '');
+      saveDraftSoon();
       clearTimeout(geoTimer);
       const q = $('location').value.trim();
       if (q.length < 2) { closeSuggest(); return; }
@@ -539,7 +751,7 @@
         $('progress').textContent = `Bild ${n} von ${images.length} wird hochgeladen …`;
         let blob;
         try { blob = await compress(im.file); }
-        catch { throw new Error(`Bild ${n} („${im.file.name}") konnte nicht gelesen werden. Bitte nutze JPG oder PNG.`); }
+        catch { await removePaths(paths); throw new Error(`Bild ${n} („${im.file.name}") konnte nicht gelesen werden. Bitte nutze JPG oder PNG.`); }
         const path = `${user.id}/${Date.now()}-${n}-${Math.random().toString(36).slice(2, 8)}.jpg`;
         const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
         if (error) { console.error(error); await removePaths(paths); throw new Error(`Bild ${n} konnte nicht hochgeladen werden.`); }
@@ -565,6 +777,7 @@
     $('listing-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (saving || !user) return;
+      if (!profileOk) { toast('Bitte fülle zuerst dein Profil aus.'); $('profile-notice').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (listings.length >= MAX_LISTINGS) { toast('Du hast das Limit von 15 Inseraten erreicht.'); return; }
       if (!validate()) return;
 
@@ -580,30 +793,39 @@
 
         paths = await uploadAll();
         $('progress').textContent = 'Inserat wird gespeichert …';
-        const { error } = await sb.from('listings').insert({
+        const row = {
           user_id: user.id,
           title: $('title').value.trim(),
           category: $('category').value,
-          price_per_day: parsePrice($('price').value),
+          price_per_day: parseMoney($('price').value),
           location: pl.label,
           city: pl.city,
           latitude: pl.lat,
           longitude: pl.lon,
           description: $('description').value.trim(),
           image_urls: paths.map(publicUrl)
+        };
+        if (hasNewCols) Object.assign(row, {
+          is_available: $('active').checked,
+          delivery: $('delivery').checked,
+          deposit: depositValue().value,
+          condition: $('condition').value || null,
+          seller_type: sellerValue()
         });
+        const { error } = await sb.from('listings').insert(row);
         if (error) { console.error(error); await removePaths(paths); throw new Error('Das Inserat konnte nicht gespeichert werden.'); }
 
+        const wasActive = !hasNewCols || $('active').checked;
         dirty = false;
         resetForm();
         openForm(false);
-        toast('Inserat veröffentlicht. Viel Erfolg!');
+        toast(wasActive ? 'Inserat veröffentlicht. Viel Erfolg!' : 'Inserat gespeichert. Es ist pausiert, bis du es aktivierst.');
         await loadListings();
       } catch (err) {
         if (err.message !== '__silent') toast(err.message || 'Das hat nicht geklappt.');
       } finally {
         saving = false;
-        $('save-btn').disabled = false;
+        $('save-btn').disabled = listings.length >= MAX_LISTINGS;
         $('save-btn').textContent = 'Inserat veröffentlichen';
         $('progress').hidden = true;
       }
@@ -613,22 +835,105 @@
       $('listing-form').reset();
       place = null; $('loc-ok').hidden = true;
       clearImages();
-      ['title', 'category', 'price', 'location', 'description', 'images'].forEach(f => setErr(f, ''));
+      FIELDS.forEach(f => setErr(f, ''));
+      $('seller-help').hidden = true;
+      $('price-hint').hidden = true;
       counters();
       dirty = false;
+      store.set(draftKey(), null);
+      $('draft-state').textContent = '';
+      $('draft-notice').hidden = true;
     }
     $('reset-btn').addEventListener('click', () => { if (!dirty || confirm('Alle Eingaben verwerfen?')) resetForm(); });
 
+    /* ---------- Qualität eines Inserats ---------- */
+    function quality(l) {
+      const tips = [];
+      let s = 0;
+      const imgs = Array.isArray(l.image_urls) ? l.image_urls.length : 0;
+      const desc = (l.description || '').trim().length;
+      if ((l.title || '').trim().length >= 15) s += 15; else tips.push('Titel konkreter formulieren');
+      if (imgs >= 3) s += 30; else { s += imgs ? 10 : 0; tips.push(imgs ? 'Mehr Fotos hinzufügen (mind. 3)' : 'Fotos hinzufügen'); }
+      if (desc >= 200) s += 25; else { s += desc >= 80 ? 15 : 0; tips.push('Beschreibung ausführlicher'); }
+      if (l.city) s += 15; else tips.push('Ort ergänzen');
+      if (!hasNewCols || l.condition) s += 15; else tips.push('Zustand angeben');
+      return { score: s, tip: tips[0] || '' };
+    }
+
     /* ---------- Liste ---------- */
     function renderStats() {
-      $('stats').hidden = !listings.length;
-      $('st-count').textContent = listings.length;
+      const n = listings.length, active = listings.filter(isActive).length;
+      $('stats').hidden = !n;
+      $('st-count').textContent = n;
+      $('st-active').textContent = active;
       $('st-views').textContent = listings.reduce((s, l) => s + (Number(l.views) || 0), 0).toLocaleString('de-DE');
-      const prices = listings.map(l => Number(l.price_per_day)).filter(n => !isNaN(n));
+      const prices = listings.map(l => Number(l.price_per_day)).filter(v => Number.isFinite(v) && v > 0);
       $('st-price').textContent = prices.length ? money(prices.reduce((a, b) => a + b, 0) / prices.length) + ' €' : '–';
-      const full = listings.length >= MAX_LISTINGS;
+      const full = n >= MAX_LISTINGS;
       $('limit-notice').hidden = !full;
-      $('save-btn').disabled = full;
+      $('save-btn').disabled = full || saving;
+      $('n-all').textContent = `(${n})`;
+      $('n-active').textContent = `(${active})`;
+      $('n-paused').textContent = `(${n - active})`;
+      $('toolbar').hidden = n < 2;
+      $('q').hidden = n < 5;
+    }
+
+    function visibleListings() {
+      const nq = query.trim().toLowerCase();
+      let arr = listings.filter(l => filter === 'all' || (filter === 'active' ? isActive(l) : !isActive(l)));
+      if (nq) arr = arr.filter(l => `${l.title || ''} ${l.city || ''} ${catLabel(l.category)}`.toLowerCase().includes(nq));
+      const by = {
+        new: (a, b) => new Date(b.created_at) - new Date(a.created_at),
+        views: (a, b) => (Number(b.views) || 0) - (Number(a.views) || 0),
+        'price-asc': (a, b) => (Number(a.price_per_day) || 0) - (Number(b.price_per_day) || 0),
+        'price-desc': (a, b) => (Number(b.price_per_day) || 0) - (Number(a.price_per_day) || 0),
+        quality: (a, b) => quality(a).score - quality(b).score
+      }[sortBy];
+      return arr.slice().sort(by);
+    }
+
+    function cardHtml(l) {
+      const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
+      const nImg = Array.isArray(l.image_urls) ? l.image_urls.length : 0;
+      const d = new Date(l.created_at);
+      const active = isActive(l);
+      const q = quality(l);
+      const qColor = q.score >= 80 ? 'var(--leaf)' : q.score >= 55 ? '#d9a31a' : 'var(--danger)';
+      const tags = [`<span class="tag">${esc(catLabel(l.category))}</span>`];
+      if (hasNewCols) {
+        if (l.condition && CONDITION_LABELS[l.condition]) tags.push(`<span class="tag alt">${esc(CONDITION_LABELS[l.condition])}</span>`);
+        if (l.delivery) tags.push('<span class="tag alt">🚚 Lieferung</span>');
+        if (Number(l.deposit) > 0) tags.push(`<span class="tag alt">Kaution ${esc(money(l.deposit))} €</span>`);
+        if (l.seller_type === 'gewerblich') tags.push('<span class="tag alt">Gewerblich</span>');
+      }
+      return `<article class="lcard${active ? '' : ' paused'}" data-id="${esc(l.id)}">
+        <div class="ph">
+          ${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}
+          ${hasNewCols ? `<span class="state">${active ? 'Aktiv' : 'Pausiert'}</span>` : ''}
+          ${nImg ? `<span class="imgcount">📷 ${nImg}</span>` : ''}
+        </div>
+        <div class="lbody">
+          <div class="tags">${tags.join('')}</div>
+          <h3>${esc(l.title || 'Ohne Titel')}</h3>
+          <div class="lprice">${l.price_per_day != null ? esc(money(l.price_per_day)) + ' € <small>/ Tag</small>' : 'k. A.'}</div>
+          <div class="lmeta"><span>👁 ${(Number(l.views) || 0).toLocaleString('de-DE')} Aufrufe</span>${l.city ? `<span>📍 ${esc(l.city)}</span>` : ''}<span>${isNaN(d) ? '' : 'seit ' + d.toLocaleDateString('de-DE')}</span></div>
+          <div class="quality" title="Wie vollständig dein Inserat ist">
+            <div class="qbar"><i style="width:${q.score}%;background:${qColor}"></i></div>
+            <small>Inserat-Qualität ${q.score} %${q.tip ? ` · Tipp: <a href="bearbeiten.html?id=${encodeURIComponent(l.id)}">${esc(q.tip)}</a>` : ' · Top!'}</small>
+          </div>
+        </div>
+        <div class="lact">
+          <a class="btn" href="mietobjekt.html?id=${encodeURIComponent(l.id)}">Ansehen</a>
+          <a class="btn primary" href="bearbeiten.html?id=${encodeURIComponent(l.id)}">Bearbeiten</a>
+        </div>
+        <div class="lmore">
+          ${hasNewCols ? `<button type="button" data-act="toggle" aria-pressed="${!active}">${active ? '⏸ Pausieren' : '▶ Aktivieren'}</button>` : ''}
+          <button type="button" data-act="share">🔗 Teilen</button>
+          <button type="button" data-act="dup">⧉ Duplizieren</button>
+          <button type="button" class="del" data-act="del" aria-label="Inserat ${esc(l.title || '')} löschen">🗑 Löschen</button>
+        </div>
+      </article>`;
     }
 
     function renderList() {
@@ -637,61 +942,131 @@
       renderStats();
       if (!listings.length) {
         box.style.display = 'block';
-        box.innerHTML = '<div class="empty"><strong>Noch keine Inserate</strong>Verdiene mit Dingen Geld, die bei dir ungenutzt herumliegen.<br /><br /><button type="button" class="btn primary" id="first">Erstes Inserat anlegen</button></div>';
+        box.innerHTML = `<div class="empty"><strong>Noch keine Inserate</strong>Verdiene mit Dingen Geld, die bei dir ungenutzt herumliegen.<br /><br />
+          <button type="button" class="btn primary" id="first">Erstes Inserat anlegen</button>
+          <div class="tips"><a href="vermieter-tipps.html#preis">💶 Preis-Check</a><a href="vermieter-tipps.html#check">✅ Inserat-Checkliste</a><a href="vermieter-tipps.html#fotos">📸 Foto-Tipps</a></div></div>`;
         $('first').addEventListener('click', () => openForm(true));
         return;
       }
+      const vis = visibleListings();
+      if (!vis.length) {
+        box.style.display = 'block';
+        box.innerHTML = `<div class="empty"><strong>Nichts gefunden</strong>${filter === 'paused' ? 'Du hast keine pausierten Inserate.' : filter === 'active' ? 'Du hast gerade keine aktiven Inserate.' : 'Keine Inserate passen zu deiner Suche.'}</div>`;
+        return;
+      }
       box.style.display = '';
-      box.innerHTML = listings.map(l => {
-        const img = l.image_urls?.[0] || '';
-        const d = new Date(l.created_at);
-        return `<article class="lcard" data-id="${esc(l.id)}">
-          <div class="ph">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}</div>
-          <div class="lbody">
-            <span class="tag">${esc(catLabel(l.category))}</span>
-            <h3>${esc(l.title || 'Ohne Titel')}</h3>
-            <div class="lprice">${l.price_per_day != null ? esc(money(l.price_per_day)) + ' € <small>/ Tag</small>' : 'k. A.'}</div>
-            <div class="lmeta"><span>👁 ${Number(l.views) || 0} Aufrufe</span><span>${isNaN(d) ? '' : 'seit ' + d.toLocaleDateString('de-DE')}</span></div>
-          </div>
-          <div class="lact">
-            <a class="btn" href="mietobjekt.html?id=${encodeURIComponent(l.id)}">Ansehen</a>
-            <a class="btn primary" href="bearbeiten.html?id=${encodeURIComponent(l.id)}">Bearbeiten</a>
-            <button type="button" class="btn del" data-del="${esc(l.id)}" aria-label="Inserat ${esc(l.title || '')} löschen">🗑</button>
-          </div>
-        </article>`;
-      }).join('');
-      box.querySelectorAll('img').forEach(i => i.addEventListener('error', () => i.remove(), { once: true }));
+      box.innerHTML = vis.map(cardHtml).join('');
+      box.querySelectorAll('.ph img').forEach(i => i.addEventListener('error', () => i.replaceWith(Object.assign(document.createElement('span'), { textContent: '📦' })), { once: true }));
     }
 
     async function loadListings() {
-      const { data, error } = await sb.from('listings')
-        .select('id, title, category, price_per_day, image_urls, views, created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-      if (error) {
-        console.error(error);
+      let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}`).eq('user_id', user.id).order('created_at', { ascending: false });
+      if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+        // Neue Spalten fehlen noch: ohne sie weiterarbeiten
+        hasNewCols = false;
+        res = await sb.from('listings').select(BASE_COLS).eq('user_id', user.id).order('created_at', { ascending: false });
+      }
+      applySchemaMode();
+      if (res.error) {
+        console.error(res.error);
         $('listings').removeAttribute('aria-busy');
         $('listings').style.display = 'block';
         $('listings').innerHTML = '<div class="empty"><strong>Das hat nicht geklappt</strong>Die Inserate konnten nicht geladen werden.<br /><br /><button type="button" class="btn primary" id="retry">Erneut versuchen</button></div>';
         $('retry').addEventListener('click', loadListings);
         return;
       }
-      listings = data || [];
+      listings = res.data || [];
       renderList();
+    }
+    function applySchemaMode() {
+      document.querySelectorAll('.xf').forEach(el => { el.hidden = !hasNewCols; });
+      $('schema-notice').hidden = hasNewCols;
+      if (!hasNewCols && filter !== 'all') filter = 'all';
+    }
+
+    /* ---------- Werkzeugleiste ---------- */
+    document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+      filter = b.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      renderList();
+    }));
+    $('sort').addEventListener('change', () => { sortBy = $('sort').value; renderList(); });
+    $('q').addEventListener('input', () => { query = $('q').value; renderList(); });
+
+    /* ---------- Aktionen auf Karten ---------- */
+    $('listings').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const card = b.closest('.lcard');
+      const l = listings.find(x => String(x.id) === card?.dataset.id);
+      if (!l) return;
+      const act = b.dataset.act;
+      if (act === 'toggle') return toggleActive(l, b);
+      if (act === 'share') return shareListing(l);
+      if (act === 'dup') return duplicate(l);
+      if (act === 'del') {
+        pendingDelete = l; lastFocus = b;
+        $('m-text').textContent = `„${l.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.${hasNewCols && isActive(l) ? ' Tipp: Du kannst es stattdessen auch nur pausieren.' : ''}`;
+        $('modal').hidden = false; document.body.classList.add('lock');
+        $('m-cancel').focus();
+      }
+    });
+
+    async function toggleActive(l, btn) {
+      const next = !isActive(l);
+      const prev = l.is_available;
+      l.is_available = next;               // sofort anzeigen
+      renderList();
+      const { data, error } = await sb.from('listings').update({ is_available: next }).eq('id', l.id).eq('user_id', user.id).select('id');
+      if (error || !data || !data.length) {
+        console.error(error);
+        l.is_available = prev;
+        renderList();
+        toast('Das hat nicht geklappt. Bitte versuche es erneut.');
+        return;
+      }
+      toast(next ? 'Inserat ist wieder sichtbar.' : 'Inserat pausiert. Es wird in der Suche nicht mehr angezeigt.', { label: 'Rückgängig', fn: () => toggleActive(l) });
+    }
+
+    async function shareListing(l) {
+      const url = new URL('mietobjekt.html?id=' + encodeURIComponent(l.id), location.href).href;
+      if (navigator.share) {
+        try { await navigator.share({ title: l.title || 'Locorent', text: `${l.title || 'Inserat'} auf Locorent mieten`, url }); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(url); toast('Link kopiert. Teile ihn z. B. in deiner Nachbarschaftsgruppe.'); }
+      catch { toast(url); }
+    }
+
+    function duplicate(l) {
+      if (listings.length >= MAX_LISTINGS) { toast('Du hast das Limit von 15 Inseraten erreicht.'); return; }
+      resetForm();
+      $('title').value = ((l.title || '') + ' (Kopie)').slice(0, TITLE_MAX);
+      $('category').value = l.category || '';
+      $('price').value = l.price_per_day != null ? String(l.price_per_day).replace('.', ',') : '';
+      $('description').value = l.description || '';
+      if (l.location) {
+        $('location').value = l.location;
+        if (Number.isFinite(Number(l.latitude)) && Number.isFinite(Number(l.longitude)) && l.latitude !== null) {
+          place = { label: l.location, city: l.city || l.location, lat: Number(l.latitude), lon: Number(l.longitude) };
+          $('loc-ok').hidden = false;
+        }
+      }
+      if (hasNewCols) {
+        $('condition').value = l.condition || '';
+        $('deposit').value = Number(l.deposit) > 0 ? String(l.deposit).replace('.', ',') : '';
+        $('delivery').checked = !!l.delivery;
+        const r = document.querySelector(`input[name=seller][value="${l.seller_type === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
+        $('seller-help').hidden = sellerValue() !== 'gewerblich';
+      }
+      counters(); updatePriceHint();
+      dirty = true; saveDraftSoon();
+      openForm(true);
+      toast('Kopie vorbereitet. Bitte füge noch Bilder hinzu.');
     }
 
     /* ---------- Löschen ---------- */
-    $('listings').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-del]');
-      if (!b) return;
-      const l = listings.find(x => String(x.id) === b.dataset.del);
-      if (!l) return;
-      pendingDelete = l; lastFocus = b;
-      $('m-text').textContent = `„${l.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.`;
-      $('modal').hidden = false; document.body.classList.add('lock');
-      $('m-cancel').focus();
-    });
-    function closeModal() { $('modal').hidden = true; document.body.classList.remove('lock'); pendingDelete = null; if (lastFocus) lastFocus.focus(); }
+    function closeModal() { $('modal').hidden = true; document.body.classList.remove('lock'); pendingDelete = null; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
     $('m-cancel').addEventListener('click', closeModal);
     $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
@@ -709,14 +1084,27 @@
       await loadListings();
     });
 
+    /* ---------- Profil prüfen ---------- */
+    async function checkProfile() {
+      try {
+        const { data, error } = await sb.from('profiles').select('name').eq('id', user.id).maybeSingle();
+        if (error) throw error;
+        profileOk = !!(data && String(data.name || '').trim());
+      } catch (e) { console.error(e); profileOk = true; } // im Zweifel nicht blockieren
+      $('profile-notice').hidden = profileOk;
+    }
+
     /* ---------- Start ---------- */
     async function init() {
       counters();
       const { data: { session } } = await sb.auth.getSession();
-      if (!session?.user) { location.href = 'login.html'; return; }
+      if (!session?.user) { location.href = 'login.html?redirect=' + encodeURIComponent('inserate.html'); return; }
       user = session.user;
-      await loadListings();
-      if (new URLSearchParams(location.search).get('neu') === '1') openForm(true);
+      await Promise.all([loadListings(), checkProfile()]);
+
+      const draft = store.get(draftKey());
+      if (draft) { applyDraft(draft); $('draft-notice').hidden = false; $('draft-state').textContent = 'Entwurf gespeichert (ohne Bilder)'; openForm(true); }
+      else if (new URLSearchParams(location.search).get('neu') === '1') openForm(true);
     }
     init();
   </script>
