@@ -4,660 +4,514 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Kontakt – Locorent</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <meta name="description" content="Kontaktiere das Locorent-Team: Formular, E-Mail und schnelle Antworten auf häufige Fragen. Wir melden uns in der Regel innerhalb von 24 Stunden." />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #2e7d32;
-      --primary-light: #66bb6a;
-      --primary-dark: #1b5e20;
-      --background: #f1f8e9;
-      --white: #fff;
-      --text-dark: #0f2e13;
-      --text-muted: #466843;
-      --accent: #b9f6ca;
-      --highlight: #a5d6a7;
-      --radius: 18px;
-      --shadow-light: rgba(46, 125, 50, 0.08);
-      --shadow-strong: rgba(46, 125, 50, 0.25);
-      --transition: 0.4s ease;
-      --font-primary: 'Poppins', sans-serif;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --danger: #b3261e;
+      --line: rgba(20, 40, 28, 0.12);
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
     }
-
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
 
-    body {
-      margin: 0;
-      font-family: var(--font-primary);
-      background: linear-gradient(to bottom, #e8f5e9 0%, #ffffff 100%);
-      color: var(--text-dark);
-      scroll-behavior: smooth;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
-    header {
-      background-color: var(--primary);
-      color: var(--white);
-      padding: 1.5rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-      flex-wrap: wrap;
-    }
+    .hero { padding: 2.75rem 0 1.5rem; }
+    .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
+    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+    .lead { color: var(--muted); max-width: 640px; margin: 0.7rem 0 0; font-size: 1.05rem; }
 
-    header h1 {
-      font-size: 1.8rem;
-      cursor: pointer;
-      user-select: none;
-      margin: 0;
-    }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.06); }
+    .side { display: grid; gap: 1rem; }
+    .side .card { padding: 1.25rem 1.3rem; border-radius: var(--r-md); box-shadow: none; }
+    .side h2 { font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 0.4rem; }
+    .side p { margin: 0 0 0.7rem; color: var(--muted); font-size: 0.95rem; }
+    .side p:last-child { margin-bottom: 0; }
+    .side ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
+    .side li a { color: var(--forest); font-weight: 600; text-decoration: none; }
+    .side li a:hover { text-decoration: underline; }
+    .mail { font-weight: 700; font-size: 1.05rem; color: var(--forest); overflow-wrap: anywhere; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
 
-    #nav-toggle {
-      display: none;
-      background: none;
-      border: none;
-      font-size: 1.8rem;
-      color: var(--white);
-      cursor: pointer;
-    }
+    form h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 1.1rem; letter-spacing: -0.01em; }
+    .field { margin-bottom: 1.1rem; }
+    .field > label { display: block; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    .opt { font-weight: 500; color: var(--muted); }
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+    input[type=text], input[type=email], select, textarea { width: 100%; min-height: 48px; padding: 0.7rem 0.95rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--forest); }
+    .invalid { border-color: var(--danger) !important; }
+    .below { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.35rem; font-size: 0.86rem; color: var(--muted); }
+    .err { color: var(--danger); font-weight: 600; font-size: 0.9rem; margin-top: 0.3rem; }
 
-    nav#nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
+    .context { display: flex; gap: 0.7rem; align-items: flex-start; background: #eef5ea; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.93rem; }
+    .context div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .context a { color: var(--forest); font-weight: 700; }
+    .notice { background: #fff7dd; border: 1px solid #ecd98c; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.93rem; }
+    .notice a { color: var(--forest); font-weight: 700; }
 
-    nav#nav-links a {
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1rem;
-      position: relative;
-      transition: color 0.3s ease;
-    }
+    .sugg { background: #f1f7ee; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; }
+    .sugg strong { display: block; margin-bottom: 0.3rem; font-size: 0.93rem; }
+    .sugg ul { margin: 0; padding-left: 1.1rem; }
+    .sugg a { color: var(--forest); font-weight: 600; }
 
-    nav#nav-links a::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: -4px;
-      width: 0;
-      height: 2px;
-      background-color: var(--accent);
-      transition: width 0.3s ease;
-    }
+    .check { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.2rem 0; font-size: 0.93rem; color: var(--muted); }
+    .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--forest); flex: none; }
+    .check a { color: var(--forest); font-weight: 700; }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-    nav#nav-links a:hover::after,
-    nav#nav-links a:focus::after { width: 100%; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn:hover { background: #eaf3e4; }
+    .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .btn.primary:hover { background: var(--forest-deep); }
+    .btn.small { min-height: 40px; padding: 0.4rem 1rem; font-size: 0.9rem; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .submit { width: 100%; }
 
-    nav#nav-links a:hover,
-    nav#nav-links a:focus {
-      color: var(--accent);
-      outline: none;
-    }
+    .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 
-    .container {
-      max-width: 1100px;
-      margin: 3rem auto;
-      padding: 3rem 2rem;
-      background: rgba(255, 255, 255, 0.92);
-      border-radius: 24px;
-      box-shadow: 0 15px 40px rgba(46, 125, 50, 0.12);
-      backdrop-filter: blur(8px);
-    }
+    .done { text-align: center; padding: 1rem 0.5rem; }
+    .done .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); color: var(--forest-deep); display: grid; place-items: center; font-size: 2rem; font-weight: 800; margin: 0 auto 1rem; }
+    .done h2 { margin-bottom: 0.4rem; }
+    .done p { color: var(--muted); margin: 0 auto 1rem; max-width: 460px; }
+    .ref { display: inline-block; background: #eef5ea; border: 1px dashed var(--forest); border-radius: var(--r-sm); padding: 0.4rem 0.9rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 1.2rem; }
+    .fallback { background: #fdeceb; border: 1px solid #f3c4c1; border-radius: var(--r-md); padding: 1rem 1.1rem; margin-top: 1rem; }
+    .fallback p { margin: 0 0 0.7rem; color: var(--danger); font-weight: 600; }
+    .fallback .row { margin-top: 0; }
 
-    .contact-hero {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .eyebrow {
-      display: inline-block;
-      padding: 0.4rem 0.9rem;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      margin-bottom: 1rem;
-    }
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
-    h2 {
-      color: var(--primary-dark);
-      font-size: 2.2rem;
-      margin: 0 0 1rem;
-    }
-
-    .kontakt-text {
-      font-size: 1.1rem;
-      color: var(--text-muted);
-      margin: 0 auto;
-      max-width: 720px;
-      line-height: 1.8;
-    }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.2rem;
-      margin-top: 2rem;
-    }
-
-    .contact-card {
-      background: #ffffff;
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      border-radius: 20px;
-      padding: 1.5rem;
-      box-shadow: 0 6px 18px rgba(46, 125, 50, 0.06);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      text-align: center;
-    }
-
-    .contact-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 26px rgba(46, 125, 50, 0.12);
-    }
-
-    .contact-icon {
-      font-size: 2rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .contact-card h3 {
-      margin: 0.5rem 0 0.75rem;
-      color: var(--primary-dark);
-    }
-
-    .contact-card p {
-      color: var(--text-muted);
-      margin: 0 0 1rem;
-      line-height: 1.7;
-    }
-
-    .email-box {
-      display: inline-block;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: white;
-      padding: 0.9rem 1.4rem;
-      border-radius: 999px;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: 0 8px 18px rgba(46, 125, 50, 0.18);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .email-box:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(46, 125, 50, 0.25);
-    }
-
-    .help-center {
-      margin-top: 3rem;
-    }
-
-    .help-head {
-      text-align: center;
-      margin-bottom: 1.6rem;
-    }
-
-    .help-intro {
-      color: var(--text-muted);
-      margin: 0.25rem auto 0;
-      max-width: 700px;
-      line-height: 1.7;
-    }
-
-    .faq-nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-      margin: 1.5rem 0 2.5rem;
-    }
-
-    .faq-nav a {
-      text-decoration: none;
-      color: var(--primary-dark);
-      background: #fff;
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      border-radius: 18px;
-      padding: 1rem;
-      box-shadow: 0 6px 18px rgba(46, 125, 50, 0.06);
-      font-weight: 700;
-      text-align: center;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-    }
-
-    .faq-nav a:hover {
-      transform: translateY(-3px);
-      background: rgba(185, 246, 202, 0.35);
-      box-shadow: 0 12px 24px rgba(46, 125, 50, 0.12);
-    }
-
-    .faq-section {
-      margin-top: 2rem;
-    }
-
-    .faq-category {
-      margin-bottom: 2.5rem;
-    }
-
-    .faq-category h3 {
-      color: var(--primary-dark);
-      font-size: 1.35rem;
-      margin-bottom: 1rem;
-    }
-
-    .faq-list {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .faq-item {
-      background: #fff;
-      border-radius: 16px;
-      padding: 1rem 1.2rem;
-      box-shadow: 0 6px 18px rgba(46, 125, 50, 0.06);
-      border: 1px solid rgba(46, 125, 50, 0.08);
-    }
-
-    .faq-item summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--primary-dark);
-      list-style: none;
-    }
-
-    .faq-item summary::-webkit-details-marker { display: none; }
-
-    .faq-item p {
-      margin-top: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.7;
-    }
-
-    .faq-item[open] { border-color: rgba(46, 125, 50, 0.2); }
-
-    .support-cta {
-      margin-top: 3rem;
-      text-align: center;
-      background: linear-gradient(135deg, rgba(46, 125, 50, 0.08), rgba(185, 246, 202, 0.2));
-      border: 1px solid rgba(46, 125, 50, 0.08);
-      border-radius: 22px;
-      padding: 1.8rem 1.4rem;
-    }
-
-    .support-cta h3 {
-      margin: 0 0 0.6rem;
-      color: var(--primary-dark);
-    }
-
-    .support-cta p {
-      margin: 0 0 1.2rem;
-      color: var(--text-muted);
-      line-height: 1.7;
-    }
-
-    footer {
-      width: 100%;
-      padding: 2rem 2rem 1rem;
-      background-color: var(--primary);
-      color: var(--white);
-      font-size: 0.92rem;
-      text-align: center;
-      margin-top: auto;
-      position: relative;
-      left: 50%;
-      right: 50%;
-      margin-left: -50vw;
-      margin-right: -50vw;
-    }
-
-    footer > div {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 2rem;
-      text-align: left;
-    }
-
-    footer > div > div {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    footer h4 {
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    footer ul {
-      list-style: none;
-      padding: 0;
-      line-height: 1.8;
-    }
-
-    footer ul li a {
-      color: var(--white);
-      text-decoration: underline;
-      transition: color 0.3s ease;
-    }
-
-    footer ul li a:hover {
-      color: var(--primary-light);
-    }
-
-    footer small {
-      display: block;
-      margin-top: 2rem;
-      opacity: 0.85;
-    }
-
-    @media (max-width: 900px) {
-      .faq-nav { grid-template-columns: repeat(2, 1fr); }
-      .contact-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 720px) {
+    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
       #nav-toggle { display: block; }
-
-      nav#nav-links {
-        width: 100%;
-        flex-direction: column;
-        display: none;
-        margin-top: 1rem;
-      }
-
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
       nav#nav-links.show { display: flex; }
-
-      nav#nav-links a {
-        margin: 0.4rem 0;
-        padding: 0.5rem 1rem;
-        background-color: rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
-        display: block;
-      }
-
-      .faq-nav { grid-template-columns: 1fr; }
-
-      .container {
-        padding: 2rem 1.2rem;
-        margin: 1.5rem 1rem;
-      }
-
-      footer > div {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      footer > div > div { width: 100%; }
-
-      h2 { font-size: 1.6rem; }
-
-      .kontakt-text { font-size: 1rem; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      .hero { padding-top: 1.75rem; }
+      .card { padding: 1.2rem; }
+      .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-
-<header>
-  <h1 tabindex="0" role="banner" aria-label="Locorent Startseite" onclick="location.href='index.html'">Locorent</h1>
-  <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-  <nav id="nav-links" role="navigation" aria-label="Hauptnavigation"></nav>
-</header>
-
-<main class="container" role="main" tabindex="0">
-  <section class="contact-hero">
-    <p class="eyebrow">Kontakt</p>
-    <h2>Kontaktiere uns</h2>
-    <p class="kontakt-text">
-      Du hast Fragen, Feedback oder möchtest einfach nur Hallo sagen?<br>
-      Schreib uns gerne direkt per E-Mail.<br><br>
-      Wir melden uns in der Regel innerhalb von 24 Stunden bei dir.
-    </p>
-  </section>
-
-  <section class="contact-grid">
-    <article class="contact-card">
-      <div class="contact-icon">📧</div>
-      <h3>E-Mail Support</h3>
-      <p>Schreib uns jederzeit an:</p>
-      <a href="mailto:info@locorent.de" class="email-box">info@locorent.de</a>
-    </article>
-
-    <article class="contact-card">
-      <div class="contact-icon">⏱️</div>
-      <h3>Antwortzeit</h3>
-      <p>Wir melden uns in der Regel innerhalb von 24 Stunden.</p>
-    </article>
-
-    <article class="contact-card">
-      <div class="contact-icon">🤝</div>
-      <h3>Support</h3>
-      <p>Bei Fragen zu Buchung, Vermietung oder Problemen helfen wir dir gerne weiter.</p>
-    </article>
-  </section>
-
-  <section class="help-center">
-    <div class="help-head">
-      <p class="eyebrow">Hilfe-Center</p>
-      <h2>Häufige Fragen</h2>
-      <p class="help-intro">Hier findest du schnelle Antworten auf die wichtigsten Fragen.</p>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
     </div>
+  </header>
 
-    <div class="faq-nav">
-      <a href="#mieten">Mieten</a>
-      <a href="#vermieten">Vermieten</a>
-      <a href="#konto">Konto</a>
-      <a href="#sicherheit">Sicherheit</a>
-    </div>
+  <main>
+    <div class="wrap">
+      <section class="hero">
+        <span class="eyebrow">Kontakt</span>
+        <h1>Wie können wir helfen?</h1>
+        <p class="lead">Fragen, Feedback oder ein Problem? Schreib uns. Wir melden uns in der Regel innerhalb von 24 Stunden bei dir.</p>
+      </section>
 
-    <div class="faq-section">
-      <div class="faq-category" id="mieten">
-        <h3>Mieten</h3>
-        <div class="faq-list">
-          <details class="faq-item">
-            <summary>Wie funktioniert das Mieten bei Locorent?</summary>
-            <p>Locorent verbindet Menschen, die Dinge suchen, mit Menschen, die Dinge vermieten möchten. Du suchst ein passendes Angebot, kontaktierst den Anbieter und vereinbarst die Details direkt über die Plattform.</p>
-          </details>
+      <div class="layout">
+        <div class="card" id="main-card">
+          <form id="form" novalidate>
+            <h2>Nachricht schreiben</h2>
 
-          <details class="faq-item">
-            <summary>Wie finde ich passende Angebote?</summary>
-            <p>Du kannst Angebote über Kategorien, Suchbegriffe und Filter finden. So findest du schnell genau das, was du benötigst.</p>
-          </details>
+            <div id="notice"></div>
+            <div id="context"></div>
 
-          <details class="faq-item">
-            <summary>Wie läuft die Buchung ab?</summary>
-            <p>Nachdem du ein passendes Objekt gefunden hast, kannst du den Anbieter kontaktieren und die Buchung abstimmen. Alle weiteren Details werden zwischen Mieter und Vermieter geklärt.</p>
-          </details>
+            <div class="field">
+              <label for="topic">Worum geht es?</label>
+              <select id="topic" required>
+                <option value="">Bitte wählen …</option>
+                <option value="frage">Frage zur Nutzung</option>
+                <option value="problem">Problem mit einer Anfrage oder Vermietung</option>
+                <option value="melden">Inserat, Bewertung oder Nutzer melden</option>
+                <option value="konto-loeschen">Konto löschen / Datenschutzanfrage</option>
+                <option value="bug">Fehler auf der Website</option>
+                <option value="feedback">Feedback oder Idee</option>
+                <option value="kooperation">Kooperation oder Presse</option>
+                <option value="sonstiges">Sonstiges</option>
+              </select>
+              <div class="err" id="err-topic" hidden></div>
+            </div>
 
-          <details class="faq-item">
-            <summary>Kann ich eine Buchung stornieren?</summary>
-            <p>Eine Stornierung hängt von der Absprache mit dem jeweiligen Anbieter ab. Wenn es Probleme gibt, kannst du dich jederzeit an den Support wenden.</p>
-          </details>
+            <div class="two">
+              <div class="field">
+                <label for="name">Name <span class="opt">(optional)</span></label>
+                <input id="name" type="text" maxlength="100" autocomplete="name" />
+              </div>
+              <div class="field">
+                <label for="email">E-Mail-Adresse</label>
+                <input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required />
+                <div class="err" id="err-email" hidden></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="message">Deine Nachricht</label>
+              <textarea id="message" maxlength="2000" required placeholder="Beschreibe dein Anliegen so genau wie möglich. Bei Problemen helfen uns Links, Namen und was du schon versucht hast."></textarea>
+              <div class="below"><span>Mindestens 10 Zeichen. Bitte keine Passwörter oder Bankdaten.</span><span id="counter">0 / 2000</span></div>
+              <div class="err" id="err-message" hidden></div>
+            </div>
+
+            <div class="sugg" id="sugg" hidden></div>
+
+            <div class="hp" aria-hidden="true"><label>Bitte leer lassen<input id="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+
+            <label class="check">
+              <input type="checkbox" id="consent" />
+              <span>Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen. Meine Angaben dürfen zur Bearbeitung meiner Anfrage gespeichert und genutzt werden.</span>
+            </label>
+            <div class="err" id="err-consent" hidden style="margin-top:-0.8rem;margin-bottom:1rem"></div>
+
+            <button type="submit" class="btn primary submit" id="submit">Nachricht senden</button>
+            <div id="fallback"></div>
+          </form>
+          <div id="done" hidden></div>
         </div>
-      </div>
 
-      <div class="faq-category" id="vermieten">
-        <h3>Vermieten</h3>
-        <div class="faq-list">
-          <details class="faq-item">
-            <summary>Wie kann ich ein Objekt vermieten?</summary>
-            <p>Registriere dich bei Locorent, erstelle ein Inserat mit Beschreibung, Bildern und Preis und veröffentliche dein Angebot. Danach können interessierte Nutzer dich kontaktieren.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie erstelle ich ein Inserat?</summary>
-            <p>Bevor du ein Inserat erstellen kannst, musst du zuerst dein Profil unter <strong>„Mein Profil“</strong> vollständig ausfüllen. Danach gehst du auf <strong>„Meine Inserate“</strong> und kannst dort ein neues Inserat anlegen. Anschließend füllst du die wichtigsten Angaben wie Titel, Beschreibung, Kategorie, Preis und Bilder aus.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie bekomme ich mehr Anfragen?</summary>
-            <p>Achte auf eine klare Beschreibung, gute Fotos, faire Preise und vollständige Angaben. Je besser dein Inserat ist, desto eher melden sich interessierte Nutzer.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie bearbeite ich mein Inserat?</summary>
-            <p>Gehe in den Bereich <strong>„Meine Inserate“</strong> und wähle das gewünschte Angebot aus. Dort kannst du die Angaben jederzeit anpassen.</p>
-          </details>
-        </div>
-      </div>
-
-      <div class="faq-category" id="konto">
-        <h3>Konto</h3>
-        <div class="faq-list">
-          <details class="faq-item">
-            <summary>Wie registriere ich mich bei Locorent?</summary>
-            <p>Klicke auf <strong>„Registrieren“</strong>, gib deine Daten ein und bestätige deine Anmeldung. Danach kannst du dein Profil einrichten und die Plattform vollständig nutzen.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie setze ich mein Passwort zurück?</summary>
-            <p>Nutze die Funktion <strong>„Passwort vergessen“</strong> auf der Login-Seite. Anschließend erhältst du eine E-Mail mit weiteren Schritten.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie ändere ich meine E-Mail-Adresse?</summary>
-            <p>In deinem Profil kannst du deine Kontodaten verwalten und deine E-Mail-Adresse ändern, sofern die Funktion freigeschaltet ist.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie lösche ich mein Konto?</summary>
-            <p>Wenn du dein Konto löschen möchtest, kontaktiere uns bitte über den Support. Wir helfen dir bei der sicheren Löschung deiner Daten.</p>
-          </details>
-        </div>
-      </div>
-
-      <div class="faq-category" id="sicherheit">
-        <h3>Sicherheit &amp; Support</h3>
-        <div class="faq-list">
-          <details class="faq-item">
-            <summary>Wie sicher ist Locorent?</summary>
-            <p>Wir legen großen Wert auf Datenschutz und einen sicheren Umgang mit Nutzerdaten. Deine Informationen werden vertraulich behandelt und nur im Rahmen der Plattform genutzt.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie werden Daten geschützt?</summary>
-            <p>Deine Daten werden nach aktuellen Sicherheitsstandards verarbeitet und nicht ohne Grund an Dritte weitergegeben.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Was tun bei verdächtigen Nachrichten?</summary>
-            <p>Wenn dir eine Nachricht verdächtig vorkommt, antworte nicht sofort und melde sie direkt an den Support.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Was mache ich bei Problemen mit einer Buchung?</summary>
-            <p>Bei Problemen kannst du uns jederzeit über die Kontaktseite schreiben. Beschreibe das Problem so genau wie möglich, damit wir dir schnell helfen können.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie kontaktiere ich den Support?</summary>
-            <p>Du erreichst uns am einfachsten über die Kontaktseite per E-Mail. Dort kannst du dein Anliegen direkt schildern.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Wie schnell antwortet ihr?</summary>
-            <p>Wir antworten in der Regel innerhalb von 24 Stunden auf Anfragen.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary>Was passiert, wenn ein Inserat nicht korrekt ist?</summary>
-            <p>Wenn dir ein Inserat auffällt, das unvollständig, falsch oder verdächtig wirkt, kannst du es an den Support melden.</p>
-          </details>
-        </div>
+        <aside class="side" aria-label="Weitere Wege und Hilfe">
+          <section class="card">
+            <h2>📧 Direkt per E-Mail</h2>
+            <p><a class="mail" href="mailto:info@locorent.de" id="mail-link">info@locorent.de</a></p>
+            <div class="row"><button type="button" class="btn small" id="copy-mail">Adresse kopieren</button></div>
+          </section>
+          <section class="card">
+            <h2>⏱️ Antwortzeit</h2>
+            <p>Wir antworten in der Regel innerhalb von 24 Stunden. An Wochenenden und Feiertagen kann es etwas länger dauern.</p>
+          </section>
+          <section class="card">
+            <h2>💡 Schnelle Antworten</h2>
+            <ul id="quick"></ul>
+            <p style="margin-top:0.7rem"><a href="hilfe-faq.html" class="linkbtn">Alle Fragen ansehen</a></p>
+          </section>
+          <section class="card">
+            <h2>✅ Für schnellere Hilfe</h2>
+            <ul>
+              <li>Nenne den Link zum Inserat oder Profil.</li>
+              <li>Beschreibe kurz, was passiert ist und wann.</li>
+              <li>Teile keine Passwörter oder Zahlungsdaten.</li>
+            </ul>
+          </section>
+        </aside>
       </div>
     </div>
+  </main>
 
-    <div class="support-cta">
-      <h3>Frage nicht gefunden?</h3>
-      <p>Dann schreib uns einfach direkt per E-Mail. Wir helfen dir gerne weiter.</p>
-      <a href="mailto:info@locorent.de" class="email-box">Support per E-Mail</a>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
     </div>
-  </section>
-</main>
+  </footer>
 
-<footer role="contentinfo">
-  <div>
-    <div>
-      <h4>Mieten &amp; Vermieten</h4>
-      <ul>
-        <li><a href="so-funktionierts.html">So funktioniert's</a></li>
-        <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
-        <li><a href="kategorien.html">Beliebte Kategorien</a></li>
-        <li><a href="vermieter-tipps.html">Tipps & Tricks für Vermieter</a></li>
-        <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Wissenswertes</h4>
-      <ul>
-        <li><a href="agb.html">AGB & Impressum</a></li>
-        <li><a href="datenschutz.html">Datenschutz</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Über uns</h4>
-      <ul>
-        <li><a href="kontakt.html">Kontaktieren Sie uns</a></li>
-        <li><a href="social-media.html">Folgen Sie uns</a></li>
-        <li><a href="mission.html">Unsere Mission</a></li>
-      </ul>
-    </div>
-  </div>
-  <small>© 2025 Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
-</footer>
+  <script>
+    const sb = supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
 
-<script>
-  const supa = window.supabase.createClient(
-    'https://flnjalgqtkqycsaymmbd.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
-  );
+    const MAIL = 'info@locorent.de';
+    const MAX = 2000, MIN = 10, COOLDOWN_MS = 30000;
+    const TOPICS = ['frage', 'problem', 'melden', 'konto-loeschen', 'bug', 'feedback', 'kooperation', 'sonstiges'];
+    const TOPIC_LABEL = {};
+    document.querySelectorAll('#topic option').forEach(o => { if (o.value) TOPIC_LABEL[o.value] = o.textContent; });
 
-  async function updateNav() {
-    const { data: { session } } = await supa.auth.getSession();
-    const nav = document.getElementById("nav-links");
+    // Schnelle Antworten: [FAQ-Anker, Titel, Stichwörter]
+    const FAQ = [
+      ['passwort-vergessen', 'Ich habe mein Passwort vergessen', ['passwort', 'login', 'einlogg', 'anmeld', 'zugang', 'zurueck']],
+      ['konto-loeschen', 'Wie kann ich meinen Account löschen?', ['konto', 'account', 'loesch', 'dsgvo', 'daten loesch']],
+      ['bezahlung', 'Wie bezahle ich und was ist mit einer Kaution?', ['bezahl', 'kaution', 'zahlung', 'geld', 'rechnung']],
+      ['schaden', 'Was passiert, wenn ein Artikel beschädigt wird?', ['schaden', 'kaputt', 'beschaedigt', 'defekt']],
+      ['melden', 'Wie melde ich ein auffälliges Inserat?', ['melden', 'betrug', 'fake', 'verdaechtig', 'spam', 'beleidig', 'betrueger']],
+      ['inserat-erstellen', 'Wie stelle ich selbst etwas zur Miete ein?', ['inserat', 'anzeige', 'einstellen', 'vermiet', 'foto', 'bild']],
+      ['registrieren', 'Wie registriere ich mich?', ['registr', 'anmeldung', 'bestaetig', 'mail kommt']],
+      ['bewertungen', 'Wie funktionieren Bewertungen?', ['bewert', 'stern', 'rezension']],
+      ['abholung-rueckgabe', 'Abholung und Rückgabe', ['abholung', 'rueckgabe', 'uebergabe', 'termin']],
+      ['profil-aendern', 'Name oder Profilbild ändern', ['profil', 'name aender', 'e-mail aender', 'email aender']]
+    ];
+    const QUICK = ['passwort-vergessen', 'bezahlung', 'melden', 'konto-loeschen'];
 
-    nav.innerHTML = session?.user ? `
-      <a href="index.html">Start</a>
-      <a href="profil.html">Mein Profil</a>
-      <a href="nachrichten-inbox.html">Nachrichten</a>
-      <a href="favoriten.html">Meine Favoriten</a>
-      <a href="inserate.html">Meine Inserate</a>
-      <a href="#" onclick="logout(event)">Logout</a>
-    ` : `
-      <a href="index.html">Start</a>
-      <a href="login.html">Einloggen</a>
-      <a href="register.html">Registrieren</a>
-    `;
-  }
+    let user = null;
+    let toastTimer;
+    let lastSent = 0;
+    let contextText = '';
 
-  async function logout(event) {
-    event.preventDefault();
-    await supa.auth.signOut();
-    window.location.href = "login.html";
-  }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); }
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+    async function copyText(text, okMsg) {
+      try { await navigator.clipboard.writeText(text); toast(okMsg); }
+      catch (e) { toast('Kopieren hat nicht geklappt. Bitte markiere den Text von Hand.'); }
+    }
+    function ref() {
+      const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const a = new Uint8Array(6); crypto.getRandomValues(a);
+      return 'LR-' + [...a].map(n => abc[n % abc.length]).join('');
+    }
+    function cleanId(v) { return /^[A-Za-z0-9_-]{1,80}$/.test(v || '') ? v : ''; }
 
-  document.getElementById("nav-toggle").addEventListener("click", () => {
-    const nav = document.getElementById("nav-links");
-    nav.classList.toggle("show");
-    const expanded = nav.classList.contains("show");
-    document.getElementById("nav-toggle").setAttribute("aria-expanded", expanded);
-  });
+    /* ---------- Navigation ---------- */
+    function renderNav() {
+      $('nav-links').innerHTML = user ? `
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>` : `
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html">Registrieren</a>`;
+      const lo = $('logout-link');
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+    }
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
 
-  updateNav();
-</script>
+    /* ---------- Seitenleiste ---------- */
+    $('quick').innerHTML = QUICK.map(id => { const f = FAQ.find(x => x[0] === id); return `<li><a href="hilfe-faq.html#${esc(id)}">${esc(f[1])}</a></li>`; }).join('');
+    $('copy-mail').addEventListener('click', () => copyText(MAIL, 'Adresse kopiert.'));
 
+    /* ---------- Vorbelegung aus dem Link ---------- */
+    function applyParams() {
+      const p = new URLSearchParams(location.search);
+      const report = p.get('report');
+      const listing = cleanId(p.get('listing_id'));
+      const target = cleanId(p.get('user'));
+      const about = cleanId(p.get('about'));
+      let topic = TOPICS.includes(p.get('topic')) ? p.get('topic') : '';
+      let ctxHtml = '';
+
+      if (report) {
+        topic = 'melden';
+        if (report === 'listing' && listing) {
+          const url = new URL('mietobjekt.html?id=' + encodeURIComponent(listing), location.href).href;
+          contextText = 'Gemeldetes Inserat: ' + url;
+          ctxHtml = `Du meldest ein Inserat: <a href="${esc(url)}" target="_blank" rel="noopener">Inserat ansehen</a>`;
+        } else if (report === 'review' && target) {
+          const url = about ? new URL('bewertungen.html?id=' + encodeURIComponent(about), location.href).href : '';
+          contextText = `Gemeldete Bewertung von Nutzer-ID ${target}` + (url ? ` auf ${url}` : '');
+          ctxHtml = `Du meldest eine Bewertung${url ? `: <a href="${esc(url)}" target="_blank" rel="noopener">Bewertungen ansehen</a>` : '.'}`;
+        } else if (report === 'user' && target) {
+          const url = new URL('vermieter-profil.html?id=' + encodeURIComponent(target), location.href).href;
+          contextText = 'Gemeldetes Profil: ' + url;
+          ctxHtml = `Du meldest ein Profil: <a href="${esc(url)}" target="_blank" rel="noopener">Profil ansehen</a>`;
+        } else if (listing) {
+          const url = new URL('mietobjekt.html?id=' + encodeURIComponent(listing), location.href).href;
+          contextText = 'Gemeldetes Inserat: ' + url;
+          ctxHtml = `Du meldest ein Inserat: <a href="${esc(url)}" target="_blank" rel="noopener">Inserat ansehen</a>`;
+        }
+      } else if (listing) {
+        const url = new URL('mietobjekt.html?id=' + encodeURIComponent(listing), location.href).href;
+        contextText = 'Bezieht sich auf: ' + url;
+        ctxHtml = `Bezieht sich auf ein Inserat: <a href="${esc(url)}" target="_blank" rel="noopener">ansehen</a>`;
+      }
+
+      if (ctxHtml) {
+        $('context').innerHTML = `<div class="context"><div>${ctxHtml}</div><button type="button" class="linkbtn" id="drop-ctx">Entfernen</button></div>`;
+        $('drop-ctx').addEventListener('click', () => { contextText = ''; $('context').innerHTML = ''; });
+      }
+      if (topic) $('topic').value = topic;
+      updateNotice();
+    }
+
+    function updateNotice() {
+      const t = $('topic').value;
+      let html = '';
+      if (t === 'konto-loeschen') {
+        html = user
+          ? '<div class="notice">Wir bestätigen die Löschung per E-Mail an die Adresse deines Kontos, bevor wir sie durchführen.</div>'
+          : '<div class="notice">Damit wir dein Konto sicher zuordnen können, <a href="login.html?redirect=' + encodeURIComponent('kontakt.html?topic=konto-loeschen') + '">melde dich bitte zuerst an</a>. Wir bestätigen die Löschung außerdem per E-Mail an die Adresse deines Kontos.</div>';
+      } else if (t === 'melden') {
+        html = '<div class="notice">Nenne uns bitte den Link zum Inhalt und kurz, was dir aufgefallen ist. Bei akuter Gefahr oder Straftaten wende dich bitte an die Polizei.</div>';
+      }
+      $('notice').innerHTML = html;
+    }
+    $('topic').addEventListener('change', updateNotice);
+
+    /* ---------- Hilfreiche Vorschläge ---------- */
+    let suggTimer;
+    function suggest() {
+      const text = norm($('message').value + ' ' + ($('topic').selectedOptions[0]?.textContent || ''));
+      const hits = FAQ.map(([id, title, keys]) => [id, title, keys.filter(k => text.includes(k)).length]).filter(x => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 3);
+      const box = $('sugg');
+      if (!hits.length || $('message').value.trim().length < 8) { box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = '<strong>Vielleicht hilft dir das schon weiter:</strong><ul>' + hits.map(([id, t]) => `<li><a href="hilfe-faq.html#${esc(id)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>';
+    }
+    $('message').addEventListener('input', () => {
+      $('counter').textContent = `${$('message').value.length} / ${MAX}`;
+      clearTimeout(suggTimer); suggTimer = setTimeout(suggest, 350);
+    });
+
+    /* ---------- Validierung ---------- */
+    function setErr(id, field, msg) {
+      const e = $('err-' + id);
+      e.hidden = !msg; e.textContent = msg || '';
+      const el = $(field || id); if (el) el.classList.toggle('invalid', !!msg);
+    }
+    function validate() {
+      let first = null;
+      const fail = (id, field, msg) => { setErr(id, field, msg); if (!first) first = $(field || id); return false; };
+      let ok = true;
+      ok = ($('topic').value ? (setErr('topic', 'topic', ''), true) : fail('topic', 'topic', 'Bitte wähle ein Thema.')) && ok;
+      const email = $('email').value.trim();
+      ok = (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? (setErr('email', 'email', ''), true) : fail('email', 'email', 'Bitte gib eine gültige E-Mail-Adresse an.')) && ok;
+      const msg = $('message').value.trim();
+      ok = (msg.length >= MIN ? (setErr('message', 'message', ''), true) : fail('message', 'message', `Bitte schreibe mindestens ${MIN} Zeichen.`)) && ok;
+      ok = ($('consent').checked ? (setErr('consent', null, ''), true) : fail('consent', 'consent', 'Bitte bestätige den Hinweis zum Datenschutz.')) && ok;
+      if (first) first.focus();
+      return ok;
+    }
+
+    /* ---------- Senden ---------- */
+    function mailtoHref(r, d) {
+      const subject = `[${r}] ${TOPIC_LABEL[d.topic] || 'Anfrage'}`;
+      const body = `${d.message.slice(0, 1500)}\n\n` + (d.context ? `${d.context}\n` : '') + `Name: ${d.name || '-'}\nE-Mail: ${d.email}\nReferenz: ${r}`;
+      return `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function showFallback(r, d) {
+      $('fallback').innerHTML = `<div class="fallback"><p>Das Formular ist gerade nicht erreichbar. Deine Nachricht ist noch nicht bei uns. Schick sie uns bitte per E-Mail:</p>
+        <div class="row"><a class="btn primary small" href="${esc(mailtoHref(r, d))}">Per E-Mail senden</a><button type="button" class="btn small" id="copy-msg">Text kopieren</button></div></div>`;
+      $('copy-msg').addEventListener('click', () => copyText(`An: ${MAIL}\nBetreff: [${r}] ${TOPIC_LABEL[d.topic] || 'Anfrage'}\n\n${d.message}\n\n${d.context || ''}`, 'Text kopiert.'));
+    }
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('fallback').innerHTML = '';
+      if ($('website').value) { showDone('LR-' + 'XXXXXX'); return; } // Bot: so tun, als sei es gesendet
+      if (!validate()) return;
+      if (Date.now() - lastSent < COOLDOWN_MS) { toast('Bitte warte einen Moment, bevor du erneut sendest.'); return; }
+
+      const btn = $('submit');
+      btn.disabled = true; btn.textContent = 'Wird gesendet …';
+      const r = ref();
+      const d = {
+        topic: $('topic').value,
+        name: $('name').value.trim().slice(0, 100) || null,
+        email: $('email').value.trim(),
+        message: $('message').value.trim(),
+        context: contextText ? contextText.slice(0, 500) : null
+      };
+      const { error } = await sb.from('contact_requests').insert({ reference: r, user_id: user?.id || null, ...d });
+      btn.disabled = false; btn.textContent = 'Nachricht senden';
+      if (error) { console.error(error); showFallback(r, d); return; }
+      lastSent = Date.now();
+      showDone(r);
+    });
+
+    function showDone(r) {
+      $('form').hidden = true;
+      $('done').hidden = false;
+      $('done').innerHTML = `<div class="done"><div class="tick" aria-hidden="true">✓</div>
+        <h2>Danke, wir haben deine Nachricht!</h2>
+        <p>Wir melden uns in der Regel innerhalb von 24 Stunden per E-Mail bei dir. Nenne bei Rückfragen bitte diese Referenz:</p>
+        <div class="ref">${esc(r)}</div><br>
+        <a class="btn primary" href="hilfe-faq.html">Zu Hilfe &amp; FAQ</a>
+        <button type="button" class="btn" id="again">Weitere Nachricht</button></div>`;
+      $('again').addEventListener('click', () => {
+        $('done').hidden = true; $('form').hidden = false;
+        $('message').value = ''; $('counter').textContent = `0 / ${MAX}`; $('consent').checked = false; $('sugg').hidden = true;
+        $('message').focus();
+      });
+      $('main-card').scrollIntoView({ block: 'start' });
+    }
+
+    /* ---------- Start ---------- */
+    async function init() {
+      applyParams();
+      try {
+        const { data } = await sb.auth.getSession();
+        user = data?.session?.user || null;
+        if (user) {
+          if (user.email) $('email').value = user.email;
+          const { data: p } = await sb.from('profiles').select('name').eq('id', user.id).maybeSingle();
+          if (p?.name) $('name').value = p.name;
+        }
+      } catch (e) { console.error(e); }
+      renderNav();
+      updateNotice();
+    }
+    init();
+  </script>
 </body>
 </html>
