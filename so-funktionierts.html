@@ -4,655 +4,287 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>So funktioniert's – Locorent</title>
-  <meta name="description" content="So funktioniert Locorent – einfach und nachhaltig Gegenstände mieten und vermieten." />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="description" content="So funktioniert Locorent: Dinge in deiner Nähe finden, Vermieter anschreiben, Übergabe vereinbaren und zurückgeben. Oder eigene Sachen vermieten und dazuverdienen." />
+  <meta property="og:title" content="So funktioniert's – Locorent" />
+  <meta property="og:description" content="Mieten und Vermieten in wenigen Schritten. Lokal, einfach und nachhaltig." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #2e7d32;
-      --primary-light: #66bb6a;
-      --primary-dark: #1b5e20;
-      --background: linear-gradient(180deg, #f4faf2 0%, #eef6ea 100%);
-      --white: #ffffff;
-      --text-dark: #12301a;
-      --text-muted: #5f6f62;
-      --accent: #b9f6ca;
-      --primary-soft: #edf7ee;
-      --secondary: #f6fbf6;
-      --radius: 22px;
-      --radius-lg: 28px;
-      --shadow-light: 0 10px 30px rgba(0,0,0,0.06);
-      --shadow-strong: 0 18px 45px rgba(46,125,50,0.14);
-      --font-primary: 'Poppins', sans-serif;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12);
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
     }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      max-width: 100%;
-      word-wrap: break-word;
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+
+    .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
+    h1 { font-weight: 800; font-size: clamp(2.1rem, 6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.035em; }
+    h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); line-height: 1.15; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.12rem; margin-bottom: 0.3rem; }
+    p { margin: 0 0 1rem; }
+    .muted { color: var(--muted); }
+
+    .hero { padding: 3.2rem 0 2rem; }
+    .hero .lead { font-size: 1.15rem; color: var(--muted); max-width: 38em; margin: 1rem 0 1.5rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn:hover { background: #eaf3e4; }
+    .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .btn.primary:hover { background: var(--forest-deep); }
+
+    /* Tabs */
+    .tabs { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem; gap: 0.2rem; margin: 0.5rem 0 1.5rem; max-width: 100%; }
+    .tab { border: 0; background: none; padding: 0.65rem 1.3rem; border-radius: 999px; font-weight: 700; cursor: pointer; color: var(--muted); min-height: 44px; white-space: nowrap; }
+    .tab[aria-selected="true"] { background: var(--forest); color: #fff; }
+    .tab:not([aria-selected="true"]):hover { background: #eef5ea; color: var(--ink); }
+
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
+    .steps li { counter-increment: step; position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 1rem; padding-bottom: 1.6rem; }
+    .steps li::before { content: counter(step); width: 56px; height: 56px; border-radius: 50%; background: var(--forest); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; position: relative; z-index: 1; }
+    .steps li::after { content: ''; position: absolute; left: 27px; top: 56px; bottom: 0; width: 2px; background: #cfe0c6; }
+    .steps li:last-child { padding-bottom: 0; }
+    .steps li:last-child::after { display: none; }
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.1rem 1.3rem; }
+    .step p { margin: 0; color: var(--muted); }
+    .step .more { display: inline-block; margin-top: 0.5rem; color: var(--forest); font-weight: 700; text-decoration: none; }
+    .step .more:hover { text-decoration: underline; }
+    .tag { display: inline-block; background: #fff7dd; color: #6b5200; font-size: 0.8rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; margin-left: 0.4rem; vertical-align: middle; }
+    .panel-cta { margin-top: 1.6rem; background: #eef5ea; border-radius: var(--r-md); padding: 1.2rem 1.3rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .panel-cta p { margin: 0; font-weight: 600; }
+
+    section.block { padding: 3rem 0 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.3rem; }
+    .card .icon { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.35rem; border-radius: 12px; background: #e3f0da; margin-bottom: 0.7rem; }
+    .card p { margin: 0; color: var(--muted); }
+
+    .checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .checklist .card ul { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+    .checklist .card li { display: flex; gap: 0.6rem; color: var(--muted); }
+    .checklist .card li::before { content: '✓'; color: var(--forest); font-weight: 800; flex: none; }
+    .print { margin-top: 0.8rem; }
+
+    .faq { margin-top: 1.2rem; display: grid; gap: 0.6rem; }
+    .faq a { display: flex; justify-content: space-between; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.2rem; font-weight: 700; text-decoration: none; }
+    .faq a::after { content: '→'; color: var(--forest); }
+    .faq a:hover { border-color: var(--forest); }
+
+    .cta { margin-top: 3rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 2.2rem 1.6rem; text-align: center; }
+    .cta h2 { color: #fff; }
+    .cta p { color: rgba(255, 255, 255, 0.85); max-width: 34em; margin: 0 auto 1.3rem; }
+    .cta .actions { justify-content: center; }
+    .cta .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
+    .cta .btn.primary:hover { background: #d8f08c; }
+    .cta .btn:not(.primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+    .cta .btn:not(.primary):hover { background: rgba(255, 255, 255, 0.12); }
+
+    footer.site { margin-top: 3.5rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      .hero { padding-top: 2rem; }
+      .tabs { display: flex; }
+      .tab { flex: 1 1 0; min-width: 0; padding: 0.55rem 0.5rem; white-space: normal; line-height: 1.2; font-size: 0.92rem; }
+      .steps li { grid-template-columns: 44px minmax(0, 1fr); gap: 0.8rem; }
+      .steps li::before { width: 44px; height: 44px; font-size: 1.15rem; }
+      .steps li::after { left: 21px; top: 44px; }
+      .checklist { grid-template-columns: minmax(0, 1fr); }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100vh;
-      font-family: var(--font-primary);
-      background: var(--background);
-      color: var(--text-dark);
-      overflow-x: hidden;
+    @media print {
+      header.site, footer.site, .hero, .tabs, #panels, .grid, .faq, .cta, .print, #h-safe, #h-faq, .block > p { display: none !important; }
+      body { background: #fff; }
+      .checklist { grid-template-columns: 1fr 1fr; }
     }
-
-    body {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.65;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    a:focus-visible,
-    button:focus-visible {
-      outline: 3px solid rgba(185, 246, 202, 0.95);
-      outline-offset: 3px;
-      border-radius: 10px;
-    }
-
-    /* HEADER 1:1 wie vorher */
-    header {
-      background-color: var(--primary);
-      color: var(--white);
-      padding: 1.5rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      flex-wrap: wrap;
-    }
-
-    header h1 {
-      font-size: 1.8rem;
-      cursor: pointer;
-      user-select: none;
-      margin: 0;
-    }
-
-    #nav-toggle {
-      display: none;
-      background: none;
-      border: none;
-      font-size: 1.8rem;
-      color: var(--white);
-      cursor: pointer;
-    }
-
-    nav#nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    nav#nav-links a {
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1rem;
-      position: relative;
-      transition: color 0.3s ease;
-    }
-
-    nav#nav-links a::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: -4px;
-      width: 0;
-      height: 2px;
-      background-color: var(--accent);
-      transition: width 0.3s ease;
-    }
-
-    nav#nav-links a:hover::after,
-    nav#nav-links a:focus::after {
-      width: 100%;
-    }
-
-    nav#nav-links a:hover,
-    nav#nav-links a:focus {
-      color: var(--accent);
-      outline: none;
-    }
-
-    /* MAIN im Stil deiner Vorlage */
-    .hero {
-      max-width: 1200px;
-      margin: 2.2rem auto 1.5rem;
-      padding: 0 1.5rem;
-      width: 100%;
-    }
-
-    .hero-box {
-      background:
-        radial-gradient(circle at top right, rgba(185,246,202,0.55), transparent 30%),
-        linear-gradient(135deg, rgba(255,255,255,0.95), rgba(243,251,243,0.92));
-      border: 1px solid rgba(46,125,50,0.08);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-light);
-      padding: 2.2rem;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .hero-box::before {
-      content: "";
-      position: absolute;
-      inset: auto -60px -60px auto;
-      width: 180px;
-      height: 180px;
-      border-radius: 50%;
-      background: rgba(46,125,50,0.08);
-      filter: blur(4px);
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border: 1px solid rgba(46,125,50,0.08);
-      border-radius: 999px;
-      padding: 0.45rem 0.8rem;
-      font-size: 0.92rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-    }
-
-    .hero h1.page-title {
-      margin: 0;
-      font-size: clamp(2rem, 4vw, 3.2rem);
-      line-height: 1.15;
-      color: var(--text-dark);
-      letter-spacing: -0.02em;
-      text-align: left;
-    }
-
-    .hero p {
-      margin: 1rem 0 0;
-      max-width: 720px;
-      color: var(--text-muted);
-      font-size: 1.05rem;
-    }
-
-    .hero-actions {
-      margin-top: 1.4rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.8rem;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.55rem;
-      padding: 0.85rem 1.15rem;
-      border-radius: 14px;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
-      text-decoration: none;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-      box-shadow: 0 10px 20px rgba(46,125,50,0.15);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-      box-shadow: 0 14px 28px rgba(46,125,50,0.18);
-    }
-
-    .btn-secondary {
-      background: rgba(46,125,50,0.08);
-      color: var(--primary-dark);
-      border: 1px solid rgba(46,125,50,0.12);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(46,125,50,0.12);
-    }
-
-    main {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 1.5rem 3rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.6rem;
-    }
-
-    .section-card {
-      background: rgba(255,255,255,0.9);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(46,125,50,0.08);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-light);
-      padding: 1.6rem;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.2rem;
-      flex-wrap: wrap;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 1.55rem;
-      color: var(--primary-dark);
-    }
-
-    .section-head p {
-      margin: 0.35rem 0 0;
-      color: var(--text-muted);
-      max-width: 760px;
-    }
-
-    .label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.5rem 0.85rem;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      font-size: 0.92rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .step {
-      background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
-      border: 1px solid rgba(0,0,0,0.05);
-      border-radius: 20px;
-      padding: 1.2rem;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5);
-      display: flex;
-      gap: 1rem;
-      align-items: flex-start;
-      transition: transform 0.2s ease, box-shadow 0.25s ease;
-    }
-
-    .step:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(0,0,0,0.06);
-    }
-
-    .step-icon {
-      width: 46px;
-      height: 46px;
-      min-width: 46px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white;
-      display: grid;
-      place-items: center;
-      font-size: 1.2rem;
-      box-shadow: 0 10px 18px rgba(46,125,50,0.18);
-      user-select: none;
-    }
-
-    .step-content h3 {
-      margin: 0 0 0.35rem;
-      font-size: 1.12rem;
-      color: var(--text-dark);
-    }
-
-    .step-content p {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 0.98rem;
-    }
-
-    .two-cols {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .info-box {
-      background: linear-gradient(180deg, rgba(237,247,238,0.9), rgba(255,255,255,0.92));
-      border: 1px solid rgba(46,125,50,0.08);
-      border-radius: 22px;
-      padding: 1.3rem;
-    }
-
-    .info-box h3 {
-      margin: 0 0 0.7rem;
-      color: var(--primary-dark);
-      font-size: 1.2rem;
-    }
-
-    .info-box ul {
-      margin: 0;
-      padding-left: 1.2rem;
-      color: var(--text-dark);
-    }
-
-    .info-box li {
-      margin-bottom: 0.6rem;
-    }
-
-    .highlight {
-      background: linear-gradient(135deg, rgba(46,125,50,0.08), rgba(185,246,202,0.22));
-      border: 1px solid rgba(46,125,50,0.08);
-      border-radius: 22px;
-      padding: 1.4rem;
-      color: var(--text-dark);
-    }
-
-    .highlight strong {
-      color: var(--primary-dark);
-    }
-
-    /* Footer bleibt wie vorher */
-    footer {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 2rem 2rem 1rem;
-      border-radius: var(--radius);
-      background-color: var(--primary);
-      color: var(--white);
-      font-size: 0.92rem;
-      text-align: center;
-      margin-top: auto;
-    }
-
-    footer > div {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 2rem;
-      text-align: left;
-    }
-
-    footer h4 {
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    footer ul {
-      list-style: none;
-      padding: 0;
-      line-height: 1.8;
-    }
-
-    footer ul li a {
-      color: var(--white);
-      text-decoration: underline;
-      transition: color 0.3s ease;
-    }
-
-    footer ul li a:hover {
-      color: var(--accent);
-    }
-
-    footer small {
-      display: block;
-      margin-top: 2rem;
-      text-align: center;
-      opacity: 0.85;
-    }
-
-    @media (max-width: 900px) {
-      .steps-grid,
-      .two-cols {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 720px) {
-      #nav-toggle {
-        display: block;
-      }
-
-      nav#nav-links {
-        width: 100%;
-        flex-direction: column;
-        display: none;
-        margin-top: 1rem;
-      }
-
-      nav#nav-links.show {
-        display: flex;
-      }
-
-      nav#nav-links a {
-        margin: 0.4rem 0;
-        padding: 0.5rem 1rem;
-        background-color: rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
-      }
-
-      .hero {
-        margin-top: 1.2rem;
-        padding: 0 1rem;
-      }
-
-      .hero-box {
-        padding: 1.5rem;
-      }
-
-      main {
-        padding: 0 1rem 3rem;
-      }
-
-      .section-card {
-        padding: 1.2rem;
-      }
-
-      .step {
-        padding: 1rem;
-      }
-
-      header {
-        padding: 0.8rem 1.5rem;
-      }
-
-      header h1 {
-        font-size: 1.8rem;
-      }
-    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1 tabindex="0" role="banner" aria-label="Locorent Startseite" onclick="location.href='index.html'">Locorent</h1>
-    <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-    <nav id="nav-links" role="navigation" aria-label="Hauptnavigation"></nav>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+    </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-box">
-      <div class="eyebrow">♻️ Einfach mieten statt kaufen</div>
-      <h1 class="page-title">So funktioniert’s</h1>
-      <p>
-        Mit Locorent findest du schnell passende Mietobjekte in deiner Nähe.
-        Einfach suchen, anfragen, abholen und nachhaltig nutzen — ohne unnötig Dinge zu kaufen, die du nur selten brauchst.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="kategorien.html">Jetzt entdecken</a>
-        <a class="btn btn-secondary" href="vermieter-werden.html">Als Vermieter starten</a>
-      </div>
-    </div>
-  </section>
-
   <main>
-    <section class="section-card">
-      <div class="section-head">
-        <div>
-          <h2>Für Mieter</h2>
-          <p>In wenigen Schritten zum passenden Mietobjekt.</p>
+    <div class="wrap">
+      <section class="hero">
+        <span class="eyebrow">♻️ Mieten statt kaufen</span>
+        <h1>So funktioniert's</h1>
+        <p class="lead">Finde Dinge bei Leuten in deiner Nähe, schreib ihnen direkt und vereinbart die Übergabe. Oder vermiete selbst, was bei dir nur herumsteht.</p>
+        <div class="actions">
+          <a class="btn primary" href="index.html">Angebote finden</a>
+          <a class="btn" href="#vermieten" data-tab-link="vermieten">Selbst vermieten</a>
         </div>
-        <div class="label">🧑‍💼 Mieten</div>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Ablauf auswählen">
+        <button class="tab" role="tab" id="tab-mieten" aria-controls="panel-mieten" aria-selected="true">🔍 Ich will mieten</button>
+        <button class="tab" role="tab" id="tab-vermieten" aria-controls="panel-vermieten" aria-selected="false" tabindex="-1">💶 Ich will vermieten</button>
       </div>
 
-      <div class="steps-grid">
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">🔍</div>
-          <div class="step-content">
-            <h3>Artikel finden</h3>
-            <p>Durchsuche unser breites Angebot an Mietobjekten – von Fahrzeugen über Werkzeuge bis hin zu Freizeitartikeln. Nutze die praktische Suchfunktion mit Filtern, um schnell und gezielt das zu finden, was du benötigst.</p>
+      <div id="panels">
+        <section id="panel-mieten" role="tabpanel" aria-labelledby="tab-mieten" tabindex="0">
+          <h2 class="sr-title">In 4 Schritten zum Mietobjekt</h2>
+          <p class="muted">Suchen und Mieten ist kostenlos.</p>
+          <ol class="steps">
+            <li><div class="step"><h3>Finden</h3><p>Gib ein, was du brauchst, und deinen Ort. Filtere nach Kategorie, Preis und Entfernung oder stöbere in den Kategorien.</p><a class="more" href="kategorien.html">Kategorien ansehen</a></div></li>
+            <li><div class="step"><h3>Anfragen <span class="tag">Login nötig</span></h3><p>Schreib dem Vermieter über den Chat. Kläre Zeitraum, Preis, Kaution und wie die Übergabe ablaufen soll. Schau dir vorher sein Profil und seine Bewertungen an.</p></div></li>
+            <li><div class="step"><h3>Übergeben</h3><p>Trefft euch zum vereinbarten Termin. Prüft den Artikel gemeinsam und macht ein paar Fotos vom Zustand. Die Bezahlung vereinbart ihr direkt miteinander.</p><a class="more" href="hilfe-faq.html#bezahlung">Wie läuft die Bezahlung?</a></div></li>
+            <li><div class="step"><h3>Zurückgeben und bewerten</h3><p>Bring den Artikel pünktlich und im gleichen Zustand zurück. Danach bewertet ihr euch gegenseitig. Das hilft allen anderen in der Community.</p></div></li>
+          </ol>
+          <div class="panel-cta">
+            <p>Bereit? Finde jetzt etwas in deiner Nähe.</p>
+            <a class="btn primary" href="index.html">Zur Suche</a>
           </div>
-        </div>
+        </section>
 
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">✉️</div>
-          <div class="step-content">
-            <h3>Mietanfrage stellen</h3>
-            <p>Kontaktiere den Vermieter unkompliziert über unsere Chatfunktion. Kläre alle Details zur Verfügbarkeit, Mietdauer und Übergabe direkt und persönlich.</p>
+        <section id="panel-vermieten" role="tabpanel" aria-labelledby="tab-vermieten" tabindex="0" hidden>
+          <h2 class="sr-title">In 5 Schritten zum ersten Inserat</h2>
+          <p class="muted">Du bestimmst Preis, Zeitraum und an wen du vermietest.</p>
+          <ol class="steps">
+            <li><div class="step"><h3>Konto erstellen</h3><p>Registriere dich kostenlos mit deiner E-Mail-Adresse und bestätige sie über den Link in der Mail.</p><a class="more" href="register.html" data-auth="out">Jetzt registrieren</a></div></li>
+            <li><div class="step"><h3>Profil ausfüllen <span class="tag">Pflicht</span></h3><p>Bevor du ein Inserat erstellen kannst, muss dein Profil vollständig sein. Ein Foto und ein paar Sätze über dich schaffen Vertrauen.</p><a class="more" href="profil.html" data-auth="in" hidden>Zu meinem Profil</a></div></li>
+            <li><div class="step"><h3>Inserat erstellen</h3><p>Lade gute Fotos hoch, beschreibe Zustand und Zubehör ehrlich und lege einen fairen Tagespreis fest.</p><a class="more" href="vermieter-tipps.html">Tipps für bessere Inserate</a></div></li>
+            <li><div class="step"><h3>Anfragen beantworten</h3><p>Interessenten schreiben dir im Chat. Antworte zügig, kläre die Details und entscheide selbst, an wen du vermietest.</p></div></li>
+            <li><div class="step"><h3>Übergeben, zurücknehmen, bewerten</h3><p>Übergib den Artikel, dokumentiert den Zustand und prüfe ihn bei der Rückgabe. Gute Bewertungen bringen dir mehr Anfragen.</p></div></li>
+          </ol>
+          <div class="panel-cta">
+            <p id="vm-cta-text">Kostenlos starten und dazuverdienen.</p>
+            <a class="btn primary" id="vm-cta" href="register.html">Konto erstellen</a>
           </div>
-        </div>
-
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">🤝</div>
-          <div class="step-content">
-            <h3>Übergabe organisieren</h3>
-            <p>Vereinbare einen Übergabetermin direkt mit dem Vermieter. So kannst du dein Mietobjekt stressfrei und ohne Missverständnisse nutzen.</p>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">🔄</div>
-          <div class="step-content">
-            <h3>Rückgabe & Bewertung</h3>
-            <p>Bring den Artikel zum vereinbarten Zeitpunkt zurück und hinterlasse eine Bewertung, um anderen Nutzern bei der Entscheidung zu helfen und Vertrauen in der Community zu stärken.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-card">
-      <div class="section-head">
-        <div>
-          <h2>Für Vermieter</h2>
-          <p>Vermiete deine ungenutzten Gegenstände und verdiene damit Geld.</p>
-        </div>
-        <div class="label">🏠 Vermieten</div>
+        </section>
       </div>
 
-      <div class="steps-grid">
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">📦</div>
-          <div class="step-content">
-            <h3>Ungenutztes Potenzial nutzen</h3>
-            <p>Vermiete Gegenstände, die du gerade nicht brauchst, und verdiene damit nebenbei Geld. Gleichzeitig unterstützt du nachhaltige Nutzung statt Neukauf.</p>
+      <section class="block" aria-labelledby="h-safe">
+        <h2 id="h-safe">Sicher mieten und vermieten</h2>
+        <p class="muted">Die meisten Vermietungen laufen problemlos. Mit diesen Regeln bist du auf der sicheren Seite.</p>
+        <div class="grid">
+          <article class="card"><div class="icon" aria-hidden="true">💬</div><h3>Im Chat bleiben</h3><p>Besprich alles über den Locorent-Chat. So ist später nachvollziehbar, was ihr vereinbart habt.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">💸</div><h3>Keine Vorkasse an Fremde</h3><p>Zahle erst bei der Übergabe. Sei skeptisch, wenn jemand Geld vorab oder über ungewöhnliche Wege verlangt.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">📸</div><h3>Zustand dokumentieren</h3><p>Fotos bei Übergabe und Rückgabe vermeiden Streit, falls etwas beschädigt wird.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">🚩</div><h3>Auffälliges melden</h3><p>Ein Inserat oder Nutzer kommt dir komisch vor? <a href="kontakt.html?topic=melden">Melde es uns</a>, wir schauen es uns an.</p></article>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="h-check">
+        <h2 id="h-check">Checkliste für die Übergabe</h2>
+        <p class="muted">Zum Abhaken beim Treffen. Du kannst sie auch ausdrucken.</p>
+        <div class="checklist">
+          <div class="card">
+            <h3>Bei der Übergabe</h3>
+            <ul>
+              <li>Artikel gemeinsam auf Funktion und Schäden prüfen</li>
+              <li>Fotos vom Zustand machen (mit Datum)</li>
+              <li>Zubehör vollständig? Akku, Kabel, Anleitung</li>
+              <li>Preis, Kaution und Rückgabetermin im Chat festhalten</li>
+              <li>Kurz die Bedienung erklären lassen</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Bei der Rückgabe</h3>
+            <ul>
+              <li>Pünktlich und sauber zurückgeben</li>
+              <li>Zustand gemeinsam mit den Fotos vergleichen</li>
+              <li>Zubehör zählen</li>
+              <li>Kaution zurückgeben, wenn alles in Ordnung ist</li>
+              <li>Gegenseitig bewerten</li>
+            </ul>
           </div>
         </div>
+        <button type="button" class="btn print" id="print">🖨️ Checkliste drucken</button>
+      </section>
 
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">📸</div>
-          <div class="step-content">
-            <h3>Artikel inserieren</h3>
-            <p>Erstelle dein Inserat mit hochwertigen Fotos, einer klaren Beschreibung und einem fairen Preis, um Interessenten zu überzeugen.</p>
-          </div>
+      <section class="block" aria-labelledby="h-faq">
+        <h2 id="h-faq">Häufige Fragen</h2>
+        <div class="faq">
+          <a href="hilfe-faq.html#bezahlung">Wie bezahle ich und was ist mit einer Kaution?</a>
+          <a href="hilfe-faq.html#schaden">Was passiert, wenn etwas kaputtgeht?</a>
+          <a href="hilfe-faq.html#inserat-erstellen">Wie stelle ich selbst etwas ein?</a>
+          <a href="hilfe-faq.html#bewertungen">Wie funktionieren Bewertungen?</a>
+          <a href="hilfe-faq.html">Alle Fragen ansehen</a>
         </div>
+      </section>
 
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">💬</div>
-          <div class="step-content">
-            <h3>Mietanfragen verwalten</h3>
-            <p>Verwalte deine Anfragen komfortabel und kommuniziere direkt mit potenziellen Mietern. Du entscheidest, an wen du vermietest.</p>
-          </div>
+      <section class="cta">
+        <h2>Probier es einfach aus</h2>
+        <p>Vielleicht hat jemand in deiner Nähe genau das, was du nur einmal brauchst.</p>
+        <div class="actions">
+          <a class="btn primary" href="index.html">Angebote finden</a>
+          <a class="btn" href="vermieter-werden.html">Vermieter werden</a>
         </div>
-
-        <div class="step">
-          <div class="step-icon" aria-hidden="true">👤</div>
-          <div class="step-content">
-            <h3>Vertrauenswürdiges Profil</h3>
-            <p>Ein vollständiges Profil mit Foto und Bewertungen erhöht deine Sichtbarkeit und die Chance auf erfolgreiche Vermietungen.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="two-cols">
-      <div class="info-box">
-        <h3>Warum Locorent?</h3>
-        <ul>
-          <li>Nachhaltiger als kaufen</li>
-          <li>Ideal für selten genutzte Gegenstände</li>
-          <li>Schnelle Kommunikation zwischen Mietern und Vermietern</li>
-          <li>Übersichtliche Kategorien und einfache Bedienung</li>
-        </ul>
-      </div>
-
-      <div class="highlight">
-        <h3 style="margin-top:0; color: var(--primary-dark);">Gut zu wissen</h3>
-        <p style="margin-bottom:0;">
-          Je klarer dein Inserat, desto schneller finden andere Nutzer das passende Objekt.
-          Gute Fotos, ein ehrlicher Preis und eine kurze Beschreibung machen den Unterschied.
-        </p>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
-  <footer role="contentinfo">
-    <div>
-      <div>
-        <h4>Mieten &amp; Vermieten</h4>
-        <ul>
-          <li><a href="so-funktionierts.html">So funktioniert's</a></li>
-          <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
-          <li><a href="kategorien.html">Beliebte Kategorien</a></li>
-          <li><a href="vermieter-tipps.html">Tipps & Tricks für Vermieter</a></li>
-          <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
-        </ul>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html" aria-current="page">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
       </div>
-      <div>
-        <h4>Wissenswertes</h4>
-        <ul>
-          <li><a href="agb.html">AGB & Impressum</a></li>
-          <li><a href="datenschutz.html">Datenschutz</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Über uns</h4>
-        <ul>
-          <li><a href="kontakt.html">Kontaktieren Sie uns</a></li>
-          <li><a href="social-media.html">Folgen Sie uns</a></li>
-          <li><a href="mission.html">Unsere Mission</a></li>
-        </ul>
-      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
     </div>
-    <small>© 2025 Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
   </footer>
 
   <script>
@@ -660,52 +292,85 @@
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+    let user = null;
 
-    let userSession = null;
-
-    async function init() {
-      try {
-        const { data, error } = await sb.auth.getSession();
-        if (error) console.error('Auth Fehler:', error);
-
-        userSession = data?.session || null;
-        updateNav();
-      } catch (err) {
-        console.error('Init Fehler:', err);
-      }
-    }
-
-    function updateNav() {
-      const nav = document.getElementById('nav-links');
-      nav.innerHTML = userSession?.user ? `
+    /* ---------- Navigation ---------- */
+    function renderNav() {
+      $('nav-links').innerHTML = user ? `
         <a href="index.html">Start</a>
         <a href="profil.html">Mein Profil</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
-        <a href="favoriten.html">Meine Favoriten</a>
+        <a href="favoriten.html">Favoriten</a>
         <a href="inserate.html">Meine Inserate</a>
-        <a href="#" onclick="logout(event)">Logout</a>
-      ` : `
+        <a href="#" id="logout-link">Logout</a>` : `
         <a href="index.html">Start</a>
         <a href="login.html">Einloggen</a>
-      `;
+        <a href="register.html">Registrieren</a>`;
+      const lo = $('logout-link');
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
     }
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
 
-    async function logout(event) {
-      event.preventDefault();
-      try {
-        await sb.auth.signOut();
-        window.location.href = "login.html";
-      } catch (err) {
-        console.error('Logout Fehler:', err);
+    /* ---------- Tabs (mit #mieten / #vermieten in der Adresse) ---------- */
+    const TABS = ['mieten', 'vermieten'];
+    function selectTab(name, { focus = false, updateHash = true } = {}) {
+      if (!TABS.includes(name)) name = 'mieten';
+      TABS.forEach(t => {
+        const on = t === name;
+        const tab = $('tab-' + t);
+        tab.setAttribute('aria-selected', on);
+        tab.tabIndex = on ? 0 : -1;
+        $('panel-' + t).hidden = !on;
+        if (on && focus) tab.focus();
+      });
+      if (updateHash) history.replaceState(null, '', '#' + name);
+    }
+    TABS.forEach((t, i) => {
+      const tab = $('tab-' + t);
+      tab.addEventListener('click', () => selectTab(t));
+      tab.addEventListener('keydown', (e) => {
+        let j = null;
+        if (e.key === 'ArrowRight') j = (i + 1) % TABS.length;
+        if (e.key === 'ArrowLeft') j = (i - 1 + TABS.length) % TABS.length;
+        if (e.key === 'Home') j = 0;
+        if (e.key === 'End') j = TABS.length - 1;
+        if (j !== null) { e.preventDefault(); selectTab(TABS[j], { focus: true }); }
+      });
+    });
+    document.querySelectorAll('[data-tab-link]').forEach(a => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectTab(a.dataset.tabLink);
+      document.querySelector('.tabs').scrollIntoView({ block: 'start' });
+    }));
+    window.addEventListener('hashchange', () => selectTab(location.hash.slice(1), { updateHash: false }));
+    selectTab(location.hash.slice(1), { updateHash: !!location.hash });
+
+    $('print').addEventListener('click', () => window.print());
+
+    /* ---------- Je nach Login passende Links ---------- */
+    function applyAuth() {
+      document.querySelectorAll('[data-auth]').forEach(el => { el.hidden = (el.dataset.auth === 'in') !== !!user; });
+      if (user) {
+        $('vm-cta-text').textContent = 'Du hast schon ein Konto. Leg direkt los.';
+        $('vm-cta').textContent = 'Zu meinen Inseraten';
+        $('vm-cta').href = 'inserate.html';
       }
     }
 
-    document.getElementById('nav-toggle').addEventListener('click', () => {
-      const nav = document.getElementById('nav-links');
-      nav.classList.toggle('show');
-      document.getElementById('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
-    });
-
+    async function init() {
+      try {
+        const { data } = await sb.auth.getSession();
+        user = data?.session?.user || null;
+      } catch (e) { console.error(e); }
+      renderNav();
+      applyAuth();
+    }
     init();
   </script>
 </body>
