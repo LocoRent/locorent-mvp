@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Beliebteste Angebote – Locorent</title>
-  <meta name="description" content="Entdecke die beliebtesten Mietangebote bei Locorent: die am häufigsten angesehenen Inserate auf einen Blick." />
+  <meta name="description" content="Entdecke die beliebtesten Mietangebote bei Locorent: die am häufigsten angesehenen Inserate, nach Kategorie und Zeitraum." />
   <meta name="theme-color" content="#1e5a3a" />
+  <link rel="canonical" href="https://www.locorent.de/angebote_beliebte.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,6 +16,7 @@
       --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
       --line: rgba(20, 40, 28, 0.12);
+      --gold: #f2b01e; --silver: #b9c2bd; --bronze: #d08a4c;
       --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
@@ -25,9 +27,12 @@
     body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
     img { max-width: 100%; display: block; }
     a { color: inherit; }
-    button { font: inherit; }
+    button, select { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -36,6 +41,8 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .hero { padding: 2.5rem 0 1.25rem; }
@@ -44,28 +51,52 @@
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
     .lead { color: var(--muted); max-width: 680px; margin: 0.6rem 0 0; }
 
-    .count { color: var(--muted); font-size: 0.95rem; margin: 1.25rem 0 0.9rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin: 1.25rem 0 0.75rem; }
+    .count { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem; }
+    .seg button { border: 0; background: none; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; color: var(--muted); cursor: pointer; min-height: 36px; white-space: nowrap; }
+    .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+    .tools select { min-height: 42px; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; padding: 0.45rem 0.8rem; color: var(--ink); font-weight: 600; max-width: 100%; cursor: pointer; }
+    .note { display: flex; gap: 0.6rem; align-items: flex-start; background: #fff7dd; color: #6b5200; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.95rem; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
-    .card { position: relative; background: var(--card); border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+    /* Siegertreppchen */
+    .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+    .podium .card { border-width: 2px; }
+    .podium .card[data-rank="1"] { border-color: var(--gold); }
+    .podium .card[data-rank="2"] { border-color: var(--silver); }
+    .podium .card[data-rank="3"] { border-color: var(--bronze); }
+    .podium h3 { font-size: 1.15rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 1.25rem; }
+    .card { position: relative; background: var(--card); border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; min-width: 0; }
     .card:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.14); transform: translateY(-2px); }
-    .card-img { aspect-ratio: 4 / 3; background: #e3ece0; overflow: hidden; }
+    .card-img { position: relative; aspect-ratio: 4 / 3; background: #e3ece0; overflow: hidden; }
     .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .card-tags { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .ctag { background: rgba(255, 255, 255, 0.94); color: var(--forest-deep); font-size: 0.72rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+    .ctag.new { background: var(--lime); }
+    .rank { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 1; min-width: 36px; height: 36px; padding: 0 0.6rem; border-radius: 999px; display: grid; place-items: center; background: rgba(18, 57, 42, 0.9); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; }
+    .rank.r1 { background: var(--gold); color: #3d2b00; }
+    .rank.r2 { background: var(--silver); color: #1d2621; }
+    .rank.r3 { background: var(--bronze); color: #2e1702; }
     .card-body { padding: 0.9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
-    .card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+    .card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; overflow-wrap: anywhere; }
     .card h3 a { text-decoration: none; }
     .card h3 a::after { content: ''; position: absolute; inset: 0; }
-    .card .loc { color: var(--muted); font-size: 0.9rem; }
-    .card .price { font-weight: 700; font-size: 1.05rem; margin-top: 0.25rem; color: var(--forest); }
+    .card .loc { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+    .card .cat { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+    .card .price { font-weight: 700; font-size: 1.05rem; color: var(--forest); }
     .card .price small { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
-    .meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.1rem; }
-    .views { color: var(--muted); font-size: 0.85rem; }
-    .tag { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 1; background: rgba(18, 57, 42, 0.92); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.65rem; border-radius: 999px; max-width: calc(100% - 4rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rank { background: var(--lime); color: var(--forest-deep); }
+    .meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.25rem; flex-wrap: wrap; }
+    .views { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+    .heat { height: 4px; border-radius: 999px; background: #e3ece0; overflow: hidden; margin-top: 0.15rem; }
+    .heat span { display: block; height: 100%; background: linear-gradient(90deg, var(--leaf), var(--lime)); border-radius: 999px; }
+    .dep { font-size: 0.8rem; color: var(--muted); }
     .fav { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.94); cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
     .fav svg { width: 20px; height: 20px; fill: none; stroke: var(--forest-deep); stroke-width: 2; }
     .fav[aria-pressed="true"] svg { fill: #d6455d; stroke: #d6455d; }
-    .fav:disabled { cursor: default; opacity: 0.75; }
+    .fav:disabled { cursor: wait; opacity: 0.75; }
     .fav:not(:disabled):hover { transform: scale(1.08); }
 
     .skeleton .card-img, .skeleton .line { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
@@ -73,26 +104,48 @@
     .skeleton .line.s { width: 55%; }
     @keyframes shimmer { to { background-position: -200% 0; } }
 
-    .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 3rem 1.5rem; }
+    .state { grid-column: 1 / -1; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 3rem 1.5rem; }
     .state h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.4rem; }
     .state p { color: var(--muted); margin: 0 auto 1.25rem; max-width: 460px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.6rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
     .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
     .btn.primary:hover { background: var(--forest-deep); }
     .more { display: flex; justify-content: center; margin-top: 1.5rem; }
 
+    /* Tipps für Vermieter */
+    .tips { margin-top: 2.5rem; background: var(--forest-deep); color: #fff; border-radius: var(--r-lg); padding: 1.8rem; }
+    .tips h2 { font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 1.8rem); margin: 0 0 0.3rem; line-height: 1.15; }
+    .tips > p { margin: 0 0 1.2rem; color: rgba(255, 255, 255, 0.8); }
+    .tips-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.3rem; }
+    .tips-grid div { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--r-md); padding: 1rem; }
+    .tips-grid b { display: block; margin-bottom: 0.2rem; }
+    .tips-grid span { color: rgba(255, 255, 255, 0.8); font-size: 0.93rem; }
+    .tips .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .tips .btn.lime { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
+    .tips .btn.ghost { background: transparent; border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+    .tips .btn.ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
     #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #toast a { color: var(--lime); margin-left: 0.5rem; }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
     footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
     footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
     footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
     footer a:hover { color: var(--lime); text-decoration: underline; }
     footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
+    @media (max-width: 900px) {
+      .podium { grid-template-columns: minmax(0, 1fr); }
+      .podium .card { flex-direction: row; }
+      .podium .card-img { width: 42%; flex: none; aspect-ratio: auto; min-height: 150px; }
+      .podium .card-tags { display: none; }
+      .tips-grid { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
       .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
@@ -101,33 +154,70 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       .hero { padding-top: 1.5rem; }
-      .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
-      .foot-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      .card-tags { left: 0.4rem; right: 0.4rem; bottom: 0.4rem; }
+      .tools { width: 100%; }
+      .tools select { flex: 1 1 160px; }
+      .podium h3 { font-size: 1rem; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (max-width: 380px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <div class="hero">
         <a class="crumb" href="index.html">← Zur Startseite</a>
         <h1>Beliebteste Angebote</h1>
-        <p class="lead">Die am häufigsten angesehenen Inserate auf Locorent. Hier lohnt sich ein Blick.</p>
+        <p class="lead">Die am häufigsten angesehenen Inserate auf Locorent. Mit „Letzte 30 Tage“ siehst du, was gerade neu ist und trotzdem schon gefragt.</p>
       </div>
 
-      <p class="count" id="count" aria-live="polite"></p>
+      <div class="toolbar">
+        <p class="count" id="count" aria-live="polite"></p>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Zeitraum">
+            <button type="button" data-period="" aria-pressed="true">Allzeit</button>
+            <button type="button" data-period="30" aria-pressed="false">Letzte 30 Tage</button>
+          </div>
+          <label class="sr-only" for="cat">Kategorie</label>
+          <select id="cat"><option value="">Alle Kategorien</option></select>
+        </div>
+      </div>
 
+      <div class="note" id="note" hidden><span aria-hidden="true">💡</span><span>Hier gibt es noch kaum Aufrufe. Deshalb sind die Angebote vorerst nach Neuheit sortiert.</span></div>
+
+      <div class="podium" id="podium" hidden aria-label="Die drei beliebtesten Angebote"></div>
       <div id="grid" class="grid" aria-busy="true"></div>
-      <div class="more" id="more" hidden><button type="button" class="btn" id="more-btn">Mehr anzeigen</button></div>
+      <div class="more" id="more" hidden><button type="button" class="btn" id="more-btn">Mehr laden</button></div>
+
+      <section class="tips" aria-labelledby="h-tips">
+        <h2 id="h-tips">Was macht ein Inserat beliebt?</h2>
+        <p>Die Angebote oben haben eines gemeinsam: Sie machen es Mietern leicht.</p>
+        <div class="tips-grid">
+          <div><b>📸 Gute Fotos</b><span>Drei oder mehr helle Fotos aus verschiedenen Blickwinkeln.</span></div>
+          <div><b>💶 Fairer Preis</b><span>Ein Tagespreis im üblichen Bereich der Kategorie.</span></div>
+          <div><b>📝 Klare Beschreibung</b><span>Zustand, Zubehör, Kaution und Übergabe auf einen Blick.</span></div>
+        </div>
+        <div class="actions">
+          <a class="btn lime" id="host-btn" href="vermieter-werden.html">Selbst inserieren</a>
+          <a class="btn ghost" href="vermieter-tipps.html">Alle Tipps für Vermieter</a>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -174,8 +264,10 @@
     const $ = (id) => document.getElementById(id);
     $('year').textContent = new Date().getFullYear();
 
-    const FETCH_LIMIT = 48;
-    const PAGE = 12;
+    const PAGE = 24;
+    const BASE_COLS = 'id,title,price_per_day,city,location,category,image_urls,views,created_at';
+    const NEW_COLS = 'delivery,deposit,condition,seller_type';
+    const MIN_VIEWS = 5; // ab so vielen Aufrufen beim Spitzenreiter gilt die Rangliste als aussagekräftig
     const CATEGORY_LABELS = {
       'anhaenger-transportmittel': 'Anhänger & Transportmittel', 'audio-dj-equipment': 'Audio & DJ-Equipment', 'auto-suv': 'Auto & SUV',
       'basteln-diy': 'Basteln & DIY', 'beauty': 'Beauty', 'boote-wassersport': 'Boote & Wassersport',
@@ -192,45 +284,52 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e3ece0"/><path d="M150 190l35-45 25 30 20-22 40 37z" fill="#b9d3bd"/><circle cx="165" cy="120" r="14" fill="#b9d3bd"/></svg>'
     );
     const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1.1 4.2 2.4h.1C11.1 6.1 12.5 5 14.5 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z" transform="translate(0 -1)"/></svg>';
+    const MEDALS = { 1: '🥇', 2: '🥈', 3: '🥉' };
     const eur = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
 
     let user = null;
     let items = [];
     let favoriteIds = new Set();
-    let shown = PAGE;
-    let hasViews = false;
+    let hasNewCols = true;
+    let total = null;
+    let ranked = true;      // false, solange es kaum Aufrufe gibt
+    let category = '';
+    let period = '';        // '' = Allzeit, '30' = letzte 30 Tage
+    let loadToken = 0;
     let toastTimer;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    const isSchemaError = (e) => e && (e.code === '42703' || /column/i.test(e.message || ''));
     function catLabel(c) {
       if (!c) return '';
       if (CATEGORY_LABELS[c]) return CATEGORY_LABELS[c];
       const t = String(c).replace(/-/g, ' ');
       return t.charAt(0).toUpperCase() + t.slice(1);
     }
-    function toast(msg) {
+    function toast(msg, href, linkText) {
       const t = $('toast');
-      t.textContent = msg;
+      t.innerHTML = esc(msg) + (href ? ` <a href="${esc(href)}">${esc(linkText || 'Weiter')}</a>` : '');
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+      toastTimer = setTimeout(() => t.classList.remove('show'), href ? 5000 : 3000);
     }
+    const loginHref = () => 'login.html?redirect=' + encodeURIComponent('angebote_beliebte.html' + location.search);
 
     /* ---------- Navigation ---------- */
     function renderNav() {
-      $('nav-links').innerHTML = user ? `
+      if (!user) return; // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
         <a href="favoriten.html">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
         <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>` : `
-        <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>`;
-      const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+      $('host-btn').href = 'inserate.html';
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -238,48 +337,109 @@
       $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
     });
 
+    /* ---------- Filter (stehen in der URL, damit man sie teilen kann) ---------- */
+    Object.entries(CATEGORY_LABELS).sort((a, b) => a[1].localeCompare(b[1], 'de')).forEach(([slug, label]) => {
+      const o = document.createElement('option'); o.value = slug; o.textContent = label; $('cat').appendChild(o);
+    });
+    function readFilters() {
+      const p = new URLSearchParams(location.search);
+      const c = p.get('category') || '';
+      category = CATEGORY_LABELS[c] ? c : '';
+      period = p.get('period') === '30' ? '30' : '';
+      syncFilters();
+    }
+    function syncFilters() {
+      $('cat').value = category;
+      document.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
+    }
+    function writeFilters() {
+      const p = new URLSearchParams();
+      if (category) p.set('category', category);
+      if (period) p.set('period', period);
+      const qs = p.toString();
+      history.replaceState({}, '', qs ? `${location.pathname}?${qs}` : location.pathname);
+    }
+    $('cat').addEventListener('change', () => { category = $('cat').value; writeFilters(); reload(); });
+    document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => {
+      if (period === b.dataset.period) return;
+      period = b.dataset.period; syncFilters(); writeFilters(); reload();
+    }));
+
     /* ---------- Laden ---------- */
     function showSkeleton() {
       $('grid').setAttribute('aria-busy', 'true');
-      $('grid').className = 'grid';
       $('more').hidden = true;
+      $('podium').hidden = true;
+      $('note').hidden = true;
       $('grid').innerHTML = Array.from({ length: 8 }, () =>
         '<div class="card skeleton"><div class="card-img"></div><div class="card-body"><div class="line"></div><div class="line s"></div><div class="line s"></div></div></div>').join('');
     }
     function showState(title, text, label, href) {
-      $('more').hidden = true; $('count').textContent = '';
+      $('more').hidden = true; $('count').textContent = ''; $('podium').hidden = true; $('note').hidden = true;
       $('grid').removeAttribute('aria-busy');
-      $('grid').className = '';
       $('grid').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${label ? (href ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : `<button type="button" class="btn primary" id="retry">${esc(label)}</button>`) : ''}</div>`;
       const r = $('retry');
-      if (r) r.addEventListener('click', () => location.reload());
+      if (r) r.addEventListener('click', () => reload());
     }
 
-    let loadToken = 0;
+    function query(withNew, from, to) {
+      let q = sb.from('listings').select(withNew ? `${BASE_COLS},${NEW_COLS}` : BASE_COLS, from === 0 ? { count: 'estimated' } : undefined);
+      if (withNew) q = q.neq('is_available', false); // pausierte Inserate ausblenden
+      if (category) q = q.eq('category', category);
+      if (period) q = q.gte('created_at', new Date(Date.now() - Number(period) * 86400000).toISOString());
+      return q.order('views', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).range(from, to);
+    }
 
-    async function load() {
+    async function fetchPage(from) {
+      let res = await query(hasNewCols, from, from + PAGE - 1);
+      if (res.error && hasNewCols && isSchemaError(res.error)) {
+        hasNewCols = false;
+        res = await query(false, from, from + PAGE - 1);
+      }
+      return res;
+    }
+
+    async function loadFavorites(list) {
+      if (!user || !list.length) return;
+      const { data, error } = await sb.from('favorites').select('listing_id').eq('user_id', user.id).in('listing_id', list.map(i => i.id));
+      if (error) { console.error(error); return; }
+      (data || []).forEach(f => favoriteIds.add(String(f.listing_id)));
+    }
+
+    async function reload() {
       const token = ++loadToken;
+      items = []; total = null;
       showSkeleton();
-      const q = sb
-        .from('listings')
-        .select('id, title, price_per_day, city, location, category, image_urls, views, created_at')
-        .order('views', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false })
-        .limit(FETCH_LIMIT);
-      const { data, error } = await q;
+      const { data, error, count } = await fetchPage(0);
       if (token !== loadToken) return;
       if (error) { console.error(error); showState('Angebote konnten nicht geladen werden', 'Bitte versuche es gleich noch einmal.', 'Neu laden'); return; }
       items = data || [];
-      hasViews = items.some(i => Number(i.views) > 0);
-      if (!items.length) { showState('Noch keine Angebote', 'Sobald Inserate online sind, erscheinen sie hier.', 'Zur Startseite', 'index.html'); return; }
-
-      if (user && items.length) {
-        const ids = items.map(i => i.id);
-        const { data: favs, error: fErr } = await sb.from('favorites').select('listing_id').eq('user_id', user.id).in('listing_id', ids);
-        if (token !== loadToken) return;
-        if (fErr) console.error(fErr);
-        favoriteIds = new Set((favs || []).map(f => String(f.listing_id)));
+      total = typeof count === 'number' ? count : null;
+      if (!items.length) {
+        if (category || period) showState('Hier gibt es noch nichts', 'Für diese Auswahl gibt es noch keine Angebote. Probier einen anderen Zeitraum oder alle Kategorien.', 'Filter zurücksetzen', 'angebote_beliebte.html');
+        else showState('Noch keine Angebote', 'Sobald Inserate online sind, erscheinen sie hier.', 'Zur Startseite', 'index.html');
+        return;
       }
+      // Eine Rangliste ergibt erst Sinn, wenn der Spitzenreiter ein paar Aufrufe hat
+      ranked = (Number(items[0].views) || 0) >= MIN_VIEWS;
+      await loadFavorites(items);
+      if (token !== loadToken) return;
+      render();
+    }
+
+    async function loadMore() {
+      const btn = $('more-btn');
+      btn.disabled = true; btn.textContent = 'Lädt …';
+      const token = loadToken;
+      const { data, error } = await fetchPage(items.length);
+      if (token !== loadToken) return;
+      btn.disabled = false;
+      if (error) { console.error(error); toast('Weitere Angebote konnten nicht geladen werden.'); render(); return; }
+      const known = new Set(items.map(i => String(i.id)));
+      const fresh = (data || []).filter(i => !known.has(String(i.id)));
+      await loadFavorites(fresh);
+      items = items.concat(fresh);
+      if ((data || []).length < PAGE) total = items.length; // Ende erreicht
       render();
     }
 
@@ -289,43 +449,75 @@
       if (p === null || p === undefined || p === '' || Number.isNaN(n)) return '<span class="price"><small>Preis auf Anfrage</small></span>';
       return `<span class="price">${esc(eur.format(n))} <small>/ Tag</small></span>`;
     }
+    const isNew = (it) => { const t = Date.parse(it.created_at); return Number.isFinite(t) && Date.now() - t < 3 * 86400000; };
 
-    function cardHtml(it, rank) {
+    function cardHtml(it, rank, maxViews) {
       const place = it.city || it.location || 'Ort nicht angegeben';
-      const v = Number(it.views) || 0;
       const isFav = favoriteIds.has(String(it.id));
-      const label = isFav
-        ? `„${it.title || 'Angebot'}" aus Favoriten entfernen`
-        : `„${it.title || 'Angebot'}" zu Favoriten hinzufügen`;
-      const tag = (hasViews && rank <= 3)
-        ? `<span class="tag rank">#${rank} beliebt</span>`
-        : (it.category ? `<span class="tag">${esc(catLabel(it.category))}</span>` : '');
+      const title = it.title || 'Angebot';
+      const img = safeImg(Array.isArray(it.image_urls) ? it.image_urls[0] : '') || PLACEHOLDER;
+      const v = Number(it.views) || 0;
+
+      const tags = [];
+      if (isNew(it)) tags.push('<span class="ctag new">Neu</span>');
+      if (hasNewCols && it.delivery) tags.push('<span class="ctag">🚚 Lieferung</span>');
+      if (hasNewCols && it.condition === 'neu') tags.push('<span class="ctag">Neuzustand</span>');
+      if (hasNewCols && it.seller_type === 'gewerblich') tags.push('<span class="ctag">Gewerblich</span>');
+
+      let dep = '';
+      if (hasNewCols && 'deposit' in it) {
+        const d = Number(it.deposit);
+        dep = `<div class="dep">${d > 0 ? `+ ${esc(eur.format(d))} Kaution` : 'Ohne Kaution'}</div>`;
+      }
+
+      const rankBadge = ranked
+        ? `<span class="rank${rank <= 3 ? ' r' + rank : ''}" aria-label="Platz ${rank}">${rank <= 3 ? MEDALS[rank] + ' ' : '#'}${rank}</span>`
+        : '';
+      // Balken: Aufrufe im Verhältnis zum Spitzenreiter
+      const heat = ranked && maxViews > 0 ? `<div class="heat" aria-hidden="true"><span style="width:${Math.max(4, Math.round(v / maxViews * 100))}%"></span></div>` : '';
+
       const favBtn = user
-        ? `<button type="button" class="fav" data-fav="${esc(it.id)}" aria-pressed="${isFav}" aria-label="${esc(label)}">${HEART}</button>`
-        : `<button type="button" class="fav" disabled title="Zum Merken bitte einloggen" aria-label="Zum Merken bitte einloggen">${HEART}</button>`;
-      return `<article class="card">
-        <div class="card-img"><img src="${esc((it.image_urls && it.image_urls[0]) || PLACEHOLDER)}" alt="" loading="lazy" decoding="async" data-img /></div>
-        ${tag}
+        ? `<button type="button" class="fav" data-fav="${esc(it.id)}" aria-pressed="${isFav}" aria-label="${esc(isFav ? `„${title}" aus Favoriten entfernen` : `„${title}" zu Favoriten hinzufügen`)}">${HEART}</button>`
+        : `<button type="button" class="fav" data-login aria-pressed="false" aria-label="Zum Merken bitte einloggen">${HEART}</button>`;
+
+      return `<article class="card" data-id="${esc(it.id)}" data-rank="${rank}">
+        <div class="card-img"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" data-img />${tags.length ? `<div class="card-tags">${tags.slice(0, 3).join('')}</div>` : ''}</div>
+        ${rankBadge}
         ${favBtn}
         <div class="card-body">
           <h3><a href="mietobjekt.html?id=${encodeURIComponent(it.id)}">${esc(it.title || 'Ohne Titel')}</a></h3>
           <div class="loc">📍 ${esc(place)}</div>
-          <div class="meta">${formatPrice(it.price_per_day)}${v > 0 ? `<span class="views">👁 ${v.toLocaleString('de-DE')}</span>` : ''}</div>
+          ${!category && it.category ? `<div class="cat">${esc(catLabel(it.category))}</div>` : ''}
+          <div class="meta">${formatPrice(it.price_per_day)}${v > 0 ? `<span class="views">👁 ${v.toLocaleString('de-DE')} ${v === 1 ? 'Aufruf' : 'Aufrufe'}</span>` : ''}</div>
+          ${heat}
+          ${dep}
         </div>
       </article>`;
     }
 
     function render() {
-      const rankOf = new Map(items.map((it, i) => [it.id, i + 1]));
-      const list = items;
-      $('count').textContent = list.length === 1 ? '1 Angebot' : `Die ${list.length} beliebtesten Angebote`;
-      $('grid').className = 'grid';
       $('grid').removeAttribute('aria-busy');
-      if (!list.length) { $('grid').innerHTML = '<div class="state"><h2>Noch keine Angebote</h2><p>Sobald Inserate online sind, erscheinen sie hier.</p></div>'; $('more').hidden = true; return; }
-      $('grid').innerHTML = list.slice(0, shown).map(it => cardHtml(it, rankOf.get(it.id))).join('');
-      $('grid').querySelectorAll('img[data-img]').forEach(img => img.addEventListener('error', () => { img.src = PLACEHOLDER; }, { once: true }));
-      $('more').hidden = list.length <= shown;
-      $('more-btn').textContent = `Mehr anzeigen (${list.length - shown} weitere)`;
+      const maxViews = Number(items[0]?.views) || 0;
+      // Die ersten drei kommen aufs Treppchen, sofern es eine echte Rangliste gibt
+      const podiumCount = ranked && items.length >= 3 ? 3 : 0;
+      $('podium').innerHTML = items.slice(0, podiumCount).map((it, i) => cardHtml(it, i + 1, maxViews)).join('');
+      $('podium').hidden = !podiumCount;
+      $('grid').innerHTML = items.slice(podiumCount).map((it, i) => cardHtml(it, i + 1 + podiumCount, maxViews)).join('');
+      document.querySelectorAll('img[data-img]').forEach(img => img.addEventListener('error', () => { img.src = PLACEHOLDER; }, { once: true }));
+      $('note').hidden = ranked;
+
+      const parts = [];
+      if (category) parts.push(`in „${catLabel(category)}“`);
+      if (period) parts.push('aus den letzten 30 Tagen');
+      const suffix = parts.length ? ' ' + parts.join(' ') : '';
+      if (total !== null && total > items.length) {
+        $('count').textContent = `${items.length.toLocaleString('de-DE')} von ${total > 1000 ? 'ca. ' : ''}${total.toLocaleString('de-DE')} Angeboten${suffix}`;
+      } else {
+        $('count').textContent = `${items.length === 1 ? '1 Angebot' : items.length.toLocaleString('de-DE') + ' Angebote'}${suffix}`;
+      }
+      const hasMore = total === null ? items.length % PAGE === 0 : items.length < total;
+      $('more').hidden = !hasMore;
+      $('more-btn').textContent = 'Mehr laden';
     }
 
     /* ---------- Favoriten ---------- */
@@ -352,21 +544,25 @@
         toast('Das hat leider nicht geklappt.');
         return;
       }
-      toast(was ? 'Aus Favoriten entfernt.' : 'Zu Favoriten hinzugefügt.');
+      if (was) toast('Aus Favoriten entfernt.');
+      else toast('Gemerkt.', 'favoriten.html', 'Favoriten ansehen');
     }
 
-    $('grid').addEventListener('click', (e) => {
+    // Ein Klick-Handler für Treppchen und Liste
+    document.querySelector('main').addEventListener('click', (e) => {
+      if (e.target.closest('[data-login]')) { toast('Zum Merken bitte einloggen.', loginHref(), 'Einloggen'); return; }
       const b = e.target.closest('[data-fav]');
       if (b && !b.disabled) toggleFavorite(b.dataset.fav, b);
     });
-    $('more-btn').addEventListener('click', () => { shown += PAGE; render(); });
+    $('more-btn').addEventListener('click', loadMore);
 
     /* ---------- Start ---------- */
     async function init() {
+      readFilters();
       try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; }
       catch (e) { console.error(e); }
       renderNav();
-      await load();
+      await reload();
     }
     init();
   </script>
