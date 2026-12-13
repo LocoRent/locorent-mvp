@@ -30,6 +30,8 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     /* Header */
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -108,6 +110,12 @@
     .dates label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
     .dates input { width: 100%; min-width: 0; font: inherit; padding: 0.7rem 0.75rem; border: 1px solid var(--line); border-radius: var(--r-sm); min-height: 48px; background: #fff; color: var(--ink); }
     .dates input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .presets button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--ink); min-height: 34px; }
+    .presets button:hover { background: #eaf3e4; }
+    .presets button[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .pctx { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.84rem; font-weight: 700; border-radius: 999px; padding: 0.2rem 0.7rem; margin: -0.4rem 0 0.9rem; background: #eef5ea; color: var(--forest-deep); }
+    .pctx.low { background: var(--lime); }
     .calc { min-height: 1.5em; margin: 0.9rem 0 0.2rem; font-size: 0.95rem; color: var(--muted); }
     .calc strong { color: var(--ink); font-size: 1.05rem; }
     .calc .depline { display: block; font-size: 0.86rem; margin-top: 0.2rem; }
@@ -166,6 +174,9 @@
     .rloc { color: var(--muted); font-size: 0.88rem; }
     .rprice { color: var(--forest); font-weight: 700; }
     .rprice small { color: var(--muted); font-weight: 500; }
+    .rtags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.15rem; }
+    .rtags span { font-size: 0.72rem; font-weight: 700; padding: 0.08rem 0.45rem; border-radius: 999px; background: #eef5ea; color: var(--forest-deep); }
+    .rdep { font-size: 0.8rem; color: var(--muted); }
 
     /* Zustände */
     .skeleton .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
@@ -209,6 +220,7 @@
       .mbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #fff; border-top: 1px solid var(--line); padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08); }
       .mbar strong { font-family: var(--font-display); font-size: 1.35rem; color: var(--forest); }
       .mbar span { color: var(--muted); font-size: 0.9rem; }
+      .mbar small { display: block; color: var(--muted); font-size: 0.82rem; line-height: 1.2; }
       .mbar button { margin: 0; width: auto; padding: 0.8rem 1.4rem; min-height: 50px; }
       body.has-mbar #page { padding-bottom: 5.5rem; }
       body.has-mbar #toast { bottom: 5.5rem; }
@@ -227,16 +239,30 @@
       dl.facts dd { margin-bottom: 0.6rem; }
       .mapbox iframe { height: 260px; }
       .keyfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      /* ähnliche Angebote: zwei nebeneinander wie auf den anderen Seiten */
+      .rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      .rcard:hover { transform: none; }
+      .rbody { padding: 0.6rem 0.7rem 0.75rem; }
+      .rbody h3 { font-size: 0.92rem; }
+      .rloc, .rdep { font-size: 0.78rem; }
+      .rprice { font-size: 0.92rem; }
+      .related h2 { font-size: 1.25rem; }
     }
+    @media (max-width: 380px) { .rgrid { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#page">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html" id="nav-login">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
     </div>
   </header>
 
@@ -368,28 +394,22 @@
       }, { passive: true });
     }
     const depositNum = () => { const n = Number(listing?.deposit); return Number.isFinite(n) && n > 0 ? n : 0; };
-    const loginHref = () => 'login.html?redirect=' + encodeURIComponent('mietobjekt.html' + location.search);
+    const loginHref = (target) => 'login.html?redirect=' + encodeURIComponent(target || ('mietobjekt.html?id=' + encodeURIComponent(new URLSearchParams(location.search).get('id') || '')));
 
     /* ---------- Navigation ---------- */
     function updateNav() {
-      const nav = $('nav-links');
-      nav.innerHTML = currentUser ? `
+      if (!currentUser) { $('nav-login').href = loginHref(); return; } // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
         <a href="favoriten.html">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
         <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>
-      ` : `
-        <a href="index.html">Start</a>
-        <a href="${esc(loginHref())}">Einloggen</a>
-        <a href="register.html" class="cta">Registrieren</a>
-      `;
-      const out = $('logout-link');
-      if (out) out.addEventListener('click', async (e) => {
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => {
         e.preventDefault();
         await sb.auth.signOut();
-        window.location.href = 'login.html';
+        window.location.href = 'index.html';
       });
     }
     $('nav-toggle').addEventListener('click', () => {
@@ -427,8 +447,8 @@
       const listingId = params.get('id');
       renderSkeleton();
 
-      const { data: { session } } = await sb.auth.getSession();
-      currentUser = session?.user || null;
+      try { const { data } = await sb.auth.getSession(); currentUser = data?.session?.user || null; }
+      catch (e) { console.error(e); }
       updateNav();
 
       if (!listingId) return renderState('Kein Inserat ausgewählt', 'Der Link ist unvollständig. Such dir ein Angebot aus der Liste aus.');
@@ -455,6 +475,7 @@
 
       render();
       loadRelated();
+      loadPriceContext();
       countView();
     }
 
@@ -551,9 +572,15 @@
         </div>` : `
         <div class="card">
           ${priceLine}
+          <div id="pctx-slot"></div>
           <div class="dates">
             <div><label for="d-from">Von</label><input type="date" id="d-from" /></div>
             <div><label for="d-to">Bis</label><input type="date" id="d-to" /></div>
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Zeitraum schnell wählen">
+            <button type="button" data-preset="today" aria-pressed="false">Heute</button>
+            <button type="button" data-preset="weekend" aria-pressed="false">Nächstes Wochenende</button>
+            <button type="button" data-preset="week" aria-pressed="false">1 Woche</button>
           </div>
           <div class="calc" id="calc" aria-live="polite"></div>
           <button type="button" class="primary" id="btn-request">Anfrage senden</button>
@@ -666,7 +693,7 @@
         <div id="related"></div>
       ` + (isOwner || isPaused ? '' : `
         <div class="mbar" id="mbar">
-          <div><strong>${esc(priceText)}</strong> ${hasPrice ? '<span>/ Tag</span>' : ''}</div>
+          <div id="mbar-price"><strong>${esc(priceText)}</strong> ${hasPrice ? '<span>/ Tag</span>' : ''}</div>
           <button type="button" class="primary" id="btn-request-m">Anfrage senden</button>
         </div>`);
 
@@ -724,6 +751,8 @@
       const zoom = $('g-zoom');
       if (zoom) zoom.addEventListener('click', () => openLightbox(gi));
       if (images.length > 1 && hasRealImages) addSwipe($('stage'), () => showImage(gi + 1), () => showImage(gi - 1));
+      // Nächstes Bild vorladen, damit das Blättern ohne Wartezeit klappt
+      if (hasRealImages && images.length > 1) images.slice(1, 3).forEach(u => { const im = new Image(); im.src = u; });
 
       // Merken & Teilen
       $('btn-fav').addEventListener('click', toggleFavorite);
@@ -755,9 +784,14 @@
         from.min = today; to.min = today;
         from.addEventListener('change', () => {
           if (from.value) { to.min = from.value; if (to.value && to.value < from.value) to.value = ''; }
+          markPreset('');
           updateCalc();
         });
-        to.addEventListener('change', updateCalc);
+        to.addEventListener('change', () => { markPreset(''); updateCalc(); });
+        $('presets').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-preset]'); if (!b) return;
+          applyPreset(b.dataset.preset);
+        });
         $('btn-request').addEventListener('click', sendRequest);
         $('btn-request-m').addEventListener('click', sendRequest);
         updateCalc();
@@ -817,7 +851,14 @@
     $('lightbox').addEventListener('click', (e) => { if (e.target === $('lightbox')) closeLightbox(); });
     addSwipe($('lightbox'), () => lbShow(gi + 1), () => lbShow(gi - 1));
     document.addEventListener('keydown', (e) => {
-      if ($('lightbox').hidden) return;
+      if ($('lightbox').hidden) {
+        // Pfeiltasten blättern auch ohne Vollbild durch die Bilder, solange man nicht in einem Feld tippt
+        const t = e.target;
+        if (!listing || images.length < 2 || !hasRealImages || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+        if (e.key === 'ArrowLeft') showImage(gi - 1);
+        if (e.key === 'ArrowRight') showImage(gi + 1);
+        return;
+      }
       if (e.key === 'Escape') closeLightbox();
       if (e.key === 'ArrowLeft') lbShow(gi - 1);
       if (e.key === 'ArrowRight') lbShow(gi + 1);
@@ -885,20 +926,75 @@
       const dep = depositNum();
       const depLine = dep ? `<span class="depline">+ ${esc(eur.format(dep))} Kaution (zurück bei Rückgabe)</span>` : '';
       calc.classList.remove('warn');
+      const hasPrice = !(listing.price_per_day === null || listing.price_per_day === '' || isNaN(price));
+      updateMbar(days > 0 && hasPrice ? days : 0, price);
       if (days === -1) { calc.classList.add('warn'); calc.textContent = 'Das Enddatum muss nach dem Startdatum liegen.'; return; }
       if (days === 0) { calc.textContent = 'Wähle deinen Zeitraum, um den Preis zu sehen.'; return; }
-      if (listing.price_per_day === null || listing.price_per_day === '' || isNaN(price)) { calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} · Preis auf Anfrage${depLine}`; return; }
+      if (!hasPrice) { calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} · Preis auf Anfrage${depLine}`; return; }
       calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))} = <strong>${esc(eur.format(days * price))}</strong>${depLine}`;
     }
 
+    // Unten auf dem Handy direkt den Gesamtpreis für den gewählten Zeitraum zeigen
+    function updateMbar(days, price) {
+      const box = $('mbar-price');
+      if (!box) return;
+      const hasPrice = !(listing.price_per_day === null || listing.price_per_day === '' || isNaN(price));
+      box.innerHTML = days > 0
+        ? `<strong>${esc(eur.format(days * price))}</strong> <span>gesamt</span><small>${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))}</small>`
+        : `<strong>${esc(hasPrice ? eur.format(price) : 'Auf Anfrage')}</strong> ${hasPrice ? '<span>/ Tag</span>' : ''}`;
+    }
+
+    /* ---------- Zeitraum schnell wählen ---------- */
+    function isoOf(d) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
+    function applyPreset(kind) {
+      const now = new Date(); now.setHours(12, 0, 0, 0);
+      let a = new Date(now), b = new Date(now);
+      if (kind === 'weekend') {
+        // kommender Samstag bis Sonntag (ist heute Samstag, dann dieses Wochenende)
+        const dow = now.getDay();
+        a.setDate(now.getDate() + (dow === 6 ? 0 : 6 - dow));
+        b = new Date(a); b.setDate(a.getDate() + 1);
+      } else if (kind === 'week') {
+        b.setDate(now.getDate() + 6);
+      }
+      $('d-from').value = isoOf(a);
+      $('d-to').min = $('d-from').value;
+      $('d-to').value = isoOf(b);
+      markPreset(kind);
+      updateCalc();
+    }
+    function markPreset(kind) {
+      document.querySelectorAll('#presets [data-preset]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.preset === kind)));
+    }
+
     function sendRequest() {
-      if (!currentUser) return toast('Bitte logge dich ein, um eine Anfrage zu senden.', loginHref(), 'Einloggen');
       const from = $('d-from') ? $('d-from').value : '';
       const to = $('d-to') ? $('d-to').value : '';
       if (from && to && rentalDays(from, to) === -1) { updateCalc(); return toast('Bitte prüfe deinen Zeitraum.'); }
       let url = `nachrichten.html?listing_id=${encodeURIComponent(listing.id)}&with=${encodeURIComponent(listing.user_id)}`;
       if (from && to) url += `&from=${from}&to=${to}`;
+      // Nicht eingeloggt: nach dem Login direkt im Chat landen, der gewählte Zeitraum bleibt erhalten
+      if (!currentUser) return toast('Bitte logge dich ein, um eine Anfrage zu senden.', loginHref(url), 'Einloggen');
       window.location.href = url;
+    }
+
+    /* ---------- Preis im Vergleich zur Kategorie ---------- */
+    async function loadPriceContext() {
+      const price = Number(listing.price_per_day);
+      if (isOwner || isPaused || !listing.category || listing.price_per_day === null || !Number.isFinite(price) || price <= 0) return;
+      try {
+        let q = sb.from('listings').select('price_per_day').eq('category', listing.category).neq('id', listing.id);
+        if ('is_available' in listing) q = q.neq('is_available', false);
+        const { data, error } = await q.limit(500);
+        if (error) throw error;
+        const p = (data || []).map(r => Number(r.price_per_day)).filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+        if (p.length < 5) return; // zu wenige Vergleichswerte für eine ehrliche Aussage
+        const med = p[Math.floor(p.length / 2)];
+        const slot = $('pctx-slot');
+        if (!slot) return;
+        if (price <= med * 0.8) slot.innerHTML = `<span class="pctx low" title="Verglichen mit ${p.length} Angeboten in dieser Kategorie">👍 Günstiger als die meisten Angebote dieser Kategorie</span>`;
+        else if (price <= med * 1.15) slot.innerHTML = `<span class="pctx" title="Verglichen mit ${p.length} Angeboten in dieser Kategorie">Fairer Preis für diese Kategorie</span>`;
+      } catch (e) { console.warn('Preisvergleich nicht verfügbar:', e?.message || e); }
     }
 
     /* ---------- Weitere Angebote ---------- */
@@ -907,14 +1003,21 @@
       const price = (it.price_per_day === null || it.price_per_day === '' || isNaN(n))
         ? '<small>Preis auf Anfrage</small>' : `${esc(eur.format(n))} <small>/ Tag</small>`;
       const img = safeImg(Array.isArray(it.image_urls) ? it.image_urls[0] : '') || PLACEHOLDER;
+      const tags = [];
+      if (Date.now() - Date.parse(it.created_at) < 7 * 86400000) tags.push('Neu');
+      if (it.delivery === true) tags.push('🚚 Lieferung');
+      if (it.condition === 'neu') tags.push('Neuzustand');
+      if (it.seller_type === 'gewerblich') tags.push('Gewerblich');
+      const d = Number(it.deposit);
+      const dep = 'deposit' in it ? `<div class="rdep">${Number.isFinite(d) && d > 0 ? '+ ' + esc(eur.format(d)) + ' Kaution' : 'Ohne Kaution'}</div>` : '';
       return `<a class="rcard" href="mietobjekt.html?id=${encodeURIComponent(it.id)}">
         <div class="rimg"><img src="${esc(img)}" alt="" loading="lazy" /></div>
-        <div class="rbody"><h3>${esc(it.title || 'Ohne Titel')}</h3><div class="rloc">${esc(it.city || it.location || '')}</div><div class="rprice">${price}</div></div>
+        <div class="rbody"><h3>${esc(it.title || 'Ohne Titel')}</h3><div class="rloc">${it.city || it.location ? '📍 ' + esc(it.city || it.location) : ''}</div>${tags.length ? `<div class="rtags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div class="rprice">${price}</div>${dep}</div>
       </a>`;
     }
 
     async function relatedQuery(withAvail, field, value, limit) {
-      const cols = 'id,title,location,city,price_per_day,image_urls' + (withAvail ? ',is_available' : '');
+      const cols = 'id,title,location,city,price_per_day,image_urls,created_at' + (withAvail ? ',is_available,delivery,deposit,condition,seller_type' : '');
       let q = sb.from('listings').select(cols).eq(field, value).neq('id', listing.id);
       if (withAvail) q = q.neq('is_available', false);
       return q.order('created_at', { ascending: false }).limit(limit);
