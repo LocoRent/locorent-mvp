@@ -31,6 +31,8 @@
     .wrap { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
     .wrap.wide { max-width: 1280px; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -52,6 +54,7 @@
     .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
     .btn.primary:hover { background: var(--forest-deep); }
     .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn.danger:hover { background: #8f1d17; }
     .btn.small { min-height: 38px; padding: 0.35rem 0.9rem; font-size: 0.88rem; }
     .btn:disabled { opacity: 0.55; cursor: default; }
     .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
@@ -60,10 +63,12 @@
     .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1.1rem; min-width: 0; }
     .stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; }
     .stat span { color: var(--muted); font-size: 0.9rem; }
+    .stat.hot b { color: var(--forest); }
 
     .notice { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1rem; }
     .notice a, .notice .linkbtn { color: var(--forest); font-weight: 700; }
     .notice.ok { background: #eef5ea; color: var(--forest-deep); border-color: #c9dfc0; }
+    .notice.inbox { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; background: #eef5ea; color: var(--forest-deep); border-color: #c9dfc0; }
 
     /* Formular */
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 2rem; }
@@ -113,6 +118,34 @@
     .thumb .badge { position: absolute; left: 6px; top: 6px; background: var(--forest); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; }
     .thumb .tb { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.65); color: #fff; cursor: pointer; font-size: 1rem; line-height: 1; }
     .thumb .mk { position: absolute; left: 6px; bottom: 6px; border: 0; background: rgba(255, 255, 255, 0.92); border-radius: 999px; font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.55rem; cursor: pointer; }
+    .thumb .mv { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; }
+    .thumb .mv button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); cursor: pointer; font-size: 0.8rem; line-height: 1; padding: 0; }
+
+    /* Vorschau und Live-Qualität */
+    .previewrow { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    .pcard { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 10px 26px rgba(18, 57, 42, 0.08); }
+    .pcard .pimg { position: relative; aspect-ratio: 4 / 3; background: #e3ece0; display: grid; place-items: center; font-size: 2rem; color: var(--leaf); }
+    .pcard .pimg img { width: 100%; height: 100%; object-fit: cover; }
+    .pcard .pcat { position: absolute; left: 0.6rem; top: 0.6rem; background: rgba(18, 57, 42, 0.92); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; max-width: calc(100% - 1.2rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pcard .pbody { padding: 0.8rem 0.95rem 0.95rem; display: grid; gap: 0.2rem; }
+    .pcard h4 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .pcard h4.ph-t { color: #a3b0a6; }
+    .pcard .ploc { color: var(--muted); font-size: 0.88rem; }
+    .pcard .ptags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .pcard .ptags span { font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; background: #eef5ea; color: var(--forest-deep); }
+    .pcard .ptags span.n { background: var(--lime); }
+    .pcard .pprice { font-weight: 700; margin-top: 0.2rem; }
+    .pcard .pprice small { color: var(--muted); font-weight: 500; }
+    .pcard .pdep { font-size: 0.82rem; color: var(--muted); }
+    .qlive { background: #f8fbf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.1rem; }
+    .qlive b { font-family: var(--font-display); font-size: 1.05rem; }
+    .qlive .qbar { height: 8px; border-radius: 99px; background: #e6ece3; overflow: hidden; margin: 0.5rem 0 0.6rem; }
+    .qlive .qbar i { display: block; height: 100%; transition: width 0.25s ease; }
+    .qlive ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: 0.9rem; }
+    .qlive li::before { content: '○ '; color: var(--muted); }
+    .qlive li.done { color: var(--muted); }
+    .qlive li.done::before { content: '✓ '; color: var(--leaf); font-weight: 800; }
+
     .formactions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; align-items: center; }
     .formactions .draft { margin-right: auto; color: var(--muted); font-size: 0.85rem; }
     .progress { color: var(--forest); font-weight: 700; margin-top: 0.75rem; text-align: right; }
@@ -125,6 +158,7 @@
     .tools { display: flex; gap: 0.5rem; flex-wrap: wrap; flex: 1 1 260px; justify-content: flex-end; min-width: 0; max-width: 100%; }
     .tools input, .tools select { max-width: 100%; font: inherit; min-height: 42px; padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); min-width: 0; }
     .tools input { flex: 1; max-width: 260px; }
+    .tools .btn { min-height: 42px; padding: 0.4rem 1rem; font-size: 0.9rem; }
 
     /* Liste */
     .listgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.1rem; }
@@ -136,14 +170,17 @@
     .state { position: absolute; left: 10px; top: 10px; font-size: 0.78rem; font-weight: 800; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--lime); color: var(--forest-deep); }
     .lcard.paused .state { background: #3d4a40; color: #fff; }
     .imgcount { position: absolute; right: 10px; bottom: 10px; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; }
-    .lbody { padding: 0.9rem 1rem 0.8rem; display: grid; gap: 0.4rem; flex: 1; align-content: start; }
-    .lbody h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .lbody { padding: 0.9rem 1rem 0.8rem; display: grid; gap: 0.4rem; flex: 1; align-content: start; min-width: 0; }
+    .lbody h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
     .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .tag { background: #e2eddb; color: var(--forest-deep); font-size: 0.76rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 999px; }
     .tag.alt { background: #eef1f6; color: #34405a; }
     .lprice { font-weight: 800; font-family: var(--font-display); font-size: 1.1rem; }
     .lprice small { font-family: var(--font-body); font-weight: 500; color: var(--muted); }
-    .lmeta { color: var(--muted); font-size: 0.85rem; display: flex; gap: 0.9rem; flex-wrap: wrap; }
+    .lmeta { color: var(--muted); font-size: 0.85rem; display: flex; gap: 0.3rem 0.9rem; flex-wrap: wrap; }
+    .req { display: inline-flex; align-items: center; gap: 0.35rem; align-self: start; justify-self: start; font-size: 0.85rem; font-weight: 700; text-decoration: none; color: var(--forest-deep); background: #eef5ea; border-radius: 999px; padding: 0.2rem 0.7rem; }
+    .req:hover { background: #e2eddb; }
+    .req.new { background: var(--lime); }
     .quality { display: grid; gap: 0.25rem; margin-top: 0.2rem; }
     .quality .qbar { height: 6px; border-radius: 99px; background: #e6ece3; overflow: hidden; }
     .quality .qbar i { display: block; height: 100%; }
@@ -169,9 +206,9 @@
     .dialog p { margin: 0 0 1.25rem; color: #3d4a40; }
     .dialog .row { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
 
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; display: flex; gap: 0.8rem; align-items: center; }
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: calc(100% - 2rem); text-align: center; display: flex; gap: 0.8rem; align-items: center; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    #toast button { border: 0; background: none; color: var(--lime); font-weight: 800; cursor: pointer; padding: 0; }
+    #toast button { border: 0; background: none; color: var(--lime); font-weight: 800; cursor: pointer; padding: 0; white-space: nowrap; }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
     .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
@@ -190,7 +227,10 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
+      .page-head .btn { width: 100%; }
       .grid2 { grid-template-columns: minmax(0, 1fr); }
+      .previewrow { grid-template-columns: minmax(0, 1fr); }
+      .pcard { max-width: 300px; }
       .stat { padding: 0.7rem 0.8rem; }
       .stat b { font-size: 1.35rem; }
       .panel { padding: 1.1rem; }
@@ -199,12 +239,29 @@
       .tools { justify-content: stretch; }
       .tools input { max-width: none; flex-basis: 100%; }
       .tools select { flex: 1; }
+      /* Auf dem Handy: kompakte Karten mit Bild links, damit mehr Inserate auf den Bildschirm passen */
+      .listgrid { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+      .lcard { display: grid; grid-template-columns: 112px minmax(0, 1fr); border-radius: var(--r-md); }
+      .lcard:hover { transform: none; }
+      .lcard .ph { grid-column: 1; grid-row: 1; aspect-ratio: auto; height: 100%; min-height: 128px; font-size: 1.8rem; }
+      .lcard .lbody { grid-column: 2; grid-row: 1; padding: 0.7rem 0.8rem; gap: 0.3rem; }
+      .lcard .lact, .lcard .lmore { grid-column: 1 / -1; }
+      .lcard .lact { padding: 0.6rem 0.75rem 0.5rem; }
+      .lcard .lact .btn { min-height: 40px; font-size: 0.88rem; }
+      .lcard .state { left: 6px; top: 6px; font-size: 0.68rem; padding: 0.12rem 0.45rem; }
+      .lcard .imgcount { display: none; }
+      .lbody h3 { font-size: 0.98rem; }
+      .lprice { font-size: 1rem; }
+      .tag { font-size: 0.7rem; padding: 0.08rem 0.45rem; }
+      .lmeta { font-size: 0.78rem; }
+      .lmore button { font-size: 0.8rem; padding: 0.4rem 0.2rem; }
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
@@ -220,12 +277,12 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <div class="page-head">
         <div>
           <h1 class="title">Meine Inserate</h1>
-          <p class="subtitle">Lege Inserate an, pausiere sie bei Bedarf und behalte den Überblick.</p>
+          <p class="subtitle">Lege Inserate an, pausiere sie bei Bedarf und behalte Anfragen und Aufrufe im Blick.</p>
         </div>
         <button type="button" class="btn primary" id="toggle-form" aria-expanded="false" aria-controls="form-panel">＋ Neues Inserat</button>
       </div>
@@ -236,12 +293,16 @@
       <div class="notice" id="schema-notice" hidden>
         Hinweis: Die neuen Felder (Zustand, Kaution, Lieferung, Pausieren) sind in der Datenbank noch nicht angelegt. Die Seite funktioniert trotzdem, diese Funktionen sind bis dahin ausgeblendet.
       </div>
+      <div class="notice inbox" id="inbox-notice" hidden>
+        <span id="inbox-text"></span>
+        <a class="btn small primary" href="nachrichten-inbox.html">Zu den Nachrichten</a>
+      </div>
 
       <div class="stats" id="stats" hidden>
         <div class="stat"><b id="st-count">0</b><span id="st-count-l">von 15 Inseraten</span></div>
         <div class="stat"><b id="st-active">0</b><span>aktiv</span></div>
         <div class="stat"><b id="st-views">0</b><span>Aufrufe gesamt</span></div>
-        <div class="stat"><b id="st-price">–</b><span>Ø Preis / Tag</span></div>
+        <div class="stat" id="st-4"><b id="st-4v">–</b><span id="st-4l">Ø Preis / Tag</span></div>
       </div>
 
       <section class="panel" id="form-panel" hidden aria-labelledby="form-h">
@@ -301,6 +362,7 @@
             <div class="field xf" id="f-deposit">
               <div class="lab"><label for="deposit">Kaution (€) <span class="opt">(optional)</span></label></div>
               <input type="text" inputmode="decimal" id="deposit" placeholder="Leer lassen = keine Kaution" autocomplete="off" />
+              <div class="help">Angebote ohne Kaution lassen sich in der Suche gezielt filtern.</div>
               <div class="err" id="e-deposit"></div>
             </div>
 
@@ -315,7 +377,7 @@
                 <label><input type="radio" name="seller" value="privat" checked /> Privat</label>
                 <label><input type="radio" name="seller" value="gewerblich" /> Gewerblich</label>
               </div>
-              <div class="help" id="seller-help" hidden>Als gewerblicher Anbieter musst du gesetzliche Pflichtangaben (z. B. Impressum, Widerrufsbelehrung) bereitstellen.</div>
+              <div class="help" id="seller-help" hidden>Als gewerblicher Anbieter musst du gesetzliche Pflichtangaben (z. B. Impressum, Widerrufsbelehrung) bereitstellen. Mehr in den <a href="agb.html#anbieter" target="_blank" rel="noopener">AGB</a>.</div>
             </div>
 
             <div class="field full" id="f-images">
@@ -331,6 +393,14 @@
 
             <div class="field full xf">
               <label class="switch"><input type="checkbox" id="active" checked /><span><b>Sofort sichtbar schalten</b><small>Ohne Haken wird das Inserat gespeichert, aber erst sichtbar, wenn du es aktivierst.</small></span></label>
+            </div>
+
+            <h3>Vorschau</h3>
+            <div class="field full">
+              <div class="previewrow">
+                <div class="pcard" id="pcard" aria-label="Vorschau, so sehen Mieter dein Inserat"></div>
+                <div class="qlive" id="qlive" aria-live="polite"></div>
+              </div>
             </div>
           </div>
 
@@ -354,10 +424,12 @@
           <select id="sort" aria-label="Sortierung">
             <option value="new">Neueste zuerst</option>
             <option value="views">Meiste Aufrufe</option>
+            <option value="requests" hidden>Meiste Anfragen</option>
             <option value="price-asc">Preis aufsteigend</option>
             <option value="price-desc">Preis absteigend</option>
             <option value="quality">Zuerst verbessern</option>
           </select>
+          <button type="button" class="btn xf" id="bulk-btn">🏖 Alle pausieren</button>
         </div>
       </div>
 
@@ -447,11 +519,12 @@
     let hasNewCols = true;     // false, wenn die neuen Spalten in der Datenbank noch fehlen
     let profileOk = true;
     let listings = [];
+    let requests = null;       // { [listing_id]: { chats: [{ other, unread }], total, unread } } oder null, wenn nicht ladbar
     let images = [];           // { id, file, url }
     let place = null;          // { label, city, lat, lon }
     let saving = false, dirty = false;
     let filter = 'all', sortBy = 'new', query = '';
-    let toastTimer, geoTimer, geoToken = 0, imgId = 0, pendingDelete = null, lastFocus = null, draftTimer;
+    let toastTimer, geoTimer, geoToken = 0, imgId = 0, lastFocus = null, draftTimer, modalAction = null, previewRaf = 0;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -466,26 +539,62 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => $('toast').classList.remove('show'), action ? 6000 : 3200);
     }
-    const money = (v) => Number(v).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+    const money = (v) => { const n = Number(v); return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
     const store = {
       get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } },
       set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* egal */ } }
     };
     const isActive = (l) => !hasNewCols || l.is_available !== false;
+    const isColErr = (err) => err && (err.code === '42703' || /column/i.test(err.message || ''));
 
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
       nav.classList.toggle('show');
       $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
     });
-    $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+    $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+
+    /* ---------- Dialog (für Löschen, Zurücksetzen, Urlaubsmodus) ---------- */
+    function openModal({ title, text, ok, danger = true, fn }) {
+      lastFocus = document.activeElement;
+      $('m-title').textContent = title;
+      $('m-text').textContent = text;
+      $('m-ok').textContent = ok;
+      $('m-ok').className = 'btn ' + (danger ? 'danger' : 'primary');
+      modalAction = fn;
+      $('modal').hidden = false;
+      document.body.classList.add('lock');
+      $('m-cancel').focus();
+    }
+    function closeModal() {
+      $('modal').hidden = true; document.body.classList.remove('lock'); modalAction = null;
+      if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    }
+    $('m-cancel').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if ($('modal').hidden) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Tab') { // Fokus im Dialog halten
+        const f = [$('m-cancel'), $('m-ok')];
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
+    $('m-ok').addEventListener('click', async () => {
+      const fn = modalAction;
+      if (!fn) return;
+      $('m-ok').disabled = true;
+      try { await fn(); } finally { $('m-ok').disabled = false; closeModal(); }
+    });
 
     /* ---------- Formular ein-/ausklappen ---------- */
     function openForm(open) {
       $('form-panel').hidden = !open;
       $('toggle-form').setAttribute('aria-expanded', String(open));
       $('toggle-form').textContent = open ? '✕ Schließen' : '＋ Neues Inserat';
-      if (open) { $('form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('title').focus({ preventScroll: true }), 300); }
+      if (open) { renderPreview(); $('form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('title').focus({ preventScroll: true }), 300); }
     }
     $('toggle-form').addEventListener('click', () => openForm($('form-panel').hidden));
 
@@ -534,11 +643,13 @@
     ['title', 'description', 'price', 'deposit'].forEach(id => $(id).addEventListener('input', () => {
       dirty = true; counters();
       if ($('f-' + id)?.classList.contains('invalid')) setErr(id, '');
-      saveDraftSoon();
+      saveDraftSoon(); schedulePreview();
     }));
-    ['category', 'condition', 'delivery', 'active'].forEach(id => $(id).addEventListener('change', () => { dirty = true; if (id === 'category') setErr('category', ''); saveDraftSoon(); }));
+    ['category', 'condition', 'delivery', 'active'].forEach(id => $(id).addEventListener('change', () => {
+      dirty = true; if (id === 'category') setErr('category', ''); saveDraftSoon(); schedulePreview();
+    }));
     document.querySelectorAll('input[name=seller]').forEach(r => r.addEventListener('change', () => {
-      $('seller-help').hidden = sellerValue() !== 'gewerblich'; dirty = true; saveDraftSoon();
+      $('seller-help').hidden = sellerValue() !== 'gewerblich'; dirty = true; saveDraftSoon(); schedulePreview();
     }));
     const sellerValue = () => (document.querySelector('input[name=seller]:checked') || {}).value || 'privat';
     window.addEventListener('beforeunload', (e) => { if (dirty && !saving && images.length) { e.preventDefault(); e.returnValue = ''; } });
@@ -569,25 +680,30 @@
       $('delivery').checked = !!d.delivery; $('active').checked = d.active !== false;
       const r = document.querySelector(`input[name=seller][value="${d.seller === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
       $('seller-help').hidden = sellerValue() !== 'gewerblich';
-      counters(); updatePriceHint();
+      counters(); updatePriceHint(); renderPreview();
     }
     $('draft-discard').addEventListener('click', () => { resetForm(); $('draft-notice').hidden = true; toast('Entwurf verworfen.'); });
 
-    /* ---------- Preis-Hinweis aus echten Inseraten ---------- */
+    /* ---------- Preis-Hinweis aus echten, sichtbaren Inseraten ---------- */
     const priceCache = {};
     let hintReq = 0;
     function quantile(s, q) { const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
     const r05 = (n) => n < 10 ? Math.round(n * 2) / 2 : Math.round(n);
+    async function fetchPrices(cat) {
+      let q = sb.from('listings').select('price_per_day').eq('category', cat);
+      if (hasNewCols) q = q.neq('is_available', false); // pausierte Inserate nicht mitzählen
+      let { data, error } = await q.limit(1000);
+      if (error && isColErr(error)) ({ data, error } = await sb.from('listings').select('price_per_day').eq('category', cat).limit(1000));
+      if (error) throw error;
+      return (data || []).map(r => Number(r.price_per_day)).filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+    }
     async function updatePriceHint() {
       const cat = $('category').value, box = $('price-hint');
       if (!cat) { box.hidden = true; return; }
       const req = ++hintReq;
       if (!priceCache[cat]) {
-        try {
-          const { data, error } = await sb.from('listings').select('price_per_day').eq('category', cat).limit(1000);
-          if (error) throw error;
-          priceCache[cat] = (data || []).map(r => Number(r.price_per_day)).filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
-        } catch (e) { console.error(e); box.hidden = true; return; }
+        try { priceCache[cat] = await fetchPrices(cat); }
+        catch (e) { console.error(e); box.hidden = true; return; }
       }
       if (req !== hintReq) return;
       const p = priceCache[cat];
@@ -642,13 +758,13 @@
       $('loc-ok').hidden = false;
       setErr('location', '');
       closeSuggest();
-      dirty = true; saveDraftSoon();
+      dirty = true; saveDraftSoon(); schedulePreview();
     }
     let geoCtl = null;
     $('location').addEventListener('input', () => {
       place = null; $('loc-ok').hidden = true; dirty = true;
       setErr('location', '');
-      saveDraftSoon();
+      saveDraftSoon(); schedulePreview();
       clearTimeout(geoTimer);
       const q = $('location').value.trim();
       if (q.length < 2) { closeSuggest(); return; }
@@ -707,13 +823,16 @@
       renderThumbs();
     }
     function renderThumbs() {
+      const n = images.length;
       $('thumbs').innerHTML = images.map((im, i) => `
         <div class="thumb${i === 0 ? ' cover' : ''}" data-id="${im.id}">
           <img src="${esc(im.url)}" alt="Bild ${i + 1}" />
           ${i === 0 ? '<span class="badge">Titelbild</span>' : `<button type="button" class="mk" data-act="cover">Als Titelbild</button>`}
           <button type="button" class="tb" data-act="remove" aria-label="Bild ${i + 1} entfernen">×</button>
+          ${n > 1 ? `<div class="mv">${i > 0 ? `<button type="button" data-act="left" aria-label="Bild ${i + 1} nach vorne">◀</button>` : ''}${i < n - 1 ? `<button type="button" data-act="right" aria-label="Bild ${i + 1} nach hinten">▶</button>` : ''}</div>` : ''}
         </div>`).join('');
       counters();
+      schedulePreview();
     }
     $('thumbs').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');
@@ -721,8 +840,11 @@
       const id = +btn.closest('.thumb').dataset.id;
       const i = images.findIndex(x => x.id === id);
       if (i < 0) return;
-      if (btn.dataset.act === 'remove') { URL.revokeObjectURL(images[i].url); images.splice(i, 1); }
-      else { const [im] = images.splice(i, 1); images.unshift(im); }
+      const act = btn.dataset.act;
+      if (act === 'remove') { URL.revokeObjectURL(images[i].url); images.splice(i, 1); }
+      else if (act === 'cover') { const [im] = images.splice(i, 1); images.unshift(im); }
+      else if (act === 'left' && i > 0) { [images[i - 1], images[i]] = [images[i], images[i - 1]]; }
+      else if (act === 'right' && i < images.length - 1) { [images[i + 1], images[i]] = [images[i], images[i + 1]]; }
       renderThumbs();
     });
     function clearImages() { images.forEach(i => URL.revokeObjectURL(i.url)); images = []; renderThumbs(); }
@@ -773,6 +895,57 @@
       if (error) console.error('Storage-Aufräumen fehlgeschlagen:', error);
     }
 
+    /* ---------- Qualität eines Inserats ---------- */
+    function qualityChecks(l) {
+      const imgs = Array.isArray(l.image_urls) ? l.image_urls.length : (l.imgCount || 0);
+      const desc = (l.description || '').trim().length;
+      return [
+        { ok: (l.title || '').trim().length >= 15, pts: 15, part: 0, tip: 'Titel konkreter formulieren', label: 'Aussagekräftiger Titel (ab 15 Zeichen)' },
+        { ok: imgs >= 3, pts: 30, part: imgs ? 10 : 0, tip: imgs ? 'Mehr Fotos hinzufügen (mind. 3)' : 'Fotos hinzufügen', label: 'Mindestens 3 Fotos' },
+        { ok: desc >= 200, pts: 25, part: desc >= 80 ? 15 : 0, tip: 'Beschreibung ausführlicher', label: 'Ausführliche Beschreibung (ab 200 Zeichen)' },
+        { ok: !!l.city, pts: 15, part: 0, tip: 'Ort ergänzen', label: 'Ort angegeben' },
+        { ok: !hasNewCols || !!l.condition, pts: 15, part: 0, tip: 'Zustand angeben', label: 'Zustand angegeben' }
+      ];
+    }
+    function quality(l) {
+      const checks = qualityChecks(l);
+      const score = checks.reduce((s, c) => s + (c.ok ? c.pts : c.part), 0);
+      const open = checks.find(c => !c.ok);
+      return { score, tip: open ? open.tip : '', checks };
+    }
+    const qColor = (s) => s >= 80 ? 'var(--leaf)' : s >= 55 ? '#d9a31a' : 'var(--danger)';
+
+    /* ---------- Live-Vorschau im Formular ---------- */
+    function schedulePreview() { cancelAnimationFrame(previewRaf); previewRaf = requestAnimationFrame(renderPreview); }
+    function renderPreview() {
+      if ($('form-panel').hidden) return;
+      const title = $('title').value.trim();
+      const cat = $('category').value;
+      const city = place?.city || $('location').value.split(',')[0].trim();
+      const price = parseMoney($('price').value);
+      const dep = hasNewCols ? depositValue() : { ok: true, value: null };
+      const tags = ['<span class="n">Neu</span>'];
+      if (hasNewCols) {
+        if ($('delivery').checked) tags.push('<span>🚚 Lieferung</span>');
+        if ($('condition').value === 'neu') tags.push('<span>Neuzustand</span>');
+        if (sellerValue() === 'gewerblich') tags.push('<span>Gewerblich</span>');
+      }
+      $('pcard').innerHTML = `
+        <div class="pimg">${images[0] ? `<img src="${esc(images[0].url)}" alt="" />` : '<span aria-hidden="true">📷</span>'}${cat ? `<span class="pcat">${esc(catLabel(cat))}</span>` : ''}</div>
+        <div class="pbody">
+          <h4 class="${title ? '' : 'ph-t'}">${esc(title || 'Dein Titel erscheint hier')}</h4>
+          ${city ? `<span class="ploc">📍 ${esc(city)}</span>` : ''}
+          <div class="ptags">${tags.join('')}</div>
+          <div class="pprice">${price !== null ? esc(money(price)) + ' €' : '– €'} <small>/ Tag</small></div>
+          ${hasNewCols ? `<span class="pdep">${dep.ok && dep.value ? `+ ${esc(money(dep.value))} € Kaution` : 'Ohne Kaution'}</span>` : ''}
+        </div>`;
+      const q = quality({ title, imgCount: images.length, description: $('description').value, city, condition: $('condition').value });
+      $('qlive').innerHTML = `
+        <b>Inserat-Qualität: ${q.score} %</b>
+        <div class="qbar"><i style="width:${q.score}%;background:${qColor(q.score)}"></i></div>
+        <ul>${q.checks.filter(c => hasNewCols || c.label !== 'Zustand angegeben').map(c => `<li class="${c.ok ? 'done' : ''}">${esc(c.label)}</li>`).join('')}</ul>`;
+    }
+
     /* ---------- Speichern ---------- */
     $('listing-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -812,15 +985,19 @@
           condition: $('condition').value || null,
           seller_type: sellerValue()
         });
-        const { error } = await sb.from('listings').insert(row);
+        const { data: created, error } = await sb.from('listings').insert(row).select('id').maybeSingle();
         if (error) { console.error(error); await removePaths(paths); throw new Error('Das Inserat konnte nicht gespeichert werden.'); }
 
         const wasActive = !hasNewCols || $('active').checked;
         dirty = false;
         resetForm();
         openForm(false);
-        toast(wasActive ? 'Inserat veröffentlicht. Viel Erfolg!' : 'Inserat gespeichert. Es ist pausiert, bis du es aktivierst.');
         await loadListings();
+        if (created?.id && wasActive) {
+          toast('Inserat veröffentlicht. Viel Erfolg!', { label: 'Ansehen', fn: () => { location.href = 'mietobjekt.html?id=' + encodeURIComponent(created.id); } });
+        } else {
+          toast(wasActive ? 'Inserat veröffentlicht. Viel Erfolg!' : 'Inserat gespeichert. Es ist pausiert, bis du es aktivierst.');
+        }
       } catch (err) {
         if (err.message !== '__silent') toast(err.message || 'Das hat nicht geklappt.');
       } finally {
@@ -843,22 +1020,44 @@
       store.set(draftKey(), null);
       $('draft-state').textContent = '';
       $('draft-notice').hidden = true;
+      renderPreview();
     }
-    $('reset-btn').addEventListener('click', () => { if (!dirty || confirm('Alle Eingaben verwerfen?')) resetForm(); });
+    $('reset-btn').addEventListener('click', () => {
+      if (!dirty) { resetForm(); return; }
+      openModal({ title: 'Eingaben verwerfen?', text: 'Alle Eingaben und ausgewählten Bilder in diesem Formular werden gelöscht.', ok: 'Ja, verwerfen', fn: () => { resetForm(); toast('Formular zurückgesetzt.'); } });
+    });
 
-    /* ---------- Qualität eines Inserats ---------- */
-    function quality(l) {
-      const tips = [];
-      let s = 0;
-      const imgs = Array.isArray(l.image_urls) ? l.image_urls.length : 0;
-      const desc = (l.description || '').trim().length;
-      if ((l.title || '').trim().length >= 15) s += 15; else tips.push('Titel konkreter formulieren');
-      if (imgs >= 3) s += 30; else { s += imgs ? 10 : 0; tips.push(imgs ? 'Mehr Fotos hinzufügen (mind. 3)' : 'Fotos hinzufügen'); }
-      if (desc >= 200) s += 25; else { s += desc >= 80 ? 15 : 0; tips.push('Beschreibung ausführlicher'); }
-      if (l.city) s += 15; else tips.push('Ort ergänzen');
-      if (!hasNewCols || l.condition) s += 15; else tips.push('Zustand angeben');
-      return { score: s, tip: tips[0] || '' };
+    /* ---------- Anfragen pro Inserat (aus den Nachrichten) ---------- */
+    async function loadRequests() {
+      requests = null;
+      if (!listings.length) return;
+      try {
+        const ids = listings.map(l => l.id);
+        const [mRes, rRes] = await Promise.all([
+          sb.from('messages').select('listing_id, sender_id, created_at').eq('receiver_id', user.id).in('listing_id', ids).limit(3000),
+          sb.from('chat_reads').select('listing_id, other_user_id, last_read_at').eq('user_id', user.id)
+        ]);
+        if (mRes.error) throw mRes.error;
+        const lastRead = {};
+        (rRes.error ? [] : (rRes.data || [])).forEach(r => { lastRead[`${r.listing_id}|${r.other_user_id}`] = Date.parse(r.last_read_at) || 0; });
+        const out = {};
+        (mRes.data || []).forEach(m => {
+          if (!m.sender_id || m.sender_id === user.id) return;
+          const o = out[m.listing_id] || (out[m.listing_id] = { chats: {}, total: 0, unread: 0 });
+          const c = o.chats[m.sender_id] || (o.chats[m.sender_id] = { other: m.sender_id, unread: 0 });
+          const lr = lastRead[`${m.listing_id}|${m.sender_id}`];
+          if (lr === undefined || Date.parse(m.created_at) > lr) c.unread++;
+        });
+        Object.values(out).forEach(o => {
+          const chats = Object.values(o.chats);
+          o.total = chats.length;
+          o.unread = chats.filter(c => c.unread > 0).length;
+          o.chats = chats;
+        });
+        requests = out;
+      } catch (e) { console.warn('Anfragen konnten nicht geladen werden:', e?.message || e); requests = null; }
     }
+    const reqOf = (l) => (requests && requests[l.id]) || { chats: [], total: 0, unread: 0 };
 
     /* ---------- Liste ---------- */
     function renderStats() {
@@ -867,8 +1066,23 @@
       $('st-count').textContent = n;
       $('st-active').textContent = active;
       $('st-views').textContent = listings.reduce((s, l) => s + (Number(l.views) || 0), 0).toLocaleString('de-DE');
-      const prices = listings.map(l => Number(l.price_per_day)).filter(v => Number.isFinite(v) && v > 0);
-      $('st-price').textContent = prices.length ? money(prices.reduce((a, b) => a + b, 0) / prices.length) + ' €' : '–';
+      if (requests) {
+        const total = listings.reduce((s, l) => s + reqOf(l).total, 0);
+        const unread = listings.reduce((s, l) => s + reqOf(l).unread, 0);
+        $('st-4v').textContent = total;
+        $('st-4l').textContent = unread ? `Anfragen · ${unread} neu` : (total === 1 ? 'Anfrage' : 'Anfragen');
+        $('st-4').classList.toggle('hot', unread > 0);
+        $('inbox-notice').hidden = !unread;
+        $('inbox-text').textContent = unread ? `💬 Du hast ${unread === 1 ? 'eine neue Anfrage' : unread + ' Unterhaltungen mit neuen Nachrichten'} zu deinen Inseraten. Schnelle Antworten bringen mehr Vermietungen.` : '';
+      } else {
+        const prices = listings.map(l => Number(l.price_per_day)).filter(v => Number.isFinite(v) && v > 0);
+        $('st-4v').textContent = prices.length ? money(prices.reduce((a, b) => a + b, 0) / prices.length) + ' €' : '–';
+        $('st-4l').textContent = 'Ø Preis / Tag';
+        $('st-4').classList.remove('hot');
+        $('inbox-notice').hidden = true;
+      }
+      $('sort').querySelector('[value="requests"]').hidden = !requests;
+      if (!requests && sortBy === 'requests') { sortBy = 'new'; $('sort').value = 'new'; }
       const full = n >= MAX_LISTINGS;
       $('limit-notice').hidden = !full;
       $('save-btn').disabled = full || saving;
@@ -877,6 +1091,9 @@
       $('n-paused').textContent = `(${n - active})`;
       $('toolbar').hidden = n < 2;
       $('q').hidden = n < 5;
+      // Urlaubsmodus: alle pausieren bzw. alle wieder aktivieren
+      $('bulk-btn').hidden = !hasNewCols || n < 2;
+      $('bulk-btn').textContent = active > 0 ? '🏖 Alle pausieren' : '▶ Alle aktivieren';
     }
 
     function visibleListings() {
@@ -886,11 +1103,23 @@
       const by = {
         new: (a, b) => new Date(b.created_at) - new Date(a.created_at),
         views: (a, b) => (Number(b.views) || 0) - (Number(a.views) || 0),
+        requests: (a, b) => (reqOf(b).unread - reqOf(a).unread) || (reqOf(b).total - reqOf(a).total),
         'price-asc': (a, b) => (Number(a.price_per_day) || 0) - (Number(b.price_per_day) || 0),
         'price-desc': (a, b) => (Number(b.price_per_day) || 0) - (Number(a.price_per_day) || 0),
         quality: (a, b) => quality(a).score - quality(b).score
-      }[sortBy];
+      }[sortBy] || ((a, b) => new Date(b.created_at) - new Date(a.created_at));
       return arr.slice().sort(by);
+    }
+
+    function reqHtml(l) {
+      if (!requests) return '';
+      const r = reqOf(l);
+      if (!r.total) return '';
+      const href = r.total === 1
+        ? `nachrichten.html?listing_id=${encodeURIComponent(l.id)}&with=${encodeURIComponent(r.chats[0].other)}`
+        : 'nachrichten-inbox.html';
+      const label = `💬 ${r.total} ${r.total === 1 ? 'Anfrage' : 'Anfragen'}${r.unread ? ` · ${r.unread} neu` : ''}`;
+      return `<a class="req${r.unread ? ' new' : ''}" href="${esc(href)}">${esc(label)}</a>`;
     }
 
     function cardHtml(l) {
@@ -899,7 +1128,6 @@
       const d = new Date(l.created_at);
       const active = isActive(l);
       const q = quality(l);
-      const qColor = q.score >= 80 ? 'var(--leaf)' : q.score >= 55 ? '#d9a31a' : 'var(--danger)';
       const tags = [`<span class="tag">${esc(catLabel(l.category))}</span>`];
       if (hasNewCols) {
         if (l.condition && CONDITION_LABELS[l.condition]) tags.push(`<span class="tag alt">${esc(CONDITION_LABELS[l.condition])}</span>`);
@@ -918,8 +1146,9 @@
           <h3>${esc(l.title || 'Ohne Titel')}</h3>
           <div class="lprice">${l.price_per_day != null ? esc(money(l.price_per_day)) + ' € <small>/ Tag</small>' : 'k. A.'}</div>
           <div class="lmeta"><span>👁 ${(Number(l.views) || 0).toLocaleString('de-DE')} Aufrufe</span>${l.city ? `<span>📍 ${esc(l.city)}</span>` : ''}<span>${isNaN(d) ? '' : 'seit ' + d.toLocaleDateString('de-DE')}</span></div>
+          ${reqHtml(l)}
           <div class="quality" title="Wie vollständig dein Inserat ist">
-            <div class="qbar"><i style="width:${q.score}%;background:${qColor}"></i></div>
+            <div class="qbar"><i style="width:${q.score}%;background:${qColor(q.score)}"></i></div>
             <small>Inserat-Qualität ${q.score} %${q.tip ? ` · Tipp: <a href="bearbeiten.html?id=${encodeURIComponent(l.id)}">${esc(q.tip)}</a>` : ' · Top!'}</small>
           </div>
         </div>
@@ -944,7 +1173,7 @@
         box.style.display = 'block';
         box.innerHTML = `<div class="empty"><strong>Noch keine Inserate</strong>Verdiene mit Dingen Geld, die bei dir ungenutzt herumliegen.<br /><br />
           <button type="button" class="btn primary" id="first">Erstes Inserat anlegen</button>
-          <div class="tips"><a href="vermieter-tipps.html#preis">💶 Preis-Check</a><a href="vermieter-tipps.html#check">✅ Inserat-Checkliste</a><a href="vermieter-tipps.html#fotos">📸 Foto-Tipps</a></div></div>`;
+          <div class="tips"><a href="vermieter-werden.html#rechner">💶 Was bringt mir das?</a><a href="vermieter-tipps.html#check">✅ Inserat-Checkliste</a><a href="vermieter-tipps.html#fotos">📸 Foto-Tipps</a></div></div>`;
         $('first').addEventListener('click', () => openForm(true));
         return;
       }
@@ -961,7 +1190,7 @@
 
     async function loadListings() {
       let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}`).eq('user_id', user.id).order('created_at', { ascending: false });
-      if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+      if (isColErr(res.error)) {
         // Neue Spalten fehlen noch: ohne sie weiterarbeiten
         hasNewCols = false;
         res = await sb.from('listings').select(BASE_COLS).eq('user_id', user.id).order('created_at', { ascending: false });
@@ -976,6 +1205,8 @@
         return;
       }
       listings = res.data || [];
+      renderList();
+      await loadRequests();
       renderList();
     }
     function applySchemaMode() {
@@ -993,6 +1224,38 @@
     $('sort').addEventListener('change', () => { sortBy = $('sort').value; renderList(); });
     $('q').addEventListener('input', () => { query = $('q').value; renderList(); });
 
+    async function setAvailability(list, next) {
+      const ids = list.map(l => l.id);
+      const prev = list.map(l => l.is_available);
+      list.forEach(l => { l.is_available = next; });
+      renderList();
+      const { data, error } = await sb.from('listings').update({ is_available: next }).in('id', ids).eq('user_id', user.id).select('id');
+      if (error || !data || data.length !== ids.length) {
+        console.error(error);
+        list.forEach((l, i) => { l.is_available = prev[i]; });
+        renderList();
+        toast('Das hat nicht geklappt. Bitte versuche es erneut.');
+        return false;
+      }
+      return true;
+    }
+    $('bulk-btn').addEventListener('click', () => {
+      const activeOnes = listings.filter(isActive);
+      if (activeOnes.length) {
+        openModal({
+          title: 'Alle Inserate pausieren?',
+          text: `${activeOnes.length} ${activeOnes.length === 1 ? 'Inserat wird' : 'Inserate werden'} aus der Suche genommen, zum Beispiel für deinen Urlaub. Alle Angaben bleiben gespeichert, und du kannst sie jederzeit wieder aktivieren.`,
+          ok: 'Alle pausieren', danger: false,
+          fn: async () => {
+            if (await setAvailability(activeOnes, false)) toast(`${activeOnes.length} ${activeOnes.length === 1 ? 'Inserat' : 'Inserate'} pausiert.`, { label: 'Rückgängig', fn: () => setAvailability(activeOnes, true) });
+          }
+        });
+      } else {
+        const paused = listings.slice();
+        setAvailability(paused, true).then(ok => { if (ok) toast('Alle Inserate sind wieder sichtbar.', { label: 'Rückgängig', fn: () => setAvailability(paused, false) }); });
+      }
+    });
+
     /* ---------- Aktionen auf Karten ---------- */
     $('listings').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-act]');
@@ -1001,40 +1264,34 @@
       const l = listings.find(x => String(x.id) === card?.dataset.id);
       if (!l) return;
       const act = b.dataset.act;
-      if (act === 'toggle') return toggleActive(l, b);
+      if (act === 'toggle') return toggleActive(l);
       if (act === 'share') return shareListing(l);
       if (act === 'dup') return duplicate(l);
       if (act === 'del') {
-        pendingDelete = l; lastFocus = b;
-        $('m-text').textContent = `„${l.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.${hasNewCols && isActive(l) ? ' Tipp: Du kannst es stattdessen auch nur pausieren.' : ''}`;
-        $('modal').hidden = false; document.body.classList.add('lock');
-        $('m-cancel').focus();
+        openModal({
+          title: 'Inserat löschen?',
+          text: `„${l.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.${hasNewCols && isActive(l) ? ' Tipp: Du kannst es stattdessen auch nur pausieren.' : ''}`,
+          ok: 'Endgültig löschen',
+          fn: () => deleteListing(l)
+        });
       }
     });
 
-    async function toggleActive(l, btn) {
+    async function toggleActive(l) {
       const next = !isActive(l);
-      const prev = l.is_available;
-      l.is_available = next;               // sofort anzeigen
-      renderList();
-      const { data, error } = await sb.from('listings').update({ is_available: next }).eq('id', l.id).eq('user_id', user.id).select('id');
-      if (error || !data || !data.length) {
-        console.error(error);
-        l.is_available = prev;
-        renderList();
-        toast('Das hat nicht geklappt. Bitte versuche es erneut.');
-        return;
+      if (await setAvailability([l], next)) {
+        toast(next ? 'Inserat ist wieder sichtbar.' : 'Inserat pausiert. Es wird in der Suche nicht mehr angezeigt.', { label: 'Rückgängig', fn: () => toggleActive(l) });
       }
-      toast(next ? 'Inserat ist wieder sichtbar.' : 'Inserat pausiert. Es wird in der Suche nicht mehr angezeigt.', { label: 'Rückgängig', fn: () => toggleActive(l) });
     }
 
     async function shareListing(l) {
       const url = new URL('mietobjekt.html?id=' + encodeURIComponent(l.id), location.href).href;
+      if (!isActive(l)) toast('Hinweis: Das Inserat ist pausiert. Andere sehen es erst, wenn du es aktivierst.');
       if (navigator.share) {
         try { await navigator.share({ title: l.title || 'Locorent', text: `${l.title || 'Inserat'} auf Locorent mieten`, url }); return; }
         catch (e) { if (e.name === 'AbortError') return; }
       }
-      try { await navigator.clipboard.writeText(url); toast('Link kopiert. Teile ihn z. B. in deiner Nachbarschaftsgruppe.'); }
+      try { await navigator.clipboard.writeText(url); if (isActive(l)) toast('Link kopiert. Teile ihn z. B. in deiner Nachbarschaftsgruppe.'); }
       catch { toast(url); }
     }
 
@@ -1047,7 +1304,7 @@
       $('description').value = l.description || '';
       if (l.location) {
         $('location').value = l.location;
-        if (Number.isFinite(Number(l.latitude)) && Number.isFinite(Number(l.longitude)) && l.latitude !== null) {
+        if (l.latitude !== null && l.longitude !== null && Number.isFinite(Number(l.latitude)) && Number.isFinite(Number(l.longitude))) {
           place = { label: l.location, city: l.city || l.location, lat: Number(l.latitude), lon: Number(l.longitude) };
           $('loc-ok').hidden = false;
         }
@@ -1066,23 +1323,14 @@
     }
 
     /* ---------- Löschen ---------- */
-    function closeModal() { $('modal').hidden = true; document.body.classList.remove('lock'); pendingDelete = null; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
-    $('m-cancel').addEventListener('click', closeModal);
-    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
-    $('m-ok').addEventListener('click', async () => {
-      const l = pendingDelete;
-      if (!l) return;
-      $('m-ok').disabled = true;
+    async function deleteListing(l) {
       // Erst die Datenbankzeile löschen; nur wenn das klappt, werden die Bilder entfernt
       const { data, error } = await sb.from('listings').delete().eq('id', l.id).eq('user_id', user.id).select('id');
-      $('m-ok').disabled = false;
-      closeModal();
       if (error || !data || !data.length) { console.error(error); toast('Das Inserat konnte nicht gelöscht werden.'); return; }
       await removePaths((l.image_urls || []).map(pathFromUrl).filter(Boolean));
       toast('Inserat gelöscht.');
       await loadListings();
-    });
+    }
 
     /* ---------- Profil prüfen ---------- */
     async function checkProfile() {
@@ -1094,17 +1342,22 @@
       $('profile-notice').hidden = profileOk;
     }
 
+    // Beim Zurückkommen aus „Bearbeiten“ oder dem Chat die Liste aktualisieren
+    window.addEventListener('pageshow', (e) => { if (e.persisted && user) loadListings(); });
+
     /* ---------- Start ---------- */
     async function init() {
       counters();
-      const { data: { session } } = await sb.auth.getSession();
+      let session = null;
+      try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { console.error(e); }
       if (!session?.user) { location.href = 'login.html?redirect=' + encodeURIComponent('inserate.html'); return; }
       user = session.user;
       await Promise.all([loadListings(), checkProfile()]);
 
       const draft = store.get(draftKey());
+      const wantsNew = new URLSearchParams(location.search).get('neu') === '1' || location.hash === '#neu';
       if (draft) { applyDraft(draft); $('draft-notice').hidden = false; $('draft-state').textContent = 'Entwurf gespeichert (ohne Bilder)'; openForm(true); }
-      else if (new URLSearchParams(location.search).get('neu') === '1') openForm(true);
+      else if (wantsNew) openForm(true);
     }
     init();
   </script>
