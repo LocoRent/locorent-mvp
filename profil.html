@@ -148,6 +148,15 @@
     .dialog h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 0.5rem; }
     .dialog p { margin: 0 0 1.25rem; color: #3d4a40; }
     .dialog .actions { margin-top: 0; }
+    .dialog.del { max-width: 480px; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+    .dialog.del .actions { margin-top: 1rem; }
+    .del-list { margin: -0.6rem 0 0.9rem; padding-left: 1.2rem; color: #3d4a40; display: grid; gap: 0.15rem; }
+    .del-status { margin: 0.8rem 0 0; font-weight: 600; color: var(--muted); }
+    .del-status:empty { display: none; }
+    .linkbtn { border: 0; background: none; padding: 0; color: var(--forest); font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .bye { text-align: center; padding: 3rem 1rem; }
+    .bye h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.4rem); margin: 0 0 0.5rem; }
+    .bye p { color: var(--muted); max-width: 30em; margin: 0 auto 1.4rem; }
 
     #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
@@ -321,8 +330,8 @@
           <a class="btn" href="datenschutz.html">Datenschutz ansehen</a>
         </div>
         <div class="rowline">
-          <div><b>Konto löschen</b><p>Du möchtest dein Konto und alle Daten löschen lassen? Schreib uns, wir kümmern uns darum.</p></div>
-          <a class="btn danger-o" href="kontakt.html?topic=konto-loeschen">Konto löschen anfragen</a>
+          <div><b>Konto löschen</b><p>Löscht dein Konto mit allen Inseraten, Bildern, Nachrichten, Bewertungen und Favoriten. Das geht sofort und lässt sich nicht rückgängig machen.</p></div>
+          <button type="button" class="btn danger-o" id="del-open">Konto löschen</button>
         </div>
       </section>
     </div>
@@ -338,6 +347,33 @@
         <button type="button" class="btn" id="m-cancel">Abbrechen</button>
         <button type="button" class="btn primary" id="m-ok">OK</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal" id="del-modal" hidden>
+    <div class="dialog del" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <h2 id="d-title">Konto endgültig löschen?</h2>
+      <p>Folgendes wird sofort gelöscht:</p>
+      <ul class="del-list" id="del-list"></ul>
+      <p class="help" style="margin:0 0 1rem">Tipp: Lade vorher deine <button type="button" class="linkbtn" id="del-export">Daten herunter</button>.</p>
+      <form id="del-form" novalidate>
+        <div class="field" id="f-dpw">
+          <div class="lab"><label for="dpw">Dein Passwort zur Bestätigung</label></div>
+          <input type="password" id="dpw" autocomplete="current-password" maxlength="72" />
+          <div class="help">Du hast dich immer per E-Mail-Link angemeldet und kein Passwort? Lege oben unter „Passwort ändern“ zuerst eins fest.</div>
+          <div class="err" id="e-dpw"></div>
+        </div>
+        <div class="field" id="f-dword" style="margin-top:0.8rem">
+          <div class="lab"><label for="dword">Tippe <b>LÖSCHEN</b> ein</label></div>
+          <input type="text" id="dword" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" />
+          <div class="err" id="e-dword"></div>
+        </div>
+        <p class="del-status" id="del-status" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="del-cancel">Abbrechen</button>
+          <button type="submit" class="btn danger" id="del-ok" disabled>Konto endgültig löschen</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -847,6 +883,115 @@
       btn.disabled = false;
       btn.textContent = 'Herunterladen';
       toast('Deine Daten wurden heruntergeladen.');
+    });
+
+    /* ---------- Konto selbst löschen ---------- */
+    let deleting = false, delLast = null;
+    function openDelete() {
+      delLast = document.activeElement;
+      const items = [
+        stats.listings ? `${stats.listings} ${stats.listings === 1 ? 'Inserat' : 'Inserate'} mit allen Bildern` : 'deine Inserate und Bilder (falls vorhanden)',
+        'alle Nachrichten, auch beim Chatpartner',
+        stats.reviews ? `${stats.reviews} erhaltene und alle geschriebenen Bewertungen` : 'alle Bewertungen, die du geschrieben oder bekommen hast',
+        'Favoriten, Profilbild und Profil',
+        'dein Zugang (Login mit ' + (user.email || 'deiner E-Mail') + ')'
+      ];
+      $('del-list').innerHTML = items.map(t => `<li>${esc(t)}</li>`).join('');
+      $('dpw').value = ''; $('dword').value = '';
+      setErr('dpw', ''); setErr('dword', '');
+      $('del-status').textContent = '';
+      $('del-ok').disabled = true;
+      $('del-modal').hidden = false;
+      document.body.classList.add('lock');
+      $('dpw').focus();
+    }
+    function closeDelete() {
+      if (deleting) return;
+      $('del-modal').hidden = true;
+      document.body.classList.remove('lock');
+      if (delLast && document.contains(delLast)) delLast.focus();
+    }
+    const delWordOk = () => $('dword').value.trim().toUpperCase().replace('OE', 'Ö') === 'LÖSCHEN';
+    function updateDelBtn() { $('del-ok').disabled = deleting || !$('dpw').value || !delWordOk(); }
+    $('del-open').addEventListener('click', openDelete);
+    $('del-cancel').addEventListener('click', closeDelete);
+    $('del-modal').addEventListener('click', (e) => { if (e.target === $('del-modal')) closeDelete(); });
+    $('del-export').addEventListener('click', () => $('export-btn').click());
+    ['dpw', 'dword'].forEach(id => $(id).addEventListener('input', () => { setErr(id, ''); updateDelBtn(); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('del-modal').hidden) closeDelete(); });
+
+    // Alle Dateien im eigenen Ordner <user-id>/ des Buckets löschen (Inseratsbilder und Profilbild)
+    async function removeAllFiles() {
+      let total = 0;
+      for (let round = 0; round < 50; round++) {
+        const { data, error } = await sb.storage.from(BUCKET).list(user.id, { limit: 100, offset: 0 });
+        if (error) throw error;
+        const files = (data || []).filter(f => f.name && f.id !== null);
+        if (!files.length) break;
+        const { error: rmErr } = await sb.storage.from(BUCKET).remove(files.map(f => `${user.id}/${f.name}`));
+        if (rmErr) throw rmErr;
+        total += files.length;
+        if (files.length < 100) break;
+      }
+      return total;
+    }
+
+    $('del-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (deleting) return;
+      if (!delWordOk()) { setErr('dword', 'Bitte tippe LÖSCHEN ein.'); $('dword').focus(); return; }
+      const status = (t) => { $('del-status').textContent = t; };
+      deleting = true; updateDelBtn(); $('del-cancel').disabled = true;
+      const fail = (msg, field) => {
+        deleting = false; $('del-cancel').disabled = false; updateDelBtn(); status('');
+        if (field) { setErr(field, msg); $(field).focus(); } else status(msg);
+      };
+
+      // 1. Passwort prüfen (schützt, falls jemand an einem offenen Gerät sitzt)
+      status('Passwort wird geprüft …');
+      const { error: authErr } = await sb.auth.signInWithPassword({ email: user.email, password: $('dpw').value });
+      if (authErr) return fail(/invalid|credentials/i.test(authErr.message || '') ? 'Das Passwort stimmt nicht.' : 'Die Anmeldung konnte nicht geprüft werden. Bitte versuche es erneut.', 'dpw');
+
+      // 2. Prüfen, ob die Löschfunktion in der Datenbank eingerichtet ist, bevor etwas gelöscht wird
+      const probe = await sb.rpc('delete_my_account', { dry_run: true });
+      if (probe.error) {
+        console.error(probe.error);
+        return fail('Das Löschen ist gerade nicht möglich. Bitte schreib uns über das Kontaktformular (Thema „Konto löschen“).');
+      }
+
+      // 3. Bilder löschen, 4. alle Daten und den Zugang löschen
+      try {
+        status('Bilder werden gelöscht …');
+        await removeAllFiles();
+      } catch (err) {
+        console.error(err);
+        return fail('Deine Bilder konnten nicht gelöscht werden. Es wurde nichts gelöscht. Bitte versuche es erneut.');
+      }
+      status('Konto wird gelöscht …');
+      const { error } = await sb.rpc('delete_my_account', { dry_run: false });
+      if (error) {
+        console.error(error);
+        return fail('Deine Bilder sind gelöscht, das Konto aber nicht. Bitte versuche es erneut oder schreib uns.');
+      }
+
+      // 5. Abmelden und lokale Daten in diesem Browser aufräumen
+      dirty = false;
+      try { await sb.auth.signOut({ scope: 'local' }); } catch { /* Konto ist schon weg */ }
+      try {
+        Object.keys(localStorage).filter(k => k.startsWith('locorent_') || k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+        sessionStorage.clear();
+      } catch { /* egal */ }
+      $('del-modal').hidden = true;
+      document.body.classList.remove('lock');
+      $('main').innerHTML = `<div class="wrap"><section class="bye" aria-live="polite">
+        <h1>Dein Konto ist gelöscht 👋</h1>
+        <p>Alle deine Daten wurden entfernt. Danke, dass du bei Locorent mitgemacht hast. Du bist jederzeit wieder willkommen.</p>
+        <a class="btn primary" href="index.html">Zur Startseite</a>
+        <a class="btn" href="kontakt.html?topic=feedback">Feedback geben</a>
+      </section></div>`;
+      document.title = 'Konto gelöscht – Locorent';
+      $('nav-links').innerHTML = '<a href="index.html">Start</a><a href="register.html">Registrieren</a>';
+      window.scrollTo(0, 0);
     });
 
     /* ---------- Start ---------- */
