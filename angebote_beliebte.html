@@ -58,6 +58,12 @@
     .seg button { border: 0; background: none; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; color: var(--muted); cursor: pointer; min-height: 36px; white-space: nowrap; }
     .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
     .tools select { min-height: 42px; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; padding: 0.45rem 0.8rem; color: var(--ink); font-weight: 600; max-width: 100%; cursor: pointer; }
+    .chips { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: none; margin-bottom: 1rem; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 38px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
+    .chip:hover { background: #eaf3e4; }
+    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .chip.link { border-style: dashed; color: var(--forest); font-weight: 700; }
     .note { display: flex; gap: 0.6rem; align-items: flex-start; background: #fff7dd; color: #6b5200; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.95rem; }
 
     /* Siegertreppchen */
@@ -173,7 +179,7 @@
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
       <nav id="nav-links" aria-label="Hauptnavigation">
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
+        <a href="login.html?redirect=angebote_beliebte.html">Einloggen</a>
         <a href="register.html" class="cta">Registrieren</a>
       </nav>
     </div>
@@ -184,7 +190,7 @@
       <div class="hero">
         <a class="crumb" href="index.html">← Zur Startseite</a>
         <h1>Beliebteste Angebote</h1>
-        <p class="lead">Die am häufigsten angesehenen Inserate auf Locorent. Mit „Letzte 30 Tage“ siehst du, was gerade neu ist und trotzdem schon gefragt.</p>
+        <p class="lead">Die am häufigsten angesehenen Inserate auf Locorent. Mit „30 Tage“ oder „7 Tage“ siehst du nur Angebote, die in dieser Zeit neu dazugekommen und trotzdem schon gefragt sind.</p>
       </div>
 
       <div class="toolbar">
@@ -192,11 +198,18 @@
         <div class="tools">
           <div class="seg" role="group" aria-label="Zeitraum">
             <button type="button" data-period="" aria-pressed="true">Allzeit</button>
-            <button type="button" data-period="30" aria-pressed="false">Letzte 30 Tage</button>
+            <button type="button" data-period="30" aria-pressed="false">30 Tage</button>
+            <button type="button" data-period="7" aria-pressed="false">7 Tage</button>
           </div>
           <label class="sr-only" for="cat">Kategorie</label>
           <select id="cat"><option value="">Alle Kategorien</option></select>
         </div>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="Schnellfilter">
+        <button type="button" class="chip xf" data-flag="delivery" aria-pressed="false">🚚 Lieferung möglich</button>
+        <button type="button" class="chip xf" data-flag="nodeposit" aria-pressed="false">Ohne Kaution</button>
+        <a class="chip link" id="search-link" href="search_results.html">Alle Angebote durchsuchen →</a>
       </div>
 
       <div class="note" id="note" hidden><span aria-hidden="true">💡</span><span>Hier gibt es noch kaum Aufrufe. Deshalb sind die Angebote vorerst nach Neuheit sortiert.</span></div>
@@ -257,7 +270,7 @@
   </footer>
 
   <script>
-    const sb = supabase.createClient(
+    const sb = window.supabase.createClient(
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
@@ -294,7 +307,8 @@
     let total = null;
     let ranked = true;      // false, solange es kaum Aufrufe gibt
     let category = '';
-    let period = '';        // '' = Allzeit, '30' = letzte 30 Tage
+    let period = '';        // '' = Allzeit, '30' / '7' = Inserate der letzten Tage
+    let flags = { delivery: false, nodeposit: false };
     let loadToken = 0;
     let toastTimer;
 
@@ -329,7 +343,7 @@
         <a href="profil.html">Profil</a>
         <a href="#" id="logout-link">Logout</a>`;
       $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
-      $('host-btn').href = 'inserate.html';
+      $('host-btn').href = 'inserate.html#neu';
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -345,21 +359,36 @@
       const p = new URLSearchParams(location.search);
       const c = p.get('category') || '';
       category = CATEGORY_LABELS[c] ? c : '';
-      period = p.get('period') === '30' ? '30' : '';
+      period = ['30', '7'].includes(p.get('period')) ? p.get('period') : '';
+      flags.delivery = p.get('delivery') === '1';
+      flags.nodeposit = p.get('nodeposit') === '1';
       syncFilters();
     }
     function syncFilters() {
       $('cat').value = category;
       document.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
+      document.querySelectorAll('[data-flag]').forEach(b => b.setAttribute('aria-pressed', String(!!flags[b.dataset.flag])));
+      // Passende Suche mit denselben Filtern
+      const sp = new URLSearchParams();
+      if (category) sp.set('category', category);
+      if (flags.delivery) sp.set('delivery', '1');
+      if (flags.nodeposit) sp.set('nodeposit', '1');
+      $('search-link').href = 'search_results.html' + (sp.toString() ? '?' + sp : '');
+      $('search-link').textContent = category ? `Alle in „${catLabel(category)}“ durchsuchen →` : 'Alle Angebote durchsuchen →';
     }
     function writeFilters() {
       const p = new URLSearchParams();
       if (category) p.set('category', category);
       if (period) p.set('period', period);
+      if (flags.delivery) p.set('delivery', '1');
+      if (flags.nodeposit) p.set('nodeposit', '1');
       const qs = p.toString();
       history.replaceState({}, '', qs ? `${location.pathname}?${qs}` : location.pathname);
     }
-    $('cat').addEventListener('change', () => { category = $('cat').value; writeFilters(); reload(); });
+    $('cat').addEventListener('change', () => { category = $('cat').value; syncFilters(); writeFilters(); reload(); });
+    document.querySelectorAll('[data-flag]').forEach(b => b.addEventListener('click', () => {
+      flags[b.dataset.flag] = !flags[b.dataset.flag]; syncFilters(); writeFilters(); reload();
+    }));
     document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => {
       if (period === b.dataset.period) return;
       period = b.dataset.period; syncFilters(); writeFilters(); reload();
@@ -386,6 +415,8 @@
       let q = sb.from('listings').select(withNew ? `${BASE_COLS},${NEW_COLS}` : BASE_COLS, from === 0 ? { count: 'estimated' } : undefined);
       if (withNew) q = q.neq('is_available', false); // pausierte Inserate ausblenden
       if (category) q = q.eq('category', category);
+      if (withNew && flags.delivery) q = q.eq('delivery', true);
+      if (withNew && flags.nodeposit) q = q.or('deposit.is.null,deposit.eq.0');
       if (period) q = q.gte('created_at', new Date(Date.now() - Number(period) * 86400000).toISOString());
       return q.order('views', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).range(from, to);
     }
@@ -394,6 +425,8 @@
       let res = await query(hasNewCols, from, from + PAGE - 1);
       if (res.error && hasNewCols && isSchemaError(res.error)) {
         hasNewCols = false;
+        document.querySelectorAll('.xf').forEach(el => { el.hidden = true; });
+        flags = { delivery: false, nodeposit: false };
         res = await query(false, from, from + PAGE - 1);
       }
       return res;
@@ -416,7 +449,7 @@
       items = data || [];
       total = typeof count === 'number' ? count : null;
       if (!items.length) {
-        if (category || period) showState('Hier gibt es noch nichts', 'Für diese Auswahl gibt es noch keine Angebote. Probier einen anderen Zeitraum oder alle Kategorien.', 'Filter zurücksetzen', 'angebote_beliebte.html');
+        if (category || period || flags.delivery || flags.nodeposit) showState('Hier gibt es noch nichts', 'Für diese Auswahl gibt es noch keine Angebote. Probier einen anderen Zeitraum oder alle Kategorien.', 'Filter zurücksetzen', 'angebote_beliebte.html');
         else showState('Noch keine Angebote', 'Sobald Inserate online sind, erscheinen sie hier.', 'Zur Startseite', 'index.html');
         return;
       }
@@ -449,7 +482,7 @@
       if (p === null || p === undefined || p === '' || Number.isNaN(n)) return '<span class="price"><small>Preis auf Anfrage</small></span>';
       return `<span class="price">${esc(eur.format(n))} <small>/ Tag</small></span>`;
     }
-    const isNew = (it) => { const t = Date.parse(it.created_at); return Number.isFinite(t) && Date.now() - t < 3 * 86400000; };
+    const isNew = (it) => { const t = Date.parse(it.created_at); return Number.isFinite(t) && Date.now() - t < 7 * 86400000; };
 
     function cardHtml(it, rank, maxViews) {
       const place = it.city || it.location || 'Ort nicht angegeben';
@@ -508,7 +541,9 @@
 
       const parts = [];
       if (category) parts.push(`in „${catLabel(category)}“`);
-      if (period) parts.push('aus den letzten 30 Tagen');
+      if (period) parts.push(`aus den letzten ${period} Tagen`);
+      if (flags.delivery) parts.push('mit Lieferung');
+      if (flags.nodeposit) parts.push('ohne Kaution');
       const suffix = parts.length ? ' ' + parts.join(' ') : '';
       if (total !== null && total > items.length) {
         $('count').textContent = `${items.length.toLocaleString('de-DE')} von ${total > 1000 ? 'ca. ' : ''}${total.toLocaleString('de-DE')} Angeboten${suffix}`;
@@ -564,6 +599,13 @@
       renderNav();
       await reload();
     }
+    // Zurück aus einem Inserat: gemerkte Favoriten aktualisieren
+    window.addEventListener('pageshow', async (e) => {
+      if (!e.persisted || !user || !items.length) return;
+      favoriteIds = new Set();
+      await loadFavorites(items);
+      render();
+    });
     init();
   </script>
 </body>
