@@ -28,6 +28,8 @@
     button, input { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -36,6 +38,9 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { flex: 1; display: grid; place-items: center; padding: 3rem 1.5rem; }
@@ -50,7 +55,7 @@
     .labelrow a { color: var(--forest); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
     .labelrow a:hover { text-decoration: underline; }
     input[type=email], input[type=password], input[type=text] { width: 100%; min-height: 50px; padding: 0.7rem 0.95rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink); }
-    input:focus { border-color: var(--forest); }
+    input:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .invalid { border-color: var(--danger) !important; }
     .pw { position: relative; }
     .pw input { padding-right: 3.2rem; }
@@ -71,7 +76,7 @@
     .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
     .btn.primary:hover { background: var(--forest-deep); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+    .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
 
     .divider { display: flex; align-items: center; gap: 0.8rem; color: var(--muted); font-size: 0.9rem; margin: 1.2rem 0; }
     .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
@@ -79,6 +84,7 @@
 
     .register { margin-top: 1.4rem; padding: 1rem; background: #eef5ea; border-radius: var(--r-md); text-align: center; font-weight: 500; }
     .register a { color: var(--forest); font-weight: 700; }
+    .register small { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 0.2rem; }
     .trust { margin: 1rem 0 0; text-align: center; font-size: 0.88rem; color: var(--muted); }
 
     .who { display: flex; align-items: center; gap: 0.8rem; background: #eef5ea; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.2rem; overflow-wrap: anywhere; }
@@ -107,15 +113,20 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html" aria-current="page">Einloggen</a>
+        <a href="register.html" class="cta" id="nav-reg">Registrieren</a>
+      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="card">
       <!-- bereits eingeloggt -->
       <section id="already" hidden>
@@ -132,15 +143,16 @@
       <section id="login">
         <span class="eyebrow">Login</span>
         <h1>Willkommen zurück</h1>
-        <p class="lead">Melde dich an, um deine Inserate, Favoriten und Nachrichten zu verwalten.</p>
+        <p class="lead" id="lead">Melde dich an, um deine Inserate, Favoriten und Nachrichten zu verwalten.</p>
 
         <div id="notice" role="status" aria-live="polite"></div>
 
         <form id="form" novalidate>
           <div class="field">
             <label for="email">E-Mail</label>
-            <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="deine@email.de" required />
+            <input id="email" type="email" autocomplete="username email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="deine@email.de" maxlength="200" required />
             <div class="err" id="err-email" hidden></div>
+            <div class="hint" id="email-hint" hidden></div>
           </div>
 
           <div class="field">
@@ -163,8 +175,8 @@
         <button type="button" class="btn" id="magic">Login-Link per E-Mail senden</button>
         <p class="hint" style="text-align:center;margin-top:0.5rem">Kein Passwort nötig. Wir schicken dir einen Link zum Einloggen.</p>
 
-        <div class="register">Noch kein Konto? <a href="register.html" id="reg-link">Jetzt registrieren</a></div>
-        <p class="trust">🔒 Deine Verbindung ist verschlüsselt.</p>
+        <div class="register">Noch kein Konto? <a href="register.html" id="reg-link">Jetzt kostenlos registrieren</a><small>In zwei Minuten startklar.</small></div>
+        <p class="trust">🔒 Deine Verbindung ist verschlüsselt. Wir fragen dich nie per Chat oder E-Mail nach deinem Passwort.</p>
       </section>
     </div>
   </main>
@@ -210,8 +222,8 @@
     const $ = (id) => document.getElementById(id);
     $('year').textContent = new Date().getFullYear();
 
-    const MAX_TRIES = 5, LOCK_MS = 30000;
-    let fails = 0, lockUntil = 0, lockTimer = null;
+    const MAX_TRIES = 5, LOCK_MS = 30000, MAGIC_WAIT = 60;
+    let fails = 0, lockUntil = 0, lockTimer = null, magicTimer = null;
     let session = null;
 
     function esc(s) {
@@ -224,26 +236,37 @@
       let v = String(raw).trim();
       if (v.length > 300 || /^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('//') || v.includes('\\') || /[\u0000-\u001f]/.test(v)) return '';
       v = v.replace(/^\.?\//, '');
+      if (/^(login|register)\.html/i.test(v)) return ''; // keine Schleife zurück zum Login
       return /^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_\-=&%.~]*)?(#[A-Za-z0-9_\-]*)?$/.test(v) ? v : '';
     }
     const params = new URLSearchParams(location.search);
     const target = safeTarget(params.get('redirect'));
     const DEST = target || 'index.html';
 
+    // Passende Erklärung, warum man sich gerade anmelden soll
+    const REASONS = [
+      [/^favoriten\.html/, 'Melde dich an, um deine gemerkten Angebote zu sehen.'],
+      [/^nachrichten/, 'Melde dich an, um deine Nachrichten zu lesen und zu beantworten.'],
+      [/^mietobjekt\.html/, 'Melde dich an, um dem Vermieter zu schreiben oder das Angebot zu merken.'],
+      [/^(inserate|bearbeiten)\.html/, 'Melde dich an, um deine Inserate zu verwalten oder ein neues einzustellen.'],
+      [/^bewertung/, 'Melde dich an, um eine Bewertung abzugeben.'],
+      [/^profil\.html/, 'Melde dich an, um dein Profil zu bearbeiten.'],
+      [/^kontakt\.html/, 'Melde dich an, damit wir deine Anfrage sicher deinem Konto zuordnen können.'],
+      [/^(index|search_results|angebote_[a-z]+|kategorien)\.html/, 'Melde dich an, um Angebote zu merken und Vermieter anzuschreiben.']
+    ];
+    const reason = target ? ((REASONS.find(([re]) => re.test(target)) || [, 'Bitte melde dich an, um fortzufahren.'])[1]) : '';
+
     /* ---------- Navigation ---------- */
     function renderNav() {
-      $('nav-links').innerHTML = session ? `
+      if (!session) return; // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
-        <a href="profil.html">Mein Profil</a>
-        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
-        <a href="#" id="logout-link">Logout</a>` : `
-        <a href="index.html">Start</a>
-        <a href="login.html" aria-current="page">Einloggen</a>
-        <a href="register.html">Registrieren</a>`;
-      const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await supa.auth.signOut(); location.reload(); });
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await supa.auth.signOut(); location.reload(); });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -256,10 +279,12 @@
     function fieldErr(id, msg) {
       const e = $('err-' + id), el = $(id);
       e.hidden = !msg; e.textContent = msg || ''; el.classList.toggle('invalid', !!msg);
+      if (msg) el.setAttribute('aria-describedby', 'err-' + id); else el.removeAttribute('aria-describedby');
     }
-    function busy(on, label) {
-      const b = $('submit'); b.disabled = on; b.textContent = on ? 'Bitte warten …' : (label || 'Einloggen');
-      $('magic').disabled = on;
+    function busy(on) {
+      const b = $('submit');
+      if (Date.now() >= lockUntil) { b.disabled = on; b.textContent = on ? 'Bitte warten …' : 'Einloggen'; }
+      if (!magicTimer) $('magic').disabled = on;
     }
 
     /* ---------- Fehlertexte ---------- */
@@ -280,7 +305,19 @@
         $('submit').disabled = true; $('submit').textContent = `Bitte warte ${s} s`;
       };
       tick(); lockTimer = setInterval(tick, 1000);
-      notice('error', 'Zu viele falsche Eingaben. Aus Sicherheitsgründen ist der Login kurz gesperrt. Du kannst stattdessen den Login-Link per E-Mail nutzen oder dein Passwort zurücksetzen.');
+      notice('error', 'Zu viele falsche Eingaben. Aus Sicherheitsgründen ist der Login kurz gesperrt. Du kannst stattdessen den Login-Link per E-Mail nutzen oder <a href="reset-password.html" class="linkbtn">dein Passwort zurücksetzen</a>.');
+    }
+
+    // Wartezeit für den Login-Link, damit niemand versehentlich viele Mails auslöst
+    function startMagicWait() {
+      let s = MAGIC_WAIT;
+      clearInterval(magicTimer);
+      const b = $('magic');
+      const tick = () => {
+        if (s <= 0) { clearInterval(magicTimer); magicTimer = null; b.disabled = false; b.textContent = 'Login-Link erneut senden'; return; }
+        b.disabled = true; b.textContent = `Neuer Link in ${s} s möglich`; s--;
+      };
+      tick(); magicTimer = setInterval(tick, 1000);
     }
 
     /* ---------- Eingaben ---------- */
@@ -292,21 +329,40 @@
       $('eye').setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort anzeigen');
       $('eye').setAttribute('aria-pressed', show);
     });
-    $('password').addEventListener('keydown', e => { if (e.getModifierState) $('caps').hidden = !e.getModifierState('CapsLock'); });
-    $('password').addEventListener('keyup', e => { if (e.getModifierState) $('caps').hidden = !e.getModifierState('CapsLock'); });
+    const capsCheck = (e) => { if (e.getModifierState) $('caps').hidden = !e.getModifierState('CapsLock'); };
+    $('password').addEventListener('keydown', capsCheck);
+    $('password').addEventListener('keyup', capsCheck);
     $('password').addEventListener('blur', () => { $('caps').hidden = true; });
-    $('email').addEventListener('input', () => fieldErr('email', ''));
+    $('email').addEventListener('input', () => { fieldErr('email', ''); $('email-hint').hidden = true; });
     $('password').addEventListener('input', () => fieldErr('password', ''));
 
-    // E-Mail an "Passwort vergessen" und "Registrieren" weitergeben
-    function linkEmail(id, base) {
-      $(id).addEventListener('click', () => {
-        const em = $('email').value.trim();
-        $(id).href = em && EMAIL_RE.test(em) ? `${base}?email=${encodeURIComponent(em)}` : base;
-      });
+    // Häufige Tippfehler in der Adresse erkennen (z. B. gmial.com)
+    const DOMAIN_FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.de': 'gmail.com', 'gamil.com': 'gmail.com', 'gmx.d': 'gmx.de', 'gmx.dee': 'gmx.de', 'web.d': 'web.de', 'wbe.de': 'web.de', 'outlok.com': 'outlook.com', 'hotmial.com': 'hotmail.com', 't-onlin.de': 't-online.de', 'yaho.com': 'yahoo.com', 'icloud.de': 'icloud.com' };
+    $('email').addEventListener('blur', () => {
+      const v = $('email').value.trim(), at = v.lastIndexOf('@');
+      const fix = at > 0 ? DOMAIN_FIX[v.slice(at + 1).toLowerCase()] : null;
+      const h = $('email-hint');
+      if (!fix) { h.hidden = true; return; }
+      const fixed = v.slice(0, at + 1) + fix;
+      h.hidden = false;
+      h.innerHTML = `Meintest du <button type="button" class="linkbtn" id="email-fix">${esc(fixed)}</button>?`;
+      $('email-fix').addEventListener('click', () => { $('email').value = fixed; h.hidden = true; $('password').focus(); });
+    });
+
+    // E-Mail und Ziel an "Passwort vergessen" und "Registrieren" weitergeben
+    $('forgot').addEventListener('click', () => {
+      const em = $('email').value.trim();
+      $('forgot').href = em && EMAIL_RE.test(em) ? `reset-password.html?email=${encodeURIComponent(em)}` : 'reset-password.html';
+    });
+    function regHref() {
+      const p = new URLSearchParams();
+      const em = $('email').value.trim();
+      if (target) p.set('redirect', target);
+      if (em && EMAIL_RE.test(em)) p.set('email', em);
+      const qs = p.toString();
+      return 'register.html' + (qs ? '?' + qs : '');
     }
-    linkEmail('forgot', 'reset-password.html');
-    $('reg-link').addEventListener('click', () => { if (target) $('reg-link').href = 'register.html?redirect=' + encodeURIComponent(target); });
+    ['reg-link', 'nav-reg'].forEach(id => $(id).addEventListener('click', () => { $(id).href = regHref(); }));
 
     /* ---------- Login ---------- */
     $('form').addEventListener('submit', async (e) => {
@@ -320,7 +376,9 @@
       if (!ok) { (EMAIL_RE.test(email) ? $('password') : $('email')).focus(); return; }
 
       notice('', ''); busy(true);
-      const { error } = await supa.auth.signInWithPassword({ email, password });
+      let error = null;
+      try { ({ error } = await supa.auth.signInWithPassword({ email, password })); }
+      catch (err) { error = err; }
       if (error) {
         busy(false);
         const m = String(error.message || '').toLowerCase();
@@ -329,8 +387,11 @@
           $('resend').addEventListener('click', () => resend(email));
           return;
         }
-        notice('error', esc(mapError(error)));
-        if (m.includes('invalid') && ++fails >= MAX_TRIES) startLock();
+        if (m.includes('invalid') && ++fails >= MAX_TRIES) { startLock(); $('password').select(); return; }
+        const left = MAX_TRIES - fails;
+        notice('error', esc(mapError(error)) + (m.includes('invalid') && fails >= 2 && left > 0
+          ? ` <br><a href="reset-password.html?email=${encodeURIComponent(email)}" class="linkbtn">Passwort zurücksetzen</a> oder unten einen Login-Link anfordern.`
+          : ''));
         $('password').select();
         return;
       }
@@ -350,21 +411,40 @@
       if (!EMAIL_RE.test(email)) { fieldErr('email', 'Bitte gib zuerst deine E-Mail-Adresse ein.'); $('email').focus(); return; }
       notice('', ''); busy(true);
       const redirectTo = new URL(DEST, location.href).href;
-      const { error } = await supa.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } });
+      let error = null;
+      try { ({ error } = await supa.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } })); }
+      catch (err) { error = err; }
       busy(false);
       const m = String(error?.message || '').toLowerCase();
       if (error && (error.status === 429 || m.includes('rate') || m.includes('too many') || m.includes('seconds'))) {
-        notice('error', 'Bitte warte einen Moment, bevor du einen neuen Link anforderst.'); return;
+        notice('error', 'Bitte warte einen Moment, bevor du einen neuen Link anforderst.'); startMagicWait(); return;
       }
       if (error && (m.includes('fetch') || m.includes('network'))) { notice('error', esc(mapError(error))); return; }
       // Absichtlich immer dieselbe Antwort, damit niemand herausfinden kann, welche Adressen registriert sind
-      notice('ok', 'Wenn zu dieser Adresse ein Konto existiert, ist ein Login-Link unterwegs. Schau auch im Spam-Ordner nach.');
+      notice('ok', `Wenn zu <b>${esc(email)}</b> ein Konto existiert, ist ein Login-Link unterwegs. Öffne ihn auf diesem Gerät und schau auch im Spam-Ordner nach.`);
+      startMagicWait();
     });
+
+    /* ---------- Fehler aus E-Mail-Links (z. B. abgelaufener Login- oder Bestätigungslink) ---------- */
+    function linkErrorFromUrl() {
+      const h = new URLSearchParams(location.hash.slice(1));
+      const code = h.get('error_code') || params.get('error_code') || '';
+      const err = h.get('error') || params.get('error') || '';
+      if (!code && !err) return '';
+      history.replaceState(null, '', location.pathname + location.search.replace(/([?&])error(_code|_description)?=[^&]*/g, '$1').replace(/[?&]+$/, ''));
+      if (/otp_expired|expired/i.test(code + ' ' + (h.get('error_description') || ''))) return 'Der Link aus deiner E-Mail ist abgelaufen oder wurde schon benutzt. Fordere einfach unten einen neuen Login-Link an oder melde dich mit Passwort an.';
+      return 'Der Link aus deiner E-Mail hat nicht funktioniert. Bitte melde dich mit Passwort an oder fordere einen neuen Login-Link an.';
+    }
 
     /* ---------- Start ---------- */
     async function init() {
       if (params.get('email') && EMAIL_RE.test(params.get('email'))) $('email').value = params.get('email');
-      if (target) notice('info', 'Bitte melde dich an, um fortzufahren.');
+      if (reason) $('lead').textContent = reason;
+      const linkErr = linkErrorFromUrl();
+      if (linkErr) notice('error', esc(linkErr));
+      else if (params.get('reset') === '1') notice('ok', 'Dein Passwort wurde geändert. Du kannst dich jetzt mit dem neuen Passwort anmelden.');
+      else if (params.get('confirmed') === '1') notice('ok', 'Deine E-Mail-Adresse ist bestätigt. Willkommen bei Locorent!');
+
       try {
         const { data } = await supa.auth.getSession();
         session = data?.session || null;
@@ -376,6 +456,10 @@
         $('continue').href = DEST;
         $('continue').textContent = target ? 'Weiter zur gewünschten Seite' : 'Zur Startseite';
         $('switch').addEventListener('click', async () => { await supa.auth.signOut(); location.reload(); });
+        $('continue').focus();
+      } else {
+        // Nur am Computer direkt ins Feld springen, auf dem Handy würde sonst sofort die Tastatur alles verdecken
+        if (window.matchMedia && matchMedia('(pointer: fine)').matches) ($('email').value ? $('password') : $('email')).focus({ preventScroll: true });
       }
     }
     init();
