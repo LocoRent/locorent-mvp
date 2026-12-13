@@ -30,6 +30,8 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
     .wrap.wide { max-width: 1280px; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -175,6 +177,7 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
@@ -190,7 +193,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <a class="crumb" href="inserate.html">← Meine Inserate</a>
 
@@ -286,7 +289,7 @@
                   <label><input type="radio" name="seller" value="privat" checked /> Privat</label>
                   <label><input type="radio" name="seller" value="gewerblich" /> Gewerblich</label>
                 </div>
-                <div class="help" id="seller-help" hidden>Als gewerblicher Anbieter musst du gesetzliche Pflichtangaben (z. B. Impressum, Widerrufsbelehrung) bereitstellen.</div>
+                <div class="help" id="seller-help" hidden>Als gewerblicher Anbieter können für dich zusätzliche gesetzliche Pflichten gelten, etwa zu Impressum und Verbraucherinformationen. Mehr dazu in den <a href="agb.html#anbieter" target="_blank" rel="noopener">AGB</a>.</div>
               </div>
             </div>
           </section>
@@ -330,11 +333,11 @@
 
   <div class="modal" id="modal" hidden>
     <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
-      <h2 id="m-title">Inserat löschen?</h2>
+      <h2 id="m-title"></h2>
       <p id="m-text"></p>
       <div class="row">
         <button type="button" class="btn" id="m-cancel">Abbrechen</button>
-        <button type="button" class="btn danger" id="m-ok">Endgültig löschen</button>
+        <button type="button" class="btn danger" id="m-ok"></button>
       </div>
     </div>
   </div>
@@ -434,7 +437,7 @@
       nav.classList.toggle('show');
       $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
     });
-    $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); dirty = false; await sb.auth.signOut(); location.href = 'login.html'; });
+    $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); dirty = false; await sb.auth.signOut(); location.href = 'index.html'; });
 
     /* ---------- Hilfsfunktionen ---------- */
     function parseMoney(v, { allowZero = false, max = 99999.99 } = {}) {
@@ -542,7 +545,10 @@
       const req = ++hintReq;
       if (!priceCache[cat]) {
         try {
-          const { data, error } = await sb.from('listings').select('price_per_day').eq('category', cat).limit(1000);
+          // Vergleich ohne pausierte Inserate und ohne dieses Inserat selbst
+          const base = () => sb.from('listings').select('price_per_day').eq('category', cat).neq('id', listingId).limit(1000);
+          let { data, error } = hasNewCols ? await base().neq('is_available', false) : await base();
+          if (error && hasNewCols && (error.code === '42703' || /column/i.test(error.message || ''))) ({ data, error } = await base());
           if (error) throw error;
           priceCache[cat] = (data || []).map(r => Number(r.price_per_day)).filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
         } catch (e) { console.error(e); box.hidden = true; return; }
@@ -748,7 +754,15 @@
       baseline = snapshot();
       markChanged();
     }
-    $('revert-btn').addEventListener('click', () => { if (confirm('Alle ungespeicherten Änderungen verwerfen?')) { fill(original); toast('Änderungen verworfen.'); } });
+    $('revert-btn').addEventListener('click', (e) => {
+      openModal({
+        title: 'Änderungen verwerfen?',
+        text: 'Alle ungespeicherten Änderungen gehen verloren. Das Inserat bleibt so, wie es zuletzt gespeichert wurde.',
+        ok: 'Verwerfen',
+        from: e.currentTarget,
+        onOk: () => { fill(original); toast('Änderungen verworfen.'); }
+      });
+    });
 
     /* ---------- Laden ---------- */
     async function load() {
@@ -850,28 +864,57 @@
       }
     });
 
-    /* ---------- Löschen ---------- */
-    let lastFocus = null;
-    $('del-btn').addEventListener('click', () => {
-      lastFocus = $('del-btn');
-      $('m-text').textContent = `„${original.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.`;
+    /* ---------- Bestätigungsdialog (Löschen / Verwerfen) ---------- */
+    let lastFocus = null, modalOk = null;
+    function openModal({ title, text, ok, from, onOk }) {
+      lastFocus = from || document.activeElement;
+      modalOk = onOk;
+      $('m-title').textContent = title;
+      $('m-text').textContent = text;
+      $('m-ok').textContent = ok;
+      $('m-ok').disabled = false;
       $('modal').hidden = false; document.body.classList.add('lock');
       $('m-cancel').focus();
-    });
-    function closeModal() { $('modal').hidden = true; document.body.classList.remove('lock'); if (lastFocus) lastFocus.focus(); }
+    }
+    function closeModal() { $('modal').hidden = true; document.body.classList.remove('lock'); modalOk = null; if (lastFocus) lastFocus.focus(); }
     $('m-cancel').addEventListener('click', closeModal);
     $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if ($('modal').hidden) return;
+      if (e.key === 'Escape') closeModal();
+      // Fokus im Dialog halten
+      if (e.key === 'Tab') {
+        const els = [$('m-cancel'), $('m-ok')];
+        const i = els.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); els[1].focus(); }
+        else if (!e.shiftKey && i === 1) { e.preventDefault(); els[0].focus(); }
+      }
+    });
     $('m-ok').addEventListener('click', async () => {
+      const fn = modalOk;
+      if (!fn) return;
       $('m-ok').disabled = true;
-      const { data, error } = await sb.from('listings').delete().eq('id', listingId).eq('user_id', user.id).select('id');
-      $('m-ok').disabled = false;
-      closeModal();
-      if (error || !data || !data.length) { console.error(error); toast('Das Inserat konnte nicht gelöscht werden.'); return; }
-      await removePaths((original.image_urls || []).map(pathFromUrl).filter(Boolean));
-      dirty = false;
-      toast('Inserat gelöscht.');
-      setTimeout(() => { location.href = 'inserate.html'; }, 700);
+      await fn();
+      if (!$('modal').hidden) closeModal();
+    });
+
+    /* ---------- Löschen ---------- */
+    $('del-btn').addEventListener('click', () => {
+      openModal({
+        title: 'Inserat löschen?',
+        text: `„${original.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.`,
+        ok: 'Endgültig löschen',
+        from: $('del-btn'),
+        onOk: async () => {
+          const { data, error } = await sb.from('listings').delete().eq('id', listingId).eq('user_id', user.id).select('id');
+          closeModal();
+          if (error || !data || !data.length) { console.error(error); toast('Das Inserat konnte nicht gelöscht werden.'); return; }
+          await removePaths((original.image_urls || []).map(pathFromUrl).filter(Boolean));
+          dirty = false;
+          toast('Inserat gelöscht.');
+          setTimeout(() => { location.href = 'inserate.html'; }, 700);
+        }
+      });
     });
 
     load();
