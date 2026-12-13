@@ -74,7 +74,7 @@
     .search svg { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
     .sort select { min-height: 46px; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; max-width: 100%; }
     .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .chips:last-of-type { margin-bottom: 1.25rem; }
+    #chips { margin-bottom: 1.25rem; }
     .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 38px; }
     .chip:hover { background: #eaf3e4; }
     .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
@@ -103,6 +103,8 @@
     .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
     .tag { font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; background: #eef5ea; color: var(--forest-deep); }
     .tag.new { background: var(--lime); }
+    .tag.asked { background: #e6eefb; color: #23406f; }
+    .tag.own { background: #fff4d8; color: #6b4a00; }
     .price { margin-top: 0.35rem; font-weight: 700; font-size: 1.05rem; }
     .price small { color: var(--muted); font-weight: 500; }
     .dep { font-size: 0.85rem; color: var(--muted); }
@@ -110,6 +112,8 @@
     .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
     .saved { font-size: 0.82rem; color: var(--muted); }
     .go { font-weight: 700; font-size: 0.9rem; color: var(--forest); white-space: nowrap; }
+    a.go { position: relative; z-index: 2; text-decoration: none; }
+    a.go:hover { text-decoration: underline; }
     .gone-actions { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem; position: relative; z-index: 2; }
     .gone-actions .btn { min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.9rem; }
 
@@ -165,6 +169,7 @@
       .gone-actions .btn { min-height: 36px; padding: 0.3rem 0.7rem; font-size: 0.8rem; flex: 1 1 100%; }
       .meta { flex-direction: column; gap: 0.1rem; padding-top: 0.5rem; }
       .go { display: none; }
+      a.go { display: inline; font-size: 0.8rem; }
       .saved { font-size: 0.74rem; }
       .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; padding-bottom: 2px; }
       .chips::-webkit-scrollbar { display: none; }
@@ -177,7 +182,6 @@
       .sort select { width: 100%; }
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (max-width: 380px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
@@ -189,7 +193,7 @@
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
       <nav id="nav-links" aria-label="Hauptnavigation">
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
+        <a href="login.html?redirect=favoriten.html">Einloggen</a>
         <a href="register.html" class="cta">Registrieren</a>
       </nav>
     </div>
@@ -234,6 +238,7 @@
         <button type="button" class="chip" data-quick="avail" aria-pressed="false">Nur verfügbare</button>
         <button type="button" class="chip xf" data-quick="delivery" aria-pressed="false">🚚 Lieferung</button>
         <button type="button" class="chip xf" data-quick="nodeposit" aria-pressed="false">Ohne Kaution</button>
+        <button type="button" class="chip" data-quick="asked" aria-pressed="false" hidden>✉️ Schon angefragt</button>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Kategorie filtern" hidden></div>
 
@@ -299,13 +304,17 @@
     $('year').textContent = new Date().getFullYear();
 
     const PAGE = 12;
+    const params = new URLSearchParams(location.search);
     const BASE_COLS = 'id, title, price_per_day, city, location, category, image_urls, user_id, created_at';
     const NEW_COLS = ', is_available, delivery, deposit, condition, seller_type';
     let user = null;
     let items = [];          // { listing_id, created_at, listing | null }
     let shown = PAGE;
-    let activeCat = '';
-    let quick = { avail: false, delivery: false, nodeposit: false };
+    let activeCat = (params.get('cat') || '').slice(0, 60);
+    const QUICK_KEYS = ['avail', 'delivery', 'nodeposit', 'asked'];
+    const SORTS = ['new', 'old', 'priceUp', 'priceDown', 'title'];
+    let quick = { avail: false, delivery: false, nodeposit: false, asked: false };
+    let asked = new Set();   // Inserate, zu denen ich schon geschrieben habe
     let hasNewCols = true;
     let toastTimer, modalAction = null, lastFocus = null;
 
@@ -437,10 +446,18 @@
 
       const ids = (favs || []).map(f => f.listing_id);
       const map = new Map();
+      asked = new Set();
       if (ids.length) {
-        const { data: ls, error: lErr } = await fetchListings(ids);
+        // Inserate und meine bisherigen Anfragen parallel laden
+        const [{ data: ls, error: lErr }, mRes] = await Promise.all([
+          fetchListings(ids),
+          sb.from('messages').select('listing_id').eq('sender_id', user.id).in('listing_id', ids).limit(1000)
+            .then(r => r, err => ({ error: err }))
+        ]);
         if (lErr) { console.error(lErr); showState('Inserate konnten nicht geladen werden', 'Bitte lade die Seite neu.', 'Neu laden', () => location.reload()); return; }
         (ls || []).forEach(l => map.set(String(l.id), l));
+        if (mRes.error) console.warn('Anfragen nicht verfügbar:', mRes.error.message || mRes.error);
+        else (mRes.data || []).forEach(m => asked.add(String(m.listing_id)));
       }
       items = (favs || []).map(f => ({ listing_id: f.listing_id, created_at: f.created_at, listing: map.get(String(f.listing_id)) || null }));
       document.querySelectorAll('.xf').forEach(el => { el.hidden = !hasNewCols; });
@@ -459,7 +476,10 @@
     }
 
     /* ---------- Anzeige ---------- */
-    function anyFilter() { return !!($('q').value.trim() || activeCat || quick.avail || quick.delivery || quick.nodeposit); }
+    function anyFilter() { return !!($('q').value.trim() || activeCat || QUICK_KEYS.some(k => quick[k])); }
+    const isAsked = (it) => asked.has(String(it.listing_id));
+    const isOwn = (l) => !!l && !!user && String(l.user_id) === String(user.id);
+    const chatHref = (l) => `nachrichten.html?listing_id=${encodeURIComponent(l.id)}&with=${encodeURIComponent(l.user_id)}`;
 
     function visibleItems() {
       const q = $('q').value.trim().toLowerCase();
@@ -468,6 +488,7 @@
         if (quick.avail && !isLive(it)) return false;
         if (quick.delivery && !(l && l.delivery === true)) return false;
         if (quick.nodeposit && !(l && depositOf(l) === 0)) return false;
+        if (quick.asked && !isAsked(it)) return false;
         if (activeCat && (!l || l.category !== activeCat)) return false;
         if (q) {
           const hay = l ? `${l.title || ''} ${l.city || ''} ${l.location || ''} ${catLabel(l.category)}`.toLowerCase() : '';
@@ -511,14 +532,21 @@
       const showAvail = items.some(it => !isLive(it));
       $('quick').querySelector('[data-quick="avail"]').hidden = !showAvail;
       if (!showAvail) quick.avail = false;
+      // „Schon angefragt“ nur, wenn es angefragte und nicht angefragte Favoriten gibt
+      const nAsked = items.filter(isAsked).length;
+      const showAsked = nAsked > 0 && nAsked < items.length;
+      $('quick').querySelector('[data-quick="asked"]').hidden = !showAsked;
+      if (!showAsked) quick.asked = false;
       $('quick').querySelectorAll('[data-quick]').forEach(b => b.setAttribute('aria-pressed', String(!!quick[b.dataset.quick])));
       const anyVisible = [...$('quick').querySelectorAll('[data-quick]')].some(b => !b.hidden);
       $('quick').hidden = !anyVisible || items.length < 2;
     }
 
-    function tagsHtml(l) {
-      if (!hasNewCols) return '';
+    function tagsHtml(l, it) {
       const t = [];
+      if (isOwn(l)) t.push('<span class="tag own">Dein Inserat</span>');
+      else if (isAsked(it)) t.push('<span class="tag asked">✉️ Angefragt</span>');
+      if (!hasNewCols) return t.length ? `<div class="tags">${t.join('')}</div>` : '';
       const created = Date.parse(l.created_at);
       if (!Number.isNaN(created) && Date.now() - created < 7 * 86400000) t.push('<span class="tag new">Neu</span>');
       if (l.delivery === true) t.push('<span class="tag">🚚 Lieferung</span>');
@@ -559,14 +587,22 @@
           ${paused && l.category ? `<span class="cat">${esc(catLabel(l.category))}</span>` : ''}
           <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
           ${place ? `<span class="loc">📍 ${esc(place)}</span>` : ''}
-          ${tagsHtml(l)}
+          ${tagsHtml(l, it)}
           <div class="price">${esc(fmtPrice(l.price_per_day))} <small>/ Tag</small></div>
           ${dep}
           ${paused ? `<div class="pause-note">Der Vermieter hat das Inserat gerade pausiert. Es bleibt in deinen Favoriten, bis du es entfernst.</div>
           <div class="gone-actions"><a class="btn" href="${esc(similar)}">Ähnliches suchen</a></div>` : ''}
-          <div class="meta"><span class="saved">${esc(ago(it.created_at))}</span><span class="go" aria-hidden="true">Ansehen →</span></div>
+          <div class="meta"><span class="saved">${esc(ago(it.created_at))}</span>${actionHtml(l, it, paused)}</div>
         </div>
       </article>`;
+    }
+
+    // Direkt zum Chat: neue Anfrage oder bestehenden Chat öffnen
+    function actionHtml(l, it, paused) {
+      if (paused || isOwn(l) || !l.user_id) return '<span class="go" aria-hidden="true">Ansehen →</span>';
+      return isAsked(it)
+        ? `<a class="go" href="${esc(chatHref(l))}">Zum Chat →</a>`
+        : `<a class="go" href="${esc(chatHref(l))}" aria-label="Vermieter zu ${esc(l.title || 'diesem Inserat')} anschreiben">Anfragen →</a>`;
     }
 
     function renderSummary() {
@@ -614,6 +650,7 @@
       renderNotice();
 
       const list = visibleItems();
+      syncUrl();
       $('live').textContent = anyFilter() ? `${list.length} ${list.length === 1 ? 'Favorit' : 'Favoriten'} gefunden` : '';
       if (!list.length) {
         $('list').className = '';
@@ -631,8 +668,20 @@
       $('more-btn').textContent = `Mehr anzeigen (${list.length - shown} weitere)`;
     }
 
+    // Suche, Sortierung und Filter in der Adresse merken (Zurück-Taste, Lesezeichen)
+    function syncUrl() {
+      const p = new URLSearchParams();
+      const q = $('q').value.trim();
+      if (q) p.set('q', q);
+      if ($('sort').value !== 'new') p.set('sort', $('sort').value);
+      if (activeCat) p.set('cat', activeCat);
+      QUICK_KEYS.forEach(k => { if (quick[k]) p.set(k, '1'); });
+      const qs = p.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    }
+
     function resetFilters() {
-      $('q').value = ''; activeCat = ''; quick = { avail: false, delivery: false, nodeposit: false }; shown = PAGE; render();
+      $('q').value = ''; activeCat = ''; quick = { avail: false, delivery: false, nodeposit: false, asked: false }; shown = PAGE; render();
     }
 
     /* ---------- Aktionen ---------- */
@@ -717,6 +766,9 @@
 
     /* ---------- Start ---------- */
     async function init() {
+      $('q').value = (params.get('q') || '').slice(0, 60);
+      if (SORTS.includes(params.get('sort'))) $('sort').value = params.get('sort');
+      QUICK_KEYS.forEach(k => { quick[k] = params.get(k) === '1'; });
       try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; }
       catch (err) { console.error(err); }
       renderNav();
