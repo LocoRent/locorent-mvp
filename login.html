@@ -132,6 +132,7 @@
       <section id="already" hidden>
         <span class="eyebrow">Eingeloggt</span>
         <h1>Du bist schon dabei</h1>
+        <div id="already-notice" role="status" aria-live="polite"></div>
         <div class="who" id="who"></div>
         <div class="stack">
           <a class="btn primary" id="continue" href="index.html">Weiter</a>
@@ -237,11 +238,12 @@
       if (v.length > 300 || /^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('//') || v.includes('\\') || /[\u0000-\u001f]/.test(v)) return '';
       v = v.replace(/^\.?\//, '');
       if (/^(login|register)\.html/i.test(v)) return ''; // keine Schleife zurück zum Login
-      return /^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_\-=&%.~]*)?(#[A-Za-z0-9_\-]*)?$/.test(v) ? v : '';
+      return /^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_\-=&%.~+]*)?(#[A-Za-z0-9_\-]*)?$/.test(v) ? v : '';
     }
     const params = new URLSearchParams(location.search);
     const target = safeTarget(params.get('redirect'));
-    const DEST = target || 'index.html';
+    // Nach Bestätigung einer neuen E-Mail-Adresse zurück ins Profil, sonst zur Startseite
+    const DEST = target || (params.get('confirmed') === '1' ? 'profil.html' : 'index.html');
 
     // Passende Erklärung, warum man sich gerade anmelden soll
     const REASONS = [
@@ -249,8 +251,9 @@
       [/^nachrichten/, 'Melde dich an, um deine Nachrichten zu lesen und zu beantworten.'],
       [/^mietobjekt\.html/, 'Melde dich an, um dem Vermieter zu schreiben oder das Angebot zu merken.'],
       [/^(inserate|bearbeiten)\.html/, 'Melde dich an, um deine Inserate zu verwalten oder ein neues einzustellen.'],
-      [/^bewertung/, 'Melde dich an, um eine Bewertung abzugeben.'],
-      [/^profil\.html/, 'Melde dich an, um dein Profil zu bearbeiten.'],
+      [/^bewertung-schreiben/, 'Melde dich an, um eine Bewertung abzugeben.'],
+      [/^(bewertungen|vermieter-profil)\.html/, 'Melde dich an, um Mitglieder zu bewerten und Vermietern zu schreiben.'],
+      [/^profil\.html/, 'Melde dich an, um dein Profil, deine E-Mail-Adresse oder deine Daten zu verwalten.'],
       [/^kontakt\.html/, 'Melde dich an, damit wir deine Anfrage sicher deinem Konto zuordnen können.'],
       [/^(index|search_results|angebote_[a-z]+|kategorien)\.html/, 'Melde dich an, um Angebote zu merken und Vermieter anzuschreiben.']
     ];
@@ -276,6 +279,11 @@
 
     /* ---------- Hinweise ---------- */
     function notice(type, html) { $('notice').innerHTML = html ? `<div class="msg ${type}">${html}</div>` : ''; }
+    // Hinweis wird im sichtbaren Bereich gezeigt: im Login-Formular oder bei „Du bist schon dabei“
+    function noticeAny(type, html) {
+      notice(type, html);
+      $('already-notice').innerHTML = html ? `<div class="msg ${type}">${html}</div>` : '';
+    }
     function fieldErr(id, msg) {
       const e = $('err-' + id), el = $(id);
       e.hidden = !msg; e.textContent = msg || ''; el.classList.toggle('invalid', !!msg);
@@ -426,6 +434,16 @@
     });
 
     /* ---------- Fehler aus E-Mail-Links (z. B. abgelaufener Login- oder Bestätigungslink) ---------- */
+    // Bei geschützter E-Mail-Änderung müssen beide Adressen bestätigt werden; Supabase meldet den ersten Schritt als „message“
+    function linkMessageFromUrl() {
+      const h = new URLSearchParams(location.hash.slice(1));
+      const m = h.get('message') || '';
+      if (!m) return '';
+      history.replaceState(null, '', location.pathname + location.search);
+      if (/confirm/i.test(m) && /other/i.test(m)) return 'Bestätigung angenommen. Öffne jetzt bitte noch den Link, den wir an deine andere E-Mail-Adresse geschickt haben. Erst dann ist die Änderung fertig.';
+      return 'Dein Link wurde angenommen.';
+    }
+
     function linkErrorFromUrl() {
       const h = new URLSearchParams(location.hash.slice(1));
       const code = h.get('error_code') || params.get('error_code') || '';
@@ -441,9 +459,11 @@
       if (params.get('email') && EMAIL_RE.test(params.get('email'))) $('email').value = params.get('email');
       if (reason) $('lead').textContent = reason;
       const linkErr = linkErrorFromUrl();
-      if (linkErr) notice('error', esc(linkErr));
-      else if (params.get('reset') === '1') notice('ok', 'Dein Passwort wurde geändert. Du kannst dich jetzt mit dem neuen Passwort anmelden.');
-      else if (params.get('confirmed') === '1') notice('ok', 'Deine E-Mail-Adresse ist bestätigt. Willkommen bei Locorent!');
+      const linkMsg = linkErr ? '' : linkMessageFromUrl();
+      if (linkErr) noticeAny('error', esc(linkErr));
+      else if (linkMsg) noticeAny('info', esc(linkMsg));
+      else if (params.get('reset') === '1') noticeAny('ok', 'Dein Passwort wurde geändert. Du kannst dich jetzt mit dem neuen Passwort anmelden.');
+      else if (params.get('confirmed') === '1') noticeAny('ok', 'Deine E-Mail-Adresse ist bestätigt. Du kannst sie ab jetzt zum Einloggen nutzen.');
 
       try {
         const { data } = await supa.auth.getSession();
@@ -454,7 +474,7 @@
         $('login').hidden = true; $('already').hidden = false;
         $('who').innerHTML = `<span aria-hidden="true">👤</span><div><strong>Angemeldet als</strong>${esc(session.user?.email || '')}</div>`;
         $('continue').href = DEST;
-        $('continue').textContent = target ? 'Weiter zur gewünschten Seite' : 'Zur Startseite';
+        $('continue').textContent = target ? 'Weiter zur gewünschten Seite' : DEST === 'profil.html' ? 'Zu deinem Profil' : 'Zur Startseite';
         $('switch').addEventListener('click', async () => { await supa.auth.signOut(); location.reload(); });
         $('continue').focus();
       } else {
