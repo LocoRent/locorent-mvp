@@ -29,6 +29,9 @@
     button, select, input { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -38,12 +41,15 @@
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
     nav#nav-links a[aria-current="page"] { background: #e2eddb; }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2rem 0 1rem; min-height: 60vh; }
     .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
     .sub { margin: 0.4rem 0 0; color: var(--muted); }
+    .head-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
     .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
@@ -53,50 +59,64 @@
     .btn.text-danger { color: var(--danger); }
     .btn.text-danger:hover { background: rgba(179, 38, 30, 0.08); }
 
-    .tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
-    .search { flex: 1 1 240px; position: relative; }
+    .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .sum { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; min-width: 0; }
+    .sum b { display: block; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
+    .sum span { color: var(--muted); font-size: 0.85rem; }
+
+    .notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; background: #fff8e6; border: 1px solid #f0d9a8; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; }
+    .notice p { margin: 0; flex: 1 1 260px; }
+
+    .tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+    .search { flex: 1 1 240px; position: relative; min-width: 0; }
     .search input { width: 100%; min-height: 46px; padding: 0.6rem 1rem 0.6rem 2.6rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); }
     .search input:focus, .sort select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .search svg { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
-    .sort select { min-height: 46px; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
-    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); }
+    .sort select { min-height: 46px; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; max-width: 100%; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .chips:last-of-type { margin-bottom: 1.25rem; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 38px; }
     .chip:hover { background: #eaf3e4; }
     .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .chips.quick .chip[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
-    .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1.25rem; }
+    .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.2s ease; min-width: 0; }
     .card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(18, 57, 42, 0.12); }
-    .card.gone { opacity: 0.8; }
+    .card.gone, .card.paused { background: #f9fbf8; }
+    .card.gone .thumb, .card.paused .thumb img { filter: grayscale(0.85); opacity: 0.7; }
     .thumb { display: block; aspect-ratio: 4 / 3; background: #e3ece0; overflow: hidden; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .thumb .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--leaf); }
-    .thumb .ph svg { width: 44px; height: 44px; stroke: currentColor; fill: none; stroke-width: 1.5; }
-    .heart { position: absolute; top: 0.7rem; right: 0.7rem; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); cursor: pointer; display: grid; place-items: center; }
+    .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--leaf); }
+    .ph svg { width: 44px; height: 44px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+    .heart { position: absolute; top: 0.7rem; right: 0.7rem; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); cursor: pointer; display: grid; place-items: center; }
     .heart:hover { background: #fff; transform: scale(1.06); }
     .heart svg { width: 22px; height: 22px; fill: #d6336c; stroke: #d6336c; stroke-width: 1.5; stroke-linejoin: round; }
     .badge { position: absolute; top: 0.7rem; left: 0.7rem; background: rgba(18, 57, 42, 0.92); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px; max-width: calc(100% - 4.5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .thumb-wrap { position: relative; }
-    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
-    .saved { font-size: 0.82rem; color: var(--muted); }
-    .go { font-weight: 700; font-size: 0.9rem; color: var(--forest); }
-    .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
-    .sum { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; }
-    .sum b { display: block; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; }
-    .sum span { color: var(--muted); font-size: 0.85rem; }
-    .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.25rem; flex: 1; align-content: start; }
+    .badge.warn { background: #8a5a00; }
+    .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.25rem; flex: 1; align-content: start; min-width: 0; }
     .cat { font-size: 0.82rem; font-weight: 700; color: var(--leaf); }
-    .body h3 { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.25; margin: 0; }
+    .body h3 { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
     .body h3 a { text-decoration: none; }
-    .body h3 a::after { content: ''; position: absolute; inset: 0; }
-    .loc { color: var(--muted); font-size: 0.92rem; }
+    .body h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+    .loc { color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
+    .tag { font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; background: #eef5ea; color: var(--forest-deep); }
+    .tag.new { background: var(--lime); }
     .price { margin-top: 0.35rem; font-weight: 700; font-size: 1.05rem; }
     .price small { color: var(--muted); font-weight: 500; }
-    .heart { z-index: 2; }
+    .dep { font-size: 0.85rem; color: var(--muted); }
+    .pause-note { font-size: 0.88rem; color: #6b4a00; background: #fff4d8; border-radius: var(--r-sm); padding: 0.45rem 0.65rem; margin-top: 0.35rem; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+    .saved { font-size: 0.82rem; color: var(--muted); }
+    .go { font-weight: 700; font-size: 0.9rem; color: var(--forest); white-space: nowrap; }
+    .gone-actions { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem; position: relative; z-index: 2; }
+    .gone-actions .btn { min-height: 38px; padding: 0.4rem 0.9rem; font-size: 0.9rem; }
 
     .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 3rem 1.5rem; }
     .state h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.4rem; }
     .state p { color: var(--muted); margin: 0 auto 1.25rem; max-width: 460px; }
+    .state .row { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
     .more { display: flex; justify-content: center; margin-top: 1.5rem; }
     .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
     @keyframes shimmer { to { background-position: -200% 0; } }
@@ -107,12 +127,12 @@
     .modal p { margin: 0 0 1.25rem; color: var(--muted); }
     .modal .row { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; }
 
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.7rem 0.9rem 0.7rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 94vw; display: flex; align-items: center; gap: 0.8rem; }
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.7rem 0.9rem 0.7rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: calc(100% - 2rem); display: flex; align-items: center; gap: 0.8rem; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    #toast button { background: var(--lime); color: var(--forest-deep); border: 0; border-radius: 999px; padding: 0.35rem 0.9rem; font-weight: 700; cursor: pointer; }
+    #toast button { background: var(--lime); color: var(--forest-deep); border: 0; border-radius: 999px; padding: 0.35rem 0.9rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
     footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
     footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
     footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
@@ -127,42 +147,55 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
-      .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
-      .summary { grid-template-columns: 1fr; }
-      .foot-grid { grid-template-columns: 1fr; }
+      .grid { gap: 1rem; }
+      .summary { grid-template-columns: minmax(0, 1fr); }
+      .sort { flex: 1 1 100%; }
+      .sort select { width: 100%; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <div class="head">
         <div>
           <h1>Meine Favoriten</h1>
           <p class="sub" id="sub">Deine gespeicherten Angebote an einem Ort.</p>
         </div>
-        <button type="button" class="btn text-danger" id="clear-all" hidden>Alle entfernen</button>
+        <div class="head-actions">
+          <button type="button" class="btn text-danger" id="clear-all" hidden>Alle entfernen</button>
+        </div>
       </div>
 
       <div class="summary" id="summary" hidden></div>
+      <div class="notice" id="notice" hidden>
+        <p id="notice-text"></p>
+        <button type="button" class="btn" id="clean-up">Aufräumen</button>
+      </div>
 
       <div class="tools" id="tools" hidden>
         <div class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">In Favoriten suchen</label>
-          <input type="search" id="q" placeholder="In Favoriten suchen (Titel, Ort)" autocomplete="off" />
+          <label class="sr-only" for="q">In Favoriten suchen</label>
+          <input type="search" id="q" placeholder="In Favoriten suchen (Titel, Ort, Kategorie)" autocomplete="off" maxlength="60" />
         </div>
         <div class="sort">
-          <label for="sort" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sortieren</label>
+          <label class="sr-only" for="sort">Sortieren</label>
           <select id="sort">
             <option value="new">Zuletzt gespeichert</option>
             <option value="old">Zuerst gespeichert</option>
@@ -172,17 +205,23 @@
           </select>
         </div>
       </div>
+      <div class="chips quick" id="quick" role="group" aria-label="Schnellfilter" hidden>
+        <button type="button" class="chip" data-quick="avail" aria-pressed="false">Nur verfügbare</button>
+        <button type="button" class="chip xf" data-quick="delivery" aria-pressed="false">🚚 Lieferung</button>
+        <button type="button" class="chip xf" data-quick="nodeposit" aria-pressed="false">Ohne Kaution</button>
+      </div>
       <div class="chips" id="chips" role="group" aria-label="Kategorie filtern" hidden></div>
 
-      <div id="list" class="grid" aria-live="polite">
+      <div id="list" class="grid" aria-busy="true">
         <div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div><div class="sk" style="height:340px"></div>
       </div>
+      <p class="sr-only" id="live" aria-live="polite"></p>
       <div class="more" id="more" hidden><button type="button" class="btn" id="more-btn">Mehr anzeigen</button></div>
     </div>
   </main>
 
   <div id="modal" class="modal-bg" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
       <h2 id="m-title">Alle Favoriten entfernen?</h2>
       <p id="m-text"></p>
       <div class="row">
@@ -235,10 +274,14 @@
     $('year').textContent = new Date().getFullYear();
 
     const PAGE = 12;
+    const BASE_COLS = 'id, title, price_per_day, city, location, category, image_urls, user_id, created_at';
+    const NEW_COLS = ', is_available, delivery, deposit, condition, seller_type';
     let user = null;
     let items = [];          // { listing_id, created_at, listing | null }
     let shown = PAGE;
     let activeCat = '';
+    let quick = { avail: false, delivery: false, nodeposit: false };
+    let hasNewCols = true;
     let toastTimer, modalAction = null, lastFocus = null;
 
     const CATEGORY_LABELS = {
@@ -271,16 +314,22 @@
     }
 
     const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>';
-    const PLACEHOLDER = '<div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div>';
+    const PH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>';
+    const PLACEHOLDER = `<div class="ph">${PH_SVG}</div>`;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    function safeImg(url) { return /^https:\/\//i.test(url || '') ? url : ''; }
     function fmtPrice(v) {
       const n = Number(v);
-      if (!isFinite(n)) return 'Preis auf Anfrage';
+      if (v === null || v === '' || !isFinite(n)) return 'Preis auf Anfrage';
       return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
     }
+    const isPaused = (l) => !!l && l.is_available === false;
+    const isLive = (it) => it.listing && !isPaused(it.listing);
+    const depositOf = (l) => { const n = Number(l?.deposit); return isFinite(n) && n > 0 ? n : 0; };
+
     function toast(msg, action) {
       const t = $('toast');
       t.innerHTML = '';
@@ -312,22 +361,29 @@
     function closeModal() { $('modal').hidden = true; modalAction = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
     $('m-cancel').addEventListener('click', closeModal);
     $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if ($('modal').hidden) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Tab') { // Fokus im Dialog halten
+        const f = [$('m-cancel'), $('m-ok')];
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
     $('m-ok').addEventListener('click', async () => { const fn = modalAction; closeModal(); if (fn) await fn(); });
 
     /* ---------- Navigation ---------- */
     function renderNav() {
-      $('nav-links').innerHTML = user ? `
+      if (!user) return; // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
         <a href="favoriten.html" aria-current="page">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
         <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>` : `
-        <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>`;
-      const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -336,6 +392,15 @@
     });
 
     /* ---------- Daten ---------- */
+    async function fetchListings(ids) {
+      let res = await sb.from('listings').select(BASE_COLS + (hasNewCols ? NEW_COLS : '')).in('id', ids);
+      if (res.error && hasNewCols && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+        hasNewCols = false; // alte Datenbank ohne die neuen Spalten
+        res = await sb.from('listings').select(BASE_COLS).in('id', ids);
+      }
+      return res;
+    }
+
     async function load() {
       const { data: favs, error } = await sb
         .from('favorites')
@@ -348,30 +413,36 @@
       const ids = (favs || []).map(f => f.listing_id);
       const map = new Map();
       if (ids.length) {
-        const { data: ls, error: lErr } = await sb
-          .from('listings')
-          .select('id, title, price_per_day, city, location, category, image_urls, user_id')
-          .in('id', ids);
+        const { data: ls, error: lErr } = await fetchListings(ids);
         if (lErr) { console.error(lErr); showState('Inserate konnten nicht geladen werden', 'Bitte lade die Seite neu.', 'Neu laden', () => location.reload()); return; }
         (ls || []).forEach(l => map.set(String(l.id), l));
       }
       items = (favs || []).map(f => ({ listing_id: f.listing_id, created_at: f.created_at, listing: map.get(String(f.listing_id)) || null }));
+      document.querySelectorAll('.xf').forEach(el => { el.hidden = !hasNewCols; });
+      if (!hasNewCols) { quick.delivery = false; quick.nodeposit = false; }
       render();
     }
 
-    function showState(title, text, btnLabel, fn, href) {
-      $('tools').hidden = true; $('summary').hidden = true; $('chips').hidden = true; $('more').hidden = true; $('clear-all').hidden = true;
+    function showState(title, text, btnLabel, fn, href, extraHtml) {
+      ['tools', 'summary', 'chips', 'quick', 'more', 'clear-all', 'notice'].forEach(id => { $(id).hidden = true; });
       $('list').className = '';
-      $('list').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${btnLabel ? (href ? `<a class="btn primary" href="${esc(href)}">${esc(btnLabel)}</a>` : '<button type="button" class="btn primary" id="state-btn">' + esc(btnLabel) + '</button>') : ''}</div>`;
+      $('list').removeAttribute('aria-busy');
+      const btn = btnLabel ? (href ? `<a class="btn primary" href="${esc(href)}">${esc(btnLabel)}</a>` : `<button type="button" class="btn primary" id="state-btn">${esc(btnLabel)}</button>`) : '';
+      $('list').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row">${btn}${extraHtml || ''}</div></div>`;
       const b = $('state-btn');
       if (b && fn) b.addEventListener('click', fn);
     }
 
     /* ---------- Anzeige ---------- */
+    function anyFilter() { return !!($('q').value.trim() || activeCat || quick.avail || quick.delivery || quick.nodeposit); }
+
     function visibleItems() {
       const q = $('q').value.trim().toLowerCase();
       let list = items.filter(it => {
         const l = it.listing;
+        if (quick.avail && !isLive(it)) return false;
+        if (quick.delivery && !(l && l.delivery === true)) return false;
+        if (quick.nodeposit && !(l && depositOf(l) === 0)) return false;
         if (activeCat && (!l || l.category !== activeCat)) return false;
         if (q) {
           const hay = l ? `${l.title || ''} ${l.city || ''} ${l.location || ''} ${catLabel(l.category)}`.toLowerCase() : '';
@@ -380,13 +451,24 @@
         return true;
       });
       const s = $('sort').value;
-      const price = (it) => (it.listing && isFinite(Number(it.listing.price_per_day)) ? Number(it.listing.price_per_day) : Infinity);
+      const price = (it) => (it.listing && it.listing.price_per_day !== null && isFinite(Number(it.listing.price_per_day)) ? Number(it.listing.price_per_day) : null);
       const time = (it) => new Date(it.created_at || 0).getTime();
-      if (s === 'old') list.sort((a, b) => time(a) - time(b));
-      else if (s === 'priceUp') list.sort((a, b) => price(a) - price(b));
-      else if (s === 'priceDown') list.sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)));
-      else if (s === 'title') list.sort((a, b) => (a.listing?.title || '~').localeCompare(b.listing?.title || '~', 'de'));
-      else list.sort((a, b) => time(b) - time(a));
+      // nicht verfügbare Einträge immer ans Ende
+      const avail = (a, b) => (isLive(b) ? 1 : 0) - (isLive(a) ? 1 : 0);
+      list.sort((a, b) => {
+        const v = avail(a, b);
+        if (v) return v;
+        if (s === 'old') return time(a) - time(b);
+        if (s === 'priceUp' || s === 'priceDown') {
+          const pa = price(a), pb = price(b);
+          if (pa === null && pb === null) return time(b) - time(a);
+          if (pa === null) return 1;
+          if (pb === null) return -1;
+          return s === 'priceUp' ? pa - pb : pb - pa;
+        }
+        if (s === 'title') return (a.listing?.title || '~').localeCompare(b.listing?.title || '~', 'de');
+        return time(b) - time(a);
+      });
       return list;
     }
 
@@ -395,10 +477,29 @@
       items.forEach(it => { const c = it.listing?.category; if (c) counts[c] = (counts[c] || 0) + 1; });
       const cats = Object.keys(counts).sort((a, b) => catLabel(a).localeCompare(catLabel(b), 'de'));
       if (activeCat && !counts[activeCat]) activeCat = '';
-      if (cats.length < 2) { $('chips').hidden = true; $('chips').innerHTML = ''; activeCat = cats.length ? activeCat : ''; return; }
+      if (cats.length < 2) { $('chips').hidden = true; $('chips').innerHTML = ''; return; }
       $('chips').hidden = false;
-      $('chips').innerHTML = `<button type="button" class="chip" data-cat="" aria-pressed="${activeCat === ''}">Alle (${items.length})</button>` +
+      $('chips').innerHTML = `<button type="button" class="chip" data-cat="" aria-pressed="${activeCat === ''}">Alle Kategorien</button>` +
         cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${activeCat === c}">${esc(catLabel(c))} (${counts[c]})</button>`).join('');
+    }
+    function renderQuick() {
+      const showAvail = items.some(it => !isLive(it));
+      $('quick').querySelector('[data-quick="avail"]').hidden = !showAvail;
+      if (!showAvail) quick.avail = false;
+      $('quick').querySelectorAll('[data-quick]').forEach(b => b.setAttribute('aria-pressed', String(!!quick[b.dataset.quick])));
+      const anyVisible = [...$('quick').querySelectorAll('[data-quick]')].some(b => !b.hidden);
+      $('quick').hidden = !anyVisible || items.length < 2;
+    }
+
+    function tagsHtml(l) {
+      if (!hasNewCols) return '';
+      const t = [];
+      const created = Date.parse(l.created_at);
+      if (!Number.isNaN(created) && Date.now() - created < 7 * 86400000) t.push('<span class="tag new">Neu</span>');
+      if (l.delivery === true) t.push('<span class="tag">🚚 Lieferung</span>');
+      if (l.condition === 'neu') t.push('<span class="tag">Neuzustand</span>');
+      if (l.seller_type === 'gewerblich') t.push('<span class="tag">Gewerblich</span>');
+      return t.length ? `<div class="tags">${t.join('')}</div>` : '';
     }
 
     function cardHtml(it) {
@@ -406,29 +507,46 @@
       if (!l) {
         return `<article class="card gone" data-id="${esc(it.listing_id)}">
           <div class="thumb">${PLACEHOLDER}</div>
-          <button type="button" class="heart" data-remove="${esc(it.listing_id)}" aria-label="Aus Favoriten entfernen">${HEART}</button>
-          <div class="body"><span class="cat">Nicht mehr verfügbar</span><h3>Dieses Inserat wurde gelöscht</h3><span class="loc">Du kannst es aus deinen Favoriten entfernen.</span></div>
+          <span class="badge warn">Nicht mehr verfügbar</span>
+          <button type="button" class="heart" data-remove="${esc(it.listing_id)}" aria-label="Nicht mehr verfügbares Inserat aus Favoriten entfernen">${HEART}</button>
+          <div class="body">
+            <h3>Dieses Inserat gibt es nicht mehr</h3>
+            <span class="loc">Es wurde gelöscht oder ist nicht mehr öffentlich.</span>
+            <div class="gone-actions">
+              <a class="btn" href="search_results.html">Ähnliches suchen</a>
+              <button type="button" class="btn text-danger" data-remove="${esc(it.listing_id)}">Entfernen</button>
+            </div>
+            <div class="meta"><span class="saved">${esc(ago(it.created_at))}</span></div>
+          </div>
         </article>`;
       }
-      const img = Array.isArray(l.image_urls) && l.image_urls[0]
-        ? `<img src="${esc(l.image_urls[0])}" alt="" loading="lazy" decoding="async" />` : PLACEHOLDER;
+      const paused = isPaused(l);
+      const src = Array.isArray(l.image_urls) ? safeImg(l.image_urls[0]) : '';
+      const img = src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" />` : PLACEHOLDER;
       const place = l.city || l.location || '';
-      return `<article class="card" data-id="${esc(l.id)}">
+      const similar = l.category ? `search_results.html?category=${encodeURIComponent(l.category)}` : 'search_results.html';
+      const dep = hasNewCols ? (depositOf(l) ? `<span class="dep">+ ${esc(fmtPrice(depositOf(l)))} Kaution</span>` : '<span class="dep">Ohne Kaution</span>') : '';
+      return `<article class="card${paused ? ' paused' : ''}" data-id="${esc(l.id)}">
         <div class="thumb">${img}</div>
-        ${l.category ? `<span class="badge">${esc(catLabel(l.category))}</span>` : ''}
+        ${paused ? '<span class="badge warn">Pausiert</span>' : (l.category ? `<span class="badge">${esc(catLabel(l.category))}</span>` : '')}
         <button type="button" class="heart" data-remove="${esc(l.id)}" aria-label="${esc(l.title || 'Inserat')} aus Favoriten entfernen">${HEART}</button>
         <div class="body">
+          ${paused && l.category ? `<span class="cat">${esc(catLabel(l.category))}</span>` : ''}
           <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
           ${place ? `<span class="loc">📍 ${esc(place)}</span>` : ''}
+          ${tagsHtml(l)}
           <div class="price">${esc(fmtPrice(l.price_per_day))} <small>/ Tag</small></div>
+          ${dep}
+          ${paused ? `<div class="pause-note">Der Vermieter hat das Inserat gerade pausiert. Es bleibt in deinen Favoriten, bis du es entfernst.</div>
+          <div class="gone-actions"><a class="btn" href="${esc(similar)}">Ähnliches suchen</a></div>` : ''}
           <div class="meta"><span class="saved">${esc(ago(it.created_at))}</span><span class="go" aria-hidden="true">Ansehen →</span></div>
         </div>
       </article>`;
     }
 
     function renderSummary() {
-      const live = items.filter(it => it.listing);
-      const prices = live.map(it => Number(it.listing.price_per_day)).filter(n => isFinite(n));
+      const live = items.filter(isLive);
+      const prices = live.map(it => Number(it.listing.price_per_day)).filter(n => isFinite(n) && n > 0);
       const cats = new Set(live.map(it => it.listing.category).filter(Boolean));
       const el = $('summary');
       if (!live.length) { el.hidden = true; return; }
@@ -439,31 +557,57 @@
         <div class="sum"><b>${prices.length ? esc(fmtPrice(Math.min(...prices))) : '–'}</b><span>günstigstes Angebot pro Tag</span></div>`;
     }
 
+    function renderNotice() {
+      const gone = items.filter(it => !it.listing).length;
+      const paused = items.filter(it => isPaused(it.listing)).length;
+      if (!gone && !paused) { $('notice').hidden = true; return; }
+      const parts = [];
+      if (gone) parts.push(`${gone} ${gone === 1 ? 'Inserat gibt' : 'Inserate gibt'} es nicht mehr`);
+      if (paused) parts.push(`${paused} ${paused === 1 ? 'ist' : 'sind'} gerade pausiert`);
+      $('notice-text').textContent = parts.join(', ') + '.';
+      $('clean-up').hidden = !gone;
+      $('clean-up').textContent = `Gelöschte entfernen (${gone})`;
+      $('notice').hidden = false;
+    }
+
     function render() {
+      $('list').removeAttribute('aria-busy');
       $('sub').textContent = items.length
         ? `${items.length} ${items.length === 1 ? 'gespeichertes Angebot' : 'gespeicherte Angebote'}`
         : 'Deine gespeicherten Angebote an einem Ort.';
 
       if (!items.length) {
-        showState('Noch keine Favoriten', 'Tippe bei einem Angebot auf das Herz, dann findest du es hier wieder.', 'Angebote entdecken', null, 'search_results.html');
+        showState('Noch keine Favoriten', 'Tippe bei einem Angebot auf das Herz, dann findest du es hier wieder. Wir zeigen dir auch, wenn ein gemerktes Angebot pausiert wird.', 'Angebote entdecken', null, 'search_results.html',
+          '<a class="btn" href="angebote_beliebte.html">Beliebte Angebote</a>');
         return;
       }
       $('tools').hidden = false;
       $('clear-all').hidden = false;
       renderChips();
+      renderQuick();
       renderSummary();
+      renderNotice();
 
       const list = visibleItems();
-      $('list').className = 'grid';
+      $('live').textContent = anyFilter() ? `${list.length} ${list.length === 1 ? 'Favorit' : 'Favoriten'} gefunden` : '';
       if (!list.length) {
-        showState('Keine Treffer', 'Passe die Suche oder den Kategorie-Filter an.', 'Filter zurücksetzen', () => { $('q').value = ''; activeCat = ''; shown = PAGE; render(); });
-        $('tools').hidden = false; $('clear-all').hidden = false; renderChips(); renderSummary();
+        $('list').className = '';
+        $('list').innerHTML = '<div class="state"><h2>Keine Treffer</h2><p>Passe die Suche oder die Filter an.</p><div class="row"><button type="button" class="btn primary" id="reset-filter">Filter zurücksetzen</button></div></div>';
+        $('reset-filter').addEventListener('click', resetFilters);
+        $('more').hidden = true;
         return;
       }
+      $('list').className = 'grid';
       $('list').innerHTML = list.slice(0, shown).map(cardHtml).join('');
-      $('list').querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.replaceWith(Object.assign(document.createElement('div'), { className: 'ph', innerHTML: PLACEHOLDER.replace(/^<div class="ph">|<\/div>$/g, '') })); }, { once: true }));
+      $('list').querySelectorAll('.thumb img').forEach(i => i.addEventListener('error', () => {
+        const ph = document.createElement('div'); ph.className = 'ph'; ph.innerHTML = PH_SVG; i.replaceWith(ph);
+      }, { once: true }));
       $('more').hidden = list.length <= shown;
       $('more-btn').textContent = `Mehr anzeigen (${list.length - shown} weitere)`;
+    }
+
+    function resetFilters() {
+      $('q').value = ''; activeCat = ''; quick = { avail: false, delivery: false, nodeposit: false }; shown = PAGE; render();
     }
 
     /* ---------- Aktionen ---------- */
@@ -484,12 +628,27 @@
       toast('Aus Favoriten entfernt.', { label: 'Rückgängig', fn: () => undo([removed]) });
     }
     async function undo(list) {
-      const rows = list.map(it => ({ user_id: user.id, listing_id: it.listing_id }));
-      const { error } = await sb.from('favorites').insert(rows);
+      const rows = list.map(it => ({ user_id: user.id, listing_id: it.listing_id, created_at: it.created_at }));
+      let { error } = await sb.from('favorites').insert(rows);
+      if (error && /created_at|column/i.test(error.message || '')) {
+        ({ error } = await sb.from('favorites').insert(rows.map(({ user_id, listing_id }) => ({ user_id, listing_id }))));
+      }
       if (error) { console.error(error); toast('Wiederherstellen hat nicht geklappt.'); return; }
-      items.push(...list);
+      const have = new Set(items.map(it => String(it.listing_id)));
+      items.push(...list.filter(it => !have.has(String(it.listing_id))));
       render();
       toast('Wiederhergestellt.');
+    }
+    async function removeMany(list, label) {
+      if (!list.length) return;
+      const ids = list.map(it => it.listing_id);
+      const { error } = await sb.from('favorites').delete().eq('user_id', user.id).in('listing_id', ids);
+      if (error) { console.error(error); toast('Die Favoriten konnten nicht entfernt werden.'); return; }
+      const set = new Set(ids.map(String));
+      items = items.filter(it => !set.has(String(it.listing_id)));
+      shown = PAGE;
+      render();
+      toast(label, { label: 'Rückgängig', fn: () => undo(list) });
     }
     async function clearAll() {
       const backup = items.slice();
@@ -502,30 +661,43 @@
 
     $('list').addEventListener('click', (e) => {
       const b = e.target.closest('[data-remove]');
-      if (b) removeFavorite(b.dataset.remove);
+      if (b) { e.preventDefault(); removeFavorite(b.dataset.remove); }
     });
     $('chips').addEventListener('click', (e) => {
       const c = e.target.closest('[data-cat]');
       if (!c) return;
       activeCat = c.dataset.cat; shown = PAGE; render();
     });
+    $('quick').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-quick]');
+      if (!c) return;
+      quick[c.dataset.quick] = !quick[c.dataset.quick]; shown = PAGE; render();
+    });
     let qTimer;
     $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { shown = PAGE; render(); }, 150); });
     $('sort').addEventListener('change', () => { shown = PAGE; render(); });
     $('more-btn').addEventListener('click', () => { shown += PAGE; render(); });
+    $('clean-up').addEventListener('click', () => {
+      const gone = items.filter(it => !it.listing);
+      removeMany(gone, `${gone.length} ${gone.length === 1 ? 'gelöschtes Inserat' : 'gelöschte Inserate'} entfernt.`);
+    });
     $('clear-all').addEventListener('click', () => openModal(
       'Alle Favoriten entfernen?',
       `Es werden ${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'} aus deiner Liste entfernt. Die Inserate selbst bleiben bestehen.`,
       'Ja, entfernen', clearAll
     ));
 
+    // Beim Zurückkommen (z. B. nach Entfernen auf der Inseratsseite) neu laden
+    window.addEventListener('pageshow', (e) => { if (e.persisted && user) load(); });
+
     /* ---------- Start ---------- */
     async function init() {
-      const { data: { session } } = await sb.auth.getSession();
-      user = session?.user || null;
+      try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; }
+      catch (err) { console.error(err); }
       renderNav();
       if (!user) {
-        showState('Bitte einloggen', 'Melde dich an, um deine Favoriten zu sehen.', 'Zum Login', null, 'login.html');
+        showState('Bitte einloggen', 'Melde dich an, um deine gemerkten Angebote zu sehen. Mit dem Herz kannst du Angebote speichern und später vergleichen.', 'Einloggen', null, 'login.html?redirect=' + encodeURIComponent('favoriten.html'),
+          '<a class="btn" href="register.html?redirect=favoriten.html">Registrieren</a>');
         return;
       }
       await load();
