@@ -95,6 +95,10 @@
     .context a { color: var(--forest); font-weight: 700; }
     .notice { background: #fff7dd; border: 1px solid #ecd98c; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.93rem; }
     .notice a { color: var(--forest); font-weight: 700; }
+    .notice .row a.btn { font-weight: 700; }
+    .notice .btn.primary { color: #fff; }
+    .notice p { margin: 0.6rem 0 0; }
+    .sens { background: #fff7dd; border: 1px solid #ecd98c; color: #6b4a00; border-radius: var(--r-sm); padding: 0.5rem 0.75rem; font-size: 0.88rem; font-weight: 600; margin-top: 0.4rem; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.85rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 40px; }
@@ -175,7 +179,7 @@
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
       <nav id="nav-links" aria-label="Hauptnavigation">
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
+        <a href="login.html" id="nav-login">Einloggen</a>
         <a href="register.html" class="cta">Registrieren</a>
       </nav>
     </div>
@@ -211,7 +215,7 @@
                 <option value="frage">Frage zur Nutzung</option>
                 <option value="problem">Problem mit einer Anfrage oder Vermietung</option>
                 <option value="melden">Inserat, Bewertung oder Nutzer melden</option>
-                <option value="konto-loeschen">Konto löschen / Datenschutzanfrage</option>
+                <option value="konto-loeschen">Konto, Daten oder Datenschutz</option>
                 <option value="bug">Fehler auf der Website</option>
                 <option value="feedback">Feedback oder Idee</option>
                 <option value="kooperation">Kooperation oder Presse</option>
@@ -242,6 +246,7 @@
               <label for="message">Deine Nachricht</label>
               <textarea id="message" maxlength="2000" required placeholder="Beschreibe dein Anliegen so genau wie möglich. Bei Problemen helfen uns Links, Namen und was du schon versucht hast."></textarea>
               <div class="below"><span>Mindestens 10 Zeichen. Bitte keine Passwörter oder Bankdaten.</span><span id="counter">0 / 2000</span></div>
+              <div class="sens" id="sens-warn" hidden>🔒 Das sieht nach einem Passwort oder Bankdaten aus. Bitte schick uns so etwas nicht. Wir fragen nie danach.</div>
               <div class="err" id="err-message" hidden></div>
             </div>
 
@@ -350,7 +355,7 @@
       frage: 'Was möchtest du wissen? Je genauer die Frage, desto schneller die Antwort.',
       problem: 'Um welche Miete geht es (Link zum Inserat), was ist passiert und wann? Was habt ihr im Chat schon versucht?',
       melden: 'Was ist dir aufgefallen? Wenn möglich mit Datum und kurzer Beschreibung.',
-      'konto-loeschen': 'Möchtest du dein Konto löschen lassen oder eine Auskunft über deine Daten? Schreib uns kurz, worum es geht.',
+      'konto-loeschen': 'Hat das Löschen oder Herunterladen im Profil nicht geklappt? Beschreib kurz, was passiert ist (Fehlermeldung bitte wörtlich). Oder stell uns deine Datenschutzfrage.',
       bug: 'Was wolltest du tun, was ist stattdessen passiert, und auf welcher Seite? Eine Fehlermeldung bitte möglichst wörtlich abschreiben.',
       feedback: 'Was gefällt dir, was fehlt dir? Wir lesen jede Idee.',
       kooperation: 'Wer bist du bzw. welches Unternehmen, und was schwebt dir vor?',
@@ -362,7 +367,9 @@
     const FAQ = [
       ['passwort-vergessen', 'Ich habe mein Passwort vergessen', ['passwort', 'login', 'einlogg', 'anmeld', 'zugang', 'zurueck', 'kennwort']],
       ['registrieren', 'Wie registriere ich mich?', ['registr', 'bestaetig', 'mail kommt', 'keine mail', 'konto erstellen']],
-      ['konto-loeschen', 'Wie kann ich mein Konto löschen?', ['konto', 'account', 'loesch', 'dsgvo', 'abmelden']],
+      ['konto-loeschen', 'Wie kann ich mein Konto löschen?', ['konto', 'account', 'loesch', 'dsgvo', 'abmelden', 'kuendig']],
+      ['daten-herunterladen', 'Kann ich eine Kopie meiner Daten bekommen?', ['daten', 'auskunft', 'kopie', 'export', 'herunterlad', 'download']],
+      ['email-aendern', 'E-Mail-Adresse oder Passwort ändern', ['mail aender', 'neue mail', 'email aender', 'e-mail aender', 'adresse aender', 'passwort aender']],
       ['bezahlung', 'Wie bezahle ich und was ist mit einer Kaution?', ['bezahl', 'kaution', 'zahlung', 'geld', 'rechnung', 'paypal', 'ueberweis']],
       ['schaden', 'Was passiert, wenn ein Artikel beschädigt wird?', ['schaden', 'kaputt', 'beschaedigt', 'defekt', 'verloren']],
       ['sicher-mieten', 'Wie erkenne ich Betrug und miete sicher?', ['betrug', 'fake', 'abzocke', 'vorkasse', 'vorab', 'whatsapp', 'scam', 'betrueger']],
@@ -377,7 +384,7 @@
       ['privat-gewerblich', 'Private und gewerbliche Anbieter', ['gewerblich', 'haendler', 'firma', 'widerruf', 'impressum']],
       ['profil-aendern', 'Name oder Profilbild ändern', ['profil', 'name aender', 'profilbild', 'foto aender']]
     ];
-    const QUICK = ['passwort-vergessen', 'bezahlung', 'warum-nicht-bewerten', 'sicher-mieten', 'konto-loeschen'];
+    const QUICK = ['passwort-vergessen', 'bezahlung', 'warum-nicht-bewerten', 'sicher-mieten', 'konto-loeschen', 'daten-herunterladen'];
 
     let user = null;
     let toastTimer;
@@ -547,10 +554,12 @@
       const t = $('topic').value;
       let html = '';
       if (t === 'konto-loeschen') {
-        html = (user
-          ? '<div class="notice">Wir bestätigen die Löschung per E-Mail an die Adresse deines Kontos, bevor wir sie durchführen.'
-          : '<div class="notice">Damit wir dein Konto sicher zuordnen können, <a href="login.html?redirect=' + encodeURIComponent('kontakt.html?topic=konto-loeschen') + '">melde dich bitte zuerst an</a> oder schreib von der E-Mail-Adresse deines Kontos. Wir bestätigen die Löschung außerdem per E-Mail.')
-          + ' Nur eine Pause gewünscht? Dann reicht es, deine <a href="inserate.html">Inserate zu pausieren</a>.</div>';
+        // Löschen und Datenkopie gehen inzwischen selbst im Profil, ohne auf uns zu warten
+        html = '<div class="notice"><b>Das geht jetzt ohne Anfrage:</b> In deinem Profil unter „Deine Daten“ lädst du eine Kopie deiner Daten herunter und löschst dein Konto sofort selbst.'
+          + '<div class="row"><a class="btn small primary" href="profil.html#h-data">Zum Profil</a><a class="btn small" href="hilfe-faq.html#konto-loeschen">So funktioniert es</a></div>'
+          + '<p>Klappt dort etwas nicht oder hast du eine andere Datenschutzfrage? Dann schreib uns hier. '
+          + (user ? 'Wir antworten an die E-Mail-Adresse deines Kontos.' : 'Schreib bitte von der E-Mail-Adresse deines Kontos, damit wir es sicher zuordnen können.')
+          + ' Nur eine Pause gewünscht? Dann reicht es, deine <a href="inserate.html">Inserate zu pausieren</a>.</p></div>';
       } else if (t === 'melden') {
         html = '<div class="notice">Nenne uns bitte den Link zum Inhalt und kurz, was dir aufgefallen ist. Bei akuter Gefahr oder Straftaten wende dich bitte an die Polizei.</div>';
       } else if (t === 'problem') {
@@ -570,7 +579,10 @@
       box.hidden = false;
       box.innerHTML = '<strong>Vielleicht hilft dir das schon weiter:</strong><ul>' + hits.map(([id, t]) => `<li><a href="hilfe-faq.html#${esc(id)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>';
     }
+    // Passwörter, IBAN oder Kartennummern gehören nicht in eine Supportanfrage
+    const SENSITIVE_RE = /(?:passwort|kennwort|pw)\s*(?:lautet|:|=)|\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){4,7}(?:\s?[A-Z0-9]{1,3})?\b|\b(?:\d[ -]?){15,16}\b/i;
     $('message').addEventListener('input', () => {
+      $('sens-warn').hidden = !SENSITIVE_RE.test($('message').value);
       const len = $('message').value.length;
       $('counter').textContent = `${len} / ${MAX}`;
       $('counter').classList.toggle('warn', len > MAX - 150);
@@ -679,7 +691,7 @@
       $('copy-ref').addEventListener('click', () => copyText(r, 'Referenz kopiert.'));
       $('again').addEventListener('click', () => {
         $('done').hidden = true; $('form').hidden = false;
-        $('message').value = ''; $('counter').textContent = `0 / ${MAX}`; $('consent').checked = false; $('sugg').hidden = true;
+        $('message').value = ''; $('counter').textContent = `0 / ${MAX}`; $('consent').checked = false; $('sugg').hidden = true; $('sens-warn').hidden = true;
         $('message').focus();
       });
       $('main-card').scrollIntoView({ block: 'start' });
@@ -693,6 +705,7 @@
 
     /* ---------- Start ---------- */
     async function init() {
+      $('nav-login').href = 'login.html?redirect=' + encodeURIComponent('kontakt.html' + location.search);
       applyParams();
       try {
         const { data } = await sb.auth.getSession();
