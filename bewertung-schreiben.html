@@ -57,6 +57,8 @@
     .person strong { display: block; font-family: var(--font-display); font-size: 1.15rem; overflow-wrap: anywhere; }
     .person span { color: var(--muted); font-size: 0.92rem; }
     .person > div { min-width: 0; }
+    .person .ctx { display: block; margin-top: 0.15rem; font-size: 0.88rem; }
+    .person .ctx a { color: var(--forest); font-weight: 700; }
 
     .banner { border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.95rem; }
     .banner.edit { background: #fff7dd; border: 1px solid #ecd98c; }
@@ -73,6 +75,13 @@
     .star:hover svg { transform: scale(1.1); }
     .rating-text { min-height: 1.6em; margin: 0.4rem 0 0; font-weight: 600; color: var(--forest); }
 
+    .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+    .roles label { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 0.9rem; cursor: pointer; background: #fff; font-weight: 700; }
+    .roles label:has(input:checked) { border-color: var(--forest); background: #eef5ea; box-shadow: 0 0 0 2px rgba(63, 143, 91, 0.2); }
+    .roles input { width: 20px; height: 20px; accent-color: var(--forest); flex: none; margin: 2px 0 0; }
+    .roles small { display: block; font-weight: 500; color: var(--muted); }
+    .rolehint { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0 0; }
+    .preview .rtag { display: inline-block; font-size: 0.75rem; font-weight: 700; background: #eef5ea; color: var(--forest-deep); border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.3rem; }
     .lowhint { background: #fdf3e7; border: 1px solid #f0d3ad; color: #6b4200; border-radius: var(--r-md); padding: 0.75rem 1rem; font-size: 0.93rem; margin-top: 0.6rem; }
     .lowhint a { color: inherit; font-weight: 700; }
 
@@ -140,6 +149,7 @@
     footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
     @media (max-width: 760px) {
+      .roles { grid-template-columns: minmax(0, 1fr); }
       .wrap { padding: 0 1rem; }
       .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
       #nav-toggle { display: block; }
@@ -163,7 +173,7 @@
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
       <nav id="nav-links" aria-label="Hauptnavigation">
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
+        <a href="login.html" id="nav-login">Einloggen</a>
         <a href="register.html" class="cta">Registrieren</a>
       </nav>
     </div>
@@ -216,7 +226,7 @@
   </footer>
 
   <script>
-    const sb = supabase.createClient(
+    const sb = window.supabase.createClient(
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
@@ -226,16 +236,32 @@
     const MAX = 150;
     const LABELS = ['', 'Nicht gut', 'Geht so', 'In Ordnung', 'Gut', 'Hervorragend'];
     // Vorschläge passend zur Sternezahl
-    const CHIPS_GOOD = ['Pünktlich', 'Freundlich', 'Zuverlässig', 'Gut erreichbar', 'Sauberer Zustand', 'Wie beschrieben', 'Gerne wieder'];
+    // … und zur Rolle: Vermieter werden anders bewertet als Mieter
+    const CHIPS = {
+      vermieter: {
+        good: ['Wie beschrieben', 'Sauberer Zustand', 'Unkomplizierte Übergabe', 'Freundlich', 'Gut erreichbar', 'Gerne wieder'],
+        bad: ['Nicht wie beschrieben', 'Absprachen nicht eingehalten', 'Schwer erreichbar', 'Unpünktlich']
+      },
+      mieter: {
+        good: ['Pünktliche Rückgabe', 'Sorgfältig behandelt', 'Zuverlässig', 'Freundlich', 'Gut erreichbar', 'Gerne wieder'],
+        bad: ['Verspätete Rückgabe', 'Nicht sorgfältig behandelt', 'Absprachen nicht eingehalten', 'Schwer erreichbar']
+      },
+      allgemein: {
+        good: ['Pünktlich', 'Freundlich', 'Zuverlässig', 'Gut erreichbar', 'Wie besprochen', 'Gerne wieder'],
+        bad: ['Unpünktlich', 'Schwer erreichbar', 'Absprachen nicht eingehalten']
+      }
+    };
     const CHIPS_MID = ['Hat geklappt', 'Kleine Verzögerung', 'Etwas schwer erreichbar', 'Zustand okay'];
-    const CHIPS_BAD = ['Unpünktlich', 'Schwer erreichbar', 'Nicht wie beschrieben', 'Absprachen nicht eingehalten'];
+    const DRAFT_MAX_AGE = 30 * 86400000; // alte Entwürfe im Browser nach 30 Tagen löschen
     const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
     // Telefonnummern, E-Mail-Adressen und Links gehören nicht in öffentliche Bewertungen
     const CONTACT_RE = /([\w.+-]+@[\w-]+\.[\w.]+)|(\+?\d[\d\s/().-]{6,}\d)|(https?:\/\/|www\.)/i;
 
     const params = new URLSearchParams(location.search);
     const toUser = (params.get('id') || '').trim();
-    const DRAFT_KEY = 'locorent_review_draft_' + toUser;
+    // Entwurf je Person und Rolle
+    const draftKey = () => 'locorent_review_draft_' + toUser + (role ? '_' + role : '');
+    const ROLE_LABEL = { vermieter: 'als Vermieter', mieter: 'als Mieter' };
     let user = null;
     let me = null;          // eigenes Profil für die Vorschau
     let target = null;
@@ -244,6 +270,10 @@
     let existing = null;
     let contact = null;     // true/false = Ergebnis der Kontaktprüfung, null = Prüfung nicht verfügbar
     let dirty = false;
+    let ctx = null;         // letzter gemeinsamer Chat: { listingId, title, role }
+    let role = null;        // Rolle der bewerteten Person: 'vermieter' | 'mieter'
+    let mine = [];          // meine bisherigen Bewertungen dieser Person
+    let hasRoleCol = true;  // false, solange die Spalte „role“ in der Datenbank fehlt
     let toastTimer, draftTimer;
 
     function esc(s) {
@@ -292,22 +322,79 @@
       $('view').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${label ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : ''}${label2 ? ` <a class="btn" href="${esc(href2)}">${esc(label2)}</a>` : ''}</div>`;
     }
 
+    /* ---------- Gemeinsamer Chat als Kontext ---------- */
+    async function loadContext() {
+      try {
+        const { data, error } = await sb.from('messages').select('listing_id,created_at')
+          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${toUser}),and(sender_id.eq.${toUser},receiver_id.eq.${user.id})`)
+          .order('created_at', { ascending: false }).limit(1);
+        if (error || !data || !data[0]) return;
+        const lid = data[0].listing_id;
+        const { data: l } = await sb.from('listings').select('id,title,user_id').eq('id', lid).maybeSingle();
+        ctx = {
+          listingId: lid,
+          title: l?.title || '',
+          role: !l ? null : String(l.user_id) === String(toUser) ? 'vermieter' : String(l.user_id) === String(user.id) ? 'mieter' : null
+        };
+      } catch (e) { console.warn('Kontext nicht verfügbar:', e); }
+    }
+    function ctxHtml() {
+      if (!ctx) return '';
+      const txt = ctx.role === 'vermieter' ? 'Hat an dich vermietet' : ctx.role === 'mieter' ? 'Hat bei dir angefragt' : 'Euer Chat';
+      const chat = `nachrichten.html?listing_id=${encodeURIComponent(ctx.listingId)}&with=${encodeURIComponent(toUser)}`;
+      return `<span class="ctx">${esc(txt)}${ctx.title ? ` · „${esc(ctx.title)}“` : ''} · <a href="${esc(chat)}">Chat ansehen</a></span>`;
+    }
+
+    // Zur gewählten Rolle passende eigene Bewertung (alte Bewertungen ohne Rolle werden dabei eingeordnet)
+    function pickExisting() {
+      if (!hasRoleCol) return mine[0] || null;
+      if (!role) return null;
+      return mine.find(r => r.role === role) || mine.find(r => !r.role) || null;
+    }
+
+    // Alte Bewertungs-Entwürfe aus diesem Browser entfernen
+    function cleanupDrafts() {
+      try {
+        Object.keys(localStorage).filter(k => k.startsWith('locorent_review_draft_')).forEach(k => {
+          const d = JSON.parse(localStorage.getItem(k) || 'null');
+          if (!d || !d.at || Date.now() - d.at > DRAFT_MAX_AGE) localStorage.removeItem(k);
+        });
+      } catch { /* egal */ }
+    }
+
     /* ---------- Formular ---------- */
-    function renderForm() {
+    function renderForm(carry) {
       const name = target.name || 'Nutzer';
       const avatar = safeImg(target.avatar_url) || avatarFallback(name);
+      existing = pickExisting();
       isUpdate = !!existing;
       rating = existing ? Number(existing.rating) || 0 : 0;
-      const draft = store.get(DRAFT_KEY);
+      const draft = store.get(draftKey());
       const hasDraft = draft && (draft.rating || draft.comment) && (!existing || draft.comment !== existing.comment || draft.rating !== Number(existing.rating));
+      const editText = !existing ? ''
+        : hasRoleCol && !existing.role ? `Du hast ${esc(name)} schon bewertet. Beim Speichern ordnen wir diese Bewertung ${esc(ROLE_LABEL[role] || '')} ein. Du kannst sie hier auch ändern oder löschen.`
+        : `Du hast ${esc(name)} ${esc(ROLE_LABEL[role] || '')} schon bewertet. Du kannst deine Bewertung hier ändern oder löschen.`;
+      const confirmText = role === 'vermieter' ? `Ich habe tatsächlich etwas bei ${esc(name)} gemietet.`
+        : role === 'mieter' ? `${esc(name)} hat tatsächlich etwas bei mir gemietet.`
+        : `Ich hatte eine echte Miete oder Vermietung mit ${esc(name)}.`;
+      const roleField = !hasRoleCol ? '' : `
+          <div class="field">
+            <span class="lbl" id="role-lbl">Wie hast du ${esc(name)} erlebt?</span>
+            <div class="roles" role="radiogroup" aria-labelledby="role-lbl">
+              <label><input type="radio" name="role" value="vermieter" ${role === 'vermieter' ? 'checked' : ''} /><span>🏠 Als Vermieter<small>hat mir etwas vermietet</small></span></label>
+              <label><input type="radio" name="role" value="mieter" ${role === 'mieter' ? 'checked' : ''} /><span>🎒 Als Mieter<small>hat bei mir etwas gemietet</small></span></label>
+            </div>
+            ${ctx?.role ? '<p class="rolehint">Automatisch aus eurem Chat erkannt. Du kannst es ändern.</p>' : ''}
+          </div>`;
 
       $('view').innerHTML = `
         <form class="card" id="form" novalidate>
           <div class="person">
             <img src="${esc(avatar)}" alt="" id="p-avatar" />
-            <div><strong>${esc(name)}</strong><span>${target.city ? esc(target.city) : 'Mitglied bei Locorent'}</span></div>
+            <div><strong>${esc(name)}</strong><span>${target.city ? esc(target.city) : 'Mitglied bei Locorent'}</span>${ctxHtml()}</div>
           </div>
-          ${isUpdate ? '<div class="banner edit">Du hast diese Person schon bewertet. Du kannst deine Bewertung hier ändern oder löschen.</div>' : ''}
+          ${roleField}
+          ${isUpdate ? `<div class="banner edit">${editText}</div>` : ''}
           ${hasDraft ? '<div class="banner draft" id="draft-banner"><span>Wir haben deinen ungespeicherten Entwurf wiederhergestellt.</span><button type="button" id="draft-discard">Entwurf verwerfen</button></div>' : ''}
 
           <div class="field">
@@ -334,7 +421,7 @@
             <div class="preview" id="preview" aria-live="off"></div>
           </div>
 
-          ${isUpdate ? '' : `<label class="confirm"><input type="checkbox" id="real" /><span><b>Ich hatte eine echte Miete oder Vermietung mit ${esc(name)}.</b><small>Bewertungen ohne tatsächliche Vermietung sind laut AGB nicht erlaubt.</small></span></label>`}
+          ${isUpdate ? '' : `<label class="confirm"><input type="checkbox" id="real" /><span><b>${confirmText}</b><small>Bewertungen ohne tatsächliche Vermietung sind laut AGB nicht erlaubt.</small></span></label>`}
 
           <div class="rules">
             <strong>Bitte beachten</strong>
@@ -359,10 +446,14 @@
       if (hasDraft) {
         if (draft.rating) rating = Number(draft.rating) || rating;
         if (typeof draft.comment === 'string') $('comment').value = draft.comment.slice(0, MAX);
+      } else if (carry && !existing) {
+        // Beim Wechsel der Rolle Geschriebenes mitnehmen
+        if (carry.rating) rating = carry.rating;
+        if (carry.comment) $('comment').value = carry.comment.slice(0, MAX);
       }
       updateCounter();
       setRating(rating);
-      dirty = !!hasDraft;
+      dirty = !!hasDraft || !!(carry && (carry.rating || carry.comment) && !existing);
       bindForm();
     }
 
@@ -385,7 +476,8 @@
     }
 
     function renderChips() {
-      const list = rating >= 4 ? CHIPS_GOOD : rating === 3 ? CHIPS_MID : rating ? CHIPS_BAD : CHIPS_GOOD;
+      const set = CHIPS[role] || CHIPS.allgemein;
+      const list = rating >= 4 ? set.good : rating === 3 ? CHIPS_MID : rating ? set.bad : set.good;
       $('chips').innerHTML = list.map(s => `<button type="button" class="chip" data-s="${esc(s)}">+ ${esc(s)}</button>`).join('');
     }
 
@@ -395,7 +487,7 @@
       const c = $('comment').value.trim();
       const stars = [1, 2, 3, 4, 5].map(n => n <= rating ? '★' : '<span class="off">★</span>').join('');
       $('preview').innerHTML = `
-        <div class="who"><img src="${esc(av)}" alt="" /> ${esc(name)} <span class="date">· ${esc(new Date().toLocaleDateString('de-DE'))}</span></div>
+        <div class="who"><img src="${esc(av)}" alt="" /> ${esc(name)} <span class="date">· ${esc(new Date().toLocaleDateString('de-DE'))}</span>${role && hasRoleCol ? `<span class="rtag">${esc(ROLE_LABEL[role])}</span>` : ''}</div>
         <div class="pst" aria-label="${rating} von 5 Sternen">${rating ? stars : '<span class="empty">Noch keine Sterne</span>'}</div>
         <p>${c ? esc(c) : '<span class="empty">Dein Kommentar erscheint hier.</span>'}</p>`;
     }
@@ -415,11 +507,18 @@
     // Entwurf im Browser sichern, damit nichts verloren geht
     function saveDraft() {
       clearTimeout(draftTimer);
-      draftTimer = setTimeout(() => store.set(DRAFT_KEY, { rating, comment: $('comment').value, at: Date.now() }), 400);
+      draftTimer = setTimeout(() => store.set(draftKey(), { rating, comment: $('comment').value, at: Date.now() }), 400);
     }
     function changed() { dirty = true; showMsg(''); saveDraft(); }
 
     function bindForm() {
+      document.querySelectorAll('input[name=role]').forEach(r => r.addEventListener('change', () => {
+        const carry = { rating, comment: $('comment').value };
+        clearTimeout(draftTimer);
+        role = r.value;
+        renderForm(carry);
+        showMsg('');
+      }));
       const stars = $('stars');
       stars.addEventListener('click', (e) => {
         const b = e.target.closest('.star'); if (!b) return;
@@ -445,10 +544,10 @@
       });
       $('comment').addEventListener('input', () => { updateCounter(); renderPreview(); changed(); });
       $('form').addEventListener('submit', submit);
-      $('cancel').addEventListener('click', () => { store.del(DRAFT_KEY); dirty = false; });
+      $('cancel').addEventListener('click', () => { store.del(draftKey()); dirty = false; });
 
       const dd = $('draft-discard');
-      if (dd) dd.addEventListener('click', () => { store.del(DRAFT_KEY); dirty = false; renderForm(); toast('Entwurf verworfen.'); });
+      if (dd) dd.addEventListener('click', () => { store.del(draftKey()); dirty = false; renderForm(); toast('Entwurf verworfen.'); });
 
       const del = $('del');
       if (del) del.addEventListener('click', deleteReview);
@@ -458,6 +557,7 @@
       e.preventDefault();
       const btn = $('submit');
       const comment = $('comment').value.trim();
+      if (hasRoleCol && !role) { showMsg('Bitte wähle oben, ob du die Person als Vermieter oder als Mieter bewertest.'); document.querySelector('input[name=role]').focus(); return; }
       if (!rating) { showMsg('Bitte vergib zuerst eine Sternebewertung.'); $('stars').querySelector('.star[tabindex="0"]').focus(); return; }
       if (comment.length < 3) { showMsg('Bitte schreibe einen kurzen Kommentar.'); $('comment').focus(); return; }
       if (CONTACT_RE.test(comment)) { showMsg('Bitte entferne Telefonnummern, E-Mail-Adressen und Links aus dem Kommentar.'); $('comment').focus(); return; }
@@ -470,29 +570,31 @@
 
       let error = null;
       if (isUpdate) {
-        const { data, error: err } = await sb.from('reviews')
-          .update({ rating, comment })
-          .eq('from_user_id', user.id).eq('to_user_id', toUser).select();
+        let q = sb.from('reviews')
+          .update(hasRoleCol ? { rating, comment, role } : { rating, comment })
+          .eq('from_user_id', user.id).eq('to_user_id', toUser);
+        if (hasRoleCol) q = existing.role ? q.eq('role', existing.role) : q.is('role', null);
+        const { data, error: err } = await q.select();
         error = err;
         if (!err && (!data || !data.length)) error = { code: '42501', message: 'no rows updated' };
       } else {
-        const { error: err } = await sb.from('reviews').insert({
-          to_user_id: toUser, from_user_id: user.id, rating, comment, created_at: new Date().toISOString()
-        });
+        const row = { to_user_id: toUser, from_user_id: user.id, rating, comment, created_at: new Date().toISOString() };
+        if (hasRoleCol) row.role = role;
+        const { error: err } = await sb.from('reviews').insert(row);
         error = err;
       }
 
       if (error) {
         console.error(error);
         btn.disabled = false; btn.textContent = oldText;
-        if (error.code === '23505') showMsg('Du hast diese Person bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.');
+        if (error.code === '23505') showMsg(hasRoleCol ? `Du hast diese Person ${ROLE_LABEL[role] || ''} bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.` : 'Du hast diese Person bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.');
         else if (error.code === '42501' && !isUpdate) showMsg('Bewerten geht erst, wenn ihr euch beide über den Locorent-Chat geschrieben habt. Falls das so ist, melde dich bitte erneut an oder schreib uns.');
         else if (error.code === '42501') showMsg('Das Speichern ist nicht erlaubt. Bitte melde dich erneut an oder kontaktiere uns.');
         else showMsg('Das hat leider nicht geklappt. Dein Entwurf ist gespeichert, bitte versuche es gleich noch einmal.');
         return;
       }
       dirty = false;
-      store.del(DRAFT_KEY);
+      store.del(draftKey());
       showMsg(isUpdate ? 'Deine Bewertung wurde geändert. Du wirst weitergeleitet …' : 'Danke für deine Bewertung! Du wirst weitergeleitet …', true);
       setTimeout(() => { location.href = profileHref(); }, 1300);
     }
@@ -511,7 +613,9 @@
       }
       clearTimeout(delTimer);
       btn.disabled = true;
-      const { data, error } = await sb.from('reviews').delete().eq('from_user_id', user.id).eq('to_user_id', toUser).select();
+      let dq = sb.from('reviews').delete().eq('from_user_id', user.id).eq('to_user_id', toUser);
+      if (hasRoleCol) dq = existing.role ? dq.eq('role', existing.role) : dq.is('role', null);
+      const { data, error } = await dq.select();
       if (error || !data || !data.length) {
         console.error(error);
         btn.disabled = false; delArmed = false;
@@ -520,7 +624,7 @@
         return;
       }
       dirty = false;
-      store.del(DRAFT_KEY);
+      store.del(draftKey());
       showMsg('Deine Bewertung wurde gelöscht. Du wirst weitergeleitet …', true);
       setTimeout(() => { location.href = profileHref(); }, 1200);
     }
@@ -529,9 +633,11 @@
 
     /* ---------- Start ---------- */
     async function init() {
+      cleanupDrafts();
       try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; }
       catch (err) { console.error(err); }
       renderNav();
+      if ($('nav-login')) $('nav-login').href = 'login.html?redirect=' + encodeURIComponent('bewertung-schreiben.html' + location.search);
 
       if (!toUser || toUser.length > 80) {
         showState('Link unvollständig', 'Wir wissen nicht, wen du bewerten möchtest. Öffne die Bewertung bitte über ein Profil.', 'Zur Startseite', 'index.html');
@@ -552,21 +658,27 @@
 
       const [pRes, rRes, meRes] = await Promise.all([
         sb.from('profiles').select('id, name, city, avatar_url').eq('id', toUser).maybeSingle(),
-        sb.from('reviews').select('rating, comment').eq('from_user_id', user.id).eq('to_user_id', toUser).order('created_at', { ascending: false }).limit(1),
+        sb.from('reviews').select('rating, comment, role').eq('from_user_id', user.id).eq('to_user_id', toUser).order('created_at', { ascending: false }).limit(5),
         sb.from('profiles').select('name, avatar_url').eq('id', user.id).maybeSingle()
       ]);
       if (pRes.error) { console.error(pRes.error); showState('Laden fehlgeschlagen', 'Bitte versuche es gleich noch einmal.', 'Neu laden', location.pathname.split('/').pop() + location.search); return; }
       if (!pRes.data) { showState('Profil nicht gefunden', 'Dieses Profil gibt es nicht mehr.', 'Zur Startseite', 'index.html'); return; }
-      if (rRes.error) console.error(rRes.error);
+      let revData = rRes.data;
+      if (rRes.error && (rRes.error.code === '42703' || /column/i.test(rRes.error.message || ''))) {
+        // Spalte „role“ fehlt noch: ohne Rollen weitermachen
+        hasRoleCol = false;
+        const r2 = await sb.from('reviews').select('rating, comment').eq('from_user_id', user.id).eq('to_user_id', toUser).order('created_at', { ascending: false }).limit(1);
+        revData = r2.data;
+      } else if (rRes.error) console.error(rRes.error);
       if (meRes.error) console.error(meRes.error);
 
       target = pRes.data;
       me = meRes.data || null;
-      existing = (rRes.data && rRes.data[0]) || null;
+      mine = revData || [];
 
       // Neue Bewertungen nur nach echtem Kontakt: beide müssen sich im Chat geschrieben haben.
       // Die verbindliche Prüfung macht die Datenbank; hier zeigen wir nur vorab einen freundlichen Hinweis.
-      if (!existing) {
+      if (!mine.length) {
         const { data: ok, error: cErr } = await sb.rpc('has_contact', { p_a: user.id, p_b: toUser });
         if (cErr) console.warn('Kontaktprüfung nicht verfügbar:', cErr.message);
         contact = cErr ? null : !!ok;
@@ -583,6 +695,11 @@
       }
 
       document.title = `${target.name || 'Nutzer'} bewerten – Locorent`;
+      await loadContext();
+      // Rolle vorauswählen: aus dem Chat, sonst aus ?role= im Link, sonst bei nur einer bisherigen Rolle diese
+      const urlRole = params.get('role');
+      role = ctx?.role || (['vermieter', 'mieter'].includes(urlRole) ? urlRole : null)
+        || (mine.length === 1 && mine[0].role ? mine[0].role : null);
       renderForm();
     }
     init();
