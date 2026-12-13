@@ -78,6 +78,18 @@
     .row .fill { display: block; height: 100%; background: var(--forest); border-radius: 999px; }
     .row .n { color: var(--muted); font-size: 0.9rem; text-align: right; }
 
+    /* Rollen: Gesamt / als Vermieter / als Mieter */
+    .rtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1.25rem; }
+    .rtab { border: 1px solid var(--line); background: #fff; border-radius: var(--r-md); padding: 0.65rem 0.75rem; text-align: left; cursor: pointer; color: var(--ink); display: grid; gap: 0.1rem; min-width: 0; }
+    .rtab:hover:not(:disabled) { background: #eef5ea; }
+    .rtab:disabled { cursor: default; opacity: 0.55; }
+    .rtab[aria-pressed="true"] { border-color: var(--forest); background: #eef5ea; box-shadow: 0 0 0 2px rgba(63, 143, 91, 0.25); }
+    .rtab .rt-l { font-weight: 700; font-size: 0.88rem; overflow-wrap: anywhere; }
+    .rtab .rt-v { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1.15; }
+    .rtab .rt-n { color: var(--muted); font-size: 0.8rem; }
+    .rnote { color: var(--muted); font-size: 0.85rem; margin: -0.6rem 0 1.1rem; }
+    .rtag { background: #eef5ea; color: var(--forest-deep); font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; }
+
     /* Häufig genannt */
     .tags { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
     .tags h2 { font-size: 0.95rem; margin: 0 0 0.6rem; }
@@ -150,6 +162,10 @@
       .card { padding: 1.15rem; }
       .summary { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
       .big { padding: 0; }
+      .rtabs { gap: 0.35rem; }
+      .rtab { padding: 0.55rem 0.5rem; }
+      .rtab .rt-l { font-size: 0.8rem; }
+      .rtab .rt-v { font-size: 1.1rem; }
       .review { padding: 0.95rem; }
       .review > img { width: 42px; height: 42px; }
       .toolbar .right { width: 100%; }
@@ -257,9 +273,10 @@
       ['Pünktlich', /(?<!un)pünktlich/i, false], ['Freundlich', /(?<!un)freundlich/i, false], ['Zuverlässig', /(?<!un)zuverlässig/i, false],
       ['Gut erreichbar', /gut erreichbar|schnell geantwortet|schnelle antwort/i, false], ['Sauber', /sauber/i, false],
       ['Wie beschrieben', /(?<!nicht )wie beschrieben/i, false], ['Gerne wieder', /gerne wieder|jederzeit wieder/i, false],
-      ['Unkompliziert', /unkompliziert|reibungslos|problemlos/i, false],
+      ['Unkompliziert', /unkompliziert|reibungslos|problemlos/i, false], ['Sorgfältig', /(?<!nicht )sorgfältig/i, false],
       ['Unpünktlich', /unpünktlich|verspät/i, true], ['Unfreundlich', /unfreundlich/i, true], ['Schwer erreichbar', /schwer erreichbar|nicht erreichbar/i, true],
-      ['Nicht wie beschrieben', /nicht wie beschrieben/i, true]
+      ['Nicht wie beschrieben', /nicht wie beschrieben/i, true], ['Nicht sorgfältig', /nicht sorgfältig/i, true],
+      ['Absprachen nicht eingehalten', /absprachen nicht eingehalten/i, true]
     ];
 
     const params = new URLSearchParams(location.search);
@@ -273,6 +290,10 @@
     let query = (params.get('q') || '').slice(0, 40);
     let shown = PAGE;
     let canReview = null;   // true/false aus der Kontaktprüfung, null = unbekannt
+    const ROLES = ['vermieter', 'mieter'];
+    const ROLE_LABEL = { vermieter: 'als Vermieter', mieter: 'als Mieter' };
+    let roleFilter = ROLES.includes(params.get('role')) ? params.get('role') : '';
+    let hasRoleCol = true;  // false, solange die Spalte „role“ in der Datenbank fehlt
     let qTimer;
 
     function esc(s) {
@@ -338,35 +359,65 @@
     }
 
     /* ---------- Kopfbereich + Zusammenfassung ---------- */
+    // Bewertungen der gewählten Rolle (ohne Rolle = alle)
+    function base() { return roleFilter ? all.filter(r => r.role === roleFilter) : all; }
+    const avgOf = (list) => list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
+
     function keywordCounts() {
-      return KEYWORDS.map(([label, re, neg]) => [label, all.filter(r => re.test(r.comment)).length, neg])
+      const set = base();
+      return KEYWORDS.map(([label, re, neg]) => [label, set.filter(r => re.test(r.comment)).length, neg])
         .filter(k => k[1] >= 2)            // erst ab zwei Nennungen zeigen
         .sort((a, b) => b[1] - a[1])
         .slice(0, 8);
     }
 
     function ctaHtml(name) {
-      const mineExists = user && all.some(r => r.from_user_id === user.id);
+      const mineList = user ? all.filter(r => r.from_user_id === user.id) : [];
+      const mineExists = mineList.length > 0;
       const isSelf = user && user.id === targetId;
       const writeHref = `bewertung-schreiben.html?id=${encodeURIComponent(targetId)}`;
       if (isSelf) return '<p>So sehen andere Nutzer deine Bewertungen.</p>';
       if (!user) return `<p>Du hast Erfahrungen mit ${esc(name)} gemacht?</p><a class="btn primary" href="login.html?redirect=${encodeURIComponent(writeHref)}">Einloggen und bewerten</a>`;
-      if (mineExists) return `<p>Du hast schon bewertet. Du kannst deine Bewertung ändern.</p><a class="btn primary" href="${esc(writeHref)}">Meine Bewertung ändern</a>`;
+      if (mineExists) {
+        const roles = new Set(mineList.map(r => r.role || ''));
+        if (!hasRoleCol || roles.has('')) return `<p>Du hast schon bewertet. Du kannst deine Bewertung ändern.</p><a class="btn primary" href="${esc(writeHref)}">Meine Bewertung ändern</a>`;
+        // Pro Rolle ist eine eigene Bewertung möglich
+        const done = ROLES.filter(rl => roles.has(rl));
+        const open = ROLES.filter(rl => !roles.has(rl));
+        return `<p>Du hast ${esc(name)} ${done.map(rl => ROLE_LABEL[rl]).join(' und ')} bewertet.</p>` +
+          done.map(rl => `<a class="btn primary" href="${esc(writeHref + '&role=' + rl)}">Bewertung ${ROLE_LABEL[rl]} ändern</a>`).join(' ') +
+          open.map(rl => ` <a class="btn" href="${esc(writeHref + '&role=' + rl)}">Auch ${ROLE_LABEL[rl]} bewerten</a>`).join('');
+      }
       if (canReview === false) return `<p class="info">Bewerten ist möglich, sobald ihr euch beide über den Locorent-Chat geschrieben habt, zum Beispiel zu einer Anfrage für ein Inserat.</p><a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(targetId)}">Inserate ansehen</a>`;
       return `<p>Du hast Erfahrungen mit ${esc(name)} gemacht?</p><a class="btn primary" href="${esc(writeHref)}">Bewertung abgeben</a>`;
+    }
+
+    // Umschalter Gesamt / als Vermieter / als Mieter mit eigenem Durchschnitt
+    function roleTabs() {
+      if (!hasRoleCol || !all.some(r => r.role)) return '';
+      const tab = (key, label, list) => {
+        const n = list.length;
+        return `<button type="button" class="rtab" data-role="${key}" aria-pressed="${roleFilter === key}" ${n || !key ? '' : 'disabled'} aria-label="${esc(label)}: ${n ? nf.format(avgOf(list)) + ' von 5 Sternen, ' : ''}${n} Bewertungen">
+          <span class="rt-l">${esc(label)}</span><span class="rt-v">${n ? esc(nf.format(avgOf(list))) + ' ★' : '–'}</span><span class="rt-n">${n} Bewertung${n === 1 ? '' : 'en'}</span></button>`;
+      };
+      const legacy = all.filter(r => !r.role).length;
+      return `<div class="rtabs" role="group" aria-label="Nach Rolle filtern">
+          ${tab('', 'Gesamt', all)}${tab('vermieter', '🏠 Als Vermieter', all.filter(r => r.role === 'vermieter'))}${tab('mieter', '🎒 Als Mieter', all.filter(r => r.role === 'mieter'))}
+        </div>${legacy ? `<p class="rnote">${legacy === 1 ? 'Eine ältere Bewertung ohne Angabe der Rolle zählt' : `${legacy} ältere Bewertungen ohne Angabe der Rolle zählen`} nur zum Gesamtwert.</p>` : ''}`;
     }
 
     function renderTop() {
       const name = profile.name || 'Nutzer';
       const avatar = safeImg(profile.avatar_url) || avatarFallback(name);
-      const total = all.length;
-      const avg = total ? all.reduce((s, r) => s + r.rating, 0) / total : 0;
+      const set = base();
+      const total = set.length;
+      const avg = avgOf(set);
       const counts = [0, 0, 0, 0, 0, 0];
-      all.forEach(r => counts[r.rating]++);
+      set.forEach(r => counts[r.rating]++);
 
       // Trend: Durchschnitt der letzten 6 Monate, wenn es genug neue Bewertungen gibt
       const cutoff = Date.now() - 182 * 86400000;
-      const recent = all.filter(r => Date.parse(r.created_at) >= cutoff);
+      const recent = set.filter(r => Date.parse(r.created_at) >= cutoff);
       const recentAvg = recent.length ? recent.reduce((s, r) => s + r.rating, 0) / recent.length : 0;
       const trend = recent.length >= 3 && recent.length < total
         ? `<span class="trend" title="Durchschnitt der letzten 6 Monate">Letzte 6 Monate: ${esc(nf.format(recentAvg))} ★</span>` : '';
@@ -393,9 +444,10 @@
             <div><strong>${esc(name)}</strong><span>${profile.city ? esc(profile.city) : 'Mitglied bei Locorent'}</span></div>
             <a class="link" href="vermieter-profil.html?id=${encodeURIComponent(targetId)}">Zum Profil</a>
           </div>
+          ${roleTabs()}
           ${total ? `
           <div class="summary">
-            <div class="big"><div class="num">${esc(nf.format(avg))}</div>${stars(avg, `Durchschnitt ${nf.format(avg)} von 5 Sternen`)}<div class="cnt">${total} Bewertung${total === 1 ? '' : 'en'}</div>${trend}</div>
+            <div class="big"><div class="num">${esc(nf.format(avg))}</div>${stars(avg, `Durchschnitt ${nf.format(avg)} von 5 Sternen`)}<div class="cnt">${total} Bewertung${total === 1 ? '' : 'en'}${roleFilter ? ' ' + ROLE_LABEL[roleFilter] : ''}</div>${trend}</div>
             <div class="dist" role="group" aria-label="Nach Sternen filtern">${rows}</div>
           </div>${tags}` : '<p style="margin:0;color:var(--muted)">Noch keine Bewertungen. Sei die erste Person, die eine Erfahrung teilt.</p>'}
           <div class="ctabox">${ctaHtml(name)}</div>
@@ -407,7 +459,7 @@
     function filteredList() {
       const q = norm(query).trim();
       const kw = KEYWORDS.find(k => norm(k[0]) === q);
-      let list = all.filter(r => {
+      let list = base().filter(r => {
         if (starFilter && r.rating !== starFilter) return false;
         if (!q) return true;
         if (kw) return kw[1].test(r.comment);
@@ -433,12 +485,12 @@
       const kw = KEYWORDS.find(k => norm(k[0]) === norm(q));
       const text = kw ? esc(r.comment) : highlight(r.comment, q);
       const action = mine
-        ? `<a class="edit" href="bewertung-schreiben.html?id=${encodeURIComponent(targetId)}">Bearbeiten</a>`
+        ? `<a class="edit" href="bewertung-schreiben.html?id=${encodeURIComponent(targetId)}${r.role ? '&amp;role=' + r.role : ''}">Bearbeiten</a>`
         : `<a href="kontakt.html?report=review&user=${encodeURIComponent(r.from_user_id || '')}&about=${encodeURIComponent(targetId)}" rel="nofollow">Melden</a>`;
       return `<article class="review${mine ? ' mine' : ''}">
         <img src="${esc(avatar)}" alt="" loading="lazy" data-img data-name="${esc(name)}" />
         <div class="rbody">
-          <div class="rhead">${nameEl}${mine ? '<span class="badge">Deine Bewertung</span>' : ''}${stars(r.rating)}</div>
+          <div class="rhead">${nameEl}${mine ? '<span class="badge">Deine Bewertung</span>' : ''}${stars(r.rating)}${hasRoleCol && r.role ? `<span class="rtag">${esc(ROLE_LABEL[r.role])}</span>` : ''}</div>
           <p class="rtext">${text}</p>
           <div class="rmeta"><time datetime="${esc(r.created_at || '')}" title="${esc(fullDate(r.created_at))}">${esc(ago(r.created_at))}</time>${action}</div>
         </div>
@@ -447,13 +499,14 @@
 
     function renderList() {
       const list = filteredList();
-      const filtered = !!(starFilter || query.trim());
+      const filtered = !!(starFilter || query.trim() || roleFilter);
       $('rest').hidden = all.length === 0;
       $('clear').hidden = !filtered;
       $('sort').value = sortBy;
       if ($('q').value !== query) $('q').value = query;
 
       const parts = [];
+      if (roleFilter) parts.push(ROLE_LABEL[roleFilter]);
       if (starFilter) parts.push(`mit ${starFilter} Stern${starFilter === 1 ? '' : 'en'}`);
       if (query.trim()) parts.push(`zu „${query.trim()}“`);
       $('info').textContent = `${list.length} Bewertung${list.length === 1 ? '' : 'en'}${parts.length ? ' ' + parts.join(' ') : ''}`;
@@ -467,15 +520,25 @@
       $('more-btn').textContent = `Mehr anzeigen (${list.length - shown} weitere)`;
 
       const p = new URLSearchParams({ id: targetId });
+      if (roleFilter) p.set('role', roleFilter);
       if (sortBy !== 'newest') p.set('sort', sortBy);
       if (starFilter) p.set('stars', String(starFilter));
       if (query.trim()) p.set('q', query.trim());
       history.replaceState(null, '', location.pathname + '?' + p.toString());
     }
 
-    function clearFilters() { starFilter = 0; query = ''; shown = PAGE; renderTop(); renderList(); }
+    function clearFilters() { starFilter = 0; query = ''; roleFilter = ''; shown = PAGE; renderTop(); renderList(); }
 
     $('top').addEventListener('click', (e) => {
+      const rt = e.target.closest('[data-role]');
+      if (rt && !rt.disabled) {
+        roleFilter = rt.dataset.role;
+        // Sternefilter zurücksetzen, wenn es in der neuen Auswahl keine passenden gibt
+        if (starFilter && !base().some(r => r.rating === starFilter)) starFilter = 0;
+        shown = PAGE;
+        renderTop(); renderList();
+        return;
+      }
       const b = e.target.closest('[data-star]');
       if (b && !b.disabled) {
         const n = Number(b.dataset.star);
@@ -512,10 +575,16 @@
       $('back').textContent = '← Zum Profil';
       $('sort').value = sortBy;
 
-      const [pRes, rRes] = await Promise.all([
+      let [pRes, rRes] = await Promise.all([
         sb.from('profiles').select('id, name, city, avatar_url').eq('id', targetId).maybeSingle(),
-        sb.from('reviews').select('from_user_id, rating, comment, created_at').eq('to_user_id', targetId).limit(FETCH_LIMIT)
+        sb.from('reviews').select('from_user_id, rating, comment, created_at, role').eq('to_user_id', targetId).limit(FETCH_LIMIT)
       ]);
+      if (rRes.error && (rRes.error.code === '42703' || /column/i.test(rRes.error.message || ''))) {
+        // Spalte „role“ fehlt noch: ohne Rollen weitermachen
+        hasRoleCol = false;
+        roleFilter = '';
+        rRes = await sb.from('reviews').select('from_user_id, rating, comment, created_at').eq('to_user_id', targetId).limit(FETCH_LIMIT);
+      }
       if (pRes.error || rRes.error) {
         console.error(pRes.error || rRes.error);
         showState('Laden fehlgeschlagen', 'Die Bewertungen konnten nicht geladen werden. Bitte versuche es gleich noch einmal.', 'Neu laden', self());
@@ -529,8 +598,11 @@
         from_user_id: r.from_user_id,
         rating: Math.min(5, Math.max(1, Math.round(Number(r.rating) || 1))),
         comment: String(r.comment || ''),
-        created_at: r.created_at
+        created_at: r.created_at,
+        role: ROLES.includes(r.role) ? r.role : null
       }));
+      if (roleFilter && !all.some(r => r.role === roleFilter)) roleFilter = '';
+      if (starFilter && !base().some(r => r.rating === starFilter)) starFilter = 0;
 
       const ids = [...new Set(all.map(r => r.from_user_id).filter(Boolean))];
       const tasks = [];
