@@ -14,7 +14,7 @@
     :root {
       --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e; --warn: #8a5a00;
       --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
@@ -31,6 +31,8 @@
     .wrap { max-width: 920px; margin: 0 auto; padding: 0 1.5rem; }
     .wrap.wide { max-width: 1280px; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     /* Header */
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -52,69 +54,86 @@
     button.ghost:hover { background: #eaf3e4; }
     button.ghost:disabled { opacity: 0.5; cursor: default; }
 
+    /* Hinweis: Anfragen warten auf Antwort */
+    .notice { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; background: #fff7e3; border: 1px solid #f0dca8; color: #5a3d00; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1rem; font-weight: 600; }
+    .notice button { background: #5a3d00; color: #fff; border: 0; border-radius: 999px; padding: 0.45rem 1rem; font-weight: 700; cursor: pointer; min-height: 40px; }
+
     .toolbar { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
     .search { position: relative; }
     .search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
     .search input { width: 100%; font: inherit; padding: 0.8rem 1rem 0.8rem 2.6rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; min-height: 50px; color: var(--ink); }
     .search input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
-    .chips { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
-    .chipbtn { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.95rem; background: #fff; color: var(--ink); font-size: 0.92rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .chips { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; scrollbar-width: thin; }
+    .chipbtn { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.95rem; background: #fff; color: var(--ink); font-size: 0.92rem; font-weight: 600; cursor: pointer; white-space: nowrap; min-height: 40px; }
     .chipbtn:hover { background: #eaf3e4; }
     .chipbtn[aria-pressed="true"] { background: var(--forest); color: #fff; border-color: var(--forest); }
 
     /* Liste */
     #inbox { display: grid; gap: 0.75rem; }
-    .chat { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 0.9rem 1rem; transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease; }
+    .chat { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 0.9rem 1rem; transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease; }
     .chat:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.12); transform: translateY(-1px); }
     .chat.unread { border-color: var(--leaf); background: #fbfef7; }
+    .chat.gone .thumb { filter: grayscale(0.8); opacity: 0.7; }
     .thumbwrap { position: relative; width: 78px; height: 78px; flex: 0 0 auto; }
     .thumb { width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: #e3ece0; display: grid; place-items: center; font-size: 1.6rem; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .avatar { position: absolute; right: -8px; bottom: -8px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; background: var(--forest); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; overflow: hidden; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .body { min-width: 0; display: grid; gap: 0.1rem; }
-    .row1 { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-    .name { font-weight: 700; font-size: 1.05rem; }
-    .tag { background: #e2eddb; color: var(--forest-deep); font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.55rem; border-radius: 999px; }
+    .row1 { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; min-width: 0; }
+    .name { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .tag { background: #e2eddb; color: var(--forest-deep); font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .tag.grey { background: #eceeec; color: #4a554d; }
     a.ctitle { color: var(--muted); font-weight: 600; font-size: 0.92rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
     a.ctitle::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-lg); }
     .preview { margin: 0.15rem 0 0; color: #3d4a40; font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
     .chat.unread .name, .chat.unread .preview { font-weight: 700; color: var(--ink); }
+    .wait { font-size: 0.82rem; font-weight: 700; color: var(--warn); }
     .side { display: grid; justify-items: end; gap: 0.4rem; align-self: stretch; align-content: space-between; }
     time { font-size: 0.82rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
     .ubadge { background: var(--forest); color: #fff; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-    .del { position: relative; z-index: 2; width: 38px; height: 38px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
-    .del:hover { background: rgba(179, 38, 30, 0.1); color: var(--danger); }
-    .del svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tools { display: flex; gap: 0.15rem; }
+    .tool { position: relative; z-index: 2; width: 38px; height: 38px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .tool:hover { background: #eaf3e4; color: var(--forest-deep); }
+    .tool.del:hover { background: rgba(179, 38, 30, 0.1); color: var(--danger); }
+    .tool svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .skeleton .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
     @keyframes shimmer { to { background-position: -200% 0; } }
 
     .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
     .empty strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 0.4rem; }
-    .empty a, .empty button { display: inline-block; margin-top: 1rem; background: var(--forest); color: #fff; border: 0; padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .empty a, .empty button { display: inline-block; margin: 1rem 0.25rem 0; background: var(--forest); color: #fff; border: 0; padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .empty a.alt { background: #eaf3e4; color: var(--forest-deep); }
 
     .pagination { display: flex; justify-content: center; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 1.75rem 0 0; }
     .pagination button { padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; cursor: pointer; font-weight: 600; min-height: 44px; color: var(--ink); }
     .pagination button:hover { background: #eaf3e4; }
     .pagination span { color: var(--muted); font-weight: 600; padding: 0 0.5rem; }
 
+    .tip { margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--muted); text-align: center; }
+    .tip a { color: var(--forest); font-weight: 700; }
+
     /* Dialog */
     .modal { position: fixed; inset: 0; z-index: 400; background: rgba(8, 24, 17, 0.55); display: grid; place-items: center; padding: 1rem; }
-    .dialog { background: #fff; border-radius: var(--r-lg); padding: 1.6rem; max-width: 440px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
+    .dialog { background: #fff; border-radius: var(--r-lg); padding: 1.6rem; max-width: 460px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
     .dialog h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.5rem; }
     .dialog p { margin: 0 0 1.25rem; color: #3d4a40; }
     .actions { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
     .actions button { border: 0; border-radius: 999px; padding: 0.75rem 1.3rem; font-weight: 700; cursor: pointer; min-height: 46px; }
     .actions .cancel { background: #eaf3e4; color: var(--forest-deep); }
+    .actions .soft { background: var(--forest); color: #fff; }
     .actions .danger { background: var(--danger); color: #fff; }
+    .actions button:disabled { opacity: 0.6; cursor: default; }
 
     /* Toast */
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.7rem 0.8rem 0.7rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; display: flex; align-items: center; gap: 0.75rem; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #toast button { background: var(--lime); color: var(--forest-deep); border: 0; border-radius: 999px; padding: 0.35rem 0.9rem; font-weight: 800; cursor: pointer; }
+    #toast:not(:has(button)) { padding-right: 1.2rem; }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
     footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
     footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
     footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
@@ -129,15 +148,25 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
+      .page-head button.ghost { width: 100%; }
       .chat { gap: 0.75rem; padding: 0.8rem; }
-      .thumbwrap { width: 62px; height: 62px; }
-      .avatar { width: 30px; height: 30px; font-size: 0.8rem; right: -6px; bottom: -6px; }
-      .foot-grid { grid-template-columns: 1fr; }
+      .chat:hover { transform: none; }
+      .thumbwrap { width: 58px; height: 58px; }
+      .avatar { width: 28px; height: 28px; font-size: 0.78rem; right: -6px; bottom: -6px; }
+      .name { font-size: 1rem; }
+      .preview { font-size: 0.9rem; }
+      .tool { width: 34px; height: 34px; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 380px) {
+      .chat { grid-template-columns: auto minmax(0, 1fr); }
+      .side { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; padding-top: 0.2rem; border-top: 1px solid var(--line); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
@@ -153,7 +182,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <div class="page-head">
         <div>
@@ -161,6 +190,11 @@
           <p class="subtitle" id="subtitle">Deine Unterhaltungen auf einen Blick.</p>
         </div>
         <button type="button" class="ghost" id="mark-all" disabled>Alle als gelesen markieren</button>
+      </div>
+
+      <div class="notice" id="wait-notice" hidden>
+        <span id="wait-text"></span>
+        <button type="button" id="wait-show">Anzeigen</button>
       </div>
 
       <div class="toolbar">
@@ -172,13 +206,16 @@
         <div class="chips" id="filters" role="group" aria-label="Filter">
           <button type="button" class="chipbtn" data-f="all" aria-pressed="true">Alle</button>
           <button type="button" class="chipbtn" data-f="unread" aria-pressed="false">Ungelesen</button>
+          <button type="button" class="chipbtn" data-f="waiting" aria-pressed="false">Antwort offen</button>
           <button type="button" class="chipbtn" data-f="mine" aria-pressed="false">Zu meinen Inseraten</button>
           <button type="button" class="chipbtn" data-f="sent" aria-pressed="false">Meine Anfragen</button>
+          <button type="button" class="chipbtn" data-f="archived" aria-pressed="false">Archiv</button>
         </div>
       </div>
 
       <div id="inbox" aria-live="polite" aria-busy="true"></div>
       <nav id="pagination" class="pagination" aria-label="Seiten"></nav>
+      <p class="tip">Tipp: Archivierte Chats kommen automatisch zurück, sobald eine neue Nachricht eintrifft. <a href="hilfe-faq.html#sicher-mieten">Sicher mieten</a></p>
     </div>
   </main>
 
@@ -188,6 +225,7 @@
       <p id="m-text"></p>
       <div class="actions">
         <button type="button" class="cancel" id="m-cancel">Abbrechen</button>
+        <button type="button" class="soft" id="m-archive">Nur archivieren</button>
         <button type="button" class="danger" id="m-ok">Endgültig löschen</button>
       </div>
     </div>
@@ -229,17 +267,20 @@
   </footer>
 
   <script>
-    const sb = supabase.createClient(
+    const sb = window.supabase.createClient(
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
 
     const $ = (id) => document.getElementById(id);
     const pageSize = 20;
+    const WAIT_MS = 24 * 3600 * 1000; // ab wann eine unbeantwortete Nachricht als „wartet“ gilt
+    const FILTERS = ['all', 'unread', 'waiting', 'mine', 'sent', 'archived'];
     $('year').textContent = new Date().getFullYear();
 
     let me = null;
     let chats = [];
+    let archived = {};        // key -> Zeitpunkt der letzten Nachricht beim Archivieren
     let filter = 'all';
     let query = '';
     let page = 1;
@@ -253,13 +294,23 @@
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    function norm(s) {
+      return String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
 
-    function toast(msg) {
+    // „jorg“ soll auch „Jörg“ finden, „joerg“ ebenso
+    const plain = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+    const matches = (hay, q) => norm(hay).includes(norm(q)) || plain(hay).includes(plain(q));
+
+    function toast(msg, actionLabel, action) {
       const t = $('toast');
-      t.textContent = msg;
+      t.innerHTML = `<span>${esc(msg)}</span>` + (actionLabel ? `<button type="button">${esc(actionLabel)}</button>` : '');
+      if (actionLabel) t.querySelector('button').addEventListener('click', () => { t.classList.remove('show'); action(); }, { once: true });
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+      toastTimer = setTimeout(() => t.classList.remove('show'), actionLabel ? 6000 : 2800);
     }
 
     function formatTime(iso) {
@@ -274,15 +325,47 @@
       if (diffDays < 7) return d.toLocaleDateString('de-DE', { weekday: 'short' });
       return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
     }
+    function waitText(ms) {
+      const h = Math.floor(ms / 3600000);
+      if (h < 48) return `seit ${h} Stunden`;
+      const d = Math.floor(h / 24);
+      return `seit ${d} Tagen`;
+    }
 
     async function fetchIn(table, cols, ids) {
       const out = [];
       for (let i = 0; i < ids.length; i += 60) {
         const { data, error } = await sb.from(table).select(cols).in('id', ids.slice(i, i + 60));
-        if (error) console.error(`Fehler beim Laden (${table}):`, error);
-        else out.push(...(data || []));
+        if (error) return { rows: out, error };
+        out.push(...(data || []));
       }
-      return out;
+      return { rows: out, error: null };
+    }
+    async function fetchListings(ids) {
+      let r = await fetchIn('listings', 'id,title,image_urls,user_id,is_available', ids);
+      if (r.error && (r.error.code === '42703' || /column/i.test(r.error.message || ''))) r = await fetchIn('listings', 'id,title,image_urls,user_id', ids);
+      if (r.error) console.error('Fehler beim Laden (listings):', r.error);
+      return r.rows;
+    }
+
+    /* ---------- Archiv (nur in diesem Browser) ---------- */
+    const archKey = () => 'locorent_archived_' + me.id;
+    function loadArchive() { try { archived = JSON.parse(localStorage.getItem(archKey()) || '{}') || {}; } catch { archived = {}; } }
+    function saveArchive() { try { localStorage.setItem(archKey(), JSON.stringify(archived)); } catch { /* egal */ } }
+    // Ein Chat bleibt nur archiviert, bis eine neuere Nachricht kommt
+    const isArchived = (c) => archived[c.key] !== undefined && archived[c.key] >= new Date(c.last.created_at).getTime();
+
+    function archive(c) {
+      archived[c.key] = new Date(c.last.created_at).getTime();
+      saveArchive();
+      render();
+      toast('Chat archiviert.', 'Rückgängig', () => { delete archived[c.key]; saveArchive(); render(); });
+    }
+    function unarchive(c) {
+      delete archived[c.key];
+      saveArchive();
+      render();
+      toast('Chat zurück im Posteingang.');
     }
 
     /* ---------- Navigation ---------- */
@@ -294,14 +377,14 @@
     $('logout-link').addEventListener('click', async (e) => {
       e.preventDefault();
       await sb.auth.signOut();
-      window.location.href = 'login.html';
+      window.location.href = 'index.html';
     });
 
     /* ---------- Laden ---------- */
     function showSkeleton() {
       $('inbox').setAttribute('aria-busy', 'true');
       $('inbox').innerHTML = Array.from({ length: 5 }, () =>
-        '<div class="skeleton"><div class="sk" style="height:106px"></div></div>').join('');
+        '<div class="skeleton"><div class="sk" style="height:100px"></div></div>').join('');
       $('pagination').innerHTML = '';
     }
 
@@ -309,7 +392,6 @@
       const token = ++loadToken;
       if (!silent) showSkeleton();
 
-      // Alles in nur wenigen Abfragen laden
       const [msgRes, readRes] = await Promise.all([
         sb.from('messages')
           .select('listing_id,sender_id,receiver_id,content,created_at')
@@ -322,6 +404,7 @@
 
       if (msgRes.error) {
         console.error('Fehler beim Laden der Nachrichten:', msgRes.error);
+        if (silent && chats.length) return; // alte Liste stehen lassen
         $('inbox').removeAttribute('aria-busy');
         $('inbox').innerHTML = '<div class="empty"><strong>Das hat nicht geklappt.</strong>Die Nachrichten konnten nicht geladen werden.<br /><button type="button" id="retry">Erneut versuchen</button></div>';
         $('retry').addEventListener('click', () => loadInbox());
@@ -338,9 +421,10 @@
         const key = `${m.listing_id}_${otherId}`;
         let g = groups.get(key);
         if (!g) {
-          g = { key, listingId: m.listing_id, otherId, last: m, unread: 0 };
+          g = { key, listingId: m.listing_id, otherId, last: m, unread: 0, count: 0 };
           groups.set(key, g);
         }
+        g.count++;
         if (m.sender_id !== me.id) {
           const lr = reads.get(key);
           if (lr === undefined || new Date(m.created_at).getTime() > lr) g.unread++;
@@ -348,16 +432,23 @@
       }
 
       const arr = [...groups.values()];
-      const [profiles, listings] = await Promise.all([
+      const [profRes, listings] = await Promise.all([
         fetchIn('profiles', 'id,name,avatar_url', [...new Set(arr.map(g => g.otherId))]),
-        fetchIn('listings', 'id,title,image_urls,user_id', [...new Set(arr.map(g => g.listingId))])
+        fetchListings([...new Set(arr.map(g => g.listingId))])
       ]);
       if (token !== loadToken) return;
+      if (profRes.error) console.error('Fehler beim Laden (profiles):', profRes.error);
 
-      const pMap = new Map(profiles.map(p => [String(p.id), p]));
+      const pMap = new Map(profRes.rows.map(p => [String(p.id), p]));
       const lMap = new Map(listings.map(l => [String(l.id), l]));
       chats = arr.map(g => ({ ...g, profile: pMap.get(String(g.otherId)) || null, listing: lMap.get(String(g.listingId)) || null }));
       lastLoad = Date.now();
+
+      // Archiv-Einträge aufräumen, deren Chat es nicht mehr gibt
+      const keys = new Set(chats.map(c => c.key));
+      let changed = false;
+      Object.keys(archived).forEach(k => { if (!keys.has(k)) { delete archived[k]; changed = true; } });
+      if (changed) saveArchive();
 
       $('inbox').removeAttribute('aria-busy');
       render();
@@ -365,42 +456,69 @@
 
     /* ---------- Anzeigen ---------- */
     const isMine = (c) => !!c.listing && c.listing.user_id === me.id;
+    const waitingMs = (c) => c.last.sender_id !== me.id ? Date.now() - new Date(c.last.created_at).getTime() : 0;
+    const isWaiting = (c) => waitingMs(c) > WAIT_MS && !isArchived(c);
 
     function visibleChats() {
-      let list = chats;
+      let list = filter === 'archived' ? chats.filter(isArchived) : chats.filter(c => !isArchived(c));
       if (filter === 'unread') list = list.filter(c => c.unread > 0);
+      if (filter === 'waiting') list = list.filter(isWaiting);
       if (filter === 'mine') list = list.filter(isMine);
       if (filter === 'sent') list = list.filter(c => !isMine(c));
-      const q = query.trim().toLowerCase();
-      if (q) {
-        list = list.filter(c => `${c.profile?.name || ''} ${c.listing?.title || ''} ${c.last.content || ''}`.toLowerCase().includes(q));
-      }
+      const q = query.trim();
+      if (q) list = list.filter(c => matches(`${c.profile?.name || ''} ${c.listing?.title || ''} ${c.last.content || ''}`, q));
       return list;
     }
 
     function updateMeta() {
       const unreadChats = chats.filter(c => c.unread > 0).length;
+      const waiting = chats.filter(isWaiting);
+      const archCount = chats.filter(isArchived).length;
       document.title = unreadChats ? `(${unreadChats}) Nachrichten – Locorent` : 'Nachrichten – Locorent';
       $('subtitle').textContent = !chats.length ? 'Hier erscheinen deine Unterhaltungen.'
         : unreadChats ? `${unreadChats} ${unreadChats === 1 ? 'Unterhaltung mit neuen Nachrichten' : 'Unterhaltungen mit neuen Nachrichten'}.`
         : 'Du bist auf dem neuesten Stand.';
       $('mark-all').disabled = unreadChats === 0;
-      const unreadBtn = document.querySelector('#filters [data-f="unread"]');
-      unreadBtn.textContent = unreadChats ? `Ungelesen (${unreadChats})` : 'Ungelesen';
+      const label = (f, base, n) => { document.querySelector(`#filters [data-f="${f}"]`).textContent = n ? `${base} (${n})` : base; };
+      label('unread', 'Ungelesen', unreadChats);
+      label('waiting', 'Antwort offen', waiting.length);
+      label('archived', 'Archiv', archCount);
+
+      // Hinweis, wenn Anfragen zu eigenen Inseraten länger unbeantwortet sind
+      const waitMine = waiting.filter(isMine).length;
+      $('wait-notice').hidden = !waitMine || filter === 'waiting';
+      if (waitMine) $('wait-text').textContent = `⏳ ${waitMine} ${waitMine === 1 ? 'Anfrage zu deinen Inseraten wartet' : 'Anfragen zu deinen Inseraten warten'} seit über einem Tag auf deine Antwort. Schnelle Antworten bringen mehr Vermietungen.`;
     }
+
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (filter !== 'all') p.set('f', filter);
+      if (query.trim()) p.set('q', query.trim());
+      const s = p.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    }
+
+    const ICON_ARCHIVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>';
+    const ICON_UNARCHIVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M12 17v-6M9 14l3-3 3 3"/></svg>';
+    const ICON_DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 
     function render() {
       updateMeta();
+      syncUrl();
       const box = $('inbox');
       const list = visibleChats();
 
       if (!chats.length) {
-        box.innerHTML = '<div class="empty"><strong>Noch keine Nachrichten</strong>Wenn du ein Angebot anfragst oder dir jemand schreibt, erscheint die Unterhaltung hier.<br /><a href="search_results.html">Angebote entdecken</a></div>';
+        box.innerHTML = '<div class="empty"><strong>Noch keine Nachrichten</strong>Wenn du ein Angebot anfragst oder dir jemand schreibt, erscheint die Unterhaltung hier.<br /><a href="search_results.html">Angebote entdecken</a><a class="alt" href="inserate.html#neu">Selbst etwas vermieten</a></div>';
         $('pagination').innerHTML = '';
         return;
       }
       if (!list.length) {
-        box.innerHTML = '<div class="empty"><strong>Keine Treffer</strong>Mit diesem Filter gibt es keine Unterhaltungen.<br /><button type="button" id="clear-filter">Filter zurücksetzen</button></div>';
+        const msg = filter === 'archived' && !query ? '<strong>Archiv ist leer</strong>Archivierte Chats tauchen hier auf.'
+          : filter === 'unread' && !query ? '<strong>Alles gelesen 🎉</strong>Du hast keine ungelesenen Nachrichten.'
+          : filter === 'waiting' && !query ? '<strong>Alles beantwortet 👍</strong>Niemand wartet gerade auf deine Antwort.'
+          : '<strong>Keine Treffer</strong>Mit diesem Filter gibt es keine Unterhaltungen.';
+        box.innerHTML = `<div class="empty">${msg}<br /><button type="button" id="clear-filter">Alle Chats zeigen</button></div>`;
         $('clear-filter').addEventListener('click', () => { query = ''; $('q').value = ''; setFilter('all'); });
         $('pagination').innerHTML = '';
         return;
@@ -412,27 +530,39 @@
 
       box.innerHTML = slice.map(c => {
         const name = c.profile?.name || 'Unbekannt';
+        const gone = !c.listing;
+        const paused = c.listing && c.listing.is_available === false;
         const title = c.listing?.title || 'Inserat gelöscht';
-        const img = c.listing?.image_urls?.[0] || '';
-        const avatar = c.profile?.avatar_url || '';
+        const img = safeImg(Array.isArray(c.listing?.image_urls) ? c.listing.image_urls[0] : '');
+        const avatar = safeImg(c.profile?.avatar_url || '');
         const own = c.last.sender_id === me.id;
         const text = (c.last.content || '').slice(0, 160);
         const href = `nachrichten.html?listing_id=${encodeURIComponent(c.listingId)}&with=${encodeURIComponent(c.otherId)}`;
+        const arch = isArchived(c);
+        const wms = waitingMs(c);
+        const tags = [
+          isMine(c) ? '<span class="tag">Dein Inserat</span>' : '',
+          gone ? '<span class="tag grey">Inserat gelöscht</span>' : paused ? '<span class="tag grey">Pausiert</span>' : ''
+        ].join('');
         return `
-          <article class="chat${c.unread ? ' unread' : ''}" data-key="${esc(c.key)}">
+          <article class="chat${c.unread ? ' unread' : ''}${gone || paused ? ' gone' : ''}" data-key="${esc(c.key)}">
             <div class="thumbwrap">
               <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}</div>
               <div class="avatar" aria-hidden="true">${avatar ? `<img src="${esc(avatar)}" alt="" />` : esc(name.charAt(0).toUpperCase())}</div>
             </div>
             <div class="body">
-              <div class="row1"><span class="name">${esc(name)}</span>${isMine(c) ? '<span class="tag">Dein Inserat</span>' : ''}</div>
-              <a class="ctitle" href="${esc(href)}">${esc(title)}</a>
+              <div class="row1"><span class="name">${esc(name)}</span>${tags}</div>
+              <a class="ctitle" href="${esc(href)}">${esc(title)}<span class="sr">, Chat öffnen</span></a>
               <p class="preview">${own ? 'Du: ' : ''}${esc(text)}${(c.last.content || '').length > 160 ? '…' : ''}</p>
+              ${wms > WAIT_MS && !arch ? `<span class="wait">⏳ Wartet ${esc(waitText(wms))} auf deine Antwort</span>` : ''}
             </div>
             <div class="side">
               <time datetime="${esc(c.last.created_at)}">${esc(formatTime(c.last.created_at))}</time>
               ${c.unread ? `<span class="ubadge" aria-label="${c.unread} ungelesene Nachrichten">${c.unread}</span>` : '<span></span>'}
-              <button type="button" class="del" aria-label="Chat mit ${esc(name)} löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+              <div class="tools">
+                <button type="button" class="tool arch" aria-label="${arch ? 'Chat mit ' + esc(name) + ' zurückholen' : 'Chat mit ' + esc(name) + ' archivieren'}" title="${arch ? 'Zurückholen' : 'Archivieren'}">${arch ? ICON_UNARCHIVE : ICON_ARCHIVE}</button>
+                <button type="button" class="tool del" aria-label="Chat mit ${esc(name)} löschen" title="Löschen">${ICON_DEL}</button>
+              </div>
             </div>
           </article>`;
       }).join('');
@@ -445,9 +575,10 @@
         link.addEventListener('click', async (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
           e.preventDefault();
-          await Promise.race([markRead([chat]), new Promise(r => setTimeout(r, 800))]);
+          if (chat.unread) await Promise.race([markRead([chat]), new Promise(r => setTimeout(r, 800))]);
           window.location.href = link.href;
         });
+        el.querySelector('.arch').addEventListener('click', () => (isArchived(chat) ? unarchive(chat) : archive(chat)));
         el.querySelector('.del').addEventListener('click', () => askDelete(chat));
       });
 
@@ -474,15 +605,20 @@
 
     /* ---------- Filter & Suche ---------- */
     function setFilter(f) {
-      filter = f;
+      filter = FILTERS.includes(f) ? f : 'all';
       page = 1;
-      document.querySelectorAll('#filters .chipbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+      document.querySelectorAll('#filters .chipbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
       render();
     }
     document.querySelectorAll('#filters .chipbtn').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.f)));
+    $('wait-show').addEventListener('click', () => setFilter('waiting'));
     $('q').addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => { query = $('q').value; page = 1; render(); }, 150);
+    });
+    // „/“ springt in die Suche
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && $('modal').hidden) { e.preventDefault(); $('q').focus(); }
     });
 
     /* ---------- Als gelesen markieren ---------- */
@@ -517,7 +653,8 @@
       pendingDelete = chat;
       lastFocus = document.activeElement;
       const name = chat.profile?.name || 'dieser Person';
-      $('m-text').textContent = `Alle Nachrichten mit ${name} zu „${chat.listing?.title || 'Inserat gelöscht'}" werden gelöscht, auch für ${name}. Das lässt sich nicht rückgängig machen.`;
+      $('m-text').textContent = `Alle ${chat.count > 1 ? chat.count + ' Nachrichten' : 'Nachrichten'} mit ${name} zu „${chat.listing?.title || 'Inserat gelöscht'}“ werden gelöscht, auch für ${name}. Das lässt sich nicht rückgängig machen. Willst du den Chat nur aus deiner Liste haben, archiviere ihn stattdessen.`;
+      $('m-archive').hidden = isArchived(chat);
       $('modal').hidden = false;
       document.body.classList.add('lock');
       $('m-cancel').focus();
@@ -526,11 +663,21 @@
       $('modal').hidden = true;
       document.body.classList.remove('lock');
       pendingDelete = null;
-      if (lastFocus) lastFocus.focus();
+      if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
     }
     $('m-cancel').addEventListener('click', closeModal);
+    $('m-archive').addEventListener('click', () => { const c = pendingDelete; closeModal(); if (c) archive(c); });
     $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if ($('modal').hidden) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Tab') { // Fokus im Dialog halten
+        const f = [...$('modal').querySelectorAll('button:not([hidden]):not(:disabled)')];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
 
     $('m-ok').addEventListener('click', async () => {
       const c = pendingDelete;
@@ -546,6 +693,8 @@
         toast('Der Chat konnte nicht gelöscht werden.');
         return;
       }
+      delete archived[c.key];
+      saveArchive();
       toast('Chat gelöscht.');
       await loadInbox({ silent: true });
     });
@@ -569,12 +718,23 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && me && Date.now() - lastLoad > 30000) loadInbox({ silent: true });
     });
+    // Zurück-Taste aus dem Chat: Liste aktualisieren (gelesen-Status)
+    window.addEventListener('pageshow', (e) => { if (e.persisted && me) loadInbox({ silent: true }); });
 
     /* ---------- Start ---------- */
     async function init() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session?.user) { window.location.href = 'login.html'; return; }
+      let session = null;
+      try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { console.error(e); }
+      if (!session?.user) { window.location.href = 'login.html?redirect=' + encodeURIComponent('nachrichten-inbox.html'); return; }
       me = session.user;
+      loadArchive();
+
+      const p = new URLSearchParams(location.search);
+      if (p.get('q')) { query = p.get('q').slice(0, 80); $('q').value = query; }
+      const f = p.get('f');
+      filter = FILTERS.includes(f) ? f : 'all';
+      document.querySelectorAll('#filters .chipbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
+
       await loadInbox();
       subscribeRealtime();
     }
