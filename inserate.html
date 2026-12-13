@@ -87,6 +87,7 @@
     .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
     .err { color: var(--danger); font-size: 0.85rem; }
     .help { color: var(--muted); font-size: 0.85rem; }
+    .cwarn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0e2a8; border-radius: var(--r-sm); padding: 0.45rem 0.7rem; font-size: 0.85rem; margin-top: 0.35rem; }
     .okloc { color: var(--forest); font-weight: 700; font-size: 0.85rem; }
     .pricehint { font-size: 0.86rem; background: #f1f7ee; border-radius: 10px; padding: 0.5rem 0.7rem; color: var(--muted); }
     .pricehint b { color: var(--ink); }
@@ -343,6 +344,7 @@
               <div class="lab"><label for="description">Beschreibung</label><span class="count" id="c-description">0 / 500</span></div>
               <textarea id="description" maxlength="500" placeholder="Was ist es, in welchem Zustand, welches Zubehör ist dabei, wofür eignet es sich, wann kann man abholen?"></textarea>
               <div class="help">Tipp: Unsere <a href="vermieter-tipps.html#vorlage" target="_blank" rel="noopener">Vorlage für Beschreibungen</a> hilft dir.</div>
+              <div class="cwarn" id="w-contact" hidden>☝️ Telefonnummer oder E-Mail-Adresse erkannt. Inserate sind öffentlich. Tauscht Kontaktdaten besser erst im Chat aus.</div>
               <div class="err" id="e-description"></div>
             </div>
 
@@ -384,7 +386,7 @@
               <div class="lab"><label for="images">Bilder</label><span class="count" id="c-images">0 / 8</span></div>
               <div class="drop" id="drop" tabindex="0" role="button" aria-label="Bilder auswählen oder hierher ziehen">
                 <strong>Bilder hierher ziehen oder tippen</strong>
-                <span>Bis zu 8 Bilder. Das erste ist dein Titelbild. Mindestens 3 Bilder bringen deutlich mehr Anfragen.</span>
+                <span>Bis zu 8 Bilder. Das erste ist dein Titelbild. Mindestens 3 Bilder bringen deutlich mehr Anfragen. Versteckte Bildinfos wie der Aufnahmeort werden beim Hochladen automatisch entfernt.</span>
                 <input type="file" id="images" accept="image/*" multiple class="sr" tabindex="-1" />
               </div>
               <div class="thumbs" id="thumbs"></div>
@@ -640,8 +642,15 @@
       $('c-description').textContent = `${$('description').value.length} / ${DESC_MAX}`;
       $('c-images').textContent = `${images.length} / ${MAX_IMAGES}`;
     }
+    // Telefonnummern und E-Mail-Adressen gehören nicht ins öffentliche Inserat (AGB Nr. 4)
+    // Telefonnummern beginnen mit 0 oder +, so werden Jahreszahlen wie „2019-2023“ nicht fälschlich erkannt
+    const CONTACT_RE = /(?:\+\d|\b0\d)[\d\s/().-]{6,}\d|[\w.+-]+@[\w-]+\.[\w.]{2,}/;
+    let contactOk = false;
+    const hasContact = () => CONTACT_RE.test($('title').value + ' ' + $('description').value);
+    function checkContact() { $('w-contact').hidden = !hasContact(); }
     ['title', 'description', 'price', 'deposit'].forEach(id => $(id).addEventListener('input', () => {
       dirty = true; counters();
+      if (id === 'title' || id === 'description') { contactOk = false; checkContact(); }
       if ($('f-' + id)?.classList.contains('invalid')) setErr(id, '');
       saveDraftSoon(); schedulePreview();
     }));
@@ -680,7 +689,7 @@
       $('delivery').checked = !!d.delivery; $('active').checked = d.active !== false;
       const r = document.querySelector(`input[name=seller][value="${d.seller === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
       $('seller-help').hidden = sellerValue() !== 'gewerblich';
-      counters(); updatePriceHint(); renderPreview();
+      counters(); updatePriceHint(); renderPreview(); checkContact();
     }
     $('draft-discard').addEventListener('click', () => { resetForm(); $('draft-notice').hidden = true; toast('Entwurf verworfen.'); });
 
@@ -953,6 +962,15 @@
       if (!profileOk) { toast('Bitte fülle zuerst dein Profil aus.'); $('profile-notice').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (listings.length >= MAX_LISTINGS) { toast('Du hast das Limit von 15 Inseraten erreicht.'); return; }
       if (!validate()) return;
+      if (!contactOk && hasContact()) {
+        openModal({
+          title: 'Kontaktdaten im Inserat?',
+          text: 'Titel oder Beschreibung enthalten offenbar eine Telefonnummer oder E-Mail-Adresse. Diese wären für alle sichtbar und locken Betrüger an. Tauscht Kontaktdaten besser erst im Chat aus.',
+          ok: 'Trotzdem veröffentlichen',
+          fn: () => { contactOk = true; setTimeout(() => $('listing-form').requestSubmit(), 0); }
+        });
+        return;
+      }
 
       saving = true;
       $('save-btn').disabled = true;
@@ -1013,6 +1031,7 @@
       place = null; $('loc-ok').hidden = true;
       clearImages();
       FIELDS.forEach(f => setErr(f, ''));
+      contactOk = false; $('w-contact').hidden = true;
       $('seller-help').hidden = true;
       $('price-hint').hidden = true;
       counters();
@@ -1270,7 +1289,7 @@
       if (act === 'del') {
         openModal({
           title: 'Inserat löschen?',
-          text: `„${l.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.${hasNewCols && isActive(l) ? ' Tipp: Du kannst es stattdessen auch nur pausieren.' : ''}`,
+          text: `„${l.title || 'Ohne Titel'}" und alle Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.${reqOf(l).total ? ` Zu diesem Inserat gibt es ${reqOf(l).total} ${reqOf(l).total === 1 ? 'Anfrage' : 'Anfragen'}.` : ''}${hasNewCols && isActive(l) ? ' Tipp: Du kannst es stattdessen auch nur pausieren.' : ''}`,
           ok: 'Endgültig löschen',
           fn: () => deleteListing(l)
         });
@@ -1295,7 +1314,27 @@
       catch { toast(url); }
     }
 
-    function duplicate(l) {
+    // Bilder des Originals als neue Dateien übernehmen (werden beim Speichern neu hochgeladen)
+    async function copyImages(urls) {
+      let ok = 0;
+      for (const u of (urls || []).slice(0, MAX_IMAGES)) {
+        const src = safeImg(u);
+        if (!src || images.length >= MAX_IMAGES) continue;
+        try {
+          const r = await fetch(src);
+          if (!r.ok) throw new Error(String(r.status));
+          const b = await r.blob();
+          if (!b.type.startsWith('image/')) throw new Error('kein Bild');
+          const f = new File([b], `kopie-${ok + 1}.jpg`, { type: b.type });
+          images.push({ id: ++imgId, file: f, url: URL.createObjectURL(f) });
+          ok++;
+        } catch (e) { console.warn('Bild konnte nicht übernommen werden:', e?.message || e); }
+      }
+      renderThumbs();
+      return ok;
+    }
+
+    async function duplicate(l) {
       if (listings.length >= MAX_LISTINGS) { toast('Du hast das Limit von 15 Inseraten erreicht.'); return; }
       resetForm();
       $('title').value = ((l.title || '') + ' (Kopie)').slice(0, TITLE_MAX);
@@ -1316,10 +1355,14 @@
         const r = document.querySelector(`input[name=seller][value="${l.seller_type === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
         $('seller-help').hidden = sellerValue() !== 'gewerblich';
       }
-      counters(); updatePriceHint();
+      counters(); updatePriceHint(); checkContact();
       dirty = true; saveDraftSoon();
       openForm(true);
-      toast('Kopie vorbereitet. Bitte füge noch Bilder hinzu.');
+      const urls = Array.isArray(l.image_urls) ? l.image_urls : [];
+      if (!urls.length) { toast('Kopie vorbereitet. Bitte füge noch Bilder hinzu.'); return; }
+      toast('Kopie wird vorbereitet, Bilder werden übernommen …');
+      const n = await copyImages(urls);
+      toast(n ? `Kopie vorbereitet, inklusive ${n} ${n === 1 ? 'Bild' : 'Bilder'}. Passe Titel und Details an.` : 'Kopie vorbereitet. Die Bilder ließen sich nicht übernehmen, bitte füge sie neu hinzu.');
     }
 
     /* ---------- Löschen ---------- */
