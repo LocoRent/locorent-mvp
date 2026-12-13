@@ -943,10 +943,16 @@
         if (error) throw error;
         removed += (data || []).length;
       }
-      // Speicher meldet keinen Fehler, löscht aber nichts, wenn die Lösch-Regel fehlt
-      if (all.length && removed === 0) throw new Error('Speicher hat keine Datei gelöscht (Lösch-Regel fehlt?)');
+      // Kontrolle: Liegen danach noch Dateien im eigenen Ordner?
+      // (Adressen in Inseraten können auf längst gelöschte Dateien zeigen. Das ist kein Fehler.)
+      const { data: left, error: leftErr } = await sb.storage.from(BUCKET).list(user.id, { limit: 1000 });
+      if (!leftErr) {
+        const rest = (left || []).filter(f => f.name && f.id !== null);
+        if (rest.length) throw new Error(`${rest.length} von ${all.length} Dateien liegen noch im Speicher (gelöscht: ${removed})`);
+      }
       return removed;
     }
+    const why = (err) => String(err?.message || err?.error || err || 'unbekannt').slice(0, 160);
 
     $('del-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -968,7 +974,7 @@
       const probe = await sb.rpc('delete_my_account', { dry_run: true });
       if (probe.error) {
         console.error(probe.error);
-        return fail('Das Löschen ist gerade nicht möglich. Bitte schreib uns über das Kontaktformular (Thema „Konto löschen“).');
+        return fail(`Das Löschen ist gerade nicht möglich. Bitte schreib uns über das Kontaktformular (Thema „Konto löschen“). Technischer Grund: ${why(probe.error)}`);
       }
 
       // 3. Bilder löschen, 4. alle Daten und den Zugang löschen
@@ -977,13 +983,13 @@
         await removeAllFiles();
       } catch (err) {
         console.error(err);
-        return fail('Deine Bilder konnten nicht gelöscht werden. Dein Konto und deine Inserate sind unverändert. Bitte versuche es später erneut oder schreib uns.');
+        return fail(`Deine Bilder konnten nicht gelöscht werden. Dein Konto und deine Inserate sind unverändert. Technischer Grund: ${why(err)}`);
       }
       status('Konto wird gelöscht …');
       const { error } = await sb.rpc('delete_my_account', { dry_run: false });
       if (error) {
         console.error(error);
-        return fail('Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut oder schreib uns über das Kontaktformular.');
+        return fail(`Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut oder schreib uns über das Kontaktformular. Technischer Grund: ${why(error)}`);
       }
 
       // 5. Abmelden und lokale Daten in diesem Browser aufräumen
