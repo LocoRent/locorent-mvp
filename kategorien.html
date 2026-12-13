@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Beliebte Kategorien – Locorent</title>
+  <title>Alle Kategorien – Locorent</title>
   <meta name="description" content="Alle Mietkategorien auf Locorent im Überblick: von Auto und Camper bis Werkzeug, Technik und Eventausstattung. Mieten statt kaufen, nachhaltig und aus deiner Region." />
   <meta name="theme-color" content="#1e5a3a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,6 +28,9 @@
     button, input { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -36,6 +39,8 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .hero { padding: 2.75rem 0 1.5rem; }
@@ -44,52 +49,75 @@
     .lead { color: var(--muted); max-width: 720px; margin: 0.8rem 0 0; font-size: 1.05rem; }
 
     .tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1.5rem 0 0.5rem; }
-    .search { position: relative; flex: 1 1 280px; max-width: 460px; }
-    .search input { width: 100%; min-height: 48px; padding: 0.7rem 1rem 0.7rem 2.7rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
-    .search input:focus { border-color: var(--forest); }
-    .search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
+    .search { position: relative; flex: 1 1 280px; max-width: 480px; }
+    .search input { width: 100%; min-height: 50px; padding: 0.7rem 2.8rem 0.7rem 2.7rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); box-shadow: 0 8px 22px rgba(18, 57, 42, 0.06); }
+    .search input:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .search input::-webkit-search-cancel-button { display: none; }
+    .search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+    .search .clear { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; cursor: pointer; font-size: 1.2rem; color: var(--muted); }
+    .search .clear:hover { background: #eef5ea; }
     .seg { display: inline-flex; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px; }
-    .seg button { border: 0; background: none; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--ink); min-height: 40px; }
+    .seg button { border: 0; background: none; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--ink); min-height: 40px; white-space: nowrap; }
     .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
-    .summary { color: var(--muted); font-size: 0.95rem; margin: 0.4rem 0 0; }
+    .summary { color: var(--muted); font-size: 0.95rem; margin: 0.5rem 0 0; }
+    .summary b { color: var(--ink); }
 
-    h2.sec { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -0.02em; margin: 2rem 0 1rem; }
+    .quick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .quick a { text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.92rem; min-height: 40px; display: inline-flex; align-items: center; }
+    .quick a:hover { background: #eaf3e4; }
+    .quick a.hl { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
+
+    h2.sec { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -0.02em; margin: 2rem 0 1rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+    h2.sec small { font-family: var(--font-body); font-size: 0.9rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; }
-    .cat { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; text-decoration: none; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+    .cat { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; text-decoration: none; transition: box-shadow 0.2s ease, transform 0.2s ease; min-width: 0; }
     .cat:hover { box-shadow: 0 16px 36px rgba(18, 57, 42, 0.16); transform: translateY(-3px); }
     .vis { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, hsl(var(--h) 42% 30%), hsl(calc(var(--h) + 18) 45% 20%)); }
     .vis .emo { font-size: 3.6rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25)); transition: transform 0.25s ease; }
     .cat:hover .emo { transform: scale(1.12) rotate(-3deg); }
     .vis img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .vis::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(18, 57, 42, 0.35), transparent 55%); pointer-events: none; }
-    .cb { padding: 1rem 1.1rem 1.15rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
-    .cb h3 { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+    .vis .newb { position: absolute; left: 0.6rem; top: 0.6rem; z-index: 1; background: var(--lime); color: var(--forest-deep); font-size: 0.75rem; font-weight: 800; padding: 0.15rem 0.55rem; border-radius: 999px; }
+    .vis .rank { position: absolute; right: 0.6rem; top: 0.6rem; z-index: 1; background: rgba(255, 255, 255, 0.92); color: var(--forest-deep); font-size: 0.75rem; font-weight: 800; padding: 0.15rem 0.55rem; border-radius: 999px; }
+    .cb { padding: 1rem 1.1rem 1.15rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; min-width: 0; }
+    .cb h3 { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; overflow-wrap: anywhere; }
     .cb h3 a { text-decoration: none; }
     .cb h3 a::after { content: ''; position: absolute; inset: 0; }
     .cb p { margin: 0; color: var(--muted); font-size: 0.95rem; flex: 1; }
-    .foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.9rem; }
+    .cb mark { background: #f3f9c8; border-radius: 3px; padding: 0 1px; color: inherit; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.9rem; flex-wrap: wrap; }
     .count { font-weight: 700; color: var(--forest); }
     .count.zero { color: var(--muted); font-weight: 500; }
-    .go { font-weight: 700; color: var(--forest); white-space: nowrap; }
-    .cat:hover .go { text-decoration: underline; }
+    .from { color: var(--muted); }
+    .from b { color: var(--ink); }
+    .first { position: relative; z-index: 2; font-weight: 700; color: var(--forest); font-size: 0.88rem; }
+    .first:hover { text-decoration: underline; }
 
     .minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem; }
-    .mini { display: flex; align-items: center; gap: 0.7rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.9rem; text-decoration: none; min-height: 56px; transition: background 0.15s ease, box-shadow 0.15s ease; }
+    .mini { display: flex; align-items: center; gap: 0.7rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.9rem; text-decoration: none; min-height: 56px; transition: background 0.15s ease, box-shadow 0.15s ease; min-width: 0; }
     .mini:hover { background: #eef5ea; box-shadow: 0 6px 16px rgba(18, 57, 42, 0.1); }
     .mini .emo { font-size: 1.5rem; flex: none; }
-    .mini .mn { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .mini .mn { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
     .mini .mc { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
 
     .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 2.5rem 1.5rem; margin-top: 1.5rem; }
     .state h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 0.4rem; }
-    .state p { color: var(--muted); margin: 0 auto; max-width: 460px; }
+    .state p { color: var(--muted); margin: 0 auto 1.25rem; max-width: 460px; }
+    .state .row { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+    .sbox { margin-top: 1.25rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1.1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
+    .sbox p { margin: 0; color: var(--muted); }
 
-    .cta { margin-top: 3rem; background: var(--forest-deep); color: #fff; border-radius: var(--r-lg); padding: 2rem 1.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; }
-    .cta h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 0.3rem; letter-spacing: -0.02em; }
-    .cta p { margin: 0; color: rgba(255, 255, 255, 0.82); max-width: 540px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none; background: var(--lime); color: var(--forest-deep); }
+    .ctabox { margin-top: 3rem; background: var(--forest-deep); color: #fff; border-radius: var(--r-lg); padding: 2rem 1.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; }
+    .ctabox h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 0.3rem; letter-spacing: -0.02em; }
+    .ctabox p { margin: 0; color: rgba(255, 255, 255, 0.82); max-width: 560px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none; background: var(--lime); color: var(--forest-deep); border: 0; cursor: pointer; }
     .btn:hover { background: #d8f585; }
+    .btn.primary { background: var(--forest); color: #fff; }
+    .btn.primary:hover { background: var(--forest-deep); }
+    .btn.light { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn.light:hover { background: #eaf3e4; }
+    .btn.small { min-height: 42px; padding: 0.45rem 1.1rem; font-size: 0.92rem; }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
     .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
@@ -107,35 +135,59 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       .hero { padding-top: 1.75rem; }
-      .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
-      .vis .emo { font-size: 3rem; }
-      .minis { grid-template-columns: minmax(0, 1fr); }
-      .cta { padding: 1.5rem 1.25rem; }
+      .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; padding-bottom: 2px; }
+      .quick::-webkit-scrollbar { display: none; }
+      .quick a { flex: none; }
+      /* zwei Kacheln nebeneinander wie auf den anderen Seiten */
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      .cat:hover { transform: none; }
+      .vis { aspect-ratio: 4 / 3; }
+      .vis .emo { font-size: 2.6rem; }
+      .vis .newb, .vis .rank { font-size: 0.66rem; padding: 0.1rem 0.45rem; top: 0.45rem; }
+      .vis .newb { left: 0.45rem; }
+      .vis .rank { right: 0.45rem; }
+      .cb { padding: 0.7rem 0.75rem 0.85rem; gap: 0.25rem; }
+      .cb h3 { font-size: 0.98rem; }
+      .cb p { font-size: 0.8rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .foot { font-size: 0.8rem; flex-direction: column; align-items: flex-start; gap: 0.1rem; margin-top: 0.35rem; }
+      .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+      .mini { padding: 0.6rem 0.65rem; gap: 0.5rem; }
+      .mini .emo { font-size: 1.25rem; }
+      .mini .mn { font-size: 0.88rem; }
+      .mini .mc { font-size: 0.8rem; }
+      .ctabox { padding: 1.5rem 1.25rem; }
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (max-width: 380px) { .grid, .minis { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <section class="hero">
         <span class="eyebrow">Weniger besitzen, mehr erleben</span>
         <h1>Was möchtest du mieten?</h1>
-        <p class="lead">Locorent ist die nachhaltige Mietplattform für Alltagsgegenstände und besondere Artikel aus deiner Region. Mit nur wenigen Klicks wirst du Mieter:in oder Vermieter:in, sparst Geld, senkst deinen Konsum und CO₂-Verbrauch oder verdienst sogar etwas dazu.</p>
+        <p class="lead">Von Anhänger bis Zelt: Finde, was du nur ab und zu brauchst, bei Leuten aus deiner Region. Das spart Geld, Platz und Ressourcen. Und was bei dir ungenutzt herumsteht, kannst du selbst vermieten.</p>
         <div class="tools">
-          <div class="search">
+          <div class="search" role="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <label for="q" style="position:absolute;left:-9999px">Kategorie suchen</label>
-            <input id="q" type="search" placeholder="Kategorie suchen, z. B. Zelt, Kamera, Anhänger" autocomplete="off" />
+            <label for="q" class="sr-only">Kategorie oder Gegenstand suchen</label>
+            <input id="q" type="search" placeholder="Was suchst du? z. B. Zelt, Beamer, Bohrmaschine" autocomplete="off" maxlength="60" />
+            <button type="button" class="clear" id="clear" aria-label="Suche leeren" hidden>×</button>
           </div>
           <div class="seg" role="group" aria-label="Sortierung">
             <button type="button" data-sort="popular" aria-pressed="true">Beliebteste</button>
@@ -143,16 +195,22 @@
           </div>
         </div>
         <p class="summary" id="summary" aria-live="polite"></p>
+        <div class="quick" aria-label="Schnell finden">
+          <a href="angebote_neueste.html" class="hl">✨ Neueste Angebote</a>
+          <a href="angebote_beliebte.html">🔥 Beliebte Angebote</a>
+          <a href="search_results.html?delivery=1">🚚 Mit Lieferung</a>
+          <a href="search_results.html?nodeposit=1">Ohne Kaution</a>
+        </div>
       </section>
 
       <div id="content"></div>
 
-      <section class="cta">
+      <section class="ctabox">
         <div>
-          <h2>Du hast etwas, das andere brauchen?</h2>
-          <p>Vermiete, was bei dir ungenutzt herumsteht, und verdiene dabei. Das schont Ressourcen und die Umwelt.</p>
+          <h2 id="cta-title">Du hast etwas, das andere brauchen?</h2>
+          <p id="cta-text">Vermiete, was bei dir ungenutzt herumsteht, und verdiene dabei. Das schont Ressourcen und die Umwelt.</p>
         </div>
-        <a class="btn" href="vermieter-werden.html">Werde zum Vermieter</a>
+        <a class="btn" href="vermieter-werden.html" id="cta-btn">Werde zum Vermieter</a>
       </section>
     </div>
   </main>
@@ -165,7 +223,7 @@
           <ul>
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
-            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="kategorien.html" aria-current="page">Beliebte Kategorien</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
           </ul>
@@ -202,69 +260,94 @@
        Leer lassen = Symbolkacheln ohne externe Bilder. Fehlt ein Bild, bleibt die Kachel. */
     const IMAGE_DIR = '';
     const POPULAR_COUNT = 12;
+    const NEW_DAYS = 7;
 
-    // Reihenfolge = bisherige "beliebte" Kategorien zuerst
+    // Reihenfolge = Startreihenfolge, solange es noch keine Zahlen gibt.
+    // Das vierte Feld sind Suchbegriffe: so findet "Beamer" die Präsentationstechnik und "Bohrmaschine" das Werkzeug.
     const CATS = [
-      ['auto-suv', 'Auto & SUV', '🚗', 'Flexibel mobil – ob für Wochenendausflug, Urlaub oder Ersatzwagen.'],
-      ['wohnmobil-camper', 'Wohnmobil & Camper', '🚐', 'Dein Zuhause auf Rädern – Freiheit und Abenteuer inklusive.'],
-      ['fahrrad-ebike', 'Fahrrad & E-Bike', '🚲', 'Umweltfreundlich und aktiv unterwegs – für Stadt oder Natur.'],
-      ['anhaenger-transportmittel', 'Anhänger & Transportmittel', '🚛', 'Für Umzug, Bauarbeiten oder den nächsten Großeinkauf.'],
-      ['werkzeuge-maschinen', 'Werkzeuge & Maschinen', '🔧', 'Alles für Heimwerker, Profis und Bauprojekte – einfach mieten statt kaufen.'],
-      ['event-partyausstattung', 'Event- & Partyausstattung', '🎉', 'Zelte, Möbel, Licht & Deko – alles für dein perfektes Event.'],
-      ['audio-dj-equipment', 'Audio & DJ-Equipment', '🎧', 'Perfekter Sound für deine Party, Hochzeit oder Veranstaltung.'],
-      ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment', '📷', 'Professionelle Kameras und Objektive für Content, Hochzeiten & Werbung.'],
-      ['musikinstrumente', 'Musikinstrumente', '🎸', 'Instrumente für Auftritte, Proben oder zum Ausprobieren.'],
-      ['gaming-unterhaltung', 'Gaming & Unterhaltung', '🎮', 'Konsolen, VR-Brillen & Zubehör – Spielspaß garantiert.'],
-      ['boote-wassersport', 'Boote & Wassersport', '🛶', 'SUPs, Kajaks, Boote und mehr für Spaß auf dem Wasser.'],
-      ['camping-wandern', 'Camping & Wandern', '⛺', 'Outdoor-Ausrüstung, Zelte und Zubehör für dein nächstes Abenteuer.'],
-      ['garten-aussenbereich', 'Garten & Außenbereich', '🌿', 'Geräte und Ausstattung für Garten, Terrasse und Balkon.'],
-      ['computer-laptops', 'Computer & Laptops', '💻', 'Leistungsstarke Rechner für Projekte, Events oder Homeoffice auf Zeit.'],
-      ['smartphones-tablets', 'Smartphones & Tablets', '📱', 'Geräte zum Testen, Überbrücken oder für besondere Anlässe.'],
-      ['drohnen-modellbau', 'Drohnen & Modellbau', '🚁', 'Drohnen, RC-Modelle und Zubehör für Luftaufnahmen und Hobby.'],
-      ['motorrad-roller', 'Motorrad & Roller', '🏍️', 'Zwei Räder, viel Freiheit – für Touren oder die Stadt.'],
-      ['sport', 'Sport', '⚽', 'Sportgeräte und Ausrüstung für Training, Turniere und Freizeit.'],
-      ['fitnessgeraete', 'Fitnessgeräte', '🏋️', 'Hanteln, Bänke und Geräte zum Ausprobieren, ohne direkt zu kaufen.'],
-      ['technik-praesentationen', 'Technik für Präsentationen', '📽️', 'Beamer, Leinwände und Konferenztechnik für Vorträge und Meetings.'],
-      ['kursraeume-seminarraum', 'Kursräume & Seminarraum', '🏫', 'Räume für Workshops, Schulungen und Treffen.'],
-      ['workshop-schulungsmaterial', 'Workshop- & Schulungsmaterial', '🎓', 'Material und Ausstattung für Kurse, Workshops und Unterricht.'],
-      ['basteln-diy', 'Basteln & DIY', '✂️', 'Werkzeug und Zubehör für Bastelprojekte und kreative Ideen.'],
-      ['brettspiele-spielzeug', 'Brettspiele & Spielzeug', '🧩', 'Spiele für Familie, Freunde und Kindergeburtstage.'],
-      ['medien-kultur', 'Medien & Kultur', '📚', 'Bücher, Medien und kulturelle Angebote zum Ausleihen.'],
-      ['mode-accessoires', 'Mode & Accessoires', '👗', 'Besondere Outfits und Accessoires für Anlässe und Fotoshootings.'],
-      ['beauty', 'Beauty', '💄', 'Beauty-Geräte und Zubehör für besondere Gelegenheiten.'],
-      ['tiere', 'Tiere', '🐾', 'Ausstattung und Zubehör rund um Haustiere.'],
-      ['sonstiges', 'Sonstiges', '📦', 'Alles, was in keine andere Kategorie passt.']
-    ].map(([slug, label, emoji, desc], i) => ({ slug, label, emoji, desc, order: i, hue: 118 + (i * 11) % 60 }));
+      ['auto-suv', 'Auto & SUV', '🚗', 'Flexibel mobil, ob für Wochenendausflug, Urlaub oder als Ersatzwagen.', 'pkw wagen kombi transporter van bulli'],
+      ['wohnmobil-camper', 'Wohnmobil & Camper', '🚐', 'Dein Zuhause auf Rädern, Freiheit und Abenteuer inklusive.', 'wohnwagen caravan campervan dachzelt'],
+      ['fahrrad-ebike', 'Fahrrad & E-Bike', '🚲', 'Umweltfreundlich und aktiv unterwegs, für Stadt oder Natur.', 'rad pedelec lastenrad mountainbike rennrad kinderanhaenger fahrradanhaenger'],
+      ['anhaenger-transportmittel', 'Anhänger & Transportmittel', '🚛', 'Für Umzug, Bauarbeiten oder den nächsten Großeinkauf.', 'anhaenger umzug sackkarre dachbox fahrradtraeger kfz'],
+      ['werkzeuge-maschinen', 'Werkzeuge & Maschinen', '🔧', 'Alles für Heimwerker, Profis und Bauprojekte. Einfach mieten statt kaufen.', 'bohrmaschine bohrhammer akkuschrauber saege kreissaege schleifer leiter hochdruckreiniger stemmhammer fliesenschneider kaercher werkzeug'],
+      ['event-partyausstattung', 'Event- & Partyausstattung', '🎉', 'Zelte, Möbel, Licht und Deko für dein perfektes Event.', 'partyzelt pavillon bierbank festzeltgarnitur hochzeit geburtstag deko lichterkette popcorn'],
+      ['audio-dj-equipment', 'Audio & DJ-Equipment', '🎧', 'Perfekter Sound für deine Party, Hochzeit oder Veranstaltung.', 'lautsprecher box pa anlage mikrofon mischpult dj controller musikanlage'],
+      ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment', '📷', 'Kameras, Objektive und Licht für Content, Hochzeiten und Werbung.', 'kamera objektiv stativ gimbal gopro spiegelreflex systemkamera blitz licht'],
+      ['musikinstrumente', 'Musikinstrumente', '🎸', 'Instrumente für Auftritte, Proben oder zum Ausprobieren.', 'gitarre keyboard klavier e-piano schlagzeug geige verstaerker'],
+      ['gaming-unterhaltung', 'Gaming & Unterhaltung', '🎮', 'Konsolen, VR-Brillen und Zubehör, Spielspaß garantiert.', 'playstation ps5 xbox nintendo switch vr brille spielkonsole'],
+      ['boote-wassersport', 'Boote & Wassersport', '🛶', 'SUPs, Kajaks, Boote und mehr für Spaß auf dem Wasser.', 'sup kajak kanu schlauchboot neoprenanzug surfbrett'],
+      ['camping-wandern', 'Camping & Wandern', '⛺', 'Outdoor-Ausrüstung, Zelte und Zubehör für dein nächstes Abenteuer.', 'zelt schlafsack isomatte rucksack campingkocher kuehlbox'],
+      ['garten-aussenbereich', 'Garten & Außenbereich', '🌿', 'Geräte und Ausstattung für Garten, Terrasse und Balkon.', 'rasenmaeher vertikutierer heckenschere haecksler laubblaeser grill motorsaege'],
+      ['computer-laptops', 'Computer & Laptops', '💻', 'Leistungsstarke Rechner für Projekte, Events oder Homeoffice auf Zeit.', 'laptop notebook pc monitor drucker macbook'],
+      ['smartphones-tablets', 'Smartphones & Tablets', '📱', 'Geräte zum Testen, Überbrücken oder für besondere Anlässe.', 'handy iphone ipad tablet smartwatch'],
+      ['drohnen-modellbau', 'Drohnen & Modellbau', '🚁', 'Drohnen, RC-Modelle und Zubehör für Luftaufnahmen und Hobby.', 'drohne dji rc auto modellflugzeug'],
+      ['motorrad-roller', 'Motorrad & Roller', '🏍️', 'Zwei Räder, viel Freiheit, für Touren oder die Stadt.', 'motorrad roller vespa moped e-roller helm'],
+      ['sport', 'Sport', '⚽', 'Sportgeräte und Ausrüstung für Training, Turniere und Freizeit.', 'ski snowboard tennis golf fussball tore inliner schlittschuhe'],
+      ['fitnessgeraete', 'Fitnessgeräte', '🏋️', 'Hanteln, Bänke und Geräte zum Ausprobieren, ohne direkt zu kaufen.', 'hantel laufband crosstrainer rudergeraet ergometer'],
+      ['technik-praesentationen', 'Technik für Präsentationen', '📽️', 'Beamer, Leinwände und Konferenztechnik für Vorträge und Meetings.', 'beamer projektor leinwand flipchart konferenz moderation'],
+      ['kursraeume-seminarraum', 'Kursräume & Seminarraum', '🏫', 'Räume für Workshops, Schulungen und Treffen.', 'raum saal seminar meetingraum veranstaltungsraum'],
+      ['workshop-schulungsmaterial', 'Workshop- & Schulungsmaterial', '🎓', 'Material und Ausstattung für Kurse, Workshops und Unterricht.', 'moderationskoffer pinnwand schulung kurs'],
+      ['basteln-diy', 'Basteln & DIY', '✂️', 'Werkzeug und Zubehör für Bastelprojekte und kreative Ideen.', 'naehmaschine plotter 3d drucker heissklebepistole'],
+      ['brettspiele-spielzeug', 'Brettspiele & Spielzeug', '🧩', 'Spiele für Familie, Freunde und Kindergeburtstage.', 'spiel brettspiel lego huepfburg kinder baby kinderwagen'],
+      ['medien-kultur', 'Medien & Kultur', '📚', 'Bücher, Medien und kulturelle Angebote zum Ausleihen.', 'buch buecher dvd film vinyl'],
+      ['mode-accessoires', 'Mode & Accessoires', '👗', 'Besondere Outfits und Accessoires für Anlässe und Fotoshootings.', 'kleid anzug kostuem tasche schmuck abendkleid brautkleid'],
+      ['beauty', 'Beauty', '💄', 'Beauty-Geräte und Zubehör für besondere Gelegenheiten.', 'haartrockner glaetteisen lockenstab kosmetik'],
+      ['tiere', 'Tiere', '🐾', 'Ausstattung und Zubehör rund um Haustiere.', 'hund katze transportbox hundebox kaefig'],
+      ['sonstiges', 'Sonstiges', '📦', 'Alles, was in keine andere Kategorie passt.', '']
+    ].map(([slug, label, emoji, desc, keys], i) => ({ slug, label, emoji, desc, keys, order: i, hue: 118 + (i * 11) % 60 }));
 
-    let counts = null; // null = unbekannt
-    let sortMode = 'popular';
-    let query = '';
+    const params = new URLSearchParams(location.search);
+    let stats = null;        // { [slug]: { n, min, fresh } } oder null = unbekannt
+    let sortMode = params.get('sort') === 'az' ? 'az' : 'popular';
+    let query = (params.get('q') || '').slice(0, 60);
+    let user = null;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss'); }
-    function n(c) { return counts ? (counts[c.slug] || 0) : 0; }
+    function norm(s) {
+      return String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    const money = (v) => { const n = Number(v); return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+    const st = (c) => (stats && stats[c.slug]) || { n: 0, min: null, fresh: 0 };
+    const n = (c) => st(c).n;
     function countText(c) {
-      if (!counts) return '';
+      if (!stats) return '';
       const k = n(c);
       return k === 0 ? 'Noch keine Angebote' : (k === 1 ? '1 Angebot' : `${k} Angebote`);
     }
+    function catLink(c) { return `search_results.html?category=${encodeURIComponent(c.slug)}`; }
+    // Treffer im Kategorienamen markieren (Zeichen für Zeichen auf das Original abgebildet, ä → ae usw.)
+    function mark(text, words) {
+      if (!words.length) return esc(text);
+      let nt = ''; const pos = [];
+      for (let i = 0; i < text.length; i++) { const p = norm(text[i]); nt += p; for (let k = 0; k < p.length; k++) pos.push(i); }
+      const m = new Array(text.length).fill(false);
+      words.forEach(w => { let i = nt.indexOf(w); while (i > -1) { for (let j = i; j < i + w.length; j++) m[pos[j]] = true; i = nt.indexOf(w, i + 1); } });
+      let html = '', open = false;
+      for (let i = 0; i < text.length; i++) {
+        if (m[i] && !open) { html += '<mark>'; open = true; }
+        if (!m[i] && open) { html += '</mark>'; open = false; }
+        html += esc(text[i]);
+      }
+      return html + (open ? '</mark>' : '');
+    }
 
     /* ---------- Navigation ---------- */
-    let user = null;
     function renderNav() {
-      $('nav-links').innerHTML = user ? `
+      if (!user) return; // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
         <a href="favoriten.html">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
         <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>` : `
-        <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>`;
-      const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+      // Eingeloggt: direkt zum Inserieren statt zur Infoseite
+      $('cta-btn').href = 'inserate.html#neu';
+      $('cta-btn').textContent = 'Jetzt inserieren';
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -273,50 +356,115 @@
     });
 
     /* ---------- Darstellung ---------- */
-    function cardHtml(c) {
-      const k = n(c);
+    function cardHtml(c, rank, words) {
+      const s = st(c);
       const img = IMAGE_DIR ? `<img src="${esc(IMAGE_DIR + c.slug + '.jpg')}" alt="" loading="lazy" decoding="async" data-img />` : '';
+      const empty = stats && s.n === 0;
+      const firstHref = user ? 'inserate.html#neu' : 'vermieter-werden.html';
       return `<article class="cat">
-        <div class="vis" style="--h:${c.hue}"><span class="emo" aria-hidden="true">${c.emoji}</span>${img}</div>
+        <div class="vis" style="--h:${c.hue}">
+          <span class="emo" aria-hidden="true">${c.emoji}</span>${img}
+          ${s.fresh ? `<span class="newb">${s.fresh} neu</span>` : ''}
+          ${rank && s.n ? `<span class="rank" aria-hidden="true">#${rank}</span>` : ''}
+        </div>
         <div class="cb">
-          <h3><a href="search_results.html?category=${encodeURIComponent(c.slug)}" aria-label="${esc(c.label)} mieten">${esc(c.label)}</a></h3>
+          <h3><a href="${catLink(c)}" aria-label="${esc(c.label)} mieten${stats ? ', ' + esc(countText(c)) : ''}">${mark(c.label, words)}</a></h3>
           <p>${esc(c.desc)}</p>
-          <div class="foot"><span class="count${counts && k === 0 ? ' zero' : ''}">${esc(countText(c))}</span><span class="go" aria-hidden="true">Ansehen →</span></div>
+          <div class="foot">
+            <span class="count${empty ? ' zero' : ''}">${esc(countText(c))}</span>
+            ${s.min !== null ? `<span class="from">ab <b>${esc(money(s.min))} €</b> / Tag</span>` : ''}
+            ${empty ? `<a class="first" href="${firstHref}">Als Erste:r inserieren →</a>` : ''}
+          </div>
         </div>
       </article>`;
     }
     function miniHtml(c) {
-      const t = counts ? String(n(c)) : '';
-      return `<a class="mini" href="search_results.html?category=${encodeURIComponent(c.slug)}" aria-label="${esc(c.label)}${counts ? ', ' + esc(countText(c)) : ''}">
+      const t = stats ? String(n(c)) : '';
+      return `<a class="mini" href="${catLink(c)}" aria-label="${esc(c.label)}${stats ? ', ' + esc(countText(c)) : ''}">
         <span class="emo" aria-hidden="true">${c.emoji}</span><span class="mn">${esc(c.label)}</span><span class="mc">${esc(t)}</span></a>`;
     }
 
+    function matches(c, words) {
+      const hay = norm(`${c.label} ${c.desc} ${c.slug} ${c.keys}`);
+      return words.every(w => hay.includes(w));
+    }
+    // Kategorien, deren Name oder Suchbegriff passt, kommen vor solchen, bei denen nur die Beschreibung passt
+    function relevance(c, words) {
+      const name = norm(c.label), keys = norm(c.keys);
+      return words.reduce((s, w) => s + (name.includes(w) ? 3 : keys.includes(w) ? 2 : 1), 0);
+    }
+
     function render() {
-      const q = norm(query.trim());
-      let list = CATS.filter(c => !q || norm(c.label).includes(q) || norm(c.desc).includes(q) || norm(c.slug).includes(q));
-      const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
-      $('summary').textContent = q
-        ? `${list.length} von ${CATS.length} Kategorien`
-        : `${CATS.length} Kategorien${counts ? ` · ${total} Angebote` : ''}`;
+      const raw = query.trim();
+      const words = norm(raw).split(/\s+/).filter(w => w.length > 1);
+      let list = CATS.filter(c => !words.length || matches(c, words));
+      const total = stats ? Object.values(stats).reduce((a, b) => a + b.n, 0) : 0;
+      const fresh = stats ? Object.values(stats).reduce((a, b) => a + b.fresh, 0) : 0;
+      const withOffers = stats ? CATS.filter(c => n(c) > 0).length : 0;
+      $('summary').innerHTML = words.length
+        ? `${list.length} von ${CATS.length} Kategorien passen zu „${esc(raw)}“`
+        : `${CATS.length} Kategorien${stats ? ` · <b>${total.toLocaleString('de-DE')}</b> Angebote in ${withOffers} Kategorien${fresh ? ` · ${fresh} neu in den letzten ${NEW_DAYS} Tagen` : ''}` : ''}`;
+      $('clear').hidden = !query;
+
+      const searchAll = raw
+        ? `<div class="sbox"><p>Lieber direkt in allen Angeboten nach „${esc(raw)}“ suchen?</p><a class="btn primary small" href="search_results.html?title=${encodeURIComponent(raw)}">In Angeboten suchen</a></div>`
+        : '';
 
       let html = '';
       if (!list.length) {
-        html = `<div class="state"><h2>Keine passende Kategorie</h2><p>Zu „${esc(query.trim())}" gibt es keine Kategorie. Schau in „Sonstiges" oder suche direkt nach Angeboten.</p></div>`;
-      } else if (q || sortMode === 'az') {
+        html = `<div class="state"><h2>Keine passende Kategorie</h2><p>Zu „${esc(raw)}“ gibt es keine eigene Kategorie. Vielleicht findest du es trotzdem in den Angeboten oder unter „Sonstiges“.</p>
+          <div class="row"><a class="btn primary" href="search_results.html?title=${encodeURIComponent(raw)}">In allen Angeboten suchen</a><a class="btn light" href="${catLink(CATS.find(c => c.slug === 'sonstiges'))}">Sonstiges ansehen</a></div></div>`;
+      } else if (words.length) {
+        list = [...list].sort((a, b) => (relevance(b, words) - relevance(a, words)) || (n(b) - n(a)) || a.label.localeCompare(b.label, 'de'));
+        html = `<h2 class="sec">Passende Kategorien</h2><div class="grid">${list.map(c => cardHtml(c, 0, words)).join('')}</div>${searchAll}`;
+      } else if (sortMode === 'az') {
         list = [...list].sort((a, b) => a.label.localeCompare(b.label, 'de'));
-        html = `<h2 class="sec">${q ? 'Treffer' : 'Alle Kategorien'}</h2><div class="grid">${list.map(cardHtml).join('')}</div>`;
+        html = `<h2 class="sec">Alle Kategorien <small>von A bis Z</small></h2><div class="grid">${list.map(c => cardHtml(c, 0, [])).join('')}</div>`;
       } else {
         const ranked = [...list].sort((a, b) => (n(b) - n(a)) || (a.order - b.order));
         const top = ranked.slice(0, POPULAR_COUNT);
         const rest = ranked.slice(POPULAR_COUNT).sort((a, b) => a.label.localeCompare(b.label, 'de'));
-        html = `<h2 class="sec">Beliebteste Kategorien</h2><div class="grid">${top.map(cardHtml).join('')}</div>` +
+        html = `<h2 class="sec">Beliebteste Kategorien${stats ? ' <small>nach Anzahl der Angebote</small>' : ''}</h2><div class="grid">${top.map((c, i) => cardHtml(c, stats ? i + 1 : 0, [])).join('')}</div>` +
           (rest.length ? `<h2 class="sec">Weitere Kategorien</h2><div class="minis">${rest.map(miniHtml).join('')}</div>` : '');
       }
       $('content').innerHTML = html;
       $('content').querySelectorAll('img[data-img]').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+
+      // Werbefläche unten: Kategorien ohne Angebote als Anreiz für Vermieter nennen
+      const emptyCats = stats ? CATS.filter(c => n(c) === 0 && c.slug !== 'sonstiges') : [];
+      if (emptyCats.length && !words.length) {
+        $('cta-title').textContent = 'Hier fehlt noch etwas. Vielleicht von dir?';
+        $('cta-text').textContent = `In ${emptyCats.length === 1 ? 'der Kategorie' : emptyCats.length + ' Kategorien, zum Beispiel'} ${emptyCats.slice(0, 3).map(c => c.label).join(', ')}, gibt es noch keine Angebote. Wer zuerst inseriert, wird zuerst gefunden.`;
+      } else {
+        $('cta-title').textContent = 'Du hast etwas, das andere brauchen?';
+        $('cta-text').textContent = 'Vermiete, was bei dir ungenutzt herumsteht, und verdiene dabei. Das schont Ressourcen und die Umwelt.';
+      }
+      syncUrl();
     }
 
-    $('q').addEventListener('input', (e) => { query = e.target.value; render(); });
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (query.trim()) p.set('q', query.trim());
+      if (sortMode === 'az') p.set('sort', 'az');
+      const qs = p.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    }
+
+    let qTimer;
+    $('q').addEventListener('input', (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { query = e.target.value.slice(0, 60); render(); }, 120); });
+    $('q').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('q').value) { e.preventDefault(); $('q').value = ''; query = ''; render(); }
+      if (e.key === 'Enter') {
+        // Enter: bei genau einer passenden Kategorie direkt dorthin, sonst in allen Angeboten suchen
+        e.preventDefault();
+        const raw = $('q').value.trim();
+        if (!raw) return;
+        const words = norm(raw).split(/\s+/).filter(w => w.length > 1);
+        const hits = CATS.filter(c => matches(c, words));
+        location.href = hits.length === 1 ? catLink(hits[0]) : `search_results.html?title=${encodeURIComponent(raw)}`;
+      }
+    });
+    $('clear').addEventListener('click', () => { $('q').value = ''; query = ''; render(); $('q').focus(); });
     document.querySelector('.seg').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sort]'); if (!b) return;
       sortMode = b.dataset.sort;
@@ -324,19 +472,51 @@
       render();
     });
 
-    async function loadCounts() {
-      const { data, error } = await sb.from('listings').select('category').limit(5000);
+    /* ---------- Zahlen aus der Datenbank (nur sichtbare Inserate) ---------- */
+    async function loadStats() {
+      const cols = 'category, price_per_day, created_at';
+      let { data, error } = await sb.from('listings').select(cols).neq('is_available', false).limit(5000);
+      if (error && (error.code === '42703' || /column/i.test(error.message || ''))) {
+        ({ data, error } = await sb.from('listings').select(cols).limit(5000)); // alte Datenbank ohne Pausieren
+      }
       if (error) { console.error(error); return; }
-      counts = {};
-      (data || []).forEach(r => { if (r.category) counts[r.category] = (counts[r.category] || 0) + 1; });
+      const cutoff = Date.now() - NEW_DAYS * 86400000;
+      stats = {};
+      (data || []).forEach(r => {
+        if (!r.category) return;
+        const s = stats[r.category] || (stats[r.category] = { n: 0, min: null, fresh: 0 });
+        s.n++;
+        const p = Number(r.price_per_day);
+        if (r.price_per_day !== null && Number.isFinite(p) && p > 0 && (s.min === null || p < s.min)) s.min = p;
+        if (Date.parse(r.created_at) >= cutoff) s.fresh++;
+      });
+    }
+
+    function addJsonLd() {
+      const base = location.href.split(/[?#]/)[0].replace(/[^/]*$/, '');
+      const s = document.createElement('script');
+      s.type = 'application/ld+json';
+      s.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Alle Kategorien – Locorent',
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: CATS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, url: base + catLink(c) }))
+        }
+      });
+      document.head.appendChild(s);
     }
 
     async function init() {
+      $('q').value = query;
+      document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.sort === sortMode)));
       render(); // sofort sichtbar, auch ohne Datenbank
+      addJsonLd();
       try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; }
       catch (e) { console.error(e); }
       renderNav();
-      await loadCounts();
+      await loadStats();
       render();
     }
     init();
