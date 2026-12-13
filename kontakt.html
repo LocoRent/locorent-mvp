@@ -22,12 +22,15 @@
     }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
     body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
     a { color: inherit; }
     button, input, select, textarea { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -36,12 +39,23 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .hero { padding: 2.75rem 0 1.5rem; }
     .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
     .lead { color: var(--muted); max-width: 640px; margin: 0.7rem 0 0; font-size: 1.05rem; }
+
+    /* Themen-Kacheln */
+    .topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .tcard { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; cursor: pointer; color: var(--ink); min-width: 0; transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+    .tcard:hover { background: #f1f7ee; box-shadow: 0 6px 16px rgba(18, 57, 42, 0.08); }
+    .tcard[aria-pressed="true"] { border-color: var(--forest); background: #eef5ea; box-shadow: 0 0 0 2px var(--forest) inset; }
+    .tcard .ico { font-size: 1.4rem; line-height: 1; }
+    .tcard b { font-family: var(--font-display); font-size: 1rem; }
+    .tcard span { color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
 
     .layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.06); }
@@ -53,20 +67,28 @@
     .side ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
     .side li a { color: var(--forest); font-weight: 600; text-decoration: none; }
     .side li a:hover { text-decoration: underline; }
+    .side .plain li { color: var(--muted); font-size: 0.95rem; }
+    .side .plain li::before { content: '✓ '; color: var(--leaf); font-weight: 800; }
     .mail { font-weight: 700; font-size: 1.05rem; color: var(--forest); overflow-wrap: anywhere; }
     .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+    .open { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 700; color: var(--forest-deep); background: #eef5ea; border-radius: 999px; padding: 0.15rem 0.65rem; margin-bottom: 0.5rem; }
+    .open::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); }
+    .open.later { background: #fff7dd; color: #6b5300; }
+    .open.later::before { background: #d9a31a; }
 
     form h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 1.1rem; letter-spacing: -0.01em; }
     .field { margin-bottom: 1.1rem; }
-    .field > label { display: block; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    .field > label, .field > .lbl { display: block; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.95rem; }
     .opt { font-weight: 500; color: var(--muted); }
     .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
     input[type=text], input[type=email], select, textarea { width: 100%; min-height: 48px; padding: 0.7rem 0.95rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink); }
-    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
-    input:focus, select:focus, textarea:focus { border-color: var(--forest); }
+    textarea { min-height: 160px; resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .invalid { border-color: var(--danger) !important; }
     .below { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.35rem; font-size: 0.86rem; color: var(--muted); }
+    .below .warn { color: #8a5a00; font-weight: 700; }
     .err { color: var(--danger); font-weight: 600; font-size: 0.9rem; margin-top: 0.3rem; }
+    .hint { color: var(--muted); font-size: 0.86rem; margin-top: 0.35rem; }
 
     .context { display: flex; gap: 0.7rem; align-items: flex-start; background: #eef5ea; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.93rem; }
     .context div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -74,14 +96,21 @@
     .notice { background: #fff7dd; border: 1px solid #ecd98c; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.93rem; }
     .notice a { color: var(--forest); font-weight: 700; }
 
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.85rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 40px; }
+    .chip:hover { background: #eaf3e4; }
+    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+
     .sugg { background: #f1f7ee; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; }
     .sugg strong { display: block; margin-bottom: 0.3rem; font-size: 0.93rem; }
     .sugg ul { margin: 0; padding-left: 1.1rem; }
     .sugg a { color: var(--forest); font-weight: 600; }
 
-    .check { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.2rem 0; font-size: 0.93rem; color: var(--muted); }
+    .check { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.2rem 0; font-size: 0.93rem; color: var(--muted); cursor: pointer; }
     .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--forest); flex: none; }
     .check a { color: var(--forest); font-weight: 700; }
+    .check.soft { margin: 0 0 1.1rem; background: #f8fbf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.9rem; }
+    .check.soft code { font-size: 0.82rem; color: var(--ink); overflow-wrap: anywhere; }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
@@ -96,14 +125,19 @@
 
     .done { text-align: center; padding: 1rem 0.5rem; }
     .done .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); color: var(--forest-deep); display: grid; place-items: center; font-size: 2rem; font-weight: 800; margin: 0 auto 1rem; }
-    .done h2 { margin-bottom: 0.4rem; }
+    .done h2 { font-family: var(--font-display); margin: 0 0 0.4rem; }
     .done p { color: var(--muted); margin: 0 auto 1rem; max-width: 460px; }
-    .ref { display: inline-block; background: #eef5ea; border: 1px dashed var(--forest); border-radius: var(--r-sm); padding: 0.4rem 0.9rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 1.2rem; }
+    .refrow { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; justify-content: center; }
+    .ref { display: inline-block; background: #eef5ea; border: 1px dashed var(--forest); border-radius: var(--r-sm); padding: 0.4rem 0.9rem; font-weight: 800; letter-spacing: 0.05em; }
+    .recap { text-align: left; background: #f8fbf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin: 0 auto 1.2rem; max-width: 520px; font-size: 0.9rem; color: var(--muted); }
+    .recap b { color: var(--ink); }
+    .recap p { margin: 0.2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); max-height: 7.5em; overflow: hidden; }
+    .done .row { justify-content: center; }
     .fallback { background: #fdeceb; border: 1px solid #f3c4c1; border-radius: var(--r-md); padding: 1rem 1.1rem; margin-top: 1rem; }
     .fallback p { margin: 0 0 0.7rem; color: var(--danger); font-weight: 600; }
     .fallback .row { margin-top: 0; }
 
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: calc(100% - 2rem); text-align: center; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
@@ -114,7 +148,7 @@
     footer a:hover { color: var(--lime); text-decoration: underline; }
     footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
-    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
       .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
@@ -123,6 +157,9 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       .hero { padding-top: 1.75rem; }
+      .topics { gap: 0.5rem; }
+      .tcard { padding: 0.75rem 0.8rem; }
+      .tcard span { font-size: 0.8rem; }
       .card { padding: 1.2rem; }
       .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
@@ -131,21 +168,33 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <section class="hero">
         <span class="eyebrow">Kontakt</span>
         <h1>Wie können wir helfen?</h1>
         <p class="lead">Fragen, Feedback oder ein Problem? Schreib uns. Wir melden uns in der Regel innerhalb von 24 Stunden bei dir.</p>
       </section>
+
+      <div class="topics" role="group" aria-label="Häufige Anliegen">
+        <button type="button" class="tcard" data-pick="frage" aria-pressed="false"><span class="ico" aria-hidden="true">💬</span><b>Frage zur Nutzung</b><span>Wie funktioniert etwas auf Locorent?</span></button>
+        <button type="button" class="tcard" data-pick="problem" aria-pressed="false"><span class="ico" aria-hidden="true">🤝</span><b>Problem bei einer Miete</b><span>Ärger mit Mieter oder Vermieter</span></button>
+        <button type="button" class="tcard" data-pick="melden" aria-pressed="false"><span class="ico" aria-hidden="true">🚩</span><b>Etwas melden</b><span>Inserat, Profil, Chat oder Bewertung</span></button>
+        <button type="button" class="tcard" data-pick="bug" aria-pressed="false"><span class="ico" aria-hidden="true">🐞</span><b>Fehler auf der Seite</b><span>Etwas funktioniert nicht richtig</span></button>
+      </div>
 
       <div class="layout">
         <div class="card" id="main-card">
@@ -171,6 +220,11 @@
               <div class="err" id="err-topic" hidden></div>
             </div>
 
+            <div class="field" id="reasons-field" hidden>
+              <span class="lbl" id="reasons-l">Was ist der Grund? <span class="opt">(mehrere möglich)</span></span>
+              <div class="chips" id="reasons" role="group" aria-labelledby="reasons-l"></div>
+            </div>
+
             <div class="two">
               <div class="field">
                 <label for="name">Name <span class="opt">(optional)</span></label>
@@ -180,6 +234,7 @@
                 <label for="email">E-Mail-Adresse</label>
                 <input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required />
                 <div class="err" id="err-email" hidden></div>
+                <div class="hint" id="email-hint" hidden></div>
               </div>
             </div>
 
@@ -190,13 +245,18 @@
               <div class="err" id="err-message" hidden></div>
             </div>
 
-            <div class="sugg" id="sugg" hidden></div>
+            <label class="check soft" id="tech-wrap" hidden>
+              <input type="checkbox" id="tech" checked />
+              <span>Technische Infos mitsenden, damit wir den Fehler nachstellen können:<br /><code id="tech-text"></code></span>
+            </label>
+
+            <div class="sugg" id="sugg" hidden aria-live="polite"></div>
 
             <div class="hp" aria-hidden="true"><label>Bitte leer lassen<input id="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
 
             <label class="check">
               <input type="checkbox" id="consent" />
-              <span>Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen. Meine Angaben dürfen zur Bearbeitung meiner Anfrage gespeichert und genutzt werden.</span>
+              <span>Ich habe die <a href="datenschutz.html#kontakt" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen. Meine Angaben dürfen zur Bearbeitung meiner Anfrage gespeichert und genutzt werden.</span>
             </label>
             <div class="err" id="err-consent" hidden style="margin-top:-0.8rem;margin-bottom:1rem"></div>
 
@@ -208,13 +268,9 @@
 
         <aside class="side" aria-label="Weitere Wege und Hilfe">
           <section class="card">
-            <h2>📧 Direkt per E-Mail</h2>
-            <p><a class="mail" href="mailto:info@locorent.de" id="mail-link">info@locorent.de</a></p>
-            <div class="row"><button type="button" class="btn small" id="copy-mail">Adresse kopieren</button></div>
-          </section>
-          <section class="card">
             <h2>⏱️ Antwortzeit</h2>
-            <p>Wir antworten in der Regel innerhalb von 24 Stunden. An Wochenenden und Feiertagen kann es etwas länger dauern.</p>
+            <span class="open" id="open-state">Wir antworten in der Regel innerhalb von 24 Stunden</span>
+            <p id="open-text">An Wochenenden und Feiertagen kann es etwas länger dauern.</p>
           </section>
           <section class="card">
             <h2>💡 Schnelle Antworten</h2>
@@ -222,8 +278,13 @@
             <p style="margin-top:0.7rem"><a href="hilfe-faq.html" class="linkbtn">Alle Fragen ansehen</a></p>
           </section>
           <section class="card">
+            <h2>📧 Direkt per E-Mail</h2>
+            <p><a class="mail" href="mailto:info@locorent.de" id="mail-link">info@locorent.de</a></p>
+            <div class="row"><button type="button" class="btn small" id="copy-mail">Adresse kopieren</button></div>
+          </section>
+          <section class="card">
             <h2>✅ Für schnellere Hilfe</h2>
-            <ul>
+            <ul class="plain">
               <li>Nenne den Link zum Inserat oder Profil.</li>
               <li>Beschreibe kurz, was passiert ist und wann.</li>
               <li>Teile keine Passwörter oder Zahlungsdaten.</li>
@@ -259,7 +320,7 @@
         <div>
           <h4>Über uns</h4>
           <ul>
-            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="kontakt.html" aria-current="page">Kontakt</a></li>
             <li><a href="social-media.html">Folge uns</a></li>
             <li><a href="mission.html">Unsere Mission</a></li>
           </ul>
@@ -278,35 +339,61 @@
     $('year').textContent = new Date().getFullYear();
 
     const MAIL = 'info@locorent.de';
-    const MAX = 2000, MIN = 10, COOLDOWN_MS = 30000;
+    const MAX = 2000, MIN = 10, COOLDOWN_MS = 30000, CONTEXT_MAX = 500;
     const TOPICS = ['frage', 'problem', 'melden', 'konto-loeschen', 'bug', 'feedback', 'kooperation', 'sonstiges'];
     const TOPIC_LABEL = {};
     document.querySelectorAll('#topic option').forEach(o => { if (o.value) TOPIC_LABEL[o.value] = o.textContent; });
 
+    // Platzhalter passend zum Thema: zeigt, was wir für eine schnelle Antwort brauchen
+    const PLACEHOLDER = {
+      '': 'Beschreibe dein Anliegen so genau wie möglich. Bei Problemen helfen uns Links, Namen und was du schon versucht hast.',
+      frage: 'Was möchtest du wissen? Je genauer die Frage, desto schneller die Antwort.',
+      problem: 'Um welche Miete geht es (Link zum Inserat), was ist passiert und wann? Was habt ihr im Chat schon versucht?',
+      melden: 'Was ist dir aufgefallen? Wenn möglich mit Datum und kurzer Beschreibung.',
+      'konto-loeschen': 'Möchtest du dein Konto löschen lassen oder eine Auskunft über deine Daten? Schreib uns kurz, worum es geht.',
+      bug: 'Was wolltest du tun, was ist stattdessen passiert, und auf welcher Seite? Eine Fehlermeldung bitte möglichst wörtlich abschreiben.',
+      feedback: 'Was gefällt dir, was fehlt dir? Wir lesen jede Idee.',
+      kooperation: 'Wer bist du bzw. welches Unternehmen, und was schwebt dir vor?',
+      sonstiges: 'Worum geht es?'
+    };
+    const REASONS = ['Betrug oder Fake', 'Beleidigung oder Belästigung', 'Verbotener Artikel', 'Falsche Angaben', 'Spam oder Werbung', 'Unechte Bewertung', 'Anderes'];
+
     // Schnelle Antworten: [FAQ-Anker, Titel, Stichwörter]
     const FAQ = [
-      ['passwort-vergessen', 'Ich habe mein Passwort vergessen', ['passwort', 'login', 'einlogg', 'anmeld', 'zugang', 'zurueck']],
-      ['konto-loeschen', 'Wie kann ich meinen Account löschen?', ['konto', 'account', 'loesch', 'dsgvo', 'daten loesch']],
-      ['bezahlung', 'Wie bezahle ich und was ist mit einer Kaution?', ['bezahl', 'kaution', 'zahlung', 'geld', 'rechnung']],
-      ['schaden', 'Was passiert, wenn ein Artikel beschädigt wird?', ['schaden', 'kaputt', 'beschaedigt', 'defekt']],
-      ['melden', 'Wie melde ich ein auffälliges Inserat?', ['melden', 'betrug', 'fake', 'verdaechtig', 'spam', 'beleidig', 'betrueger']],
-      ['inserat-erstellen', 'Wie stelle ich selbst etwas zur Miete ein?', ['inserat', 'anzeige', 'einstellen', 'vermiet', 'foto', 'bild']],
-      ['registrieren', 'Wie registriere ich mich?', ['registr', 'anmeldung', 'bestaetig', 'mail kommt']],
+      ['passwort-vergessen', 'Ich habe mein Passwort vergessen', ['passwort', 'login', 'einlogg', 'anmeld', 'zugang', 'zurueck', 'kennwort']],
+      ['registrieren', 'Wie registriere ich mich?', ['registr', 'bestaetig', 'mail kommt', 'keine mail', 'konto erstellen']],
+      ['konto-loeschen', 'Wie kann ich mein Konto löschen?', ['konto', 'account', 'loesch', 'dsgvo', 'abmelden']],
+      ['bezahlung', 'Wie bezahle ich und was ist mit einer Kaution?', ['bezahl', 'kaution', 'zahlung', 'geld', 'rechnung', 'paypal', 'ueberweis']],
+      ['schaden', 'Was passiert, wenn ein Artikel beschädigt wird?', ['schaden', 'kaputt', 'beschaedigt', 'defekt', 'verloren']],
+      ['sicher-mieten', 'Wie erkenne ich Betrug und miete sicher?', ['betrug', 'fake', 'abzocke', 'vorkasse', 'vorab', 'whatsapp', 'scam', 'betrueger']],
+      ['melden', 'Wie melde ich ein Inserat, Profil oder eine Bewertung?', ['melden', 'verdaechtig', 'spam', 'beleidig']],
+      ['warum-nicht-bewerten', 'Warum kann ich jemanden nicht bewerten?', ['nicht bewerten', 'bewerten geht nicht', 'kann nicht bewerten', 'bewertung abgeben']],
+      ['unfaire-bewertung', 'Ich habe eine unfaire Bewertung bekommen', ['unfair', 'falsche bewertung', 'schlechte bewertung', 'bewertung loesch', 'negative bewertung']],
       ['bewertungen', 'Wie funktionieren Bewertungen?', ['bewert', 'stern', 'rezension']],
-      ['abholung-rueckgabe', 'Abholung und Rückgabe', ['abholung', 'rueckgabe', 'uebergabe', 'termin']],
-      ['profil-aendern', 'Name oder Profilbild ändern', ['profil', 'name aender', 'e-mail aender', 'email aender']]
+      ['inserat-erstellen', 'Wie stelle ich selbst etwas zur Miete ein?', ['inserat erstell', 'anzeige', 'einstellen', 'inserieren', 'foto', 'bild hochlad']],
+      ['pausieren', 'Kann ich ein Inserat pausieren, ändern oder löschen?', ['pausier', 'urlaub', 'inserat loesch', 'inserat aender', 'deaktiv']],
+      ['nicht-verfuegbar', 'Ein Inserat ist pausiert oder verschwunden', ['verschwunden', 'nicht mehr da', 'weg', 'pausiert', 'finde nicht']],
+      ['abholung-rueckgabe', 'Abholung, Lieferung und Rückgabe', ['abholung', 'rueckgabe', 'uebergabe', 'termin', 'lieferung', 'liefern']],
+      ['privat-gewerblich', 'Private und gewerbliche Anbieter', ['gewerblich', 'haendler', 'firma', 'widerruf', 'impressum']],
+      ['profil-aendern', 'Name oder Profilbild ändern', ['profil', 'name aender', 'profilbild', 'foto aender']]
     ];
-    const QUICK = ['passwort-vergessen', 'bezahlung', 'melden', 'konto-loeschen'];
+    const QUICK = ['passwort-vergessen', 'bezahlung', 'warum-nicht-bewerten', 'sicher-mieten', 'konto-loeschen'];
 
     let user = null;
     let toastTimer;
     let lastSent = 0;
     let contextText = '';
+    let reasons = new Set();
+    let sending = false;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); }
+    // Umlaute vereinheitlichen: Text und Stichwörter werden gleich behandelt, damit "zurück" und "zurueck" passen
+    function norm(s) {
+      return String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
     function toast(msg) {
       const t = $('toast');
       t.textContent = msg;
@@ -324,21 +411,19 @@
       return 'LR-' + [...a].map(n => abc[n % abc.length]).join('');
     }
     function cleanId(v) { return /^[A-Za-z0-9_-]{1,80}$/.test(v || '') ? v : ''; }
+    const absUrl = (path) => new URL(path, location.href).href;
 
     /* ---------- Navigation ---------- */
     function renderNav() {
-      $('nav-links').innerHTML = user ? `
+      if (!user) return; // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
         <a href="favoriten.html">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
         <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>` : `
-        <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
-        <a href="register.html">Registrieren</a>`;
-      const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -349,6 +434,63 @@
     /* ---------- Seitenleiste ---------- */
     $('quick').innerHTML = QUICK.map(id => { const f = FAQ.find(x => x[0] === id); return `<li><a href="hilfe-faq.html#${esc(id)}">${esc(f[1])}</a></li>`; }).join('');
     $('copy-mail').addEventListener('click', () => copyText(MAIL, 'Adresse kopiert.'));
+
+    // Antwortzeit ehrlich anzeigen: am Wochenende ein Hinweis, dass es länger dauern kann (deutsche Zeit)
+    (function openState() {
+      let day = new Date().getDay();
+      try { day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Berlin' }).format(new Date())); } catch { /* lokale Zeit nutzen */ }
+      if (day === 0 || day === 6) {
+        $('open-state').textContent = 'Gerade Wochenende';
+        $('open-state').classList.add('later');
+        $('open-text').textContent = 'Wir lesen deine Nachricht spätestens am Montag und antworten dann so schnell wie möglich.';
+      }
+    })();
+
+    /* ---------- Thema wählen (Kacheln und Auswahlliste) ---------- */
+    function setTopic(t) {
+      $('topic').value = t;
+      onTopicChange();
+    }
+    function onTopicChange() {
+      const t = $('topic').value;
+      setErr('topic', 'topic', '');
+      document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === t)));
+      $('message').placeholder = PLACEHOLDER[t] || PLACEHOLDER[''];
+      $('reasons-field').hidden = t !== 'melden';
+      if (t !== 'melden') { reasons.clear(); renderReasons(); }
+      $('tech-wrap').hidden = t !== 'bug';
+      updateNotice();
+      suggest();
+    }
+    $('topic').addEventListener('change', onTopicChange);
+    document.querySelector('.topics').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]'); if (!b) return;
+      setTopic(b.dataset.pick);
+      $('main-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => $('message').focus({ preventScroll: true }), 350);
+    });
+
+    function renderReasons() {
+      $('reasons').innerHTML = REASONS.map(r => `<button type="button" class="chip" data-reason="${esc(r)}" aria-pressed="${reasons.has(r)}">${esc(r)}</button>`).join('');
+    }
+    $('reasons').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-reason]'); if (!b) return;
+      const r = b.dataset.reason;
+      reasons.has(r) ? reasons.delete(r) : reasons.add(r);
+      b.setAttribute('aria-pressed', String(reasons.has(r)));
+    });
+    renderReasons();
+
+    // Technische Infos für Fehlermeldungen (nur wenn der Haken gesetzt ist)
+    function techInfo() {
+      const ua = navigator.userAgent || '';
+      const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Unbekannt';
+      const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unbekannt';
+      let from = '';
+      try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.origin === location.origin) from = r.pathname.split('/').pop() + r.search; } catch { /* egal */ }
+      return `Browser: ${browser}, System: ${os}, Bildschirm: ${window.innerWidth}×${window.innerHeight}${from ? `, kam von: ${from}` : ''}`;
+    }
+    $('tech-text').textContent = techInfo();
 
     /* ---------- Vorbelegung aus dem Link ---------- */
     function applyParams() {
@@ -362,25 +504,32 @@
 
       if (report) {
         topic = 'melden';
-        if (report === 'listing' && listing) {
-          const url = new URL('mietobjekt.html?id=' + encodeURIComponent(listing), location.href).href;
+        if (report === 'chat' && target) {
+          // Meldung aus dem Chat: Nachrichten sehen nur die Beteiligten, deshalb Inserat und Gegenüber mitschicken
+          const lUrl = listing ? absUrl('mietobjekt.html?id=' + encodeURIComponent(listing)) : '';
+          const uUrl = absUrl('vermieter-profil.html?id=' + encodeURIComponent(target));
+          contextText = `Gemeldeter Chat mit Nutzer-ID ${target} (${uUrl})` + (lUrl ? ` zum Inserat ${lUrl}` : '');
+          ctxHtml = `Du meldest einen Chat mit <a href="${esc(uUrl)}" target="_blank" rel="noopener">diesem Profil</a>${lUrl ? ` zu <a href="${esc(lUrl)}" target="_blank" rel="noopener">diesem Inserat</a>` : ''}. Wir sehen uns den Verlauf nur wegen deiner Meldung an.`;
+        } else if (report === 'listing' && listing) {
+          const url = absUrl('mietobjekt.html?id=' + encodeURIComponent(listing));
           contextText = 'Gemeldetes Inserat: ' + url;
           ctxHtml = `Du meldest ein Inserat: <a href="${esc(url)}" target="_blank" rel="noopener">Inserat ansehen</a>`;
         } else if (report === 'review' && target) {
-          const url = about ? new URL('bewertungen.html?id=' + encodeURIComponent(about), location.href).href : '';
+          const url = about ? absUrl('bewertungen.html?id=' + encodeURIComponent(about)) : '';
           contextText = `Gemeldete Bewertung von Nutzer-ID ${target}` + (url ? ` auf ${url}` : '');
           ctxHtml = `Du meldest eine Bewertung${url ? `: <a href="${esc(url)}" target="_blank" rel="noopener">Bewertungen ansehen</a>` : '.'}`;
+          reasons.add('Unechte Bewertung');
         } else if (report === 'user' && target) {
-          const url = new URL('vermieter-profil.html?id=' + encodeURIComponent(target), location.href).href;
+          const url = absUrl('vermieter-profil.html?id=' + encodeURIComponent(target));
           contextText = 'Gemeldetes Profil: ' + url;
           ctxHtml = `Du meldest ein Profil: <a href="${esc(url)}" target="_blank" rel="noopener">Profil ansehen</a>`;
         } else if (listing) {
-          const url = new URL('mietobjekt.html?id=' + encodeURIComponent(listing), location.href).href;
+          const url = absUrl('mietobjekt.html?id=' + encodeURIComponent(listing));
           contextText = 'Gemeldetes Inserat: ' + url;
           ctxHtml = `Du meldest ein Inserat: <a href="${esc(url)}" target="_blank" rel="noopener">Inserat ansehen</a>`;
         }
       } else if (listing) {
-        const url = new URL('mietobjekt.html?id=' + encodeURIComponent(listing), location.href).href;
+        const url = absUrl('mietobjekt.html?id=' + encodeURIComponent(listing));
         contextText = 'Bezieht sich auf: ' + url;
         ctxHtml = `Bezieht sich auf ein Inserat: <a href="${esc(url)}" target="_blank" rel="noopener">ansehen</a>`;
       }
@@ -390,43 +539,66 @@
         $('drop-ctx').addEventListener('click', () => { contextText = ''; $('context').innerHTML = ''; });
       }
       if (topic) $('topic').value = topic;
-      updateNotice();
+      renderReasons();
+      onTopicChange();
     }
 
     function updateNotice() {
       const t = $('topic').value;
       let html = '';
       if (t === 'konto-loeschen') {
-        html = user
-          ? '<div class="notice">Wir bestätigen die Löschung per E-Mail an die Adresse deines Kontos, bevor wir sie durchführen.</div>'
-          : '<div class="notice">Damit wir dein Konto sicher zuordnen können, <a href="login.html?redirect=' + encodeURIComponent('kontakt.html?topic=konto-loeschen') + '">melde dich bitte zuerst an</a>. Wir bestätigen die Löschung außerdem per E-Mail an die Adresse deines Kontos.</div>';
+        html = (user
+          ? '<div class="notice">Wir bestätigen die Löschung per E-Mail an die Adresse deines Kontos, bevor wir sie durchführen.'
+          : '<div class="notice">Damit wir dein Konto sicher zuordnen können, <a href="login.html?redirect=' + encodeURIComponent('kontakt.html?topic=konto-loeschen') + '">melde dich bitte zuerst an</a> oder schreib von der E-Mail-Adresse deines Kontos. Wir bestätigen die Löschung außerdem per E-Mail.')
+          + ' Nur eine Pause gewünscht? Dann reicht es, deine <a href="inserate.html">Inserate zu pausieren</a>.</div>';
       } else if (t === 'melden') {
         html = '<div class="notice">Nenne uns bitte den Link zum Inhalt und kurz, was dir aufgefallen ist. Bei akuter Gefahr oder Straftaten wende dich bitte an die Polizei.</div>';
+      } else if (t === 'problem') {
+        html = '<div class="notice">Tipp: Klärt es am besten zuerst im Chat. Das löst die meisten Fälle. Hat das nicht geklappt, schreib uns, was ihr schon versucht habt.</div>';
       }
       $('notice').innerHTML = html;
     }
-    $('topic').addEventListener('change', updateNotice);
 
     /* ---------- Hilfreiche Vorschläge ---------- */
     let suggTimer;
     function suggest() {
       const text = norm($('message').value + ' ' + ($('topic').selectedOptions[0]?.textContent || ''));
-      const hits = FAQ.map(([id, title, keys]) => [id, title, keys.filter(k => text.includes(k)).length]).filter(x => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 3);
+      const hits = FAQ.map(([id, title, keys]) => [id, title, keys.filter(k => text.includes(norm(k))).length])
+        .filter(x => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 3);
       const box = $('sugg');
       if (!hits.length || $('message').value.trim().length < 8) { box.hidden = true; return; }
       box.hidden = false;
       box.innerHTML = '<strong>Vielleicht hilft dir das schon weiter:</strong><ul>' + hits.map(([id, t]) => `<li><a href="hilfe-faq.html#${esc(id)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>';
     }
     $('message').addEventListener('input', () => {
-      $('counter').textContent = `${$('message').value.length} / ${MAX}`;
+      const len = $('message').value.length;
+      $('counter').textContent = `${len} / ${MAX}`;
+      $('counter').classList.toggle('warn', len > MAX - 150);
+      if ($('message').classList.contains('invalid') && $('message').value.trim().length >= MIN) setErr('message', 'message', '');
       clearTimeout(suggTimer); suggTimer = setTimeout(suggest, 350);
     });
+
+    // Bei Tippfehlern in der E-Mail-Adresse freundlich nachfragen (z. B. gmial.com)
+    const DOMAIN_FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.de': 'gmail.com', 'gmx.d': 'gmx.de', 'gmx.dee': 'gmx.de', 'web.d': 'web.de', 'wbe.de': 'web.de', 'outlok.com': 'outlook.com', 'hotmial.com': 'hotmail.com', 't-onlin.de': 't-online.de', 'yaho.com': 'yahoo.com' };
+    $('email').addEventListener('blur', () => {
+      const v = $('email').value.trim(), at = v.lastIndexOf('@');
+      const dom = at > 0 ? v.slice(at + 1).toLowerCase() : '';
+      const fix = DOMAIN_FIX[dom];
+      const h = $('email-hint');
+      if (!fix) { h.hidden = true; return; }
+      const fixed = v.slice(0, at + 1) + fix;
+      h.hidden = false;
+      h.innerHTML = `Meintest du <button type="button" class="linkbtn" id="email-fix">${esc(fixed)}</button>?`;
+      $('email-fix').addEventListener('click', () => { $('email').value = fixed; h.hidden = true; setErr('email', 'email', ''); });
+    });
+    $('email').addEventListener('input', () => { if ($('email').classList.contains('invalid')) setErr('email', 'email', ''); });
+    $('consent').addEventListener('change', () => { if ($('consent').checked) setErr('consent', null, ''); });
 
     /* ---------- Validierung ---------- */
     function setErr(id, field, msg) {
       const e = $('err-' + id);
       e.hidden = !msg; e.textContent = msg || '';
-      const el = $(field || id); if (el) el.classList.toggle('invalid', !!msg);
+      const el = field ? $(field) : null; if (el) el.classList.toggle('invalid', !!msg);
     }
     function validate() {
       let first = null;
@@ -443,6 +615,14 @@
     }
 
     /* ---------- Senden ---------- */
+    function buildContext() {
+      const parts = [];
+      if (contextText) parts.push(contextText);
+      if ($('topic').value === 'melden' && reasons.size) parts.push('Grund: ' + [...reasons].join(', '));
+      if ($('topic').value === 'bug' && $('tech').checked) parts.push('Technik: ' + techInfo());
+      const s = parts.join('\n');
+      return s ? s.slice(0, CONTEXT_MAX) : null;
+    }
     function mailtoHref(r, d) {
       const subject = `[${r}] ${TOPIC_LABEL[d.topic] || 'Anfrage'}`;
       const body = `${d.message.slice(0, 1500)}\n\n` + (d.context ? `${d.context}\n` : '') + `Name: ${d.name || '-'}\nE-Mail: ${d.email}\nReferenz: ${r}`;
@@ -450,18 +630,21 @@
     }
 
     function showFallback(r, d) {
-      $('fallback').innerHTML = `<div class="fallback"><p>Das Formular ist gerade nicht erreichbar. Deine Nachricht ist noch nicht bei uns. Schick sie uns bitte per E-Mail:</p>
+      $('fallback').innerHTML = `<div class="fallback" role="alert"><p>Das Formular ist gerade nicht erreichbar. Deine Nachricht ist noch nicht bei uns. Schick sie uns bitte per E-Mail:</p>
         <div class="row"><a class="btn primary small" href="${esc(mailtoHref(r, d))}">Per E-Mail senden</a><button type="button" class="btn small" id="copy-msg">Text kopieren</button></div></div>`;
       $('copy-msg').addEventListener('click', () => copyText(`An: ${MAIL}\nBetreff: [${r}] ${TOPIC_LABEL[d.topic] || 'Anfrage'}\n\n${d.message}\n\n${d.context || ''}`, 'Text kopiert.'));
     }
 
     $('form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sending) return;
       $('fallback').innerHTML = '';
-      if ($('website').value) { showDone('LR-' + 'XXXXXX'); return; } // Bot: so tun, als sei es gesendet
+      if ($('website').value) { showDone('LR-XXXXXX', null); return; } // Bot: so tun, als sei es gesendet
       if (!validate()) return;
-      if (Date.now() - lastSent < COOLDOWN_MS) { toast('Bitte warte einen Moment, bevor du erneut sendest.'); return; }
+      const wait = COOLDOWN_MS - (Date.now() - lastSent);
+      if (wait > 0) { toast(`Bitte warte noch ${Math.ceil(wait / 1000)} Sekunden, bevor du erneut sendest.`); return; }
 
+      sending = true;
       const btn = $('submit');
       btn.disabled = true; btn.textContent = 'Wird gesendet …';
       const r = ref();
@@ -470,31 +653,43 @@
         name: $('name').value.trim().slice(0, 100) || null,
         email: $('email').value.trim(),
         message: $('message').value.trim(),
-        context: contextText ? contextText.slice(0, 500) : null
+        context: buildContext()
       };
-      const { error } = await sb.from('contact_requests').insert({ reference: r, user_id: user?.id || null, ...d });
+      let error = null;
+      try { ({ error } = await sb.from('contact_requests').insert({ reference: r, user_id: user?.id || null, ...d })); }
+      catch (err) { error = err; }
+      sending = false;
       btn.disabled = false; btn.textContent = 'Nachricht senden';
       if (error) { console.error(error); showFallback(r, d); return; }
       lastSent = Date.now();
-      showDone(r);
+      showDone(r, d);
     });
 
-    function showDone(r) {
+    function showDone(r, d) {
       $('form').hidden = true;
       $('done').hidden = false;
+      const weekend = $('open-state').classList.contains('later');
       $('done').innerHTML = `<div class="done"><div class="tick" aria-hidden="true">✓</div>
-        <h2>Danke, wir haben deine Nachricht!</h2>
-        <p>Wir melden uns in der Regel innerhalb von 24 Stunden per E-Mail bei dir. Nenne bei Rückfragen bitte diese Referenz:</p>
-        <div class="ref">${esc(r)}</div><br>
-        <a class="btn primary" href="hilfe-faq.html">Zu Hilfe &amp; FAQ</a>
-        <button type="button" class="btn" id="again">Weitere Nachricht</button></div>`;
+        <h2 tabindex="-1" id="done-h">Danke, wir haben deine Nachricht!</h2>
+        <p>Wir antworten ${weekend ? 'spätestens nach dem Wochenende' : 'in der Regel innerhalb von 24 Stunden'} per E-Mail${d ? ` an <b>${esc(d.email)}</b>` : ''}. Nenne bei Rückfragen bitte diese Referenz:</p>
+        <div class="refrow"><span class="ref">${esc(r)}</span><button type="button" class="btn small" id="copy-ref">Kopieren</button></div>
+        ${d ? `<div class="recap"><b>${esc(TOPIC_LABEL[d.topic] || 'Anfrage')}</b><p>${esc(d.message)}</p></div>` : ''}
+        <div class="row"><a class="btn primary" href="hilfe-faq.html">Zu Hilfe &amp; FAQ</a>
+        <button type="button" class="btn" id="again">Weitere Nachricht</button></div></div>`;
+      $('copy-ref').addEventListener('click', () => copyText(r, 'Referenz kopiert.'));
       $('again').addEventListener('click', () => {
         $('done').hidden = true; $('form').hidden = false;
         $('message').value = ''; $('counter').textContent = `0 / ${MAX}`; $('consent').checked = false; $('sugg').hidden = true;
         $('message').focus();
       });
       $('main-card').scrollIntoView({ block: 'start' });
+      $('done-h').focus({ preventScroll: true });
     }
+
+    // Nicht versehentlich eine halb geschriebene Nachricht verlieren
+    window.addEventListener('beforeunload', (e) => {
+      if (!$('form').hidden && $('message').value.trim().length >= MIN && !sending) { e.preventDefault(); e.returnValue = ''; }
+    });
 
     /* ---------- Start ---------- */
     async function init() {
@@ -503,9 +698,9 @@
         const { data } = await sb.auth.getSession();
         user = data?.session?.user || null;
         if (user) {
-          if (user.email) $('email').value = user.email;
+          if (user.email && !$('email').value) $('email').value = user.email;
           const { data: p } = await sb.from('profiles').select('name').eq('id', user.id).maybeSingle();
-          if (p?.name) $('name').value = p.name;
+          if (p?.name && !$('name').value) $('name').value = p.name;
         }
       } catch (e) { console.error(e); }
       renderNav();
