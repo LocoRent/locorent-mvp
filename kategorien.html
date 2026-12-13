@@ -59,6 +59,9 @@
     .seg { display: inline-flex; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px; }
     .seg button { border: 0; background: none; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--ink); min-height: 40px; white-space: nowrap; }
     .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+    .nearbtn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.5rem 1rem; font-weight: 600; cursor: pointer; color: var(--ink); min-height: 46px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nearbtn:hover { background: #eaf3e4; }
+    .nearbtn[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
     .summary { color: var(--muted); font-size: 0.95rem; margin: 0.5rem 0 0; }
     .summary b { color: var(--ink); }
 
@@ -158,7 +161,6 @@
       .ctabox { padding: 1.5rem 1.25rem; }
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (max-width: 380px) { .grid, .minis { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
@@ -170,7 +172,7 @@
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
       <nav id="nav-links" aria-label="Hauptnavigation">
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
+        <a href="login.html?redirect=kategorien.html">Einloggen</a>
         <a href="register.html" class="cta">Registrieren</a>
       </nav>
     </div>
@@ -193,13 +195,14 @@
             <button type="button" data-sort="popular" aria-pressed="true">Beliebteste</button>
             <button type="button" data-sort="az" aria-pressed="false">A–Z</button>
           </div>
+          <button type="button" class="nearbtn" id="near-toggle" aria-pressed="false" hidden>📍 In der Nähe</button>
         </div>
         <p class="summary" id="summary" aria-live="polite"></p>
         <div class="quick" aria-label="Schnell finden">
           <a href="angebote_neueste.html" class="hl">✨ Neueste Angebote</a>
           <a href="angebote_beliebte.html">🔥 Beliebte Angebote</a>
           <a href="search_results.html?delivery=1">🚚 Mit Lieferung</a>
-          <a href="search_results.html?nodeposit=1">Ohne Kaution</a>
+          <a href="search_results.html?nodeposit=1">🔓 Ohne Kaution</a>
         </div>
       </section>
 
@@ -261,6 +264,7 @@
     const IMAGE_DIR = '';
     const POPULAR_COUNT = 12;
     const NEW_DAYS = 7;
+    const NEAR_KM = 30;   // Umkreis für „In der Nähe“
 
     // Reihenfolge = Startreihenfolge, solange es noch keine Zahlen gibt.
     // Das vierte Feld sind Suchbegriffe: so findet "Beamer" die Präsentationstechnik und "Bohrmaschine" das Werkzeug.
@@ -298,6 +302,11 @@
 
     const params = new URLSearchParams(location.search);
     let stats = null;        // { [slug]: { n, min, fresh } } oder null = unbekannt
+    let nearStats = null;    // dasselbe, nur für Angebote im Umkreis des zuletzt gesuchten Orts
+    // Zuletzt gesuchter Ort von der Startseite (bleibt nur in deinem Browser)
+    const place = (() => { try { const p = JSON.parse(localStorage.getItem('locorent_last_place')); return p && p.label && typeof p.lat === 'number' && typeof p.lon === 'number' ? p : null; } catch { return null; } })();
+    const placeShort = place ? String(place.label).split(',')[0].trim() : '';
+    let nearMode = !!place && params.get('near') === '1';
     let sortMode = params.get('sort') === 'az' ? 'az' : 'popular';
     let query = (params.get('q') || '').slice(0, 60);
     let user = null;
@@ -310,14 +319,24 @@
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
     const money = (v) => { const n = Number(v); return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
-    const st = (c) => (stats && stats[c.slug]) || { n: 0, min: null, fresh: 0 };
+    const cur = () => (nearMode ? nearStats : stats);
+    const st = (c) => (cur() && cur()[c.slug]) || { n: 0, min: null, fresh: 0 };
+    function distKm(lat1, lon1, lat2, lon2) {
+      const r = (d) => d * Math.PI / 180;
+      const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
+      return 12742 * Math.asin(Math.sqrt(a));
+    }
     const n = (c) => st(c).n;
     function countText(c) {
-      if (!stats) return '';
+      if (!cur()) return '';
       const k = n(c);
       return k === 0 ? 'Noch keine Angebote' : (k === 1 ? '1 Angebot' : `${k} Angebote`);
     }
-    function catLink(c) { return `search_results.html?category=${encodeURIComponent(c.slug)}`; }
+    function catLink(c) {
+      const p = new URLSearchParams({ category: c.slug });
+      if (nearMode && place) { p.set('location', place.label); p.set('lat', place.lat.toFixed(5)); p.set('lon', place.lon.toFixed(5)); p.set('radius', String(NEAR_KM)); p.set('sort', 'distance'); }
+      return 'search_results.html?' + p.toString();
+    }
     // Treffer im Kategorienamen markieren (Zeichen für Zeichen auf das Original abgebildet, ä → ae usw.)
     function mark(text, words) {
       if (!words.length) return esc(text);
@@ -359,7 +378,7 @@
     function cardHtml(c, rank, words) {
       const s = st(c);
       const img = IMAGE_DIR ? `<img src="${esc(IMAGE_DIR + c.slug + '.jpg')}" alt="" loading="lazy" decoding="async" data-img />` : '';
-      const empty = stats && s.n === 0;
+      const empty = cur() && s.n === 0;
       const firstHref = user ? 'inserate.html#neu' : 'vermieter-werden.html';
       return `<article class="cat">
         <div class="vis" style="--h:${c.hue}">
@@ -368,7 +387,7 @@
           ${rank && s.n ? `<span class="rank" aria-hidden="true">#${rank}</span>` : ''}
         </div>
         <div class="cb">
-          <h3><a href="${catLink(c)}" aria-label="${esc(c.label)} mieten${stats ? ', ' + esc(countText(c)) : ''}">${mark(c.label, words)}</a></h3>
+          <h3><a href="${esc(catLink(c))}" aria-label="${esc(c.label)} mieten${cur() ? ', ' + esc(countText(c)) : ''}">${mark(c.label, words)}</a></h3>
           <p>${esc(c.desc)}</p>
           <div class="foot">
             <span class="count${empty ? ' zero' : ''}">${esc(countText(c))}</span>
@@ -379,8 +398,8 @@
       </article>`;
     }
     function miniHtml(c) {
-      const t = stats ? String(n(c)) : '';
-      return `<a class="mini" href="${catLink(c)}" aria-label="${esc(c.label)}${stats ? ', ' + esc(countText(c)) : ''}">
+      const t = cur() ? String(n(c)) : '';
+      return `<a class="mini" href="${esc(catLink(c))}" aria-label="${esc(c.label)}${cur() ? ', ' + esc(countText(c)) : ''}">
         <span class="emo" aria-hidden="true">${c.emoji}</span><span class="mn">${esc(c.label)}</span><span class="mc">${esc(t)}</span></a>`;
     }
 
@@ -398,12 +417,16 @@
       const raw = query.trim();
       const words = norm(raw).split(/\s+/).filter(w => w.length > 1);
       let list = CATS.filter(c => !words.length || matches(c, words));
-      const total = stats ? Object.values(stats).reduce((a, b) => a + b.n, 0) : 0;
-      const fresh = stats ? Object.values(stats).reduce((a, b) => a + b.fresh, 0) : 0;
-      const withOffers = stats ? CATS.filter(c => n(c) > 0).length : 0;
+      const S = cur();
+      const total = S ? Object.values(S).reduce((a, b) => a + b.n, 0) : 0;
+      const fresh = S ? Object.values(S).reduce((a, b) => a + b.fresh, 0) : 0;
+      const withOffers = S ? CATS.filter(c => n(c) > 0).length : 0;
+      const where = nearMode ? ` bis ${NEAR_KM} km um ${esc(placeShort)}` : '';
       $('summary').innerHTML = words.length
         ? `${list.length} von ${CATS.length} Kategorien passen zu „${esc(raw)}“`
-        : `${CATS.length} Kategorien${stats ? ` · <b>${total.toLocaleString('de-DE')}</b> Angebote in ${withOffers} Kategorien${fresh ? ` · ${fresh} neu in den letzten ${NEW_DAYS} Tagen` : ''}` : ''}`;
+        : `${CATS.length} Kategorien${S ? ` · <b>${total.toLocaleString('de-DE')}</b> Angebote${where} in ${withOffers} Kategorien${fresh ? ` · ${fresh} neu in den letzten ${NEW_DAYS} Tagen` : ''}` : ''}`;
+      $('near-toggle').hidden = !nearStats;
+      $('near-toggle').setAttribute('aria-pressed', String(nearMode));
       $('clear').hidden = !query;
 
       const searchAll = raw
@@ -413,7 +436,7 @@
       let html = '';
       if (!list.length) {
         html = `<div class="state"><h2>Keine passende Kategorie</h2><p>Zu „${esc(raw)}“ gibt es keine eigene Kategorie. Vielleicht findest du es trotzdem in den Angeboten oder unter „Sonstiges“.</p>
-          <div class="row"><a class="btn primary" href="search_results.html?title=${encodeURIComponent(raw)}">In allen Angeboten suchen</a><a class="btn light" href="${catLink(CATS.find(c => c.slug === 'sonstiges'))}">Sonstiges ansehen</a></div></div>`;
+          <div class="row"><a class="btn primary" href="search_results.html?title=${encodeURIComponent(raw)}">In allen Angeboten suchen</a><a class="btn light" href="${esc(catLink(CATS.find(c => c.slug === 'sonstiges')))}">Sonstiges ansehen</a></div></div>`;
       } else if (words.length) {
         list = [...list].sort((a, b) => (relevance(b, words) - relevance(a, words)) || (n(b) - n(a)) || a.label.localeCompare(b.label, 'de'));
         html = `<h2 class="sec">Passende Kategorien</h2><div class="grid">${list.map(c => cardHtml(c, 0, words)).join('')}</div>${searchAll}`;
@@ -424,17 +447,17 @@
         const ranked = [...list].sort((a, b) => (n(b) - n(a)) || (a.order - b.order));
         const top = ranked.slice(0, POPULAR_COUNT);
         const rest = ranked.slice(POPULAR_COUNT).sort((a, b) => a.label.localeCompare(b.label, 'de'));
-        html = `<h2 class="sec">Beliebteste Kategorien${stats ? ' <small>nach Anzahl der Angebote</small>' : ''}</h2><div class="grid">${top.map((c, i) => cardHtml(c, stats ? i + 1 : 0, [])).join('')}</div>` +
+        html = `<h2 class="sec">${nearMode ? `Beliebt in der Nähe von ${esc(placeShort)}` : 'Beliebteste Kategorien'}${S ? ' <small>nach Anzahl der Angebote</small>' : ''}</h2><div class="grid">${top.map((c, i) => cardHtml(c, S ? i + 1 : 0, [])).join('')}</div>` +
           (rest.length ? `<h2 class="sec">Weitere Kategorien</h2><div class="minis">${rest.map(miniHtml).join('')}</div>` : '');
       }
       $('content').innerHTML = html;
       $('content').querySelectorAll('img[data-img]').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
 
       // Werbefläche unten: Kategorien ohne Angebote als Anreiz für Vermieter nennen
-      const emptyCats = stats ? CATS.filter(c => n(c) === 0 && c.slug !== 'sonstiges') : [];
+      const emptyCats = S ? CATS.filter(c => n(c) === 0 && c.slug !== 'sonstiges') : [];
       if (emptyCats.length && !words.length) {
-        $('cta-title').textContent = 'Hier fehlt noch etwas. Vielleicht von dir?';
-        $('cta-text').textContent = `In ${emptyCats.length === 1 ? 'der Kategorie' : emptyCats.length + ' Kategorien, zum Beispiel'} ${emptyCats.slice(0, 3).map(c => c.label).join(', ')}, gibt es noch keine Angebote. Wer zuerst inseriert, wird zuerst gefunden.`;
+        $('cta-title').textContent = nearMode ? `In der Nähe von ${placeShort} fehlt noch etwas. Vielleicht von dir?` : 'Hier fehlt noch etwas. Vielleicht von dir?';
+        $('cta-text').textContent = `In ${emptyCats.length === 1 ? 'der Kategorie' : emptyCats.length + ' Kategorien, zum Beispiel'} ${emptyCats.slice(0, 3).map(c => c.label).join(', ')}, gibt es ${nearMode ? 'hier ' : ''}noch keine Angebote. Wer zuerst inseriert, wird zuerst gefunden.`;
       } else {
         $('cta-title').textContent = 'Du hast etwas, das andere brauchen?';
         $('cta-text').textContent = 'Vermiete, was bei dir ungenutzt herumsteht, und verdiene dabei. Das schont Ressourcen und die Umwelt.';
@@ -446,6 +469,7 @@
       const p = new URLSearchParams();
       if (query.trim()) p.set('q', query.trim());
       if (sortMode === 'az') p.set('sort', 'az');
+      if (nearMode) p.set('near', '1');
       const qs = p.toString();
       history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
     }
@@ -464,6 +488,7 @@
         location.href = hits.length === 1 ? catLink(hits[0]) : `search_results.html?title=${encodeURIComponent(raw)}`;
       }
     });
+    $('near-toggle').addEventListener('click', () => { nearMode = !nearMode; render(); });
     $('clear').addEventListener('click', () => { $('q').value = ''; query = ''; render(); $('q').focus(); });
     document.querySelector('.seg').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sort]'); if (!b) return;
@@ -474,22 +499,35 @@
 
     /* ---------- Zahlen aus der Datenbank (nur sichtbare Inserate) ---------- */
     async function loadStats() {
-      const cols = 'category, price_per_day, created_at';
+      const cols = 'category, price_per_day, created_at, latitude, longitude';
       let { data, error } = await sb.from('listings').select(cols).neq('is_available', false).limit(5000);
       if (error && (error.code === '42703' || /column/i.test(error.message || ''))) {
         ({ data, error } = await sb.from('listings').select(cols).limit(5000)); // alte Datenbank ohne Pausieren
       }
       if (error) { console.error(error); return; }
       const cutoff = Date.now() - NEW_DAYS * 86400000;
-      stats = {};
-      (data || []).forEach(r => {
-        if (!r.category) return;
-        const s = stats[r.category] || (stats[r.category] = { n: 0, min: null, fresh: 0 });
+      const add = (obj, r) => {
+        const s = obj[r.category] || (obj[r.category] = { n: 0, min: null, fresh: 0 });
         s.n++;
         const p = Number(r.price_per_day);
         if (r.price_per_day !== null && Number.isFinite(p) && p > 0 && (s.min === null || p < s.min)) s.min = p;
         if (Date.parse(r.created_at) >= cutoff) s.fresh++;
+      };
+      stats = {};
+      const near = {};
+      let nearCount = 0;
+      (data || []).forEach(r => {
+        if (!r.category) return;
+        add(stats, r);
+        if (place && r.latitude != null && r.longitude != null) {
+          const km = distKm(place.lat, place.lon, Number(r.latitude), Number(r.longitude));
+          if (Number.isFinite(km) && km <= NEAR_KM) { add(near, r); nearCount++; }
+        }
       });
+      // Den Umkreis-Schalter nur anbieten, wenn es in der Nähe überhaupt Angebote gibt
+      nearStats = nearCount ? near : null;
+      if (!nearStats) nearMode = false;
+      if (place) $('near-toggle').textContent = `📍 Nur bis ${NEAR_KM} km um ${placeShort}`;
     }
 
     function addJsonLd() {
