@@ -102,6 +102,12 @@
     .quality li::before { content: '○ '; }
     .quality li.ok { color: var(--forest); }
     .quality li.ok::before { content: '✓ '; font-weight: 800; }
+    .quality li button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+    .quality li.ok button { text-decoration: none; cursor: default; }
+    .stats { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .stats a, .stats span { display: inline-flex; align-items: center; gap: 0.3rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.86rem; font-weight: 700; text-decoration: none; color: var(--forest-deep); }
+    .stats a:hover { background: #eaf3e4; }
+    .stats .hot { background: var(--forest); border-color: var(--forest); color: #fff; }
 
     .suggest { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 34px rgba(18, 57, 42, 0.16); z-index: 30; overflow: hidden; }
     .suggest div { padding: 0.7rem 1rem; cursor: pointer; border-bottom: 1px solid #f0f3ee; }
@@ -204,6 +210,7 @@
           <div>
             <h1 class="title">Inserat bearbeiten <span class="pill xf" id="status-pill">Aktiv</span></h1>
             <p class="subtitle">Änderungen sind nach dem Speichern sofort für alle sichtbar.</p>
+            <div class="stats" id="stats" hidden></div>
           </div>
           <a class="btn" id="view-link" href="#">Inserat ansehen</a>
         </div>
@@ -378,7 +385,7 @@
   </footer>
 
   <script>
-    const sb = supabase.createClient(
+    const sb = window.supabase.createClient(
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
@@ -402,7 +409,7 @@
     ];
     $('category').insertAdjacentHTML('beforeend', CATEGORIES.map(c => `<option value="${c[0]}">${c[1]}</option>`).join(''));
 
-    const BASE_COLS = 'id, user_id, title, category, price_per_day, location, city, latitude, longitude, description, image_urls';
+    const BASE_COLS = 'id, user_id, title, category, price_per_day, location, city, latitude, longitude, description, image_urls, views, created_at';
     const NEW_COLS = 'is_available, delivery, deposit, condition, seller_type';
 
     const listingId = new URLSearchParams(location.search).get('id');
@@ -425,7 +432,8 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
     }
-    const money = (v) => Number(v).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+    // ganze Beträge ohne, sonst mit zwei Nachkommastellen (7,50 statt 7,5)
+    const money = (v) => { const n = Number(v); const whole = Math.abs(n - Math.round(n)) < 0.005; return n.toLocaleString('de-DE', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }); };
     function showState(title, text, withLink = true) {
       $('editor').hidden = true;
       $('state').hidden = false;
@@ -517,12 +525,12 @@
     /* ---------- Qualität (live) ---------- */
     function updateQuality() {
       const checks = [
-        ['Konkreter Titel', $('title').value.trim().length >= 15, 15],
-        ['Mind. 3 Fotos', images.length >= 3, 30],
-        ['Ausführliche Beschreibung', $('description').value.trim().length >= 200, 25],
-        ['Ort angegeben', !!$('location').value.trim(), 15]
+        ['Konkreter Titel', $('title').value.trim().length >= 15, 15, 'title'],
+        ['Mind. 3 Fotos', images.length >= 3, 30, 'drop'],
+        ['Ausführliche Beschreibung', $('description').value.trim().length >= 200, 25, 'description'],
+        ['Ort angegeben', !!$('location').value.trim(), 15, 'location']
       ];
-      if (hasNewCols) checks.push(['Zustand angegeben', !!$('condition').value, 15]);
+      if (hasNewCols) checks.push(['Zustand angegeben', !!$('condition').value, 15, 'condition']);
       let score = checks.reduce((s, c) => s + (c[1] ? c[2] : 0), 0);
       if (!checks[1][1] && images.length) score += 10;
       if (!checks[2][1] && $('description').value.trim().length >= 80) score += 15;
@@ -531,8 +539,18 @@
       const col = score >= 80 ? 'var(--leaf)' : score >= 55 ? '#d9a31a' : 'var(--danger)';
       $('q-ring').style.background = `conic-gradient(${col} ${score * 3.6}deg, #e6ece3 0)`;
       $('q-num').textContent = score + ' %';
-      $('q-list').innerHTML = checks.map(c => `<li class="${c[1] ? 'ok' : ''}">${esc(c[0])}</li>`).join('');
+      // Offene Punkte springen per Klick zum passenden Feld
+      $('q-list').innerHTML = checks.map(c => c[1]
+        ? `<li class="ok">${esc(c[0])}</li>`
+        : `<li><button type="button" data-goto="${c[3]}">${esc(c[0])}</button></li>`).join('');
     }
+    $('q-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-goto]');
+      if (!b) return;
+      const el = $(b.dataset.goto);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus({ preventScroll: true });
+    });
 
     /* ---------- Preis-Hinweis ---------- */
     const priceCache = {};
@@ -785,18 +803,51 @@
       if (data.user_id !== user.id) { showState('Kein Zugriff', 'Du kannst nur deine eigenen Inserate bearbeiten.'); return; }
 
       original = data;
+      loadStats(data);
       $('view-link').href = `mietobjekt.html?id=${encodeURIComponent(data.id)}`;
       $('state').hidden = true;
       $('editor').hidden = false;
       fill(data);
     }
 
+    /* ---------- Kennzahlen: Aufrufe, Anfragen, online seit ---------- */
+    async function loadStats(data) {
+      const parts = [];
+      const v = Number(data.views);
+      if (Number.isFinite(v) && v > 0) parts.push(`<span>👁 ${v.toLocaleString('de-DE')} ${v === 1 ? 'Aufruf' : 'Aufrufe'}</span>`);
+      const t = Date.parse(data.created_at);
+      if (Number.isFinite(t)) parts.push(`<span>📅 online seit ${new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}</span>`);
+      try {
+        const { data: msgs, error } = await sb.from('messages').select('sender_id,receiver_id').eq('listing_id', listingId).limit(1000);
+        if (!error) {
+          const partners = new Set((msgs || []).map(m => m.sender_id === user.id ? m.receiver_id : m.sender_id).filter(x => x && x !== user.id));
+          if (partners.size) parts.push(`<a class="hot" href="nachrichten-inbox.html?q=${encodeURIComponent(data.title || '')}">💬 ${partners.size} ${partners.size === 1 ? 'Anfrage' : 'Anfragen'}</a>`);
+        }
+      } catch (e) { console.warn(e); }
+      $('stats').innerHTML = parts.join('');
+      $('stats').hidden = !parts.length;
+    }
+
     /* ---------- Speichern ---------- */
+    const CONTACT_RE = /(\+?\d[\d\s/().-]{7,}\d)|([\w.+-]+@[\w-]+\.[\w.]{2,})/;
+    let contactOk = false;
     $('edit-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (saving) return;
       if (!dirty) { toast('Es gibt nichts zu speichern.'); return; }
       if (!validate()) return;
+      // Kontaktdaten im Text? Sie wären für alle sichtbar (siehe AGB Nr. 4)
+      const txt = $('title').value + ' ' + $('description').value;
+      if (!contactOk && CONTACT_RE.test(txt)) {
+        openModal({
+          title: 'Kontaktdaten im Inserat?',
+          text: 'Titel oder Beschreibung enthalten offenbar eine Telefonnummer oder E-Mail-Adresse. Diese wären für alle sichtbar und locken Betrüger an. Tauscht Kontaktdaten besser erst im Chat aus.',
+          ok: 'Trotzdem speichern',
+          from: $('save-btn'),
+          onOk: () => { contactOk = true; closeModal(); $('edit-form').requestSubmit(); }
+        });
+        return;
+      }
       saving = true;
       $('save-btn').disabled = true;
       $('save-btn').textContent = 'Wird gespeichert …';
