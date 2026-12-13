@@ -384,7 +384,7 @@
               <label><input type="radio" name="role" value="vermieter" ${role === 'vermieter' ? 'checked' : ''} /><span>🏠 Als Vermieter<small>hat mir etwas vermietet</small></span></label>
               <label><input type="radio" name="role" value="mieter" ${role === 'mieter' ? 'checked' : ''} /><span>🎒 Als Mieter<small>hat bei mir etwas gemietet</small></span></label>
             </div>
-            ${ctx?.role ? '<p class="rolehint">Automatisch aus eurem Chat erkannt. Du kannst es ändern.</p>' : ''}
+            ${ctx?.role && ctx.role === role ? '<p class="rolehint">Passt zu eurem letzten Chat. Du kannst es ändern.</p>' : ''}
           </div>`;
 
       $('view').innerHTML = `
@@ -696,9 +696,9 @@
 
       document.title = `${target.name || 'Nutzer'} bewerten – Locorent`;
       await loadContext();
-      // Rolle vorauswählen: aus dem Chat, sonst aus ?role= im Link, sonst bei nur einer bisherigen Rolle diese
-      const urlRole = params.get('role');
-      role = ctx?.role || (['vermieter', 'mieter'].includes(urlRole) ? urlRole : null)
+      // Rolle vorauswählen: ?role= im Link hat Vorrang (z. B. „Bearbeiten“), sonst aus dem Chat, sonst bei nur einer bisherigen Rolle diese
+      const urlRole = ['vermieter', 'mieter'].includes(params.get('role')) ? params.get('role') : null;
+      role = urlRole || ctx?.role
         || (mine.length === 1 && mine[0].role ? mine[0].role : null);
       renderForm();
     }
