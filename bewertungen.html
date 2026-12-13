@@ -26,10 +26,13 @@
     body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
     img { max-width: 100%; display: block; }
     a { color: inherit; }
-    button, select { font: inherit; }
+    button, select, input { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
     .narrow { max-width: 860px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -38,15 +41,17 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2.25rem 0 1rem; }
     .crumb { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-weight: 700; font-size: 0.92rem; color: var(--forest); margin-bottom: 0.9rem; }
     .crumb:hover { text-decoration: underline; }
-    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.7rem); letter-spacing: -0.03em; line-height: 1.08; margin: 0 0 1.25rem; }
+    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.7rem); letter-spacing: -0.03em; line-height: 1.08; margin: 0 0 1.25rem; overflow-wrap: anywhere; }
 
     .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.06); }
-    .person { display: flex; align-items: center; gap: 0.9rem; min-width: 0; margin-bottom: 1.25rem; }
+    .person { display: flex; align-items: center; gap: 0.9rem; min-width: 0; margin-bottom: 1.25rem; flex-wrap: wrap; }
     .person img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #e3ece0; flex: none; }
     .person > div { min-width: 0; flex: 1; }
     .person strong { display: block; font-family: var(--font-display); font-size: 1.2rem; overflow-wrap: anywhere; }
@@ -57,6 +62,7 @@
     .big { text-align: center; padding-right: 0.5rem; }
     .big .num { font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 1; letter-spacing: -0.03em; }
     .big .cnt { color: var(--muted); font-size: 0.92rem; margin-top: 0.3rem; }
+    .big .trend { display: inline-block; margin-top: 0.5rem; font-size: 0.82rem; font-weight: 700; background: #eef5ea; color: var(--forest-deep); padding: 0.15rem 0.6rem; border-radius: 999px; }
     .stars { display: inline-flex; gap: 2px; vertical-align: middle; }
     .stars svg { width: 18px; height: 18px; fill: #dfe6dc; stroke: #c4d0c2; stroke-width: 1; stroke-linejoin: round; }
     .stars svg.f { fill: var(--star); stroke: #d9961a; }
@@ -72,13 +78,28 @@
     .row .fill { display: block; height: 100%; background: var(--forest); border-radius: 999px; }
     .row .n { color: var(--muted); font-size: 0.9rem; text-align: right; }
 
-    .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-    .cta p { margin: 0; color: var(--muted); flex: 1 1 240px; }
+    /* Häufig genannt */
+    .tags { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+    .tags h2 { font-size: 0.95rem; margin: 0 0 0.6rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .tagbtn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.35rem 0.8rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink); min-height: 36px; }
+    .tagbtn:hover { background: #eaf3e4; }
+    .tagbtn[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .tagbtn.neg { border-color: #f0d3ad; }
+    .tagbtn small { color: inherit; opacity: 0.7; margin-left: 0.2rem; }
+
+    .ctabox { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    .ctabox p { margin: 0; color: var(--muted); flex: 1 1 240px; }
+    .ctabox .info { background: #eef5ea; border-radius: var(--r-md); padding: 0.7rem 0.9rem; color: var(--ink); }
 
     .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin: 1.5rem 0 1rem; }
     .toolbar .info { font-weight: 600; color: var(--muted); }
     .toolbar .right { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-    select { padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 44px; }
+    .search { position: relative; }
+    .search input { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 0.9rem 0.5rem 2.2rem; background: #fff; color: var(--ink); width: 220px; max-width: 100%; }
+    .search input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .search::before { content: '🔍'; position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.85rem; opacity: 0.7; pointer-events: none; }
+    select { padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 44px; max-width: 100%; }
     .clear { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.5rem 0.9rem; cursor: pointer; font-weight: 600; min-height: 44px; }
     .clear:hover { background: #eaf3e4; }
 
@@ -92,9 +113,11 @@
     a.rname:hover { text-decoration: underline; }
     .badge { background: var(--lime); color: var(--forest-deep); font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; }
     .rtext { margin: 0.35rem 0 0.5rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .rtext mark { background: #f3f9c8; border-radius: 3px; padding: 0 1px; }
     .rmeta { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; color: var(--muted); }
     .rmeta a { color: var(--muted); }
     .rmeta a:hover { color: var(--danger); }
+    .rmeta a.edit:hover { color: var(--forest); }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.6rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
@@ -129,24 +152,33 @@
       .big { padding: 0; }
       .review { padding: 0.95rem; }
       .review > img { width: 42px; height: 42px; }
+      .toolbar .right { width: 100%; }
+      .search { flex: 1 1 100%; }
+      .search input { width: 100%; }
+      select { flex: 1; }
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap narrow">
       <a class="crumb" id="back" href="index.html">← Zurück</a>
-      <h1>Bewertungen</h1>
+      <h1 id="h1">Bewertungen</h1>
       <div id="top" aria-live="polite">
         <div class="card skeleton" aria-hidden="true"><div class="sk" style="width:45%"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:65%"></div></div>
       </div>
@@ -154,8 +186,12 @@
         <div class="toolbar">
           <div class="info" id="info" aria-live="polite"></div>
           <div class="right">
+            <div class="search">
+              <label class="sr-only" for="q">In Bewertungen suchen</label>
+              <input type="search" id="q" placeholder="In Bewertungen suchen" autocomplete="off" maxlength="40" />
+            </div>
             <button type="button" class="clear" id="clear" hidden>Filter zurücksetzen</button>
-            <label class="sr" for="sort" style="position:absolute;left:-9999px">Sortieren nach</label>
+            <label class="sr-only" for="sort">Sortieren nach</label>
             <select id="sort">
               <option value="newest">Neueste zuerst</option>
               <option value="oldest">Älteste zuerst</option>
@@ -216,6 +252,15 @@
     const SORTS = ['newest', 'oldest', 'highest', 'lowest'];
     const STAR_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z';
     const nf = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    // Begriffe für "Häufig genannt" (passend zu den Vorschlägen beim Bewerten)
+    const KEYWORDS = [
+      ['Pünktlich', /(?<!un)pünktlich/i, false], ['Freundlich', /(?<!un)freundlich/i, false], ['Zuverlässig', /(?<!un)zuverlässig/i, false],
+      ['Gut erreichbar', /gut erreichbar|schnell geantwortet|schnelle antwort/i, false], ['Sauber', /sauber/i, false],
+      ['Wie beschrieben', /(?<!nicht )wie beschrieben/i, false], ['Gerne wieder', /gerne wieder|jederzeit wieder/i, false],
+      ['Unkompliziert', /unkompliziert|reibungslos|problemlos/i, false],
+      ['Unpünktlich', /unpünktlich|verspät/i, true], ['Unfreundlich', /unfreundlich/i, true], ['Schwer erreichbar', /schwer erreichbar|nicht erreichbar/i, true],
+      ['Nicht wie beschrieben', /nicht wie beschrieben/i, true]
+    ];
 
     const params = new URLSearchParams(location.search);
     const targetId = (params.get('id') || '').trim();
@@ -225,7 +270,10 @@
     let names = {};
     let sortBy = SORTS.includes(params.get('sort')) ? params.get('sort') : 'newest';
     let starFilter = Math.min(5, Math.max(0, parseInt(params.get('stars'), 10) || 0));
+    let query = (params.get('q') || '').slice(0, 40);
     let shown = PAGE;
+    let canReview = null;   // true/false aus der Kontaktprüfung, null = unbekannt
+    let qTimer;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -257,20 +305,26 @@
       return Number.isNaN(t) ? '' : new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
     }
     function self() { return location.pathname.split('/').pop() + location.search; }
+    const norm = (s) => String(s || '').toLowerCase();
+    // Treffer im Text markieren (nach dem Escapen, damit nichts eingeschleust werden kann)
+    function highlight(text, q) {
+      const safe = esc(text);
+      if (!q) return safe;
+      const needle = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safe.replace(new RegExp(needle, 'gi'), m => `<mark>${m}</mark>`);
+    }
 
     /* ---------- Navigation ---------- */
     function renderNav() {
-      $('nav-links').innerHTML = user ? `
+      if (!user) return; // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
         <a href="favoriten.html">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
         <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>` : `
-        <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>`;
-      const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -284,6 +338,24 @@
     }
 
     /* ---------- Kopfbereich + Zusammenfassung ---------- */
+    function keywordCounts() {
+      return KEYWORDS.map(([label, re, neg]) => [label, all.filter(r => re.test(r.comment)).length, neg])
+        .filter(k => k[1] >= 2)            // erst ab zwei Nennungen zeigen
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+    }
+
+    function ctaHtml(name) {
+      const mineExists = user && all.some(r => r.from_user_id === user.id);
+      const isSelf = user && user.id === targetId;
+      const writeHref = `bewertung-schreiben.html?id=${encodeURIComponent(targetId)}`;
+      if (isSelf) return '<p>So sehen andere Nutzer deine Bewertungen.</p>';
+      if (!user) return `<p>Du hast Erfahrungen mit ${esc(name)} gemacht?</p><a class="btn primary" href="login.html?redirect=${encodeURIComponent(writeHref)}">Einloggen und bewerten</a>`;
+      if (mineExists) return `<p>Du hast schon bewertet. Du kannst deine Bewertung ändern.</p><a class="btn primary" href="${esc(writeHref)}">Meine Bewertung ändern</a>`;
+      if (canReview === false) return `<p class="info">Bewerten ist möglich, sobald ihr euch beide über den Locorent-Chat geschrieben habt, zum Beispiel zu einer Anfrage für ein Inserat.</p><a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(targetId)}">Inserate ansehen</a>`;
+      return `<p>Du hast Erfahrungen mit ${esc(name)} gemacht?</p><a class="btn primary" href="${esc(writeHref)}">Bewertung abgeben</a>`;
+    }
+
     function renderTop() {
       const name = profile.name || 'Nutzer';
       const avatar = safeImg(profile.avatar_url) || avatarFallback(name);
@@ -291,19 +363,28 @@
       const avg = total ? all.reduce((s, r) => s + r.rating, 0) / total : 0;
       const counts = [0, 0, 0, 0, 0, 0];
       all.forEach(r => counts[r.rating]++);
-      const mineExists = user && all.some(r => r.from_user_id === user.id);
-      const isSelf = user && user.id === targetId;
 
-      let cta = '';
-      if (isSelf) cta = '<p>So sehen andere Nutzer deine Bewertungen.</p>';
-      else if (!user) cta = `<p>Du hast Erfahrungen mit ${esc(name)} gemacht?</p><a class="btn primary" href="login.html?redirect=${encodeURIComponent('bewertung-schreiben.html?id=' + targetId)}">Einloggen und bewerten</a>`;
-      else cta = `<p>${mineExists ? 'Du hast schon bewertet. Du kannst deine Bewertung ändern.' : `Du hast Erfahrungen mit ${esc(name)} gemacht?`}</p><a class="btn primary" href="bewertung-schreiben.html?id=${encodeURIComponent(targetId)}">${mineExists ? 'Meine Bewertung ändern' : 'Bewertung abgeben'}</a>`;
+      // Trend: Durchschnitt der letzten 6 Monate, wenn es genug neue Bewertungen gibt
+      const cutoff = Date.now() - 182 * 86400000;
+      const recent = all.filter(r => Date.parse(r.created_at) >= cutoff);
+      const recentAvg = recent.length ? recent.reduce((s, r) => s + r.rating, 0) / recent.length : 0;
+      const trend = recent.length >= 3 && recent.length < total
+        ? `<span class="trend" title="Durchschnitt der letzten 6 Monate">Letzte 6 Monate: ${esc(nf.format(recentAvg))} ★</span>` : '';
 
       const rows = [5, 4, 3, 2, 1].map(n => {
         const pct = total ? Math.round((counts[n] / total) * 100) : 0;
         return `<button type="button" class="row" data-star="${n}" aria-pressed="${starFilter === n}" ${counts[n] ? '' : 'disabled'} aria-label="${n} Sterne: ${counts[n]} Bewertungen, nur diese anzeigen">
           <span class="lab">${n} ★</span><span class="track"><span class="fill" style="width:${pct}%"></span></span><span class="n">${counts[n]}</span></button>`;
       }).join('');
+
+      const kw = keywordCounts();
+      const tags = kw.length ? `
+          <div class="tags">
+            <h2>Häufig genannt</h2>
+            <div class="tag-row" role="group" aria-label="Nach Begriff filtern">
+              ${kw.map(([label, n, neg]) => `<button type="button" class="tagbtn${neg ? ' neg' : ''}" data-kw="${esc(label)}" aria-pressed="${norm(query) === norm(label)}">${esc(label)}<small>${n}×</small></button>`).join('')}
+            </div>
+          </div>` : '';
 
       $('top').innerHTML = `
         <section class="card">
@@ -314,17 +395,24 @@
           </div>
           ${total ? `
           <div class="summary">
-            <div class="big"><div class="num">${esc(nf.format(avg))}</div>${stars(avg, `Durchschnitt ${nf.format(avg)} von 5 Sternen`)}<div class="cnt">${total} Bewertung${total === 1 ? '' : 'en'}</div></div>
+            <div class="big"><div class="num">${esc(nf.format(avg))}</div>${stars(avg, `Durchschnitt ${nf.format(avg)} von 5 Sternen`)}<div class="cnt">${total} Bewertung${total === 1 ? '' : 'en'}</div>${trend}</div>
             <div class="dist" role="group" aria-label="Nach Sternen filtern">${rows}</div>
-          </div>` : '<p style="margin:0;color:var(--muted)">Noch keine Bewertungen. Sei die erste Person, die eine Erfahrung teilt.</p>'}
-          <div class="cta">${cta}</div>
+          </div>${tags}` : '<p style="margin:0;color:var(--muted)">Noch keine Bewertungen. Sei die erste Person, die eine Erfahrung teilt.</p>'}
+          <div class="ctabox">${ctaHtml(name)}</div>
         </section>`;
       $('t-avatar').addEventListener('error', (e) => { e.target.src = avatarFallback(name); }, { once: true });
     }
 
     /* ---------- Liste ---------- */
-    function sortedList() {
-      let list = starFilter ? all.filter(r => r.rating === starFilter) : [...all];
+    function filteredList() {
+      const q = norm(query).trim();
+      const kw = KEYWORDS.find(k => norm(k[0]) === q);
+      let list = all.filter(r => {
+        if (starFilter && r.rating !== starFilter) return false;
+        if (!q) return true;
+        if (kw) return kw[1].test(r.comment);
+        return norm(r.comment).includes(q) || norm(names[r.from_user_id]?.name).includes(q);
+      });
       const byDate = (a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0);
       if (sortBy === 'highest') list.sort((a, b) => b.rating - a.rating || byDate(a, b));
       else if (sortBy === 'lowest') list.sort((a, b) => a.rating - b.rating || byDate(a, b));
@@ -341,43 +429,72 @@
       const nameEl = p
         ? `<a class="rname" href="vermieter-profil.html?id=${encodeURIComponent(r.from_user_id)}">${esc(name)}</a>`
         : `<span class="rname">${esc(name)}</span>`;
-      const report = mine ? '' : `<a href="kontakt.html?report=review&user=${encodeURIComponent(r.from_user_id || '')}&about=${encodeURIComponent(targetId)}" rel="nofollow">Melden</a>`;
+      const q = query.trim();
+      const kw = KEYWORDS.find(k => norm(k[0]) === norm(q));
+      const text = kw ? esc(r.comment) : highlight(r.comment, q);
+      const action = mine
+        ? `<a class="edit" href="bewertung-schreiben.html?id=${encodeURIComponent(targetId)}">Bearbeiten</a>`
+        : `<a href="kontakt.html?report=review&user=${encodeURIComponent(r.from_user_id || '')}&about=${encodeURIComponent(targetId)}" rel="nofollow">Melden</a>`;
       return `<article class="review${mine ? ' mine' : ''}">
         <img src="${esc(avatar)}" alt="" loading="lazy" data-img data-name="${esc(name)}" />
         <div class="rbody">
           <div class="rhead">${nameEl}${mine ? '<span class="badge">Deine Bewertung</span>' : ''}${stars(r.rating)}</div>
-          <p class="rtext">${esc(r.comment)}</p>
-          <div class="rmeta"><time datetime="${esc(r.created_at || '')}" title="${esc(fullDate(r.created_at))}">${esc(ago(r.created_at))}</time>${report}</div>
+          <p class="rtext">${text}</p>
+          <div class="rmeta"><time datetime="${esc(r.created_at || '')}" title="${esc(fullDate(r.created_at))}">${esc(ago(r.created_at))}</time>${action}</div>
         </div>
       </article>`;
     }
 
     function renderList() {
-      const list = sortedList();
+      const list = filteredList();
+      const filtered = !!(starFilter || query.trim());
       $('rest').hidden = all.length === 0;
-      $('clear').hidden = !starFilter;
+      $('clear').hidden = !filtered;
       $('sort').value = sortBy;
-      $('info').textContent = starFilter
-        ? `${list.length} Bewertung${list.length === 1 ? '' : 'en'} mit ${starFilter} Stern${starFilter === 1 ? '' : 'en'}`
-        : `${list.length} Bewertung${list.length === 1 ? '' : 'en'}`;
-      $('list').innerHTML = list.slice(0, shown).map(reviewHtml).join('');
+      if ($('q').value !== query) $('q').value = query;
+
+      const parts = [];
+      if (starFilter) parts.push(`mit ${starFilter} Stern${starFilter === 1 ? '' : 'en'}`);
+      if (query.trim()) parts.push(`zu „${query.trim()}“`);
+      $('info').textContent = `${list.length} Bewertung${list.length === 1 ? '' : 'en'}${parts.length ? ' ' + parts.join(' ') : ''}`;
+
+      $('list').innerHTML = list.length
+        ? list.slice(0, shown).map(reviewHtml).join('')
+        : '<div class="state"><h2>Nichts gefunden</h2><p>Zu diesem Filter gibt es keine Bewertungen.</p><button type="button" class="btn" id="empty-clear">Filter zurücksetzen</button></div>';
       $('list').querySelectorAll('img[data-img]').forEach(img => img.addEventListener('error', () => { img.src = avatarFallback(img.dataset.name); }, { once: true }));
+      const ec = $('empty-clear'); if (ec) ec.addEventListener('click', clearFilters);
       $('more').hidden = list.length <= shown;
       $('more-btn').textContent = `Mehr anzeigen (${list.length - shown} weitere)`;
-      const q = new URLSearchParams({ id: targetId });
-      if (sortBy !== 'newest') q.set('sort', sortBy);
-      if (starFilter) q.set('stars', String(starFilter));
-      history.replaceState(null, '', location.pathname + '?' + q.toString());
+
+      const p = new URLSearchParams({ id: targetId });
+      if (sortBy !== 'newest') p.set('sort', sortBy);
+      if (starFilter) p.set('stars', String(starFilter));
+      if (query.trim()) p.set('q', query.trim());
+      history.replaceState(null, '', location.pathname + '?' + p.toString());
     }
+
+    function clearFilters() { starFilter = 0; query = ''; shown = PAGE; renderTop(); renderList(); }
 
     $('top').addEventListener('click', (e) => {
       const b = e.target.closest('[data-star]');
-      if (!b || b.disabled) return;
-      const n = Number(b.dataset.star);
-      starFilter = starFilter === n ? 0 : n; shown = PAGE;
-      renderTop(); renderList();
+      if (b && !b.disabled) {
+        const n = Number(b.dataset.star);
+        starFilter = starFilter === n ? 0 : n; shown = PAGE;
+        renderTop(); renderList();
+        return;
+      }
+      const k = e.target.closest('[data-kw]');
+      if (k) {
+        query = norm(query) === norm(k.dataset.kw) ? '' : k.dataset.kw; shown = PAGE;
+        renderTop(); renderList();
+        $('rest').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
-    $('clear').addEventListener('click', () => { starFilter = 0; shown = PAGE; renderTop(); renderList(); });
+    $('q').addEventListener('input', () => {
+      clearTimeout(qTimer);
+      qTimer = setTimeout(() => { query = $('q').value.slice(0, 40); shown = PAGE; renderTop(); renderList(); }, 250);
+    });
+    $('clear').addEventListener('click', clearFilters);
     $('sort').addEventListener('change', (e) => { sortBy = e.target.value; shown = PAGE; renderList(); });
     $('more-btn').addEventListener('click', () => { shown += PAGE; renderList(); });
 
@@ -406,6 +523,8 @@
       }
       if (!pRes.data) { showState('Profil nicht gefunden', 'Dieses Profil gibt es nicht mehr.', 'Zur Startseite', 'index.html'); return; }
       profile = pRes.data;
+      document.title = `Bewertungen von ${profile.name || 'Nutzer'} – Locorent`;
+      $('h1').textContent = `Bewertungen von ${profile.name || 'Nutzer'}`;
       all = (rRes.data || []).map(r => ({
         from_user_id: r.from_user_id,
         rating: Math.min(5, Math.max(1, Math.round(Number(r.rating) || 1))),
@@ -414,11 +533,19 @@
       }));
 
       const ids = [...new Set(all.map(r => r.from_user_id).filter(Boolean))];
-      if (ids.length) {
-        const { data, error } = await sb.from('profiles').select('id, name, avatar_url').in('id', ids);
+      const tasks = [];
+      if (ids.length) tasks.push(sb.from('profiles').select('id, name, avatar_url').in('id', ids).then(({ data, error }) => {
         if (error) console.error(error);
         (data || []).forEach(p => { names[p.id] = p; });
+      }));
+      // Kontaktprüfung nur, wenn man selbst noch nicht bewertet hat
+      if (user && user.id !== targetId && !all.some(r => r.from_user_id === user.id)) {
+        tasks.push(sb.rpc('has_contact', { p_a: user.id, p_b: targetId }).then(({ data, error }) => {
+          if (error) { console.warn('Kontaktprüfung nicht verfügbar:', error.message); canReview = null; }
+          else canReview = !!data;
+        }));
       }
+      await Promise.all(tasks);
       renderTop();
       renderList();
     }
