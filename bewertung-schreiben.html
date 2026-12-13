@@ -242,6 +242,7 @@
     let rating = 0;
     let isUpdate = false;
     let existing = null;
+    let contact = null;     // true/false = Ergebnis der Kontaktprüfung, null = Prüfung nicht verfügbar
     let dirty = false;
     let toastTimer, draftTimer;
 
@@ -287,8 +288,8 @@
     });
 
     /* ---------- Zustände ---------- */
-    function showState(title, text, label, href) {
-      $('view').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${label ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : ''}</div>`;
+    function showState(title, text, label, href, label2, href2) {
+      $('view').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${label ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : ''}${label2 ? ` <a class="btn" href="${esc(href2)}">${esc(label2)}</a>` : ''}</div>`;
     }
 
     /* ---------- Formular ---------- */
@@ -485,6 +486,7 @@
         console.error(error);
         btn.disabled = false; btn.textContent = oldText;
         if (error.code === '23505') showMsg('Du hast diese Person bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.');
+        else if (error.code === '42501' && !isUpdate) showMsg('Bewerten geht erst, wenn ihr euch beide über den Locorent-Chat geschrieben habt. Falls das so ist, melde dich bitte erneut an oder schreib uns.');
         else if (error.code === '42501') showMsg('Das Speichern ist nicht erlaubt. Bitte melde dich erneut an oder kontaktiere uns.');
         else showMsg('Das hat leider nicht geklappt. Dein Entwurf ist gespeichert, bitte versuche es gleich noch einmal.');
         return;
@@ -561,6 +563,25 @@
       target = pRes.data;
       me = meRes.data || null;
       existing = (rRes.data && rRes.data[0]) || null;
+
+      // Neue Bewertungen nur nach echtem Kontakt: beide müssen sich im Chat geschrieben haben.
+      // Die verbindliche Prüfung macht die Datenbank; hier zeigen wir nur vorab einen freundlichen Hinweis.
+      if (!existing) {
+        const { data: ok, error: cErr } = await sb.rpc('has_contact', { p_a: user.id, p_b: toUser });
+        if (cErr) console.warn('Kontaktprüfung nicht verfügbar:', cErr.message);
+        contact = cErr ? null : !!ok;
+        if (contact === false) {
+          document.title = `${target.name || 'Nutzer'} bewerten – Locorent`;
+          showState(
+            'Bewerten geht erst nach Kontakt',
+            `Damit Bewertungen echt bleiben, kannst du ${target.name || 'diese Person'} erst bewerten, wenn ihr euch beide über den Locorent-Chat geschrieben habt, zum Beispiel zu einer Anfrage für ein Inserat.`,
+            'Zum Profil', profileHref(),
+            'Meine Nachrichten', 'nachrichten-inbox.html'
+          );
+          return;
+        }
+      }
+
       document.title = `${target.name || 'Nutzer'} bewerten – Locorent`;
       renderForm();
     }
