@@ -920,20 +920,32 @@
     ['dpw', 'dword'].forEach(id => $(id).addEventListener('input', () => { setErr(id, ''); updateDelBtn(); }));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('del-modal').hidden) closeDelete(); });
 
-    // Alle Dateien im eigenen Ordner <user-id>/ des Buckets löschen (Inseratsbilder und Profilbild)
+    // Alle eigenen Bilder löschen (Inseratsbilder und Profilbild).
+    // Die Pfade kommen aus den Inseraten selbst, nicht nur aus der Ordnerliste:
+    // Ohne Lese-Regel für den Speicher liefert list() sonst einfach eine leere Liste.
     async function removeAllFiles() {
-      let total = 0;
-      for (let round = 0; round < 50; round++) {
-        const { data, error } = await sb.storage.from(BUCKET).list(user.id, { limit: 100, offset: 0 });
+      const paths = new Set();
+      const own = (p) => p && p.startsWith(user.id + '/');
+      const { data: ls, error: lErr } = await sb.from('listings').select('image_urls').eq('user_id', user.id).limit(1000);
+      if (lErr) throw lErr;
+      (ls || []).forEach(l => (Array.isArray(l.image_urls) ? l.image_urls : []).forEach(u => { const p = pathFromUrl(u); if (own(p)) paths.add(p); }));
+      const ap = pathFromUrl(profile?.avatar_url || '');
+      if (own(ap)) paths.add(ap);
+      try {
+        const { data } = await sb.storage.from(BUCKET).list(user.id, { limit: 1000 });
+        (data || []).filter(f => f.name && f.id !== null).forEach(f => paths.add(`${user.id}/${f.name}`));
+      } catch { /* Ordnerliste ist nur eine Ergänzung */ }
+
+      const all = [...paths];
+      let removed = 0;
+      for (let i = 0; i < all.length; i += 100) {
+        const { data, error } = await sb.storage.from(BUCKET).remove(all.slice(i, i + 100));
         if (error) throw error;
-        const files = (data || []).filter(f => f.name && f.id !== null);
-        if (!files.length) break;
-        const { error: rmErr } = await sb.storage.from(BUCKET).remove(files.map(f => `${user.id}/${f.name}`));
-        if (rmErr) throw rmErr;
-        total += files.length;
-        if (files.length < 100) break;
+        removed += (data || []).length;
       }
-      return total;
+      // Speicher meldet keinen Fehler, löscht aber nichts, wenn die Lösch-Regel fehlt
+      if (all.length && removed === 0) throw new Error('Speicher hat keine Datei gelöscht (Lösch-Regel fehlt?)');
+      return removed;
     }
 
     $('del-form').addEventListener('submit', async (e) => {
@@ -965,13 +977,13 @@
         await removeAllFiles();
       } catch (err) {
         console.error(err);
-        return fail('Deine Bilder konnten nicht gelöscht werden. Es wurde nichts gelöscht. Bitte versuche es erneut.');
+        return fail('Deine Bilder konnten nicht gelöscht werden. Dein Konto und deine Inserate sind unverändert. Bitte versuche es später erneut oder schreib uns.');
       }
       status('Konto wird gelöscht …');
       const { error } = await sb.rpc('delete_my_account', { dry_run: false });
       if (error) {
         console.error(error);
-        return fail('Deine Bilder sind gelöscht, das Konto aber nicht. Bitte versuche es erneut oder schreib uns.');
+        return fail('Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut oder schreib uns über das Kontaktformular.');
       }
 
       // 5. Abmelden und lokale Daten in diesem Browser aufräumen
