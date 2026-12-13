@@ -23,6 +23,7 @@
     [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
     body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    body.lock { overflow: hidden; }
     img { max-width: 100%; display: block; }
     a { color: inherit; }
     button { font: inherit; }
@@ -30,6 +31,8 @@
     .wrap { max-width: 880px; margin: 0 auto; padding: 0 1.5rem; }
     .wrap.wide { max-width: 1280px; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -42,45 +45,71 @@
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2rem 0 1rem; min-height: 60vh; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.65rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.65rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); text-align: center; }
     .btn:hover { background: #eaf3e4; }
     .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
     .btn.primary:hover { background: var(--forest-deep); }
     .btn.danger-o { color: var(--danger); }
     .btn.danger-o:hover { background: rgba(179, 38, 30, 0.08); }
+    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn:disabled { opacity: 0.55; cursor: default; }
 
-    .hero { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; margin-bottom: 1.25rem; }
+    /* Kopf */
+    .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; margin-bottom: 1.25rem; }
     .avatar-wrap { position: relative; width: 112px; height: 112px; }
     .avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--forest); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 2.4rem; overflow: hidden; border: 4px solid #e2eddb; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .avatar-btn { position: absolute; right: -2px; bottom: -2px; width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; background: var(--forest); color: #fff; cursor: pointer; display: grid; place-items: center; }
+    .avatar.busy { opacity: 0.5; }
+    .avatar-btn { position: absolute; right: -2px; bottom: -2px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; background: var(--forest); color: #fff; cursor: pointer; display: grid; place-items: center; }
     .avatar-btn:hover { background: var(--forest-deep); }
     .avatar-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .hname { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.03em; line-height: 1.1; margin: 0; }
+    .hname { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.03em; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
     .hsub { margin: 0.25rem 0 0; color: var(--muted); font-weight: 600; }
-    .stats { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
     .pill { display: inline-flex; align-items: center; gap: 0.4rem; background: #eaf3e4; color: var(--forest-deep); border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
     a.pill:hover { background: #dcebd3; }
-    .remove-av { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.85rem; margin-top: 0.4rem; padding: 0; }
+    .pill.hot { background: var(--forest); color: #fff; }
+    .remove-av { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.85rem; margin-top: 0.5rem; padding: 0; }
 
-    .notice { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.25rem; }
+    .notice { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .notice.ok { background: #eef5ea; color: var(--forest-deep); border-color: #c9dfc0; }
+    .notice a.btn { min-height: 40px; padding: 0.45rem 1rem; }
+
+    /* Profil-Fortschritt */
+    .progress { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.2rem 1.4rem; margin-bottom: 1.25rem; }
+    .progress-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    .progress h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
+    .progress-top b { color: var(--forest); font-family: var(--font-display); font-size: 1.3rem; }
+    .meter { height: 10px; background: rgba(20, 40, 28, 0.08); border-radius: 999px; overflow: hidden; margin: 0.6rem 0 0.8rem; }
+    .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--leaf), var(--lime)); border-radius: 999px; transition: width 0.4s ease; }
+    .todo { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .todo li a, .todo li button { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px dashed #b9cdb2; background: #fbfdf9; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none; color: var(--ink); }
+    .todo li a:hover, .todo li button:hover { background: #eaf3e4; }
+    .todo li.done span { display: inline-flex; gap: 0.35rem; padding: 0.35rem 0.85rem; font-size: 0.88rem; color: var(--ok); font-weight: 600; }
 
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
     .panel h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 1rem; }
+    .panel > p.lead { margin: -0.5rem 0 1rem; color: var(--muted); }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    .field { display: grid; gap: 0.35rem; position: relative; align-content: start; }
+    .field { display: grid; gap: 0.35rem; position: relative; align-content: start; min-width: 0; }
     .field.full { grid-column: 1 / -1; }
     .lab { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
     .lab label { font-weight: 700; font-size: 0.95rem; }
     .count { font-size: 0.82rem; color: var(--muted); }
-    .field input, .field textarea { width: 100%; font: inherit; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); min-height: 50px; }
+    .field input, .field textarea { width: 100%; min-width: 0; font: inherit; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); min-height: 50px; }
     .field input:disabled { background: #f1f4ef; color: var(--muted); }
     .field textarea { min-height: 130px; resize: vertical; }
     .field input:focus, .field textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .field.invalid input, .field.invalid textarea { border-color: var(--danger); }
     .err { color: var(--danger); font-size: 0.85rem; }
+    .err:empty { display: none; }
     .help { color: var(--muted); font-size: 0.85rem; }
+    .bio-ideas { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .bio-ideas button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--ink); }
+    .bio-ideas button:hover { background: #eaf3e4; }
+    .inline { display: flex; gap: 0.5rem; }
+    .inline input { flex: 1; }
+    .inline .btn { flex: none; min-height: 50px; }
     .pw { position: relative; }
     .pw input { padding-right: 3.2rem; }
     .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; cursor: pointer; padding: 0.4rem 0.6rem; font-size: 1.05rem; }
@@ -88,29 +117,44 @@
     .rules li::before { content: '○ '; }
     .rules li.ok { color: var(--ok); font-weight: 600; }
     .rules li.ok::before { content: '✓ '; }
-    .actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    .strength { height: 6px; border-radius: 999px; background: rgba(20, 40, 28, 0.08); overflow: hidden; margin-top: 0.2rem; }
+    .strength i { display: block; height: 100%; width: 0; transition: width 0.25s ease, background 0.25s ease; }
+    .actions { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    .saved { color: var(--ok); font-weight: 700; font-size: 0.9rem; margin-right: auto; }
 
-    .suggest { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 34px rgba(18, 57, 42, 0.16); z-index: 30; overflow: hidden; }
+    .suggest { position: absolute; top: calc(100% - 0.2rem); left: 0; right: 0; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 34px rgba(18, 57, 42, 0.16); z-index: 30; overflow: hidden; }
     .suggest div { padding: 0.7rem 1rem; cursor: pointer; border-bottom: 1px solid #f0f3ee; }
     .suggest div:last-child { border-bottom: 0; }
     .suggest div[aria-selected="true"], .suggest div:hover { background: #e8f2e2; }
     .suggest .none { color: var(--muted); cursor: default; }
 
-    .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+    .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0.75rem; }
     .links a { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; font-weight: 700; background: #fbfdf9; }
     .links a:hover { background: #eaf3e4; }
     .links small { display: block; font-weight: 500; color: var(--muted); }
-    .account { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .account p { margin: 0; color: var(--muted); }
+    .links .badge { display: inline-block; background: var(--forest); color: #fff; font-size: 0.75rem; border-radius: 999px; padding: 0 0.5rem; margin-left: 0.3rem; vertical-align: 2px; }
+
+    .rowline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.9rem 0; border-top: 1px solid var(--line); }
+    .rowline:first-of-type { border-top: 0; padding-top: 0; }
+    .rowline p { margin: 0; color: var(--muted); max-width: 34em; }
+    .rowline b { display: block; color: var(--ink); }
 
     .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
     @keyframes shimmer { to { background-position: -200% 0; } }
 
+    /* Dialog */
+    .modal { position: fixed; inset: 0; z-index: 400; background: rgba(8, 24, 17, 0.55); display: grid; place-items: center; padding: 1rem; }
+    .dialog { background: #fff; border-radius: var(--r-lg); padding: 1.6rem; max-width: 440px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
+    .dialog h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 0.5rem; }
+    .dialog p { margin: 0 0 1.25rem; color: #3d4a40; }
+    .dialog .actions { margin-top: 0; }
+
     #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    #toast a { color: var(--lime); margin-left: 0.5rem; }
 
     footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
     footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
     footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
     footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
@@ -125,17 +169,21 @@
       nav#nav-links.show { display: flex; }
       nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
-      .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 1.25rem; }
+      .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 1.25rem; }
       .stats { justify-content: center; }
-      .grid2, .rules { grid-template-columns: 1fr; }
-      .panel { padding: 1.1rem; }
-      .actions .btn { flex: 1; }
-      .foot-grid { grid-template-columns: 1fr; }
+      .grid2, .rules { grid-template-columns: minmax(0, 1fr); }
+      .panel, .progress { padding: 1.1rem; }
+      .actions .btn { flex: 1 1 auto; }
+      .saved { flex-basis: 100%; text-align: center; }
+      .inline { flex-direction: column; }
+      .rowline .btn { width: 100%; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
@@ -151,15 +199,21 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <section class="hero" id="hero" aria-label="Dein Profil">
         <div class="sk" style="width:112px;height:112px;border-radius:50%"></div>
         <div class="sk" style="height:90px;width:100%"></div>
-        <div></div>
       </section>
 
-      <div class="notice" id="incomplete" hidden>Bitte ergänze Name und Ort. Ohne diese Angaben kannst du keine Nachrichten schreiben.</div>
+      <div class="notice" id="incomplete" hidden><span>Bitte ergänze Name und Ort. Ohne diese Angaben kannst du keine Nachrichten schreiben.</span></div>
+      <div class="notice ok" id="back-chat" hidden><span>✓ Profil vollständig. Du kannst jetzt schreiben.</span><a class="btn primary" id="back-chat-link" href="nachrichten-inbox.html">Zurück zum Chat</a></div>
+
+      <section class="progress" id="progress" aria-labelledby="h-progress" hidden>
+        <div class="progress-top"><h2 id="h-progress">Dein Profil ist zu <b id="pct">0 %</b> vollständig</h2><span class="help">Vollständige Profile bekommen mehr Anfragen.</span></div>
+        <div class="meter" role="progressbar" aria-labelledby="h-progress" aria-valuemin="0" aria-valuemax="100" id="meter"><i id="meter-fill"></i></div>
+        <ul class="todo" id="todo"></ul>
+      </section>
 
       <section class="panel" aria-labelledby="h-profile">
         <h2 id="h-profile">Profil bearbeiten</h2>
@@ -167,7 +221,8 @@
           <div class="grid2">
             <div class="field" id="f-name">
               <div class="lab"><label for="name">Name</label><span class="count" id="c-name">0 / 40</span></div>
-              <input type="text" id="name" maxlength="40" placeholder="Dein Name" autocomplete="name" />
+              <input type="text" id="name" maxlength="40" placeholder="z. B. Anna M." autocomplete="name" />
+              <div class="help">Wird öffentlich angezeigt. Vorname und Initial reichen.</div>
               <div class="err" id="e-name"></div>
             </div>
 
@@ -175,48 +230,75 @@
               <div class="lab"><label for="city">Ort</label><span class="count" id="c-city">0 / 80</span></div>
               <input type="text" id="city" maxlength="80" placeholder="Dein Wohnort" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" />
               <div class="suggest" id="suggest" role="listbox" hidden></div>
+              <div class="help">Nur der Ort, keine Straße.</div>
               <div class="err" id="e-city"></div>
             </div>
 
             <div class="field full" id="f-bio">
               <div class="lab"><label for="bio">Über mich</label><span class="count" id="c-bio">0 / 300</span></div>
               <textarea id="bio" maxlength="300" placeholder="Was vermietest du gern? Wie läuft eine Übergabe bei dir ab?"></textarea>
-              <div class="help">Ein paar Sätze schaffen Vertrauen und bringen mehr Anfragen.</div>
-            </div>
-
-            <div class="field full">
-              <div class="lab"><label for="email">E-Mail</label></div>
-              <input type="email" id="email" disabled />
+              <div class="bio-ideas" id="bio-ideas" aria-label="Ideen für deinen Text">
+                <button type="button" data-t="Ich antworte meist am selben Tag.">+ Antwortzeit</button>
+                <button type="button" data-t="Abholung nach Absprache, gern auch abends.">+ Übergabe</button>
+                <button type="button" data-t="Ich erkläre dir gern kurz, wie alles funktioniert.">+ Einweisung</button>
+                <button type="button" data-t="Mieten statt kaufen – gut für Geldbeutel und Umwelt.">+ Motivation</button>
+              </div>
+              <div class="help">Ein paar Sätze schaffen Vertrauen. Bitte keine Telefonnummer oder Adresse, die klärt ihr im Chat.</div>
             </div>
           </div>
           <div class="actions">
+            <span class="saved" id="saved" aria-live="polite"></span>
             <a class="btn" id="public-link" href="#">Öffentliches Profil ansehen</a>
-            <button type="button" class="btn" id="reset-btn">Zurücksetzen</button>
+            <button type="button" class="btn" id="reset-btn" disabled>Zurücksetzen</button>
             <button type="submit" class="btn primary" id="save-btn">Änderungen speichern</button>
           </div>
         </form>
       </section>
 
-      <section class="panel" aria-labelledby="h-pw">
-        <h2 id="h-pw">Passwort ändern</h2>
-        <form id="pw-form" novalidate>
+      <section class="panel" aria-labelledby="h-quick">
+        <h2 id="h-quick">Schnellzugriff</h2>
+        <div class="links">
+          <a href="inserate.html"><span id="q-listings">Meine Inserate</span><small id="q-listings-sub">Anlegen und verwalten</small></a>
+          <a href="nachrichten-inbox.html"><span id="q-msgs">Nachrichten</span><small>Deine Unterhaltungen</small></a>
+          <a href="favoriten.html"><span id="q-favs">Favoriten</span><small>Gemerkte Angebote</small></a>
+          <a href="inserate.html#neu">+ Neues Inserat<small>In wenigen Minuten online</small></a>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-login">
+        <h2 id="h-login">Anmeldung &amp; Sicherheit</h2>
+
+        <form id="mail-form" novalidate>
+          <div class="field" id="f-email">
+            <div class="lab"><label for="email">E-Mail-Adresse</label></div>
+            <div class="inline">
+              <input type="email" id="email" autocomplete="email" maxlength="120" />
+              <button type="submit" class="btn" id="mail-btn" disabled>E-Mail ändern</button>
+            </div>
+            <div class="help" id="mail-help">Zum Ändern schicken wir eine Bestätigung an die neue Adresse.</div>
+            <div class="err" id="e-email"></div>
+          </div>
+        </form>
+
+        <form id="pw-form" novalidate style="margin-top:1.4rem">
           <div class="grid2">
             <div class="field" id="f-pw">
               <div class="lab"><label for="pw">Neues Passwort</label></div>
               <div class="pw">
-                <input type="password" id="pw" maxlength="32" autocomplete="new-password" />
+                <input type="password" id="pw" maxlength="72" autocomplete="new-password" />
                 <button type="button" id="pw-toggle" aria-label="Passwort anzeigen">👁</button>
               </div>
+              <div class="strength" aria-hidden="true"><i id="strength"></i></div>
               <div class="err" id="e-pw"></div>
             </div>
             <div class="field" id="f-pw2">
               <div class="lab"><label for="pw2">Passwort wiederholen</label></div>
-              <input type="password" id="pw2" maxlength="32" autocomplete="new-password" />
+              <input type="password" id="pw2" maxlength="72" autocomplete="new-password" />
               <div class="err" id="e-pw2"></div>
             </div>
             <div class="field full">
               <ul class="rules" id="rules" aria-label="Passwortregeln">
-                <li data-r="len">6 bis 32 Zeichen</li>
+                <li data-r="len">6 bis 72 Zeichen</li>
                 <li data-r="up">Großbuchstabe</li>
                 <li data-r="low">Kleinbuchstabe</li>
                 <li data-r="num">Zahl</li>
@@ -228,23 +310,37 @@
         </form>
       </section>
 
-      <section class="panel" aria-labelledby="h-quick">
-        <h2 id="h-quick">Schnellzugriff</h2>
-        <div class="links">
-          <a href="inserate.html"><span id="q-listings">Meine Inserate</span><small>Anlegen und verwalten</small></a>
-          <a href="favoriten.html">Favoriten<small>Gemerkte Angebote</small></a>
-          <a href="nachrichten-inbox.html">Nachrichten<small>Deine Unterhaltungen</small></a>
+      <section class="panel" aria-labelledby="h-data">
+        <h2 id="h-data">Deine Daten</h2>
+        <div class="rowline">
+          <div><b>Daten herunterladen</b><p>Profil, Inserate, Favoriten, Bewertungen und Nachrichten als Datei (JSON).</p></div>
+          <button type="button" class="btn" id="export-btn">Herunterladen</button>
         </div>
-      </section>
-
-      <section class="panel account" aria-label="Konto">
-        <p>Du möchtest dein Konto und alle Daten löschen lassen? Schreib uns, wir kümmern uns darum.</p>
-        <a class="btn danger-o" href="kontakt.html?topic=konto-loeschen">Konto löschen anfragen</a>
+        <div class="rowline">
+          <div><b>Datenschutz</b><p>Was wir speichern und wie du lokale Daten in diesem Browser löschst.</p></div>
+          <a class="btn" href="datenschutz.html">Datenschutz ansehen</a>
+        </div>
+        <div class="rowline">
+          <div><b>Konto löschen</b><p>Du möchtest dein Konto und alle Daten löschen lassen? Schreib uns, wir kümmern uns darum.</p></div>
+          <a class="btn danger-o" href="kontakt.html?topic=konto-loeschen">Konto löschen anfragen</a>
+        </div>
       </section>
     </div>
   </main>
 
-  <input type="file" id="avatar-input" accept="image/*" class="sr" tabindex="-1" />
+  <input type="file" id="avatar-input" accept="image/jpeg,image/png,image/webp,image/gif" class="sr" tabindex="-1" aria-hidden="true" />
+
+  <div class="modal" id="modal" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
+      <h2 id="m-title"></h2>
+      <p id="m-text"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="m-cancel">Abbrechen</button>
+        <button type="button" class="btn primary" id="m-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
 
   <footer class="site">
@@ -281,7 +377,7 @@
   </footer>
 
   <script>
-    const sb = supabase.createClient(
+    const sb = window.supabase.createClient(
       'https://flnjalgqtkqycsaymmbd.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
     );
@@ -294,31 +390,80 @@
 
     let user = null;
     let profile = null;
-    let stats = { listings: 0, reviews: 0, avg: null };
+    let stats = { listings: 0, active: 0, paused: 0, reviews: 0, avg: null, favs: 0, unread: 0 };
     let dirty = false, saving = false;
     let toastTimer, geoTimer, geoToken = 0, geoCtl = null;
+
+    // Kam man aus einem Chat (z. B. „Profil ergänzen“)? Dann nach dem Speichern zurückführen.
+    const chatReturn = (() => {
+      try {
+        const r = new URL(document.referrer);
+        if (r.origin === location.origin && /nachrichten\.html$/.test(r.pathname) && r.searchParams.get('listing_id')) {
+          const u = 'nachrichten.html' + r.search;
+          sessionStorage.setItem('lr_profile_return', u);
+          return u;
+        }
+      } catch { /* kein Referrer */ }
+      try { return sessionStorage.getItem('lr_profile_return'); } catch { return null; }
+    })();
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-    function toast(msg) {
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    function toast(msg, href, linkText) {
       const t = $('toast');
-      t.textContent = msg;
+      t.innerHTML = esc(msg) + (href ? ` <a href="${esc(href)}">${esc(linkText || 'Weiter')}</a>` : '');
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+      toastTimer = setTimeout(() => t.classList.remove('show'), href ? 5000 : 3200);
     }
     function setErr(field, msg) {
       $('f-' + field).classList.toggle('invalid', !!msg);
       $('e-' + field).textContent = msg || '';
     }
 
+    /* ---------- Dialog statt confirm() ---------- */
+    let modalResolve = null, modalLast = null;
+    function openModal({ title, text, ok = 'OK', danger = false }) {
+      modalLast = document.activeElement;
+      $('m-title').textContent = title;
+      $('m-text').textContent = text;
+      $('m-ok').textContent = ok;
+      $('m-ok').className = 'btn ' + (danger ? 'danger' : 'primary');
+      $('modal').hidden = false;
+      document.body.classList.add('lock');
+      $('m-cancel').focus();
+      return new Promise(res => { modalResolve = res; });
+    }
+    function closeModal(val) {
+      $('modal').hidden = true;
+      document.body.classList.remove('lock');
+      if (modalResolve) modalResolve(val);
+      modalResolve = null;
+      if (modalLast && document.contains(modalLast)) modalLast.focus();
+    }
+    $('m-ok').addEventListener('click', () => closeModal(true));
+    $('m-cancel').addEventListener('click', () => closeModal(false));
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(false); });
+    document.addEventListener('keydown', (e) => {
+      if ($('modal').hidden) return;
+      if (e.key === 'Escape') closeModal(false);
+      if (e.key === 'Tab') {
+        const f = [$('m-cancel'), $('m-ok')];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[1].focus(); }
+        else if (!e.shiftKey && i === 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+
+    /* ---------- Navigation ---------- */
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
       nav.classList.toggle('show');
       $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
     });
-    $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); dirty = false; await sb.auth.signOut(); location.href = 'login.html'; });
+    $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); dirty = false; await sb.auth.signOut(); location.href = 'index.html'; });
     window.addEventListener('beforeunload', (e) => { if (dirty && !saving) { e.preventDefault(); e.returnValue = ''; } });
 
     /* ---------- Kopfbereich ---------- */
@@ -329,13 +474,15 @@
     }
     function renderHero() {
       const name = profile?.name?.trim();
-      const avatar = profile?.avatar_url
-        ? `<img src="${esc(profile.avatar_url)}" alt="" />`
-        : esc(initials(name, user.email));
+      const av = safeImg(profile?.avatar_url || '');
+      const avatar = av ? `<img src="${esc(av)}" alt="" />` : esc(initials(name, user.email));
+      const listingPill = stats.paused
+        ? `📦 ${stats.active} aktiv · ${stats.paused} pausiert`
+        : `📦 ${stats.listings} ${stats.listings === 1 ? 'Inserat' : 'Inserate'}`;
       $('hero').innerHTML = `
         <div class="avatar-wrap">
-          <div class="avatar" aria-hidden="true">${avatar}</div>
-          <button type="button" class="avatar-btn" id="avatar-btn" aria-label="Profilbild ändern">
+          <div class="avatar" id="avatar" aria-hidden="true">${avatar}</div>
+          <button type="button" class="avatar-btn" id="avatar-btn" aria-label="Profilbild ${av ? 'ändern' : 'hinzufügen'}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
           </button>
         </div>
@@ -343,25 +490,67 @@
           <h1 class="hname">${esc(name || 'Dein Profil')}</h1>
           <p class="hsub">${profile?.city ? '📍 ' + esc(profile.city) : 'Noch kein Ort angegeben'}</p>
           <div class="stats">
-            <a class="pill" href="inserate.html">📦 ${stats.listings} ${stats.listings === 1 ? 'Inserat' : 'Inserate'}</a>
+            <a class="pill" href="inserate.html">${esc(listingPill)}</a>
             <a class="pill" href="bewertungen.html?id=${encodeURIComponent(user.id)}">${stats.reviews ? `★ ${stats.avg} · ${stats.reviews} ${stats.reviews === 1 ? 'Bewertung' : 'Bewertungen'}` : 'Noch keine Bewertungen'}</a>
+            ${stats.unread ? `<a class="pill hot" href="nachrichten-inbox.html?f=unread">💬 ${stats.unread} ungelesen</a>` : ''}
           </div>
-          ${profile?.avatar_url ? '<button type="button" class="remove-av" id="remove-av">Profilbild entfernen</button>' : ''}
-        </div>
-        <div></div>`;
+          ${av ? '<button type="button" class="remove-av" id="remove-av">Profilbild entfernen</button>' : ''}
+        </div>`;
       $('avatar-btn').addEventListener('click', () => $('avatar-input').click());
       const rm = $('remove-av');
       if (rm) rm.addEventListener('click', removeAvatar);
       $('hero').querySelectorAll('img').forEach(i => i.addEventListener('error', () => i.remove(), { once: true }));
+
       $('q-listings').textContent = `Meine Inserate (${stats.listings})`;
-      $('incomplete').hidden = !!(profile?.name?.trim() && profile?.city?.trim());
+      $('q-listings-sub').textContent = stats.paused ? `${stats.paused} pausiert` : 'Anlegen und verwalten';
+      $('q-favs').textContent = `Favoriten (${stats.favs})`;
+      $('q-msgs').innerHTML = 'Nachrichten' + (stats.unread ? ` <span class="badge">${stats.unread} neu</span>` : '');
+
+      const complete = !!(profile?.name?.trim() && profile?.city?.trim());
+      $('incomplete').hidden = complete;
+      $('back-chat').hidden = !(complete && chatReturn);
+      if (chatReturn) $('back-chat-link').href = chatReturn;
+      renderProgress();
     }
+
+    /* ---------- Fortschritt ---------- */
+    function renderProgress() {
+      const steps = [
+        { done: !!profile?.name?.trim(), label: 'Name', act: 'name' },
+        { done: !!profile?.city?.trim(), label: 'Ort', act: 'city' },
+        { done: !!safeImg(profile?.avatar_url || ''), label: 'Profilbild', act: 'avatar' },
+        { done: (profile?.bio || '').trim().length >= 40, label: 'Über mich (ein paar Sätze)', act: 'bio' },
+        { done: stats.listings > 0, label: 'Erstes Inserat', href: 'inserate.html#neu' }
+      ];
+      const pct = Math.round(steps.filter(s => s.done).length / steps.length * 100);
+      $('progress').hidden = pct === 100;
+      $('pct').textContent = pct + ' %';
+      $('meter').setAttribute('aria-valuenow', String(pct));
+      $('meter-fill').style.width = pct + '%';
+      $('todo').innerHTML = steps.map(s => s.done
+        ? `<li class="done"><span>✓ ${esc(s.label)}</span></li>`
+        : s.href ? `<li><a href="${s.href}">+ ${esc(s.label)}</a></li>`
+        : `<li><button type="button" data-act="${s.act}">+ ${esc(s.label)}</button></li>`).join('');
+    }
+    $('todo').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'avatar') { $('avatar-input').click(); return; }
+      const el = $(b.dataset.act);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus({ preventScroll: true });
+    });
 
     /* ---------- Formular ---------- */
     function counters() {
       $('c-name').textContent = `${$('name').value.length} / ${NAME_MAX}`;
       $('c-city').textContent = `${$('city').value.length} / ${CITY_MAX}`;
       $('c-bio').textContent = `${$('bio').value.length} / ${BIO_MAX}`;
+    }
+    function setDirty(v) {
+      dirty = v;
+      $('reset-btn').disabled = !v;
+      if (v) $('saved').textContent = '';
     }
     function fillForm() {
       $('name').value = profile?.name || '';
@@ -371,20 +560,38 @@
       $('public-link').href = `vermieter-profil.html?id=${encodeURIComponent(user.id)}`;
       setErr('name', ''); setErr('city', '');
       counters();
-      dirty = false;
+      setDirty(false);
     }
-    ['name', 'bio'].forEach(id => $(id).addEventListener('input', () => { dirty = true; counters(); setErr(id, ''); }));
-    $('reset-btn').addEventListener('click', () => { if (!dirty || confirm('Änderungen verwerfen?')) fillForm(); });
+    ['name', 'bio'].forEach(id => $(id).addEventListener('input', () => { setDirty(true); counters(); if (id === 'name') setErr('name', ''); }));
+    $('reset-btn').addEventListener('click', async () => {
+      if (!dirty || await openModal({ title: 'Änderungen verwerfen?', text: 'Deine ungespeicherten Änderungen gehen verloren.', ok: 'Verwerfen', danger: true })) fillForm();
+    });
+    $('bio-ideas').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-t]');
+      if (!b) return;
+      const t = $('bio');
+      const add = (t.value.trim() ? (/[.!?]$/.test(t.value.trim()) ? ' ' : '. ') : '') + b.dataset.t;
+      if ((t.value.trim() + add).length > BIO_MAX) { toast('Der Text wäre zu lang.'); return; }
+      t.value = t.value.trim() + add;
+      setDirty(true); counters(); t.focus();
+    });
+    // Strg/Cmd + S speichert
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && dirty) { e.preventDefault(); $('profile-form').requestSubmit(); }
+    });
 
+    const CONTACT_RE = /(\+?\d[\d\s/().-]{7,}\d)|([\w.+-]+@[\w-]+\.[\w.]{2,})/;
     $('profile-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (saving) return;
-      const name = $('name').value.trim(), city = $('city').value.trim(), bio = $('bio').value.trim();
+      const name = $('name').value.trim().replace(/\s+/g, ' '), city = $('city').value.trim(), bio = $('bio').value.trim();
       setErr('name', ''); setErr('city', '');
       let bad = null;
       if (name.length < 2) { setErr('name', 'Bitte gib deinen Namen ein.'); bad = bad || 'name'; }
+      else if (CONTACT_RE.test(name)) { setErr('name', 'Bitte keine Telefonnummer oder E-Mail im Namen.'); bad = bad || 'name'; }
       if (city.length < 2) { setErr('city', 'Bitte gib deinen Ort ein.'); bad = bad || 'city'; }
       if (bad) { $(bad).focus(); return; }
+      if (CONTACT_RE.test(bio) && !await openModal({ title: 'Kontaktdaten im Profiltext?', text: 'Dein Text enthält offenbar eine Telefonnummer oder E-Mail-Adresse. Diese sind für alle sichtbar. Trotzdem speichern?', ok: 'Trotzdem speichern' })) { $('bio').focus(); return; }
 
       saving = true;
       $('save-btn').disabled = true;
@@ -395,14 +602,17 @@
       $('save-btn').textContent = 'Änderungen speichern';
       if (error) { console.error(error); toast('Das Profil konnte nicht gespeichert werden.'); return; }
       profile = { ...(profile || {}), ...(data || { name, city, bio }) };
-      dirty = false;
+      $('name').value = profile.name || name;
+      setDirty(false);
       renderHero();
-      toast('Profil gespeichert.');
+      $('saved').textContent = '✓ Gespeichert';
+      if (chatReturn) toast('Profil gespeichert.', chatReturn, 'Zurück zum Chat');
+      else toast('Profil gespeichert.');
     });
 
     /* ---------- Ortssuche (Photon, nur Ortsname) ---------- */
     let sugItems = [], sugIndex = -1;
-    function closeSuggest() { $('suggest').hidden = true; $('city').setAttribute('aria-expanded', 'false'); sugIndex = -1; }
+    function closeSuggest() { $('suggest').hidden = true; $('city').setAttribute('aria-expanded', 'false'); $('city').removeAttribute('aria-activedescendant'); sugIndex = -1; }
     async function photon(q, signal) {
       const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=de&bbox=5.8,47.2,15.1,55.1`;
       const res = await fetch(url, { signal });
@@ -425,9 +635,9 @@
       $('suggest').hidden = false;
       $('city').setAttribute('aria-expanded', 'true');
     }
-    function pick(p) { $('city').value = p.value.slice(0, CITY_MAX); closeSuggest(); setErr('city', ''); dirty = true; counters(); }
+    function pick(p) { $('city').value = p.value.slice(0, CITY_MAX); closeSuggest(); setErr('city', ''); setDirty(true); counters(); }
     $('city').addEventListener('input', () => {
-      dirty = true; counters(); setErr('city', '');
+      setDirty(true); counters(); setErr('city', '');
       clearTimeout(geoTimer);
       const q = $('city').value.trim();
       if (q.length < 2) { closeSuggest(); return; }
@@ -440,7 +650,7 @@
       }, 300);
     });
     $('city').addEventListener('keydown', (e) => {
-      if ($('suggest').hidden || !sugItems.length) return;
+      if ($('suggest').hidden || !sugItems.length) { if (e.key === 'Escape') closeSuggest(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         sugIndex = (sugIndex + (e.key === 'ArrowDown' ? 1 : -1) + sugItems.length) % sugItems.length;
@@ -465,7 +675,10 @@
       const side = Math.min(bmp.width, bmp.height);
       const cv = document.createElement('canvas');
       cv.width = cv.height = Math.min(size, side);
-      cv.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, cv.width, cv.height);
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff'; // transparente PNGs bekommen weißen statt schwarzen Hintergrund
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, cv.width, cv.height);
       if (bmp.close) bmp.close();
       const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.88));
       if (!blob) throw new Error('fail');
@@ -478,15 +691,22 @@
         if (error) console.error('Altes Profilbild konnte nicht gelöscht werden:', error);
       }
     }
+    function avatarBusy(on) {
+      const a = $('avatar'), b = $('avatar-btn');
+      if (a) a.classList.toggle('busy', on);
+      if (b) b.disabled = on;
+    }
     $('avatar-input').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) { toast('Bitte wähle ein Bild bis 15 MB.'); return; }
+      if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) { toast('Bitte wähle ein Bild (JPG, PNG oder WebP) bis 15 MB.'); return; }
+      avatarBusy(true);
       toast('Profilbild wird hochgeladen …');
-      let path = null;
+      let path = null, blob;
+      try { blob = await squareJpeg(file); }
+      catch (err) { console.error(err); avatarBusy(false); toast('Dieses Bildformat geht leider nicht. Bitte nimm ein JPG oder PNG.'); return; }
       try {
-        const blob = await squareJpeg(file);
         path = `${user.id}/avatar-${Date.now()}.jpg`;
         const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
         if (up.error) throw up.error;
@@ -500,11 +720,12 @@
       } catch (err) {
         console.error(err);
         if (path) await sb.storage.from(BUCKET).remove([path]);
+        avatarBusy(false);
         toast('Das Profilbild konnte nicht gespeichert werden.');
       }
     });
     async function removeAvatar() {
-      if (!confirm('Profilbild wirklich entfernen?')) return;
+      if (!await openModal({ title: 'Profilbild entfernen?', text: 'Statt des Bildes werden deine Initialen angezeigt.', ok: 'Entfernen', danger: true })) return;
       const old = profile?.avatar_url;
       const { error } = await sb.from('profiles').upsert({ id: user.id, avatar_url: null });
       if (error) { console.error(error); toast('Das Profilbild konnte nicht entfernt werden.'); return; }
@@ -514,17 +735,49 @@
       toast('Profilbild entfernt.');
     }
 
+    /* ---------- E-Mail ändern ---------- */
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    $('email').addEventListener('input', () => {
+      setErr('email', '');
+      const v = $('email').value.trim().toLowerCase();
+      $('mail-btn').disabled = !v || v === (user.email || '').toLowerCase();
+    });
+    $('mail-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = $('email').value.trim();
+      if (!EMAIL_RE.test(v)) { setErr('email', 'Bitte gib eine gültige E-Mail-Adresse ein.'); $('email').focus(); return; }
+      if (v.toLowerCase() === (user.email || '').toLowerCase()) return;
+      if (!await openModal({ title: 'E-Mail-Adresse ändern?', text: `Wir schicken einen Bestätigungslink an ${v}. Erst nach dem Klick darauf gilt die neue Adresse. Bis dahin meldest du dich weiter mit der alten an.`, ok: 'Link senden' })) return;
+      $('mail-btn').disabled = true;
+      const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+      const { error } = await sb.auth.updateUser({ email: v }, { emailRedirectTo: base + 'login.html?confirmed=1' });
+      if (error) {
+        console.error(error);
+        $('mail-btn').disabled = false;
+        setErr('email', /already|registered|exists/i.test(error.message || '') ? 'Diese Adresse wird schon für ein anderes Konto genutzt.' : 'Das hat nicht geklappt. Bitte versuche es später erneut.');
+        return;
+      }
+      $('mail-help').textContent = `Bestätigungslink an ${v} gesendet. Schau auch im Spam-Ordner nach.`;
+      toast('Bestätigungslink gesendet.');
+    });
+
     /* ---------- Passwort ---------- */
     const RULES = {
-      len: (p) => p.length >= 6 && p.length <= 32,
-      up: (p) => /[A-Z]/.test(p),
-      low: (p) => /[a-z]/.test(p),
+      len: (p) => p.length >= 6 && p.length <= 72,
+      up: (p) => /[A-ZÄÖÜ]/.test(p),
+      low: (p) => /[a-zäöüß]/.test(p),
       num: (p) => /\d/.test(p),
-      sp: (p) => /[^A-Za-z0-9\s]/.test(p)
+      sp: (p) => /[^A-Za-z0-9ÄÖÜäöüß\s]/.test(p)
     };
     function updateRules() {
       const p = $('pw').value;
-      document.querySelectorAll('#rules li').forEach(li => li.classList.toggle('ok', RULES[li.dataset.r](p)));
+      let n = 0;
+      document.querySelectorAll('#rules li').forEach(li => { const ok = RULES[li.dataset.r](p); if (ok) n++; li.classList.toggle('ok', ok); });
+      // Länge zählt extra: lange Passwörter sind am sichersten
+      const score = !p ? 0 : Math.min(100, n * 15 + Math.min(25, Math.max(0, p.length - 8) * 3));
+      const s = $('strength');
+      s.style.width = score + '%';
+      s.style.background = score < 50 ? '#d9822b' : score < 80 ? '#c8b02a' : 'var(--leaf)';
     }
     $('pw').addEventListener('input', () => { updateRules(); setErr('pw', ''); });
     $('pw2').addEventListener('input', () => setErr('pw2', ''));
@@ -540,36 +793,115 @@
       const p = $('pw').value, p2 = $('pw2').value;
       setErr('pw', ''); setErr('pw2', '');
       if (!Object.values(RULES).every(fn => fn(p))) { setErr('pw', 'Das Passwort erfüllt noch nicht alle Regeln.'); $('pw').focus(); return; }
+      if (user.email && p.toLowerCase().includes(user.email.split('@')[0].toLowerCase()) && user.email.split('@')[0].length > 3) { setErr('pw', 'Bitte nicht deine E-Mail-Adresse im Passwort verwenden.'); $('pw').focus(); return; }
       if (p !== p2) { setErr('pw2', 'Die Passwörter stimmen nicht überein.'); $('pw2').focus(); return; }
       $('pw-btn').disabled = true;
       const { error } = await sb.auth.updateUser({ password: p });
       $('pw-btn').disabled = false;
-      if (error) { console.error(error); setErr('pw', 'Das Passwort konnte nicht geändert werden. Melde dich ggf. neu an und versuche es erneut.'); return; }
+      if (error) {
+        console.error(error);
+        const msg = /same|different/i.test(error.message || '') ? 'Das neue Passwort muss sich vom alten unterscheiden.'
+          : /reauth|recent|nonce/i.test(error.message || '') ? 'Bitte melde dich aus Sicherheitsgründen neu an und versuche es dann erneut.'
+          : 'Das Passwort konnte nicht geändert werden. Melde dich ggf. neu an und versuche es erneut.';
+        setErr('pw', msg);
+        return;
+      }
       $('pw').value = ''; $('pw2').value = ''; updateRules();
       toast('Passwort geändert.');
     });
 
+    /* ---------- Daten herunterladen ---------- */
+    $('export-btn').addEventListener('click', async () => {
+      const btn = $('export-btn');
+      btn.disabled = true;
+      btn.textContent = 'Wird erstellt …';
+      const q = async (label, query) => {
+        try { const { data, error } = await query; return error ? { nicht_verfuegbar: error.message } : (data || []); }
+        catch (err) { return { nicht_verfuegbar: String(err?.message || err) }; }
+      };
+      const [prof, listings, favs, revFrom, revTo, msgs, reads] = await Promise.all([
+        q('profil', sb.from('profiles').select('*').eq('id', user.id).maybeSingle()),
+        q('inserate', sb.from('listings').select('*').eq('user_id', user.id)),
+        q('favoriten', sb.from('favorites').select('*').eq('user_id', user.id)),
+        q('bewertungen_geschrieben', sb.from('reviews').select('*').eq('from_user_id', user.id)),
+        q('bewertungen_erhalten', sb.from('reviews').select('*').eq('to_user_id', user.id)),
+        q('nachrichten', sb.from('messages').select('*').or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order('created_at', { ascending: true }).limit(5000)),
+        q('chat_status', sb.from('chat_reads').select('*').eq('user_id', user.id))
+      ]);
+      const out = {
+        erstellt_am: new Date().toISOString(),
+        hinweis: 'Export deiner Daten bei Locorent. Fragen dazu: kontakt.html',
+        konto: { id: user.id, email: user.email, registriert_am: user.created_at || null },
+        profil: prof, inserate: listings, favoriten: favs,
+        bewertungen_geschrieben: revFrom, bewertungen_erhalten: revTo,
+        nachrichten: msgs, chat_gelesen_status: reads
+      };
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `locorent-daten-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      btn.disabled = false;
+      btn.textContent = 'Herunterladen';
+      toast('Deine Daten wurden heruntergeladen.');
+    });
+
     /* ---------- Start ---------- */
+    async function countUnread() {
+      try {
+        const [m, r] = await Promise.all([
+          sb.from('messages').select('listing_id,sender_id,created_at').eq('receiver_id', user.id).order('created_at', { ascending: false }).limit(500),
+          sb.from('chat_reads').select('listing_id,other_user_id,last_read_at').eq('user_id', user.id)
+        ]);
+        if (m.error) return 0;
+        const reads = new Map((r.data || []).map(x => [`${x.listing_id}_${x.other_user_id}`, Date.parse(x.last_read_at)]));
+        const chats = new Set();
+        (m.data || []).forEach(x => {
+          const k = `${x.listing_id}_${x.sender_id}`;
+          const lr = reads.get(k);
+          if (lr === undefined || Date.parse(x.created_at) > lr) chats.add(k);
+        });
+        return chats.size;
+      } catch { return 0; }
+    }
+
+    async function loadListingStats() {
+      let res = await sb.from('listings').select('id,is_available').eq('user_id', user.id).limit(1000);
+      if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) res = await sb.from('listings').select('id').eq('user_id', user.id).limit(1000);
+      const rows = res.data || [];
+      stats.listings = rows.length;
+      stats.paused = rows.filter(r => r.is_available === false).length;
+      stats.active = stats.listings - stats.paused;
+    }
+
     async function init() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session?.user) { location.href = 'login.html'; return; }
+      let session = null;
+      try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { console.error(e); }
+      if (!session?.user) { location.href = 'login.html?redirect=profil.html'; return; }
       user = session.user;
 
-      const [pRes, lRes, rRes] = await Promise.all([
+      const [pRes, , rRes, fRes, unread] = await Promise.all([
         sb.from('profiles').select('name, city, bio, avatar_url').eq('id', user.id).maybeSingle(),
-        sb.from('listings').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
-        sb.from('reviews').select('rating').eq('to_user_id', user.id).limit(1000)
+        loadListingStats(),
+        sb.from('reviews').select('rating').eq('to_user_id', user.id).limit(1000),
+        sb.from('favorites').select('listing_id', { count: 'exact', head: true }).eq('user_id', user.id),
+        countUnread()
       ]);
       if (pRes.error) { console.error(pRes.error); toast('Das Profil konnte nicht geladen werden.'); }
       profile = pRes.data || {};
-      stats.listings = lRes.count || 0;
-      const ratings = (rRes.data || []).map(r => Number(r.rating) || 0);
+      const ratings = (rRes.data || []).map(r => Number(r.rating)).filter(n => n >= 1 && n <= 5);
       stats.reviews = ratings.length;
       stats.avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1).replace('.', ',') : null;
+      stats.favs = fRes.count || 0;
+      stats.unread = unread;
 
       renderHero();
       fillForm();
       updateRules();
+      if (!profile?.name?.trim()) $('name').focus({ preventScroll: true });
     }
     init();
   </script>
