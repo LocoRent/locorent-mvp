@@ -31,6 +31,8 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
     .narrow { max-width: 760px; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -39,6 +41,8 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2.25rem 0 1rem; }
@@ -54,11 +58,13 @@
     .person span { color: var(--muted); font-size: 0.92rem; }
     .person > div { min-width: 0; }
 
-    .edit-banner { background: #fff7dd; border: 1px solid #ecd98c; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.95rem; }
+    .banner { border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.95rem; }
+    .banner.edit { background: #fff7dd; border: 1px solid #ecd98c; }
+    .banner.draft { background: #eef5ea; border: 1px solid #cfe3c3; display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .banner button { border: 0; background: none; color: var(--forest); font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
 
     .field { margin-bottom: 1.5rem; }
     .field > label, .field > .lbl { display: block; font-weight: 700; margin-bottom: 0.55rem; }
-    .field .opt { font-weight: 500; color: var(--muted); }
 
     .stars { display: flex; gap: 0.25rem; flex-wrap: wrap; }
     .star { width: 52px; height: 52px; border: 0; background: none; padding: 6px; border-radius: 12px; cursor: pointer; display: grid; place-items: center; }
@@ -67,14 +73,32 @@
     .star:hover svg { transform: scale(1.1); }
     .rating-text { min-height: 1.6em; margin: 0.4rem 0 0; font-weight: 600; color: var(--forest); }
 
+    .lowhint { background: #fdf3e7; border: 1px solid #f0d3ad; color: #6b4200; border-radius: var(--r-md); padding: 0.75rem 1rem; font-size: 0.93rem; margin-top: 0.6rem; }
+    .lowhint a { color: inherit; font-weight: 700; }
+
     .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
-    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink); }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink); min-height: 36px; }
     .chip:hover { background: #eaf3e4; }
 
     textarea { width: 100%; min-height: 130px; padding: 0.9rem 1rem; border-radius: var(--r-md); border: 1px solid var(--line); background: #fff; color: var(--ink); resize: vertical; line-height: 1.5; }
-    textarea:focus { border-color: var(--forest); }
+    textarea:focus { border-color: var(--forest); outline: none; box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .below { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.4rem; font-size: 0.88rem; color: var(--muted); }
     .below .near { color: var(--danger); font-weight: 700; }
+    .warn { color: var(--danger); font-size: 0.88rem; font-weight: 600; margin-top: 0.35rem; }
+
+    /* Vorschau */
+    .preview { border: 1px dashed var(--line); border-radius: var(--r-md); padding: 1rem; background: #fbfdf9; }
+    .preview .who { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; font-weight: 700; }
+    .preview .who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #e3ece0; }
+    .preview .pst { color: var(--star); letter-spacing: 0.08em; }
+    .preview .pst .off { color: #d4ddd1; }
+    .preview p { margin: 0.2rem 0 0; color: #2b4034; overflow-wrap: anywhere; }
+    .preview .date { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+    .preview .empty { color: var(--muted); font-style: italic; }
+
+    .confirm { display: flex; gap: 0.7rem; align-items: flex-start; background: #f8fbf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.85rem 1rem; cursor: pointer; margin-bottom: 1.25rem; }
+    .confirm input { width: 20px; height: 20px; accent-color: var(--forest); flex: none; margin: 2px 0 0; }
+    .confirm small { display: block; color: var(--muted); }
 
     .rules { background: #eef5ea; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; font-size: 0.93rem; color: var(--ink); margin-bottom: 1.25rem; }
     .rules strong { display: block; margin-bottom: 0.25rem; }
@@ -85,9 +109,14 @@
     .btn:hover { background: #eaf3e4; }
     .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
     .btn.primary:hover { background: var(--forest-deep); }
+    .btn.danger-o { color: var(--danger); }
+    .btn.danger-o:hover { background: rgba(179, 38, 30, 0.08); }
+    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
     .actions .primary { flex: 1 1 220px; }
+    .delzone { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .delzone p { margin: 0; color: var(--muted); font-size: 0.93rem; }
 
     .msg { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--r-md); font-weight: 600; }
     .msg.err { background: #fdeceb; color: var(--danger); border: 1px solid #f3c4c1; }
@@ -120,21 +149,27 @@
       main { padding-top: 1.5rem; }
       .card { padding: 1.15rem; }
       .star { width: 48px; height: 48px; }
+      .below { flex-direction: column; gap: 0.2rem; }
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
-      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap narrow">
       <a class="crumb" id="back" href="index.html">← Zurück</a>
       <h1>Bewertung abgeben</h1>
@@ -190,16 +225,25 @@
 
     const MAX = 150;
     const LABELS = ['', 'Nicht gut', 'Geht so', 'In Ordnung', 'Gut', 'Hervorragend'];
-    const SUGGESTIONS = ['Pünktlich', 'Freundlich', 'Zuverlässig', 'Gut erreichbar', 'Sauberer Zustand', 'Faire Preise'];
+    // Vorschläge passend zur Sternezahl
+    const CHIPS_GOOD = ['Pünktlich', 'Freundlich', 'Zuverlässig', 'Gut erreichbar', 'Sauberer Zustand', 'Wie beschrieben', 'Gerne wieder'];
+    const CHIPS_MID = ['Hat geklappt', 'Kleine Verzögerung', 'Etwas schwer erreichbar', 'Zustand okay'];
+    const CHIPS_BAD = ['Unpünktlich', 'Schwer erreichbar', 'Nicht wie beschrieben', 'Absprachen nicht eingehalten'];
     const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+    // Telefonnummern, E-Mail-Adressen und Links gehören nicht in öffentliche Bewertungen
+    const CONTACT_RE = /([\w.+-]+@[\w-]+\.[\w.]+)|(\+?\d[\d\s/().-]{6,}\d)|(https?:\/\/|www\.)/i;
 
     const params = new URLSearchParams(location.search);
     const toUser = (params.get('id') || '').trim();
+    const DRAFT_KEY = 'locorent_review_draft_' + toUser;
     let user = null;
+    let me = null;          // eigenes Profil für die Vorschau
+    let target = null;
     let rating = 0;
     let isUpdate = false;
+    let existing = null;
     let dirty = false;
-    let toastTimer;
+    let toastTimer, draftTimer;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -217,20 +261,24 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
     function safeImg(url) { return /^https:\/\//i.test(url || '') ? url : ''; }
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* egal */ } },
+      del(k) { try { localStorage.removeItem(k); } catch { /* egal */ } }
+    };
+    const profileHref = () => `vermieter-profil.html?id=${encodeURIComponent(toUser)}`;
 
     /* ---------- Navigation ---------- */
     function renderNav() {
-      $('nav-links').innerHTML = user ? `
+      if (!user) return; // die Navigation für Ausgeloggte steht schon im HTML
+      $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
         <a href="favoriten.html">Favoriten</a>
         <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
         <a href="profil.html">Profil</a>
-        <a href="#" id="logout-link">Logout</a>` : `
-        <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>`;
-      const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); dirty = false; await sb.auth.signOut(); location.href = 'index.html'; });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -244,19 +292,22 @@
     }
 
     /* ---------- Formular ---------- */
-    function renderForm(profile, existing) {
-      const name = profile.name || 'Nutzer';
-      const avatar = safeImg(profile.avatar_url) || avatarFallback(name);
+    function renderForm() {
+      const name = target.name || 'Nutzer';
+      const avatar = safeImg(target.avatar_url) || avatarFallback(name);
       isUpdate = !!existing;
       rating = existing ? Number(existing.rating) || 0 : 0;
+      const draft = store.get(DRAFT_KEY);
+      const hasDraft = draft && (draft.rating || draft.comment) && (!existing || draft.comment !== existing.comment || draft.rating !== Number(existing.rating));
 
       $('view').innerHTML = `
         <form class="card" id="form" novalidate>
           <div class="person">
             <img src="${esc(avatar)}" alt="" id="p-avatar" />
-            <div><strong>${esc(name)}</strong><span>${profile.city ? esc(profile.city) : 'Mitglied bei Locorent'}</span></div>
+            <div><strong>${esc(name)}</strong><span>${target.city ? esc(target.city) : 'Mitglied bei Locorent'}</span></div>
           </div>
-          ${isUpdate ? '<div class="edit-banner">Du hast diese Person schon bewertet. Du kannst deine Bewertung hier ändern.</div>' : ''}
+          ${isUpdate ? '<div class="banner edit">Du hast diese Person schon bewertet. Du kannst deine Bewertung hier ändern oder löschen.</div>' : ''}
+          ${hasDraft ? '<div class="banner draft" id="draft-banner"><span>Wir haben deinen ungespeicherten Entwurf wiederhergestellt.</span><button type="button" id="draft-discard">Entwurf verwerfen</button></div>' : ''}
 
           <div class="field">
             <span class="lbl" id="rating-lbl">Wie war deine Erfahrung?</span>
@@ -264,45 +315,59 @@
               ${[1, 2, 3, 4, 5].map(v => `<button type="button" class="star" role="radio" data-v="${v}" aria-checked="false" aria-label="${v} von 5 Sternen, ${LABELS[v]}" tabindex="-1">${STAR}</button>`).join('')}
             </div>
             <p class="rating-text" id="rating-text" aria-live="polite"></p>
+            <div class="lowhint" id="lowhint" hidden>
+              Schade, dass es nicht gut lief. Hast du schon versucht, das Problem im Chat zu klären? Bei ernsten Vorfällen wie Betrug oder Bedrohung <a href="kontakt.html?report=user&amp;user=${encodeURIComponent(toUser)}">melde die Person</a>. Wir kümmern uns.
+            </div>
           </div>
 
           <div class="field">
             <label for="comment">Kommentar</label>
-            <div class="chips" aria-label="Schnellauswahl">
-              ${SUGGESTIONS.map(s => `<button type="button" class="chip" data-s="${esc(s)}">+ ${esc(s)}</button>`).join('')}
-            </div>
-            <textarea id="comment" maxlength="${MAX}" placeholder="Was lief gut, was weniger? (max. ${MAX} Zeichen)" aria-describedby="counter"></textarea>
-            <div class="below"><span>Keine persönlichen Daten wie Telefonnummern oder Adressen.</span><span id="counter">0 / ${MAX}</span></div>
+            <div class="chips" id="chips" aria-label="Schnellauswahl"></div>
+            <textarea id="comment" maxlength="${MAX}" placeholder="Was lief gut, was weniger? (max. ${MAX} Zeichen)" aria-describedby="counter c-warn"></textarea>
+            <div class="below"><span>Keine Telefonnummern, E-Mail-Adressen oder Links.</span><span id="counter">0 / ${MAX}</span></div>
+            <div class="warn" id="c-warn" hidden>Bitte entferne Kontaktdaten oder Links. Bewertungen sind öffentlich.</div>
           </div>
+
+          <div class="field">
+            <span class="lbl">So sieht deine Bewertung auf dem Profil aus</span>
+            <div class="preview" id="preview" aria-live="off"></div>
+          </div>
+
+          ${isUpdate ? '' : `<label class="confirm"><input type="checkbox" id="real" /><span><b>Ich hatte eine echte Miete oder Vermietung mit ${esc(name)}.</b><small>Bewertungen ohne tatsächliche Vermietung sind laut AGB nicht erlaubt.</small></span></label>`}
 
           <div class="rules">
             <strong>Bitte beachten</strong>
             <ul>
               <li>Bewerte nur eigene Erfahrungen mit dieser Person.</li>
-              <li>Keine Beleidigungen oder Falschaussagen. Verstöße regeln die <a href="agb.html">AGB</a>.</li>
+              <li>Keine Beleidigungen, Falschaussagen oder Bewertungen als Druckmittel (<a href="agb.html#bewertungen" target="_blank" rel="noopener">AGB Punkt 8</a>).</li>
               <li>Deine Bewertung ist öffentlich auf dem Profil sichtbar.</li>
             </ul>
           </div>
 
           <div class="actions">
-            <button type="submit" class="btn primary" id="submit">${isUpdate ? 'Änderung speichern' : 'Bewertung speichern'}</button>
-            <a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(toUser)}">Abbrechen</a>
+            <button type="submit" class="btn primary" id="submit">${isUpdate ? 'Änderung speichern' : 'Bewertung veröffentlichen'}</button>
+            <a class="btn" href="${esc(profileHref())}" id="cancel">Abbrechen</a>
           </div>
           <div id="msg" role="alert"></div>
+
+          ${isUpdate ? `<div class="delzone"><p>Du möchtest deine Bewertung zurückziehen?</p><button type="button" class="btn danger-o" id="del">Bewertung löschen</button></div>` : ''}
         </form>`;
 
       $('p-avatar').addEventListener('error', (e) => { e.target.src = avatarFallback(name); }, { once: true });
       if (existing) $('comment').value = String(existing.comment || '').slice(0, MAX);
+      if (hasDraft) {
+        if (draft.rating) rating = Number(draft.rating) || rating;
+        if (typeof draft.comment === 'string') $('comment').value = draft.comment.slice(0, MAX);
+      }
       updateCounter();
       setRating(rating);
-      dirty = false;
+      dirty = !!hasDraft;
       bindForm();
     }
 
     function setRating(v, focus) {
       rating = v;
-      const btns = [...document.querySelectorAll('.star')];
-      btns.forEach(b => {
+      document.querySelectorAll('.star').forEach(b => {
         const n = Number(b.dataset.v);
         b.classList.toggle('on', n <= v);
         b.setAttribute('aria-checked', String(n === v));
@@ -310,9 +375,28 @@
         if (focus && n === v) b.focus();
       });
       $('rating-text').textContent = v ? `${v} von 5 – ${LABELS[v]}` : '';
+      $('lowhint').hidden = !(v && v <= 2);
+      renderChips();
+      renderPreview();
     }
     function preview(v) {
       document.querySelectorAll('.star').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= (v || rating)));
+    }
+
+    function renderChips() {
+      const list = rating >= 4 ? CHIPS_GOOD : rating === 3 ? CHIPS_MID : rating ? CHIPS_BAD : CHIPS_GOOD;
+      $('chips').innerHTML = list.map(s => `<button type="button" class="chip" data-s="${esc(s)}">+ ${esc(s)}</button>`).join('');
+    }
+
+    function renderPreview() {
+      const name = (me && me.name) || 'Du';
+      const av = safeImg(me && me.avatar_url) || avatarFallback(name);
+      const c = $('comment').value.trim();
+      const stars = [1, 2, 3, 4, 5].map(n => n <= rating ? '★' : '<span class="off">★</span>').join('');
+      $('preview').innerHTML = `
+        <div class="who"><img src="${esc(av)}" alt="" /> ${esc(name)} <span class="date">· ${esc(new Date().toLocaleDateString('de-DE'))}</span></div>
+        <div class="pst" aria-label="${rating} von 5 Sternen">${rating ? stars : '<span class="empty">Noch keine Sterne</span>'}</div>
+        <p>${c ? esc(c) : '<span class="empty">Dein Kommentar erscheint hier.</span>'}</p>`;
     }
 
     function updateCounter() {
@@ -320,17 +404,25 @@
       const c = $('counter');
       c.textContent = `${len} / ${MAX}`;
       c.className = len >= MAX - 15 ? 'near' : '';
+      $('c-warn').hidden = !CONTACT_RE.test($('comment').value);
     }
 
     function showMsg(text, ok) {
       $('msg').innerHTML = text ? `<div class="msg ${ok ? 'ok' : 'err'}">${esc(text)}</div>` : '';
     }
 
+    // Entwurf im Browser sichern, damit nichts verloren geht
+    function saveDraft() {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => store.set(DRAFT_KEY, { rating, comment: $('comment').value, at: Date.now() }), 400);
+    }
+    function changed() { dirty = true; showMsg(''); saveDraft(); }
+
     function bindForm() {
       const stars = $('stars');
       stars.addEventListener('click', (e) => {
         const b = e.target.closest('.star'); if (!b) return;
-        setRating(Number(b.dataset.v)); dirty = true; showMsg('');
+        setRating(Number(b.dataset.v)); changed();
       });
       stars.addEventListener('mouseover', (e) => { const b = e.target.closest('.star'); if (b) preview(Number(b.dataset.v)); });
       stars.addEventListener('mouseleave', () => preview(0));
@@ -338,20 +430,27 @@
         const keys = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
         if (e.key in keys) {
           e.preventDefault();
-          setRating(Math.min(5, Math.max(1, (rating || 0) + keys[e.key])), true); dirty = true;
+          setRating(Math.min(5, Math.max(1, (rating || 0) + keys[e.key])), true); changed();
         }
       });
 
-      document.querySelector('.chips').addEventListener('click', (e) => {
+      $('chips').addEventListener('click', (e) => {
         const c = e.target.closest('[data-s]'); if (!c) return;
         const ta = $('comment');
         const base = ta.value.replace(/[\s,.;]+$/, '');
         const next = base ? `${base}, ${c.dataset.s}` : c.dataset.s;
         if (next.length > MAX) { toast('Dafür ist nicht mehr genug Platz.'); return; }
-        ta.value = next; updateCounter(); dirty = true; showMsg('');
+        ta.value = next; updateCounter(); renderPreview(); changed();
       });
-      $('comment').addEventListener('input', () => { updateCounter(); dirty = true; showMsg(''); });
+      $('comment').addEventListener('input', () => { updateCounter(); renderPreview(); changed(); });
       $('form').addEventListener('submit', submit);
+      $('cancel').addEventListener('click', () => { store.del(DRAFT_KEY); dirty = false; });
+
+      const dd = $('draft-discard');
+      if (dd) dd.addEventListener('click', () => { store.del(DRAFT_KEY); dirty = false; renderForm(); toast('Entwurf verworfen.'); });
+
+      const del = $('del');
+      if (del) del.addEventListener('click', deleteReview);
     }
 
     async function submit(e) {
@@ -360,10 +459,12 @@
       const comment = $('comment').value.trim();
       if (!rating) { showMsg('Bitte vergib zuerst eine Sternebewertung.'); $('stars').querySelector('.star[tabindex="0"]').focus(); return; }
       if (comment.length < 3) { showMsg('Bitte schreibe einen kurzen Kommentar.'); $('comment').focus(); return; }
+      if (CONTACT_RE.test(comment)) { showMsg('Bitte entferne Telefonnummern, E-Mail-Adressen und Links aus dem Kommentar.'); $('comment').focus(); return; }
+      if (!isUpdate && !$('real').checked) { showMsg('Bitte bestätige, dass du eine echte Miete oder Vermietung mit dieser Person hattest.'); $('real').focus(); return; }
 
       btn.disabled = true;
       const oldText = btn.textContent;
-      btn.textContent = 'Wird gespeichert…';
+      btn.textContent = 'Wird gespeichert …';
       showMsg('');
 
       let error = null;
@@ -385,12 +486,41 @@
         btn.disabled = false; btn.textContent = oldText;
         if (error.code === '23505') showMsg('Du hast diese Person bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.');
         else if (error.code === '42501') showMsg('Das Speichern ist nicht erlaubt. Bitte melde dich erneut an oder kontaktiere uns.');
-        else showMsg('Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.');
+        else showMsg('Das hat leider nicht geklappt. Dein Entwurf ist gespeichert, bitte versuche es gleich noch einmal.');
         return;
       }
       dirty = false;
+      store.del(DRAFT_KEY);
       showMsg(isUpdate ? 'Deine Bewertung wurde geändert. Du wirst weitergeleitet …' : 'Danke für deine Bewertung! Du wirst weitergeleitet …', true);
-      setTimeout(() => { location.href = `vermieter-profil.html?id=${encodeURIComponent(toUser)}`; }, 1300);
+      setTimeout(() => { location.href = profileHref(); }, 1300);
+    }
+
+    // Zweistufiges Löschen ohne Browser-Dialog: erster Klick fragt nach, zweiter löscht
+    let delArmed = false, delTimer;
+    async function deleteReview() {
+      const btn = $('del');
+      if (!delArmed) {
+        delArmed = true;
+        btn.textContent = 'Wirklich löschen?';
+        btn.classList.replace('danger-o', 'danger');
+        clearTimeout(delTimer);
+        delTimer = setTimeout(() => { delArmed = false; btn.textContent = 'Bewertung löschen'; btn.classList.replace('danger', 'danger-o'); }, 4000);
+        return;
+      }
+      clearTimeout(delTimer);
+      btn.disabled = true;
+      const { data, error } = await sb.from('reviews').delete().eq('from_user_id', user.id).eq('to_user_id', toUser).select();
+      if (error || !data || !data.length) {
+        console.error(error);
+        btn.disabled = false; delArmed = false;
+        btn.textContent = 'Bewertung löschen'; btn.classList.replace('danger', 'danger-o');
+        showMsg('Die Bewertung konnte nicht gelöscht werden. Schreib uns gern über das Kontaktformular.');
+        return;
+      }
+      dirty = false;
+      store.del(DRAFT_KEY);
+      showMsg('Deine Bewertung wurde gelöscht. Du wirst weitergeleitet …', true);
+      setTimeout(() => { location.href = profileHref(); }, 1200);
     }
 
     window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -405,7 +535,7 @@
         showState('Link unvollständig', 'Wir wissen nicht, wen du bewerten möchtest. Öffne die Bewertung bitte über ein Profil.', 'Zur Startseite', 'index.html');
         return;
       }
-      $('back').href = `vermieter-profil.html?id=${encodeURIComponent(toUser)}`;
+      $('back').href = profileHref();
       $('back').textContent = '← Zum Profil';
 
       if (!user) {
@@ -418,14 +548,21 @@
         return;
       }
 
-      const [pRes, rRes] = await Promise.all([
+      const [pRes, rRes, meRes] = await Promise.all([
         sb.from('profiles').select('id, name, city, avatar_url').eq('id', toUser).maybeSingle(),
-        sb.from('reviews').select('rating, comment').eq('from_user_id', user.id).eq('to_user_id', toUser).order('created_at', { ascending: false }).limit(1)
+        sb.from('reviews').select('rating, comment').eq('from_user_id', user.id).eq('to_user_id', toUser).order('created_at', { ascending: false }).limit(1),
+        sb.from('profiles').select('name, avatar_url').eq('id', user.id).maybeSingle()
       ]);
       if (pRes.error) { console.error(pRes.error); showState('Laden fehlgeschlagen', 'Bitte versuche es gleich noch einmal.', 'Neu laden', location.pathname.split('/').pop() + location.search); return; }
       if (!pRes.data) { showState('Profil nicht gefunden', 'Dieses Profil gibt es nicht mehr.', 'Zur Startseite', 'index.html'); return; }
       if (rRes.error) console.error(rRes.error);
-      renderForm(pRes.data, (rRes.data && rRes.data[0]) || null);
+      if (meRes.error) console.error(meRes.error);
+
+      target = pRes.data;
+      me = meRes.data || null;
+      existing = (rRes.data && rRes.data[0]) || null;
+      document.title = `${target.name || 'Nutzer'} bewerten – Locorent`;
+      renderForm();
     }
     init();
   </script>
