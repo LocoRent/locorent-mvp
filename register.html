@@ -28,6 +28,8 @@
     button, input { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -104,6 +106,8 @@
     .steps { text-align: left; background: #f7faf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.2rem 1rem 2.4rem; margin: 1.2rem 0; color: var(--muted); }
     .steps li { margin-bottom: 0.3rem; }
     .row { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; justify-content: center; }
+    .btn.mailapp { background: var(--forest); border-color: var(--forest); color: #fff; margin: 0.2rem 0 1rem; }
+    .btn.mailapp:hover { background: var(--forest-deep); }
 
     footer.site { background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
     .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
@@ -135,19 +139,20 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
       <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
       <nav id="nav-links" aria-label="Hauptnavigation">
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
+        <a href="login.html" id="nav-login">Einloggen</a>
         <a href="register.html" aria-current="page">Registrieren</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="layout">
       <section class="pitch">
         <span class="eyebrow">Registrierung</span>
@@ -236,6 +241,7 @@
             <li>Klicke auf den Bestätigungslink.</li>
             <li>Danach bist du eingeloggt. Fülle zuerst dein Profil aus, dann kannst du loslegen.</li>
           </ol>
+          <a class="btn mailapp" id="mailapp" href="#" target="_blank" rel="noopener" hidden></a>
           <p class="hint">Keine Mail da? Schau im Spam- oder Werbung-Ordner nach. Die Zustellung kann ein paar Minuten dauern.</p>
           <div id="done-msg" role="status" aria-live="polite"></div>
           <div class="row">
@@ -291,7 +297,7 @@
 
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const RESEND_WAIT = 60;
-    const TERMS_VERSION = '2025-01'; // bei jeder AGB-Änderung anpassen (z. B. auf das "Stand"-Datum der AGB)
+    const TERMS_VERSION = '2026-12'; // bei jeder AGB-Änderung anpassen: entspricht „Stand: Dezember 2026“ in agb.html
     let session = null, sentTo = '', resendTimer = null;
 
     function esc(s) {
@@ -304,7 +310,8 @@
       let v = String(raw).trim();
       if (v.length > 300 || /^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('//') || v.includes('\\') || /[\u0000-\u001f]/.test(v)) return '';
       v = v.replace(/^\.?\//, '');
-      return /^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_\-=&%.~]*)?(#[A-Za-z0-9_\-]*)?$/.test(v) ? v : '';
+      if (/^(login|register)\.html/i.test(v)) return ''; // keine Schleife zwischen Login und Registrierung
+      return /^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_\-=&%.~+]*)?(#[A-Za-z0-9_\-]*)?$/.test(v) ? v : '';
     }
     const params = new URLSearchParams(location.search);
     const target = safeTarget(params.get('redirect'));
@@ -314,12 +321,13 @@
     /* ---------- Navigation ---------- */
     function renderNav() {
       if (!session) return; // ausgeloggt: statische Links im HTML
+      // gleiche Reihenfolge wie auf allen anderen Seiten
       $('nav-links').innerHTML = `
         <a href="index.html">Start</a>
-        <a href="profil.html">Mein Profil</a>
-        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
         <a href="#" id="logout-link">Logout</a>`;
       $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.reload(); });
     }
@@ -386,9 +394,11 @@
 
     /* ---------- Passwortregeln ---------- */
     const COMMON = ['passwort', 'password', 'qwertz', 'qwerty', '123456', '12345678', 'locorent', 'hallo', 'sommer', 'winter', 'iloveyou', 'abc123'];
+    // Supabase speichert Passwörter mit bcrypt: Gezählt werden Bytes, Umlaute und Emojis brauchen mehr als eins
+    const pwBytes = (pw) => new TextEncoder().encode(pw).length;
     function rules(pw) {
       return {
-        length: pw.length >= 8,
+        length: pw.length >= 8 && pwBytes(pw) <= 72,
         upper: /\p{Lu}/u.test(pw),
         lower: /\p{Ll}/u.test(pw),
         number: /\p{N}/u.test(pw),
@@ -415,7 +425,9 @@
       const m = $('meter');
       m.style.width = pw ? score + '%' : '0';
       m.style.background = score >= 100 ? 'var(--forest)' : score >= 80 ? 'var(--leaf)' : score >= 60 ? '#d9a31a' : 'var(--danger)';
-      $('pw-warn').hidden = !weak; $('pw-warn').textContent = weak;
+      const tooLong = pwBytes(pw) > 72;
+      const warn = tooLong ? 'Das Passwort ist zu lang. Umlaute und Emojis zählen doppelt oder mehr.' : weak;
+      $('pw-warn').hidden = !warn; $('pw-warn').textContent = warn;
       fieldErr('password', '');
       updateMatch();
     }
@@ -464,6 +476,7 @@
       const r = rules(pw);
       const missing = [['length', 'mindestens 8 Zeichen'], ['upper', 'einen Großbuchstaben'], ['lower', 'einen Kleinbuchstaben'], ['number', 'eine Zahl'], ['special', 'ein Sonderzeichen']].filter(([k]) => !r[k]).map(([, t]) => t);
       if (!pw) fail('password', 'Bitte wähle ein Passwort.');
+      else if (pwBytes(pw) > 72) fail('password', 'Das Passwort ist zu lang. Umlaute und Emojis zählen doppelt oder mehr, bitte kürze es etwas.');
       else if (missing.length) fail('password', 'Es fehlt noch: ' + missing.join(', ') + '.');
       if (!pw2) fail('password2', 'Bitte wiederhole dein Passwort.');
       else if (pw && pw !== pw2) fail('password2', 'Die Passwörter stimmen nicht überein.');
@@ -499,8 +512,30 @@
     });
 
     /* ---------- Erfolgsansicht ---------- */
+    // Direkt zum Postfach der gängigen Anbieter
+    const WEBMAIL = [
+      [/^(gmail|googlemail)\.com$/, 'Gmail', 'https://mail.google.com/'],
+      [/^gmx\.(de|net|at|ch)$/, 'GMX', 'https://www.gmx.net/'],
+      [/^web\.de$/, 'WEB.DE', 'https://web.de/'],
+      [/^t-online\.de$/, 't-online', 'https://email.t-online.de/'],
+      [/^(outlook|hotmail|live|msn)\.(com|de)$/, 'Outlook', 'https://outlook.live.com/mail/'],
+      [/^yahoo\.(com|de)$/, 'Yahoo Mail', 'https://mail.yahoo.com/'],
+      [/^(icloud|me|mac)\.com$/, 'iCloud Mail', 'https://www.icloud.com/mail'],
+      [/^freenet\.de$/, 'freenet Mail', 'https://webmail.freenet.de/'],
+      [/^posteo\.(de|net)$/, 'Posteo', 'https://posteo.de/webmail/'],
+      [/^mail\.de$/, 'mail.de', 'https://mail.de/'],
+      [/^aol\.(com|de)$/, 'AOL Mail', 'https://mail.aol.com/']
+    ];
+    function showMailApp(email) {
+      const dom = (email.split('@')[1] || '').toLowerCase();
+      const hit = WEBMAIL.find(([re]) => re.test(dom));
+      const a = $('mailapp');
+      a.hidden = !hit;
+      if (hit) { a.textContent = `📨 ${hit[1]} öffnen`; a.href = hit[2]; }
+    }
     function showDone(email) {
       sentTo = email;
+      showMailApp(email);
       $('register').hidden = true; $('done').hidden = false;
       $('done-addr').textContent = email;
       $('done-login').href = loginHref(email);
@@ -541,6 +576,7 @@
       const pre = params.get('email');
       if (pre && EMAIL_RE.test(pre)) $('email').value = pre;
       $('login-link').href = loginHref(pre || '');
+      $('nav-login').href = loginHref('');
       if (target) notice('info', 'Erstelle ein Konto oder logge dich ein, um fortzufahren.');
       try {
         const { data } = await sb.auth.getSession();
