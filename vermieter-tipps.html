@@ -30,6 +30,8 @@
     button, input, select, textarea { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -38,6 +40,8 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
@@ -89,6 +93,7 @@
     .checks input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--forest); flex: none; }
     .checks input:checked + span { color: var(--muted); }
     .checks small { display: block; color: var(--muted); font-size: 0.85rem; }
+    .checks .auto { display: inline-block; margin-top: 0.2rem; font-size: 0.75rem; font-weight: 700; color: var(--forest); background: #e3f0da; border-radius: 999px; padding: 0.05rem 0.5rem; }
     .check-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem; margin-top: 1rem; }
     .done-msg { font-weight: 700; color: var(--forest); }
 
@@ -108,14 +113,15 @@
 
     textarea { width: 100%; min-height: 260px; padding: 0.9rem 1rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fbfdfa; color: var(--ink); line-height: 1.55; resize: vertical; }
 
-    .cta { margin-top: 3rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 2.2rem 1.6rem; text-align: center; }
-    .cta h2 { color: #fff; }
-    .cta p { color: rgba(255, 255, 255, 0.85); max-width: 34em; margin: 0 auto 1.3rem; }
-    .cta .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
-    .cta .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
-    .cta .btn.primary:hover { background: #d8f08c; }
-    .cta .btn:not(.primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
-    .cta .btn:not(.primary):hover { background: rgba(255, 255, 255, 0.12); }
+    /* Abschluss-Box (nicht .cta nennen, sonst kollidiert es mit dem Navigationsknopf) */
+    .ctabox { margin-top: 3rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 2.2rem 1.6rem; text-align: center; }
+    .ctabox h2 { color: #fff; }
+    .ctabox p { color: rgba(255, 255, 255, 0.85); max-width: 34em; margin: 0 auto 1.3rem; }
+    .ctabox .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+    .ctabox .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
+    .ctabox .btn.primary:hover { background: #d8f08c; }
+    .ctabox .btn:not(.primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+    .ctabox .btn:not(.primary):hover { background: rgba(255, 255, 255, 0.12); }
 
     #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -144,6 +150,7 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
@@ -152,7 +159,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <section class="hero">
         <span class="eyebrow">Für Vermieter</span>
@@ -230,7 +237,7 @@
           <article class="tip">
             <div class="icon" aria-hidden="true">⚡</div>
             <h3>Schnell antworten</h3>
-            <p>Wer zuerst antwortet, bekommt meist den Zuschlag. Schau regelmäßig in deine <a href="nachrichten-inbox.html">Nachrichten</a> und antworte freundlich und konkret.</p>
+            <p>Wer zuerst antwortet, bekommt meist den Zuschlag. Schau regelmäßig in deine <a href="nachrichten-inbox.html">Nachrichten</a> und antworte freundlich und konkret. Der Filter <a href="nachrichten-inbox.html?f=waiting">„Antwort offen“</a> zeigt dir, wer noch auf dich wartet.</p>
           </article>
           <article class="tip">
             <div class="icon" aria-hidden="true">📅</div>
@@ -240,7 +247,7 @@
           <article class="tip">
             <div class="icon" aria-hidden="true">👤</div>
             <h3>Vertrauen aufbauen</h3>
-            <p>Ein vollständiges <a href="profil.html">Profil</a> mit Foto und ein paar Sätzen über dich wirkt seriös. Bitte zufriedene Mieter um eine Bewertung, das bringt dir die nächsten Anfragen.</p>
+            <p>Ein vollständiges <a href="profil.html">Profil</a> mit Foto und ein paar Sätzen über dich wirkt seriös. Bitte zufriedene Mieter um eine Bewertung als Vermieter, das bringt dir die nächsten Anfragen. Bewerte sie umgekehrt auch als Mieter, den Knopf dafür findest du direkt im Chat.</p>
           </article>
         </div>
       </section>
@@ -267,7 +274,7 @@
           <div class="tip">
             <h3>Das hat sich bewährt</h3>
             <ul class="dodont yes">
-              <li>Preis, Zeitraum und Kaution vorher im Chat festhalten</li>
+              <li>Preis, Zeitraum und Kaution vorher im Chat festhalten, am einfachsten mit „📋 Absprache festhalten“</li>
               <li>Bei wertvollen Sachen eine Kaution vereinbaren</li>
               <li>Zustand bei Übergabe und Rückgabe gemeinsam fotografieren</li>
               <li>Bedienung kurz erklären, bei Bedarf Anleitung mitgeben</li>
@@ -288,7 +295,7 @@
         <p class="small" style="margin-top:1rem">Eine Checkliste zum Abhaken bei der Übergabe findest du unter <a href="so-funktionierts.html#h-check">So funktioniert's</a>. Prüfe außerdem, ob deine private Haftpflicht- oder Hausratversicherung verliehene Gegenstände abdeckt. Bei Fragen zu Schäden hilft unsere <a href="hilfe-faq.html#schaden">FAQ</a>.</p>
       </section>
 
-      <section class="cta">
+      <section class="ctabox" aria-labelledby="cta-title">
         <h2 id="cta-title">Bereit für dein nächstes Inserat?</h2>
         <p id="cta-text">Erstelle ein kostenloses Konto und stell deine erste Sache ein.</p>
         <div class="actions">
@@ -372,18 +379,19 @@
 
     /* ---------- Navigation ---------- */
     function renderNav() {
+      // gleiche Reihenfolge wie auf allen anderen Seiten
       $('nav-links').innerHTML = user ? `
         <a href="index.html">Start</a>
-        <a href="profil.html">Mein Profil</a>
-        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
         <a href="#" id="logout-link">Logout</a>` : `
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
-        <a href="register.html">Registrieren</a>`;
+        <a href="login.html?redirect=vermieter-tipps.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>`;
       const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -440,7 +448,10 @@
       $('pc-out').innerHTML = '<div class="pc-out"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
       let result;
       try {
-        const { data, error } = await sb.from('listings').select('price_per_day').eq('category', cat).limit(1000);
+        // Pausierte Inserate zählen nicht mit (wie im Preisvergleich auf der Inseratsseite)
+        let res = await sb.from('listings').select('price_per_day').eq('category', cat).neq('is_available', false).limit(1000);
+        if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) res = await sb.from('listings').select('price_per_day').eq('category', cat).limit(1000);
+        const { data, error } = res;
         if (error) throw error;
         result = (data || []).map(r => Number(r.price_per_day)).filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
         priceCache[cat] = result;
@@ -482,6 +493,23 @@
     });
     updateChecks();
 
+    // Eingeloggt: „Profil vollständig mit Foto“ automatisch prüfen
+    async function autoCheckProfile() {
+      if (!user) return;
+      try {
+        const { data } = await sb.from('profiles').select('name, city, avatar_url').eq('id', user.id).maybeSingle();
+        const box = document.querySelector('[data-ck="profil"]');
+        if (!box || !data) return;
+        const ok = !!(data.name?.trim() && data.city?.trim() && data.avatar_url);
+        box.checked = ok;
+        ckState.profil = ok; store.set(CK_KEY, ckState);
+        const small = box.parentElement.querySelector('small');
+        small.innerHTML = ok ? 'Schafft Vertrauen bei Mietern <span class="auto">✓ automatisch erkannt</span>'
+          : `Es fehlt noch: ${[!data.name?.trim() && 'Name', !data.city?.trim() && 'Ort', !data.avatar_url && 'Foto'].filter(Boolean).join(', ')}. <a href="profil.html">Zum Profil</a>`;
+        updateChecks();
+      } catch (e) { console.warn(e); }
+    }
+
     /* ---------- Beschreibungs-Vorlage ---------- */
     const TEMPLATE = `[Was ist es?] z. B. Bosch Akku-Bohrhammer, 18 V, in gutem Zustand.
 
@@ -519,9 +547,10 @@ Schreib mir gern bei Fragen!`;
       renderNav();
       if (user) {
         $('cta-text').textContent = 'Setz die Tipps gleich um und erstelle ein neues Inserat oder verbessere ein bestehendes.';
-        $('cta-btn').textContent = 'Zu meinen Inseraten';
-        $('cta-btn').href = 'inserate.html';
+        $('cta-btn').textContent = 'Inserat erstellen';
+        $('cta-btn').href = 'inserate.html#neu';
       }
+      autoCheckProfile();
     }
     init();
   </script>
