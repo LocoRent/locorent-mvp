@@ -296,7 +296,7 @@
             <div class="field" id="f-pw">
               <div class="lab"><label for="pw">Neues Passwort</label></div>
               <div class="pw">
-                <input type="password" id="pw" maxlength="72" autocomplete="new-password" />
+                <input type="password" id="pw" maxlength="72" autocomplete="new-password" placeholder="Mindestens 8 Zeichen" />
                 <button type="button" id="pw-toggle" aria-label="Passwort anzeigen">👁</button>
               </div>
               <div class="strength" aria-hidden="true"><i id="strength"></i></div>
@@ -309,7 +309,7 @@
             </div>
             <div class="field full">
               <ul class="rules" id="rules" aria-label="Passwortregeln">
-                <li data-r="len">6 bis 72 Zeichen</li>
+                <li data-r="len">Mindestens 8 Zeichen</li>
                 <li data-r="up">Großbuchstabe</li>
                 <li data-r="low">Kleinbuchstabe</li>
                 <li data-r="num">Zahl</li>
@@ -815,24 +815,32 @@
     });
 
     /* ---------- Passwort ---------- */
+    // Gleiche Regeln wie bei Registrierung und „Neues Passwort“
+    // Supabase speichert Passwörter mit bcrypt: Gezählt werden Bytes, Umlaute und Emojis brauchen mehr als eins
+    const pwBytes = (p) => new TextEncoder().encode(p).length;
     const RULES = {
-      len: (p) => p.length >= 6 && p.length <= 72,
-      up: (p) => /[A-ZÄÖÜ]/.test(p),
-      low: (p) => /[a-zäöüß]/.test(p),
-      num: (p) => /\d/.test(p),
-      sp: (p) => /[^A-Za-z0-9ÄÖÜäöüß\s]/.test(p)
+      len: (p) => p.length >= 8 && pwBytes(p) <= 72,
+      up: (p) => /\p{Lu}/u.test(p),
+      low: (p) => /\p{Ll}/u.test(p),
+      num: (p) => /\p{N}/u.test(p),
+      sp: (p) => /[^\p{L}\p{N}\s]/u.test(p)
     };
+    const COMMON = ['passwort', 'password', 'qwertz', 'qwerty', '123456', '12345678', 'locorent', 'hallo', 'sommer', 'winter', 'iloveyou', 'abc123'];
     function updateRules() {
       const p = $('pw').value;
       let n = 0;
       document.querySelectorAll('#rules li').forEach(li => { const ok = RULES[li.dataset.r](p); if (ok) n++; li.classList.toggle('ok', ok); });
       // Länge zählt extra: lange Passwörter sind am sichersten
-      const score = !p ? 0 : Math.min(100, n * 15 + Math.min(25, Math.max(0, p.length - 8) * 3));
+      let score = !p ? 0 : Math.min(100, n * 15 + Math.min(25, Math.max(0, p.length - 8) * 3));
+      if (p && COMMON.some(w => p.toLowerCase().includes(w))) score = Math.min(score, 40);
+      // Zu lang oder zu häufig: direkt beim Tippen sagen, nicht erst beim Speichern
+      setErr('pw', pwBytes(p) > 72 ? 'Das Passwort ist zu lang. Umlaute und Emojis zählen doppelt oder mehr.'
+        : p && COMMON.some(w => p.toLowerCase().includes(w)) ? 'Dein Passwort enthält ein sehr häufiges Wort oder eine Zahlenfolge.' : '');
       const s = $('strength');
       s.style.width = score + '%';
       s.style.background = score < 50 ? '#d9822b' : score < 80 ? '#c8b02a' : 'var(--leaf)';
     }
-    $('pw').addEventListener('input', () => { updateRules(); setErr('pw', ''); });
+    $('pw').addEventListener('input', updateRules);
     $('pw2').addEventListener('input', () => setErr('pw2', ''));
     $('pw-toggle').addEventListener('click', () => {
       const show = $('pw').type === 'password';
@@ -845,7 +853,9 @@
       e.preventDefault();
       const p = $('pw').value, p2 = $('pw2').value;
       setErr('pw', ''); setErr('pw2', '');
-      if (!Object.values(RULES).every(fn => fn(p))) { setErr('pw', 'Das Passwort erfüllt noch nicht alle Regeln.'); $('pw').focus(); return; }
+      if (pwBytes(p) > 72) { setErr('pw', 'Das Passwort ist zu lang. Umlaute und Emojis zählen doppelt oder mehr, bitte kürze es etwas.'); $('pw').focus(); return; }
+      if (!Object.values(RULES).every(fn => fn(p))) { setErr('pw', 'Das Passwort erfüllt noch nicht alle Regeln (mindestens 8 Zeichen, Groß- und Kleinbuchstabe, Zahl, Sonderzeichen).'); $('pw').focus(); return; }
+      if (COMMON.some(w => p.toLowerCase().includes(w))) { setErr('pw', 'Dein Passwort enthält ein sehr häufiges Wort oder eine Zahlenfolge. Bitte wähle ein anderes.'); $('pw').focus(); return; }
       if (user.email && p.toLowerCase().includes(user.email.split('@')[0].toLowerCase()) && user.email.split('@')[0].length > 3) { setErr('pw', 'Bitte nicht deine E-Mail-Adresse im Passwort verwenden.'); $('pw').focus(); return; }
       if (p !== p2) { setErr('pw2', 'Die Passwörter stimmen nicht überein.'); $('pw2').focus(); return; }
       $('pw-btn').disabled = true;
