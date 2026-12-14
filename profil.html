@@ -69,6 +69,8 @@
     .pill { display: inline-flex; align-items: center; gap: 0.4rem; background: #eaf3e4; color: var(--forest-deep); border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
     a.pill:hover { background: #dcebd3; }
     .pill.hot { background: var(--forest); color: #fff; }
+    .pill.todo-rate { background: var(--lime); color: var(--forest-deep); }
+    .pill small { font-weight: 600; opacity: 0.8; }
     .remove-av { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.85rem; margin-top: 0.5rem; padding: 0; }
 
     .notice { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
@@ -426,7 +428,7 @@
 
     let user = null;
     let profile = null;
-    let stats = { listings: 0, active: 0, paused: 0, reviews: 0, avg: null, favs: 0, unread: 0 };
+    let stats = { listings: 0, active: 0, paused: 0, reviews: 0, avg: null, byRole: null, favs: 0, unread: 0, toRate: 0 };
     let dirty = false, saving = false;
     let toastTimer, geoTimer, geoToken = 0, geoCtl = null;
 
@@ -527,8 +529,9 @@
           <p class="hsub">${profile?.city ? '📍 ' + esc(profile.city) : 'Noch kein Ort angegeben'}</p>
           <div class="stats">
             <a class="pill" href="inserate.html">${esc(listingPill)}</a>
-            <a class="pill" href="bewertungen.html?id=${encodeURIComponent(user.id)}">${stats.reviews ? `★ ${stats.avg} · ${stats.reviews} ${stats.reviews === 1 ? 'Bewertung' : 'Bewertungen'}` : 'Noch keine Bewertungen'}</a>
+            ${ratingPills()}
             ${stats.unread ? `<a class="pill hot" href="nachrichten-inbox.html?f=unread">💬 ${stats.unread} ungelesen</a>` : ''}
+            ${stats.toRate ? `<a class="pill todo-rate" href="nachrichten-inbox.html" title="Chats, in denen ihr beide geschrieben habt und du noch nicht bewertet hast">⭐ ${stats.toRate} ${stats.toRate === 1 ? 'Person' : 'Personen'} noch bewerten</a>` : ''}
           </div>
           ${av ? '<button type="button" class="remove-av" id="remove-av">Profilbild entfernen</button>' : ''}
         </div>`;
@@ -547,6 +550,19 @@
       $('back-chat').hidden = !(complete && chatReturn);
       if (chatReturn) $('back-chat-link').href = chatReturn;
       renderProgress();
+    }
+
+    // Bewertungen getrennt nach Rolle zeigen, sobald es Bewertungen mit Rolle gibt
+    function ratingPills() {
+      const base = `bewertungen.html?id=${encodeURIComponent(user.id)}`;
+      if (!stats.reviews) return `<a class="pill" href="${base}">Noch keine Bewertungen</a>`;
+      const b = stats.byRole;
+      if (!b || (!b.vermieter.n && !b.mieter.n)) {
+        return `<a class="pill" href="${base}">★ ${stats.avg} · ${stats.reviews} ${stats.reviews === 1 ? 'Bewertung' : 'Bewertungen'}</a>`;
+      }
+      return ['vermieter', 'mieter'].filter(k => b[k].n).map(k =>
+        `<a class="pill" href="${base}&amp;role=${k}">★ ${b[k].avg} <small>als ${k === 'vermieter' ? 'Vermieter' : 'Mieter'} (${b[k].n})</small></a>`).join('')
+        + (b.other ? `<a class="pill" href="${base}">★ ${stats.avg} <small>gesamt (${stats.reviews})</small></a>` : '');
     }
 
     /* ---------- Fortschritt ---------- */
@@ -616,7 +632,8 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && dirty) { e.preventDefault(); $('profile-form').requestSubmit(); }
     });
 
-    const CONTACT_RE = /(\+?\d[\d\s/().-]{7,}\d)|([\w.+-]+@[\w-]+\.[\w.]{2,})/;
+    // Telefonnummer (beginnt mit +Ziffer oder 0) oder E-Mail – Jahreszahlen wie „seit 2020“ lösen nichts aus
+    const CONTACT_RE = /(?:\+\d|\b0\d)[\d\s/().-]{6,}\d|[\w.+-]+@[\w-]+\.[\w.]{2,}/;
     $('profile-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (saving) return;
@@ -1031,6 +1048,34 @@
       } catch { return 0; }
     }
 
+    async function loadReviewStats() {
+      let res = await sb.from('reviews').select('rating, role').eq('to_user_id', user.id).limit(1000);
+      if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+        res = await sb.from('reviews').select('rating').eq('to_user_id', user.id).limit(1000);
+      }
+      const rows = (res.data || []).filter(r => Number(r.rating) >= 1 && Number(r.rating) <= 5);
+      const avg = (list) => list.length ? (list.reduce((a, r) => a + Number(r.rating), 0) / list.length).toFixed(1).replace('.', ',') : null;
+      stats.reviews = rows.length;
+      stats.avg = avg(rows);
+      const v = rows.filter(r => r.role === 'vermieter'), m = rows.filter(r => r.role === 'mieter');
+      stats.byRole = { vermieter: { n: v.length, avg: avg(v) }, mieter: { n: m.length, avg: avg(m) }, other: rows.length - v.length - m.length };
+    }
+
+    // Wie viele Chatpartner (beide haben geschrieben) habe ich noch gar nicht bewertet?
+    async function countToRate() {
+      try {
+        const [msg, given] = await Promise.all([
+          sb.from('messages').select('sender_id,receiver_id').or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order('created_at', { ascending: false }).limit(1000),
+          sb.from('reviews').select('to_user_id').eq('from_user_id', user.id).limit(1000)
+        ]);
+        if (msg.error || given.error) return 0;
+        const iWrote = new Set(), theyWrote = new Set();
+        (msg.data || []).forEach(m => { if (m.sender_id === user.id) iWrote.add(m.receiver_id); else theyWrote.add(m.sender_id); });
+        const rated = new Set((given.data || []).map(r => r.to_user_id));
+        return [...iWrote].filter(id => theyWrote.has(id) && !rated.has(id)).length;
+      } catch { return 0; }
+    }
+
     async function loadListingStats() {
       let res = await sb.from('listings').select('id,is_available').eq('user_id', user.id).limit(1000);
       if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) res = await sb.from('listings').select('id').eq('user_id', user.id).limit(1000);
@@ -1046,26 +1091,34 @@
       if (!session?.user) { location.href = 'login.html?redirect=profil.html'; return; }
       user = session.user;
 
-      const [pRes, , rRes, fRes, unread] = await Promise.all([
+      const [pRes, , , fRes, unread, toRate] = await Promise.all([
         sb.from('profiles').select('name, city, bio, avatar_url').eq('id', user.id).maybeSingle(),
         loadListingStats(),
-        sb.from('reviews').select('rating').eq('to_user_id', user.id).limit(1000),
+        loadReviewStats(),
         sb.from('favorites').select('listing_id', { count: 'exact', head: true }).eq('user_id', user.id),
-        countUnread()
+        countUnread(),
+        countToRate()
       ]);
       if (pRes.error) { console.error(pRes.error); toast('Das Profil konnte nicht geladen werden.'); }
       profile = pRes.data || {};
-      const ratings = (rRes.data || []).map(r => Number(r.rating)).filter(n => n >= 1 && n <= 5);
-      stats.reviews = ratings.length;
-      stats.avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1).replace('.', ',') : null;
       stats.favs = fRes.count || 0;
       stats.unread = unread;
+      stats.toRate = toRate;
 
       renderHero();
       fillForm();
       updateRules();
       if (!profile?.name?.trim()) $('name').focus({ preventScroll: true });
     }
+
+    // Zurück aus Bewertung oder Chat (Browser-Cache): Zahlen im Kopf aktualisieren, Formular bleibt unangetastet
+    window.addEventListener('pageshow', async (e) => {
+      if (!e.persisted || !user) return;
+      const [, unread, toRate] = await Promise.all([loadReviewStats(), countUnread(), countToRate()]);
+      stats.unread = unread; stats.toRate = toRate;
+      renderHero();
+    });
+
     init();
   </script>
 </body>
