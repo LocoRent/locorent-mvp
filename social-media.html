@@ -43,6 +43,8 @@
     button { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -51,6 +53,8 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
@@ -85,6 +89,9 @@
     .btn.primary:hover { background: var(--forest-deep); }
     .preview { background: #eef5ea; border-radius: var(--r-md); padding: 1rem 1.2rem; font-size: 0.95rem; color: var(--muted); }
     .preview b { color: var(--ink); }
+    .own { margin-top: 1rem; background: #eef5ea; border: 1px solid #c9dfc0; border-radius: var(--r-lg); padding: 1.3rem 1.4rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.2rem; }
+    .own p { margin: 0; color: var(--forest-deep); }
+    .own b { display: block; font-family: var(--font-display); font-size: 1.1rem; }
 
     .tagbox { background: var(--forest-deep); color: #fff; border-radius: var(--r-lg); padding: 2rem 1.6rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.4rem; align-items: center; }
     .tagbox .big { font-size: 2.6rem; width: 80px; height: 80px; border-radius: 50%; background: rgba(200, 234, 106, 0.15); display: grid; place-items: center; }
@@ -129,6 +136,7 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
@@ -137,7 +145,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <section class="hero">
         <span class="eyebrow">Folge uns</span>
@@ -185,6 +193,11 @@
             <b>So sieht deine Nachricht aus:</b><br>
             <span id="share-text"></span>
           </div>
+        </div>
+        <!-- nur für Eingeloggte mit aktiven Inseraten -->
+        <div class="own" id="own" hidden>
+          <p><b>Du vermietest selbst?</b><span id="own-text">Teile dein Vermieter-Profil mit allen Inseraten, z. B. in deiner Hausgruppe.</span></p>
+          <button type="button" class="btn primary" id="own-share">🏷️ Mein Profil teilen</button>
         </div>
       </section>
 
@@ -264,18 +277,19 @@
 
     /* ---------- Navigation ---------- */
     function renderNav() {
+      // gleiche Reihenfolge wie auf allen anderen Seiten
       $('nav-links').innerHTML = user ? `
         <a href="index.html">Start</a>
-        <a href="profil.html">Mein Profil</a>
-        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
         <a href="#" id="logout-link">Logout</a>` : `
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
-        <a href="register.html">Registrieren</a>`;
+        <a href="login.html?redirect=social-media.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>`;
       const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -300,12 +314,40 @@
       catch (e) { toast('Kopieren hat nicht geklappt: ' + SITE_URL); }
     });
 
+    /* ---------- Eigenes Vermieter-Profil teilen ---------- */
+    async function shareLink(url, text, title) {
+      try {
+        if (navigator.share) { await navigator.share({ title, text, url }); return; }
+        await navigator.clipboard.writeText(url);
+        toast('Link zu deinem Profil kopiert.');
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        toast('Kopieren hat nicht geklappt: ' + url);
+      }
+    }
+    async function setupOwnShare() {
+      if (!user) return;
+      try {
+        let res = await sb.from('listings').select('id', { count: 'exact', head: true }).eq('user_id', user.id).neq('is_available', false);
+        if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+          res = await sb.from('listings').select('id', { count: 'exact', head: true }).eq('user_id', user.id);
+        }
+        const n = res.count || 0;
+        if (res.error || !n) return;
+        const url = `${SITE_URL}vermieter-profil.html?id=${encodeURIComponent(user.id)}`;
+        $('own-text').textContent = `Teile dein Vermieter-Profil mit ${n === 1 ? 'deinem Inserat' : 'deinen ' + n + ' Inseraten'}, z. B. in deiner Hausgruppe oder bei Nachbarn.`;
+        $('own').hidden = false;
+        $('own-share').addEventListener('click', () => shareLink(url, 'Schau mal, was ich bei Locorent verleihe:', 'Mein Profil bei Locorent'));
+      } catch (e) { console.warn(e); }
+    }
+
     async function init() {
       try {
         const { data } = await sb.auth.getSession();
         user = data?.session?.user || null;
       } catch (e) { console.error(e); }
       renderNav();
+      setupOwnShare();
     }
     init();
   </script>
