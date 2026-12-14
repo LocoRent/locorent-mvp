@@ -97,7 +97,7 @@
     .presets button:hover { background: #eaf3e4; }
     .presets button[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
     .presets-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin: 0 0 0.4rem; }
-    .calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.1rem 0; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.1rem 0; align-items: end; }
     .calc label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.35rem; }
     .calc input, .calc select { width: 100%; min-width: 0; min-height: 48px; padding: 0.6rem 0.9rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .calc input:focus, .calc select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
@@ -113,6 +113,14 @@
     .brow b { font-variant-numeric: tabular-nums; }
     .result .go { display: inline-block; margin-top: 0.8rem; font-weight: 700; color: var(--forest); }
     .small { font-size: 0.85rem; color: var(--muted); margin: 0.8rem 0 0; }
+    .calc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-top: 0.8rem; }
+    .calc-foot .small { margin: 0; flex: 1 1 22em; }
+    .sharebtn { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.45rem 1rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; color: var(--forest); min-height: 40px; }
+    .sharebtn:hover { background: #eaf3e4; }
+    .stat.near { background: var(--forest); border-color: var(--forest); }
+    .stat.near b { color: var(--lime); }
+    .stat.near span { color: rgba(255, 255, 255, 0.88); }
+    a.stat.near:hover { background: var(--forest-deep); }
 
     /* Versprechen */
     .promise { display: grid; gap: 0.8rem; margin-top: 1.2rem; padding: 0; list-style: none; }
@@ -177,7 +185,7 @@
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 380px) {
-      .calc-grid { grid-template-columns: minmax(0, 1fr); }
+      .calc label { font-size: 0.85rem; }
       .brow { grid-template-columns: 4rem minmax(0, 1fr) auto; font-size: 0.85rem; }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
@@ -266,7 +274,10 @@
             </div>
           </div>
           <div class="result" id="c-result" role="status" aria-live="polite"></div>
-          <p class="small">Vereinfachte Rechnung: Sie berücksichtigt weder Restwert noch Lagerplatz, Wartung, Anfahrt oder eine mögliche Kaution. Die Beispielwerte sind grobe Richtwerte, keine Preise von Locorent.</p>
+          <div class="calc-foot">
+            <p class="small">Vereinfachte Rechnung: Sie berücksichtigt weder Restwert noch Lagerplatz, Wartung, Anfahrt oder eine mögliche Kaution. Die Beispielwerte sind grobe Richtwerte, keine Preise von Locorent.</p>
+            <button type="button" class="sharebtn" id="c-share">🔗 Rechnung teilen</button>
+          </div>
         </div>
       </section>
 
@@ -396,6 +407,7 @@
       $('cta-main').href = 'inserate.html#neu';
       $('step-rent').href = 'inserate.html#neu';
       $('cta-text').textContent = 'Was steht bei dir gerade ungenutzt herum? Ein Inserat ist in wenigen Minuten erstellt.';
+      calc(); // „Selbst vermieten“ führt jetzt direkt zum Formular
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -443,9 +455,34 @@
       } else {
         box.classList.add('buy');
         box.innerHTML = `<strong>Kaufen lohnt sich hier eher</strong>${bars}
-          <p>Bei ${nf.format(uses)} ${uses === 1 ? 'Tag' : 'Tagen'} im Jahr ist Mieten nach ${esc(beTxt)} teurer als der Kauf. Tipp: Wenn du kaufst, kannst du es in der übrigen Zeit selbst vermieten.</p>
-          <a class="go" href="vermieter-werden.html">Selbst vermieten →</a>`;
+          <p>Bei ${nf.format(uses)} ${uses === 1 ? 'Tag' : 'Tagen'} im Jahr ist Mieten nach ${esc(beTxt)} teurer als der Kauf. Tipp: Wenn du kaufst, kannst du es in der übrigen Zeit selbst vermieten. Für ${esc(money(rent))} am Tag hätte sich der Kaufpreis nach ${nf.format(breakEvenDays)} Vermiettagen wieder eingespielt.</p>
+          <a class="go" href="${user ? 'inserate.html#neu' : 'vermieter-werden.html'}">Selbst vermieten →</a>`;
       }
+    }
+
+    // Rechnung in der Adresse merken, damit man sie teilen oder später wieder aufrufen kann
+    function saveCalcToUrl() {
+      try {
+        const p = new URLSearchParams(location.search);
+        ['p', 'u', 'r', 'y', 'q'].forEach(k => p.delete(k));
+        p.set('p', $('c-price').value); p.set('u', $('c-uses').value); p.set('r', $('c-rent').value); p.set('y', $('c-years').value);
+        if (presetQuery) p.set('q', presetQuery);
+        history.replaceState(null, '', location.pathname + '?' + p.toString() + location.hash);
+      } catch { /* egal */ }
+    }
+    function calcFromUrl() {
+      const p = new URLSearchParams(location.search);
+      if (!p.has('p') && !p.has('u') && !p.has('r')) return false;
+      const ok = (v) => v !== null && v !== '' && Number.isFinite(parseFloat(v)) && parseFloat(v) >= 0 && parseFloat(v) < 1e7;
+      if (ok(p.get('p'))) $('c-price').value = p.get('p');
+      if (ok(p.get('u'))) $('c-uses').value = Math.min(366, Math.round(parseFloat(p.get('u'))));
+      if (ok(p.get('r'))) $('c-rent').value = p.get('r');
+      if (['1', '3', '5'].includes(p.get('y'))) $('c-years').value = p.get('y');
+      const q = (p.get('q') || '').slice(0, 40);
+      const btn = [...document.querySelectorAll('#presets button[data-q]')].find(b => b.dataset.q === q
+        && b.dataset.p === $('c-price').value && b.dataset.u === String($('c-uses').value) && b.dataset.r === $('c-rent').value);
+      if (btn) { presetQuery = q; markPreset(btn); }
+      return true;
     }
 
     function markPreset(btn) {
@@ -460,10 +497,29 @@
       presetQuery = b.dataset.q;
       markPreset(b);
       calc();
+      saveCalcToUrl();
     });
-    ['c-price', 'c-uses', 'c-rent'].forEach(id => $(id).addEventListener('input', () => { presetQuery = ''; markPreset(null); calc(); }));
-    $('c-years').addEventListener('change', calc);
+    ['c-price', 'c-uses', 'c-rent'].forEach(id => $(id).addEventListener('input', () => { presetQuery = ''; markPreset(null); calc(); saveCalcToUrl(); }));
+    $('c-years').addEventListener('change', () => { calc(); saveCalcToUrl(); });
+    const fromUrl = calcFromUrl();
     calc();
+    // Geteilter Link mit Rechnung: direkt zum Rechner springen
+    if (fromUrl && !location.hash) requestAnimationFrame(() => $('rechner').scrollIntoView());
+
+    $('c-share').addEventListener('click', async () => {
+      saveCalcToUrl();
+      const url = location.origin + location.pathname + location.search + '#rechner';
+      const btn = $('c-share');
+      try {
+        if (navigator.share) { await navigator.share({ title: 'Kaufen oder mieten? – Locorent', text: 'Schau mal, was Mieten statt Kaufen spart:', url }); return; }
+        await navigator.clipboard.writeText(url);
+        btn.textContent = '✓ Link kopiert';
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        btn.textContent = 'Kopieren nicht möglich';
+      }
+      setTimeout(() => { btn.textContent = '🔗 Rechnung teilen'; }, 2500);
+    });
 
     /* ---------- Weitersagen ---------- */
     $('step-share').addEventListener('click', async (e) => {
@@ -482,8 +538,18 @@
     });
 
     /* ---------- Live-Zahlen ---------- */
+    const NEAR_KM = 30;
+    function lastPlace() {
+      try { const p = JSON.parse(localStorage.getItem('locorent_last_place')); return p && p.label && typeof p.lat === 'number' && typeof p.lon === 'number' ? p : null; } catch { return null; }
+    }
+    function distKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, t = d => d * Math.PI / 180;
+      const a = Math.sin(t(lat2 - lat1) / 2) ** 2 + Math.cos(t(lat1)) * Math.cos(t(lat2)) * Math.sin(t(lon2 - lon1) / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
     async function fetchRows(withAvail) {
-      let q = sb.from('listings').select(withAvail ? 'city,category,created_at,is_available' : 'city,category,created_at');
+      const cols = 'city,category,created_at,latitude,longitude';
+      let q = sb.from('listings').select(withAvail ? cols + ',is_available' : cols);
       if (withAvail) q = q.neq('is_available', false);
       return q.limit(5000);
     }
@@ -499,12 +565,22 @@
         const weekAgo = Date.now() - 7 * 86400000;
         const fresh = rows.filter(r => Date.parse(r.created_at) > weekAgo).length;
         const n = rows.length;
-        const items = [[nf.format(n), n === 1 ? 'Angebot online' : 'Angebote online', 'search_results.html']];
+        const items = [];
+        // Zuletzt gesuchter Ort (von der Startseite): wie viel gibt es bis 30 km?
+        const place = lastPlace();
+        if (place) {
+          const near = rows.filter(r => { const la = parseFloat(r.latitude), lo = parseFloat(r.longitude); return Number.isFinite(la) && Number.isFinite(lo) && distKm(place.lat, place.lon, la, lo) <= NEAR_KM; }).length;
+          if (near) {
+            const p = new URLSearchParams({ location: place.label, lat: place.lat.toFixed(5), lon: place.lon.toFixed(5), radius: String(NEAR_KM), sort: 'distance' });
+            items.push([nf.format(near), `bis ${NEAR_KM} km um ${place.label.split(',')[0].trim()}`, 'search_results.html?' + p.toString(), 'near']);
+          }
+        }
+        items.push([nf.format(n), n === 1 ? 'Angebot online' : 'Angebote online', 'search_results.html']);
         if (cities.size) items.push([nf.format(cities.size), cities.size === 1 ? 'Ort mit Angeboten' : 'Orte mit Angeboten', '']);
         if (cats.size) items.push([nf.format(cats.size), cats.size === 1 ? 'Kategorie belegt' : 'Kategorien belegt', 'kategorien.html']);
         if (fresh) items.push([nf.format(fresh), 'neu in den letzten 7 Tagen', 'angebote_neueste.html']);
-        $('stats').innerHTML = items.map(([a, b, href]) => href
-          ? `<a class="stat" href="${href}"><b>${esc(a)}</b><span>${esc(b)}</span></a>`
+        $('stats').innerHTML = items.map(([a, b, href, cls]) => href
+          ? `<a class="stat${cls ? ' ' + cls : ''}" href="${esc(href)}"><b>${esc(a)}</b><span>${esc(b)}</span></a>`
           : `<div class="stat"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
         $('live').hidden = false;
       } catch (e) { console.error(e); }
