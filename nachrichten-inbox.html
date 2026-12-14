@@ -89,6 +89,9 @@
     .preview { margin: 0.15rem 0 0; color: #3d4a40; font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
     .chat.unread .name, .chat.unread .preview { font-weight: 700; color: var(--ink); }
     .wait { font-size: 0.82rem; font-weight: 700; color: var(--warn); }
+    .extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin-top: 0.2rem; }
+    a.rate { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.82rem; font-weight: 700; color: var(--forest-deep); background: #eef5ea; border-radius: 999px; padding: 0.2rem 0.65rem; text-decoration: none; min-height: 30px; }
+    a.rate:hover { background: var(--lime); }
     .side { display: grid; justify-items: end; gap: 0.4rem; align-self: stretch; align-content: space-between; }
     time { font-size: 0.82rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
     .ubadge { background: var(--forest); color: #fff; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
@@ -348,6 +351,28 @@
       return r.rows;
     }
 
+    /* ---------- Bewertungen, die ich schon abgegeben habe ---------- */
+    let givenReviews = null; // Set aus "personId|rolle" (Rolle leer bei älteren Bewertungen)
+    async function loadGivenReviews() {
+      try {
+        let res = await sb.from('reviews').select('to_user_id, role').eq('from_user_id', me.id).limit(1000);
+        if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+          res = await sb.from('reviews').select('to_user_id').eq('from_user_id', me.id).limit(1000);
+        }
+        if (res.error) return null;
+        return new Set((res.data || []).map(r => `${r.to_user_id}|${r.role || ''}`));
+      } catch { return null; }
+    }
+    // Welche Rolle hatte die andere Person in diesem Chat? Mein Inserat → sie ist Mieter, sonst Vermieter.
+    const otherRole = (c) => (isMine(c) ? 'mieter' : 'vermieter');
+    // Bewerten geht erst, wenn beide geschrieben haben (wie has_contact) und noch keine Bewertung für diese Rolle existiert
+    function canRate(c) {
+      if (!givenReviews || !c.iWrote || !c.theyWrote || !c.profile) return false;
+      // Inserat gelöscht: Rolle unklar, dann nur anbieten, solange es noch gar keine Bewertung für die Person gibt
+      if (!c.listing) return ![...givenReviews].some(k => k.startsWith(c.otherId + '|'));
+      return !givenReviews.has(`${c.otherId}|${otherRole(c)}`) && !givenReviews.has(`${c.otherId}|`);
+    }
+
     /* ---------- Archiv (nur in diesem Browser) ---------- */
     const archKey = () => 'locorent_archived_' + me.id;
     function loadArchive() { try { archived = JSON.parse(localStorage.getItem(archKey()) || '{}') || {}; } catch { archived = {}; } }
@@ -421,10 +446,11 @@
         const key = `${m.listing_id}_${otherId}`;
         let g = groups.get(key);
         if (!g) {
-          g = { key, listingId: m.listing_id, otherId, last: m, unread: 0, count: 0 };
+          g = { key, listingId: m.listing_id, otherId, last: m, unread: 0, count: 0, iWrote: false, theyWrote: false };
           groups.set(key, g);
         }
         g.count++;
+        if (m.sender_id === me.id) g.iWrote = true; else g.theyWrote = true;
         if (m.sender_id !== me.id) {
           const lr = reads.get(key);
           if (lr === undefined || new Date(m.created_at).getTime() > lr) g.unread++;
@@ -432,17 +458,31 @@
       }
 
       const arr = [...groups.values()];
-      const [profRes, listings] = await Promise.all([
+      const [profRes, listings, given] = await Promise.all([
         fetchIn('profiles', 'id,name,avatar_url', [...new Set(arr.map(g => g.otherId))]),
-        fetchListings([...new Set(arr.map(g => g.listingId))])
+        fetchListings([...new Set(arr.map(g => g.listingId).filter(v => v != null))]),
+        loadGivenReviews()
       ]);
       if (token !== loadToken) return;
       if (profRes.error) console.error('Fehler beim Laden (profiles):', profRes.error);
 
       const pMap = new Map(profRes.rows.map(p => [String(p.id), p]));
       const lMap = new Map(listings.map(l => [String(l.id), l]));
+      const prevUnread = chats.reduce((a, c) => a + c.unread, 0);
+      const hadChats = lastLoad > 0;
       chats = arr.map(g => ({ ...g, profile: pMap.get(String(g.otherId)) || null, listing: lMap.get(String(g.listingId)) || null }));
+      givenReviews = given;
       lastLoad = Date.now();
+
+      // Neue Nachricht im Hintergrund eingetroffen: kurz Bescheid geben
+      if (silent && hadChats) {
+        const nowUnread = chats.reduce((a, c) => a + c.unread, 0);
+        if (nowUnread > prevUnread) {
+          const newest = chats.find(c => c.unread > 0 && c.last.sender_id !== me.id);
+          const who = newest?.profile?.name;
+          toast(who ? `Neue Nachricht von ${who}` : 'Neue Nachricht eingetroffen');
+        }
+      }
 
       // Archiv-Einträge aufräumen, deren Chat es nicht mehr gibt
       const keys = new Set(chats.map(c => c.key));
@@ -529,7 +569,7 @@
       const slice = list.slice((page - 1) * pageSize, page * pageSize);
 
       box.innerHTML = slice.map(c => {
-        const name = c.profile?.name || 'Unbekannt';
+        const name = c.profile?.name || 'Locorent-Mitglied';
         const gone = !c.listing;
         const paused = c.listing && c.listing.is_available === false;
         const title = c.listing?.title || 'Inserat gelöscht';
@@ -537,7 +577,11 @@
         const avatar = safeImg(c.profile?.avatar_url || '');
         const own = c.last.sender_id === me.id;
         const text = (c.last.content || '').slice(0, 160);
-        const href = `nachrichten.html?listing_id=${encodeURIComponent(c.listingId)}&with=${encodeURIComponent(c.otherId)}`;
+        const href = `nachrichten.html?listing_id=${encodeURIComponent(c.listingId ?? '')}&with=${encodeURIComponent(c.otherId)}`;
+        const rate = !canRate(c) ? ''
+          : c.listing
+            ? `<a class="rate" href="bewertung-schreiben.html?id=${encodeURIComponent(c.otherId)}&amp;role=${otherRole(c)}">⭐ Als ${otherRole(c) === 'mieter' ? 'Mieter' : 'Vermieter'} bewerten</a>`
+            : `<a class="rate" href="bewertung-schreiben.html?id=${encodeURIComponent(c.otherId)}">⭐ Bewerten</a>`;
         const arch = isArchived(c);
         const wms = waitingMs(c);
         const tags = [
@@ -554,7 +598,7 @@
               <div class="row1"><span class="name">${esc(name)}</span>${tags}</div>
               <a class="ctitle" href="${esc(href)}">${esc(title)}<span class="sr">, Chat öffnen</span></a>
               <p class="preview">${own ? 'Du: ' : ''}${esc(text)}${(c.last.content || '').length > 160 ? '…' : ''}</p>
-              ${wms > WAIT_MS && !arch ? `<span class="wait">⏳ Wartet ${esc(waitText(wms))} auf deine Antwort</span>` : ''}
+              ${(wms > WAIT_MS && !arch) || rate ? `<div class="extra">${wms > WAIT_MS && !arch ? `<span class="wait">⏳ Wartet ${esc(waitText(wms))} auf deine Antwort</span>` : ''}${rate}</div>` : ''}
             </div>
             <div class="side">
               <time datetime="${esc(c.last.created_at)}">${esc(formatTime(c.last.created_at))}</time>
@@ -683,8 +727,10 @@
       const c = pendingDelete;
       if (!c) return;
       $('m-ok').disabled = true;
+      // Chats zu gelöschten Inseraten können listing_id = null haben
+      const lid = c.listingId == null ? 'listing_id.is.null' : `listing_id.eq.${c.listingId}`;
       const { data, error } = await sb.from('messages').delete()
-        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${c.otherId},listing_id.eq.${c.listingId}),and(sender_id.eq.${c.otherId},receiver_id.eq.${me.id},listing_id.eq.${c.listingId})`)
+        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${c.otherId},${lid}),and(sender_id.eq.${c.otherId},receiver_id.eq.${me.id},${lid})`)
         .select('listing_id');
       $('m-ok').disabled = false;
       closeModal();
