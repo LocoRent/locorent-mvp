@@ -30,6 +30,8 @@
     button { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
 
     header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
@@ -38,6 +40,8 @@
     nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
     nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
     nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
     #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
@@ -70,6 +74,8 @@
     .steps li:last-child::after { display: none; }
     .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.1rem 1.3rem; }
     .step p { margin: 0; color: var(--muted); }
+    .step p + p { margin-top: 0.5rem; }
+    .step .tip { font-size: 0.92rem; background: #f4f8f1; border-radius: var(--r-sm); padding: 0.45rem 0.7rem; }
     .step .more { display: inline-block; margin-top: 0.5rem; color: var(--forest); font-weight: 700; text-decoration: none; }
     .step .more:hover { text-decoration: underline; }
     .tag { display: inline-block; background: #fff7dd; color: #6b5200; font-size: 0.8rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; margin-left: 0.4rem; vertical-align: middle; }
@@ -93,14 +99,15 @@
     .faq a::after { content: '→'; color: var(--forest); }
     .faq a:hover { border-color: var(--forest); }
 
-    .cta { margin-top: 3rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 2.2rem 1.6rem; text-align: center; }
-    .cta h2 { color: #fff; }
-    .cta p { color: rgba(255, 255, 255, 0.85); max-width: 34em; margin: 0 auto 1.3rem; }
-    .cta .actions { justify-content: center; }
-    .cta .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
-    .cta .btn.primary:hover { background: #d8f08c; }
-    .cta .btn:not(.primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
-    .cta .btn:not(.primary):hover { background: rgba(255, 255, 255, 0.12); }
+    /* Abschluss-Box (nicht .cta nennen, sonst kollidiert es mit dem Navigationsknopf) */
+    .ctabox { margin-top: 3rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 2.2rem 1.6rem; text-align: center; }
+    .ctabox h2 { color: #fff; }
+    .ctabox p { color: rgba(255, 255, 255, 0.85); max-width: 34em; margin: 0 auto 1.3rem; }
+    .ctabox .actions { justify-content: center; }
+    .ctabox .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
+    .ctabox .btn.primary:hover { background: #d8f08c; }
+    .ctabox .btn:not(.primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+    .ctabox .btn:not(.primary):hover { background: rgba(255, 255, 255, 0.12); }
 
     footer.site { margin-top: 3.5rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
     .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
@@ -127,7 +134,7 @@
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media print {
-      header.site, footer.site, .hero, .tabs, #panels, .grid, .faq, .cta, .print, #h-safe, #h-faq, .block > p { display: none !important; }
+      header.site, footer.site, .hero, .tabs, #panels, .grid, .faq, .ctabox, .print, #h-safe, #h-faq, .block > p { display: none !important; }
       body { background: #fff; }
       .checklist { grid-template-columns: 1fr 1fr; }
     }
@@ -135,6 +142,7 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site">
     <div class="bar">
       <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
@@ -143,7 +151,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <section class="hero">
         <span class="eyebrow">♻️ Mieten statt kaufen</span>
@@ -166,9 +174,9 @@
           <p class="muted">Suchen und Mieten ist kostenlos.</p>
           <ol class="steps">
             <li><div class="step"><h3>Finden</h3><p>Gib ein, was du brauchst, und deinen Ort. Filtere nach Kategorie, Preis und Entfernung oder stöbere in den Kategorien.</p><a class="more" href="kategorien.html">Kategorien ansehen</a></div></li>
-            <li><div class="step"><h3>Anfragen <span class="tag">Login nötig</span></h3><p>Schreib dem Vermieter über den Chat. Kläre Zeitraum, Preis, Kaution und wie die Übergabe ablaufen soll. Schau dir vorher sein Profil und seine Bewertungen an.</p></div></li>
+            <li><div class="step"><h3>Anfragen <span class="tag">Login nötig</span></h3><p>Wähl im Inserat deinen Zeitraum und tippe auf „Anfrage senden“. Der Gesamtpreis wird direkt ausgerechnet und deine Nachricht ist schon vorbereitet. Schau dir vorher Profil und Bewertungen des Vermieters an.</p><p class="tip">💡 Mit „📋 Absprache festhalten“ im Chat stehen Zeitraum, Preis, Kaution und Übergabe am Ende sauber an einer Stelle.</p></div></li>
             <li><div class="step"><h3>Übergeben</h3><p>Trefft euch zum vereinbarten Termin. Prüft den Artikel gemeinsam und macht ein paar Fotos vom Zustand. Die Bezahlung vereinbart ihr direkt miteinander.</p><a class="more" href="hilfe-faq.html#bezahlung">Wie läuft die Bezahlung?</a></div></li>
-            <li><div class="step"><h3>Zurückgeben und bewerten</h3><p>Bring den Artikel pünktlich und im gleichen Zustand zurück. Danach bewertet ihr euch gegenseitig. Das hilft allen anderen in der Community.</p></div></li>
+            <li><div class="step"><h3>Zurückgeben und bewerten</h3><p>Bring den Artikel pünktlich und im gleichen Zustand zurück. Danach bewertet ihr euch gegenseitig: du den Vermieter, er dich als Mieter. Den Knopf dafür findest du direkt im Chat. Das hilft allen anderen in der Community.</p><a class="more" href="hilfe-faq.html#bewertungen">Wie funktionieren Bewertungen?</a></div></li>
           </ol>
           <div class="panel-cta">
             <p>Bereit? Finde jetzt etwas in deiner Nähe.</p>
@@ -183,8 +191,8 @@
             <li><div class="step"><h3>Konto erstellen</h3><p>Registriere dich kostenlos mit deiner E-Mail-Adresse und bestätige sie über den Link in der Mail.</p><a class="more" href="register.html" data-auth="out">Jetzt registrieren</a></div></li>
             <li><div class="step"><h3>Profil ausfüllen <span class="tag">Pflicht</span></h3><p>Bevor du ein Inserat erstellen kannst, muss dein Profil vollständig sein. Ein Foto und ein paar Sätze über dich schaffen Vertrauen.</p><a class="more" href="profil.html" data-auth="in" hidden>Zu meinem Profil</a></div></li>
             <li><div class="step"><h3>Inserat erstellen</h3><p>Lade gute Fotos hoch, beschreibe Zustand und Zubehör ehrlich und lege einen fairen Tagespreis fest.</p><a class="more" href="vermieter-tipps.html">Tipps für bessere Inserate</a></div></li>
-            <li><div class="step"><h3>Anfragen beantworten</h3><p>Interessenten schreiben dir im Chat. Antworte zügig, kläre die Details und entscheide selbst, an wen du vermietest.</p></div></li>
-            <li><div class="step"><h3>Übergeben, zurücknehmen, bewerten</h3><p>Übergib den Artikel, dokumentiert den Zustand und prüfe ihn bei der Rückgabe. Gute Bewertungen bringen dir mehr Anfragen.</p></div></li>
+            <li><div class="step"><h3>Anfragen beantworten</h3><p>Interessenten schreiben dir im Chat. Antworte zügig, kläre die Details und entscheide selbst, an wen du vermietest. Unter „Antwort offen“ in deinen Nachrichten siehst du, wer noch wartet.</p></div></li>
+            <li><div class="step"><h3>Übergeben, zurücknehmen, bewerten</h3><p>Übergib den Artikel, dokumentiert den Zustand und prüfe ihn bei der Rückgabe. Danach bewertest du deinen Mieter und er dich als Vermieter. Gute Bewertungen bringen dir mehr Anfragen.</p></div></li>
           </ol>
           <div class="panel-cta">
             <p id="vm-cta-text">Kostenlos starten und dazuverdienen.</p>
@@ -243,8 +251,8 @@
         </div>
       </section>
 
-      <section class="cta">
-        <h2>Probier es einfach aus</h2>
+      <section class="ctabox" aria-labelledby="h-cta">
+        <h2 id="h-cta">Probier es einfach aus</h2>
         <p>Vielleicht hat jemand in deiner Nähe genau das, was du nur einmal brauchst.</p>
         <div class="actions">
           <a class="btn primary" href="index.html">Angebote finden</a>
@@ -298,18 +306,19 @@
 
     /* ---------- Navigation ---------- */
     function renderNav() {
+      // gleiche Reihenfolge wie auf allen anderen Seiten
       $('nav-links').innerHTML = user ? `
         <a href="index.html">Start</a>
-        <a href="profil.html">Mein Profil</a>
-        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
         <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
         <a href="#" id="logout-link">Logout</a>` : `
         <a href="index.html">Start</a>
-        <a href="login.html">Einloggen</a>
-        <a href="register.html">Registrieren</a>`;
+        <a href="login.html?redirect=so-funktionierts.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>`;
       const lo = $('logout-link');
-      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'login.html'; });
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
     }
     $('nav-toggle').addEventListener('click', () => {
       const nav = $('nav-links');
@@ -358,8 +367,8 @@
       document.querySelectorAll('[data-auth]').forEach(el => { el.hidden = (el.dataset.auth === 'in') !== !!user; });
       if (user) {
         $('vm-cta-text').textContent = 'Du hast schon ein Konto. Leg direkt los.';
-        $('vm-cta').textContent = 'Zu meinen Inseraten';
-        $('vm-cta').href = 'inserate.html';
+        $('vm-cta').textContent = 'Inserat erstellen';
+        $('vm-cta').href = 'inserate.html#neu';
       }
     }
 
