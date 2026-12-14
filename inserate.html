@@ -131,7 +131,7 @@
     .pcard .pbody { padding: 0.8rem 0.95rem 0.95rem; display: grid; gap: 0.2rem; }
     .pcard h4 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
     .pcard h4.ph-t { color: #a3b0a6; }
-    .pcard .ploc { color: var(--muted); font-size: 0.88rem; }
+    .pcard .ploc { color: var(--muted); font-size: 0.88rem; overflow-wrap: anywhere; }
     .pcard .ptags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
     .pcard .ptags span { font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; background: #eef5ea; color: var(--forest-deep); }
     .pcard .ptags span.n { background: var(--lime); }
@@ -178,7 +178,8 @@
     .tag.alt { background: #eef1f6; color: #34405a; }
     .lprice { font-weight: 800; font-family: var(--font-display); font-size: 1.1rem; }
     .lprice small { font-family: var(--font-body); font-weight: 500; color: var(--muted); }
-    .lmeta { color: var(--muted); font-size: 0.85rem; display: flex; gap: 0.3rem 0.9rem; flex-wrap: wrap; }
+    .lmeta { color: var(--muted); font-size: 0.85rem; display: flex; gap: 0.3rem 0.9rem; flex-wrap: wrap; min-width: 0; }
+    .lmeta .lloc { max-width: 100%; overflow-wrap: anywhere; }
     .req { display: inline-flex; align-items: center; gap: 0.35rem; align-self: start; justify-self: start; font-size: 0.85rem; font-weight: 700; text-decoration: none; color: var(--forest-deep); background: #eef5ea; border-radius: 999px; padding: 0.2rem 0.7rem; }
     .req:hover { background: #e2eddb; }
     .req.new { background: var(--lime); }
@@ -336,7 +337,7 @@
               <div class="lab"><label for="location">Ort</label><span class="okloc" id="loc-ok" hidden>✓ Ort bestätigt</span></div>
               <input type="text" id="location" maxlength="80" placeholder="Stadt oder Ort eingeben und aus der Liste wählen" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" />
               <div class="suggest" id="suggest" role="listbox" hidden></div>
-              <div class="help">Der Ort macht dein Inserat in der Umkreissuche auffindbar. Deine genaue Adresse wird nicht angezeigt.</div>
+              <div class="help" id="loc-help">Auf den Karten steht Ort und Bundesland, z. B. „Neuss, Nordrhein-Westfalen“. Deine genaue Adresse wird nicht angezeigt.</div>
               <div class="err" id="e-location"></div>
             </div>
 
@@ -684,7 +685,7 @@
     }
     function applyDraft(d) {
       $('title').value = d.title || ''; $('category').value = d.category || ''; $('price').value = d.price || '';
-      $('location').value = d.location || ''; place = d.place && Number.isFinite(d.place.lat) ? d.place : null; $('loc-ok').hidden = !place;
+      $('location').value = d.location || ''; place = d.place && Number.isFinite(d.place.lat) ? { ...d.place, city: areaOf(d.place.label) } : null; $('loc-ok').hidden = !place; locHelp();
       $('description').value = d.description || ''; $('condition').value = d.condition || ''; $('deposit').value = d.deposit || '';
       $('delivery').checked = !!d.delivery; $('active').checked = d.active !== false;
       const r = document.querySelector(`input[name=seller][value="${d.seller === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
@@ -731,12 +732,20 @@
     /* ---------- Ortssuche (Photon) ---------- */
     let sugItems = [], sugIndex = -1;
     function closeSuggest() { $('suggest').hidden = true; $('location').setAttribute('aria-expanded', 'false'); $('location').removeAttribute('aria-activedescendant'); sugIndex = -1; }
+    // Bereich für die Karten: „Neuss, Nordrhein-Westfalen“ (wie der Datenbank-Trigger: Ortsangabe ohne „, Deutschland“)
+    const areaOf = (label) => String(label || '').replace(/\s*,\s*Deutschland\s*$/i, '').trim().slice(0, 80);
+    const cardArea = (l) => areaOf(l.location) || l.city || '';
     function featureToPlace(f) {
       const p = f.properties || {}, c = f.geometry?.coordinates;
       if (!c || p.countrycode !== 'DE') return null;
-      const city = p.name || p.city;
-      if (!city) return null;
-      return { label: [city, p.state, 'Deutschland'].filter(Boolean).join(', ').slice(0, 80), city, lat: c[1], lon: c[0] };
+      const name = p.name || p.city;
+      if (!name) return null;
+      // Ortsteil? Dann die Stadt dazuschreiben, z. B. „Holzheim (Neuss)“
+      const town = p.city && p.city !== name ? `${name} (${p.city})` : name;
+      // Stadtstaaten nicht doppelt: „Berlin“ statt „Berlin, Berlin“
+      const state = p.state && p.state !== name && p.state !== p.city ? p.state : '';
+      const label = [town, state, 'Deutschland'].filter(Boolean).join(', ').slice(0, 80);
+      return { label, city: areaOf(label), lat: c[1], lon: c[0] };
     }
     async function photon(q, limit = 6, signal) {
       const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=de&bbox=5.8,47.2,15.1,55.1`;
@@ -756,7 +765,7 @@
       const box = $('suggest');
       sugItems = items; sugIndex = -1;
       box.innerHTML = items.length
-        ? items.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</div>`).join('')
+        ? items.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">📍 ${esc(areaOf(p.label))}</div>`).join('')
         : `<div class="none">${esc(msg || 'Kein Ort gefunden')}</div>`;
       box.hidden = false;
       $('location').setAttribute('aria-expanded', 'true');
@@ -767,12 +776,13 @@
       $('loc-ok').hidden = false;
       setErr('location', '');
       closeSuggest();
+      locHelp();
       dirty = true; saveDraftSoon(); schedulePreview();
     }
     let geoCtl = null;
     $('location').addEventListener('input', () => {
       place = null; $('loc-ok').hidden = true; dirty = true;
-      setErr('location', '');
+      setErr('location', ''); locHelp();
       saveDraftSoon(); schedulePreview();
       clearTimeout(geoTimer);
       const q = $('location').value.trim();
@@ -800,6 +810,11 @@
     $('suggest').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(sugItems[+d.dataset.i]); } });
     document.addEventListener('click', (e) => { if (!$('f-location').contains(e.target)) closeSuggest(); });
 
+    function locHelp() {
+      $('loc-help').innerHTML = place
+        ? `Auf den Karten steht: <b>📍 ${esc(areaOf(place.label))}</b>. Deine genaue Adresse wird nicht angezeigt.`
+        : 'Auf den Karten steht Ort und Bundesland, z. B. „Neuss, Nordrhein-Westfalen“. Deine genaue Adresse wird nicht angezeigt.';
+    }
     async function ensurePlace() {
       if (place) return place;
       try {
@@ -930,7 +945,7 @@
       if ($('form-panel').hidden) return;
       const title = $('title').value.trim();
       const cat = $('category').value;
-      const city = place?.city || $('location').value.split(',')[0].trim();
+      const city = place ? areaOf(place.label) : areaOf($('location').value);
       const price = parseMoney($('price').value);
       const dep = hasNewCols ? depositValue() : { ok: true, value: null };
       const tags = ['<span class="n">Neu</span>'];
@@ -990,7 +1005,7 @@
           category: $('category').value,
           price_per_day: parseMoney($('price').value),
           location: pl.label,
-          city: pl.city,
+          city: areaOf(pl.label),   // „Neuss, Nordrhein-Westfalen“, passt zum Datenbank-Trigger
           latitude: pl.lat,
           longitude: pl.lon,
           description: $('description').value.trim(),
@@ -1028,7 +1043,7 @@
 
     function resetForm() {
       $('listing-form').reset();
-      place = null; $('loc-ok').hidden = true;
+      place = null; $('loc-ok').hidden = true; locHelp();
       clearImages();
       FIELDS.forEach(f => setErr(f, ''));
       contactOk = false; $('w-contact').hidden = true;
@@ -1118,7 +1133,7 @@
     function visibleListings() {
       const nq = query.trim().toLowerCase();
       let arr = listings.filter(l => filter === 'all' || (filter === 'active' ? isActive(l) : !isActive(l)));
-      if (nq) arr = arr.filter(l => `${l.title || ''} ${l.city || ''} ${catLabel(l.category)}`.toLowerCase().includes(nq));
+      if (nq) arr = arr.filter(l => `${l.title || ''} ${cardArea(l)} ${catLabel(l.category)}`.toLowerCase().includes(nq));
       const by = {
         new: (a, b) => new Date(b.created_at) - new Date(a.created_at),
         views: (a, b) => (Number(b.views) || 0) - (Number(a.views) || 0),
@@ -1164,7 +1179,7 @@
           <div class="tags">${tags.join('')}</div>
           <h3>${esc(l.title || 'Ohne Titel')}</h3>
           <div class="lprice">${l.price_per_day != null ? esc(money(l.price_per_day)) + ' € <small>/ Tag</small>' : 'k. A.'}</div>
-          <div class="lmeta"><span>👁 ${(Number(l.views) || 0).toLocaleString('de-DE')} Aufrufe</span>${l.city ? `<span>📍 ${esc(l.city)}</span>` : ''}<span>${isNaN(d) ? '' : 'seit ' + d.toLocaleDateString('de-DE')}</span></div>
+          <div class="lmeta"><span>👁 ${(Number(l.views) || 0).toLocaleString('de-DE')} Aufrufe</span>${cardArea(l) ? `<span class="lloc">📍 ${esc(cardArea(l))}</span>` : ''}<span>${isNaN(d) ? '' : 'seit ' + d.toLocaleDateString('de-DE')}</span></div>
           ${reqHtml(l)}
           <div class="quality" title="Wie vollständig dein Inserat ist">
             <div class="qbar"><i style="width:${q.score}%;background:${qColor(q.score)}"></i></div>
@@ -1344,9 +1359,10 @@
       if (l.location) {
         $('location').value = l.location;
         if (l.latitude !== null && l.longitude !== null && Number.isFinite(Number(l.latitude)) && Number.isFinite(Number(l.longitude))) {
-          place = { label: l.location, city: l.city || l.location, lat: Number(l.latitude), lon: Number(l.longitude) };
+          place = { label: l.location, city: areaOf(l.location), lat: Number(l.latitude), lon: Number(l.longitude) };
           $('loc-ok').hidden = false;
         }
+        locHelp();
       }
       if (hasNewCols) {
         $('condition').value = l.condition || '';
