@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Diese Seite kann unter jeder falschen Adresse erscheinen (auch /irgendwas/ganz/tief). Deshalb alle Links ab dem Hauptordner. -->
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seite nicht gefunden – Locorent</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Locorent" />
+  <script src="pwa.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12);
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
+
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+
+    main { padding: 2.5rem 0 1rem; }
+    .hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #2a7048 0%, var(--forest) 45%, var(--forest-deep) 100%); color: #fff; border-radius: var(--r-lg); padding: 3rem 2.5rem; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+    .eyebrow { display: inline-block; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime); margin-bottom: 0.8rem; }
+    .hero h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 1rem; }
+    .hero h1 span { color: var(--lime); }
+    .hero p { margin: 0 0 1.5rem; color: #dbe9df; font-size: 1.08rem; max-width: 34em; }
+    .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(6rem, 18vw, 11rem); line-height: 0.9; letter-spacing: -0.06em; color: rgba(200, 234, 106, 0.18); text-align: center; user-select: none; }
+    .big img { display: inline-block; width: 0.62em; height: 0.62em; border-radius: 22%; vertical-align: -0.04em; margin: 0 -0.02em; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); }
+
+    .search { display: flex; gap: 0.5rem; background: #fff; border-radius: 999px; padding: 0.35rem; max-width: 520px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); }
+    .search input { flex: 1; min-width: 0; border: 0; background: none; padding: 0.7rem 1rem; color: var(--ink); font-size: 1rem; }
+    .search input:focus { outline: none; }
+    .search button { border: 0; border-radius: 999px; background: var(--lime); color: var(--forest-deep); font-weight: 700; padding: 0.7rem 1.3rem; cursor: pointer; white-space: nowrap; }
+    .search button:hover { background: #d6f182; }
+
+    .guess { margin: 1.2rem 0 0; color: #dbe9df; }
+    .guess a { color: var(--lime); font-weight: 700; }
+
+    h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 2.2rem 0 1rem; }
+    .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+    .tile { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.1rem 1.1rem 1rem; transition: transform 0.15s ease, box-shadow 0.15s ease; min-width: 0; }
+    .tile:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(18, 57, 42, 0.12); }
+    .tile .ic { font-size: 1.6rem; display: block; margin-bottom: 0.4rem; }
+    .tile b { display: block; font-size: 1.02rem; }
+    .tile small { color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .chips a { text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.95rem; font-weight: 600; }
+    .chips a:hover { background: #eaf3e4; }
+
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: minmax(0, 1fr); padding: 2rem 1.4rem; }
+      .big { order: -1; text-align: left; font-size: 5.5rem; }
+      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      main { padding-top: 1.25rem; }
+      .search button { padding: 0.7rem 1rem; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <section class="hero" aria-labelledby="h1">
+        <div>
+          <span class="eyebrow">Fehler 404</span>
+          <h1 id="h1">Hier gibt's leider<br /><span>nichts zu mieten.</span></h1>
+          <p>Diese Seite existiert nicht (mehr). Vielleicht wurde der Link falsch abgetippt oder die Seite verschoben. Such einfach direkt, was du brauchst:</p>
+          <form class="search" id="search" action="search_results.html" method="get" role="search">
+            <input type="search" id="q" name="title" placeholder="z. B. Bohrmaschine, Zelt, Beamer" autocomplete="off" aria-label="Was möchtest du mieten?" />
+            <button type="submit">Suchen</button>
+          </form>
+          <p class="guess" id="guess" hidden></p>
+        </div>
+        <div class="big" aria-hidden="true">4<img src="icon-192.png" alt="" />4</div>
+      </section>
+
+      <h2>Oder hier weiter</h2>
+      <div class="tiles">
+        <a class="tile" href="index.html"><span class="ic" aria-hidden="true">🏠</span><b>Startseite</b><small>Angebote in deiner Nähe</small></a>
+        <a class="tile" href="kategorien.html"><span class="ic" aria-hidden="true">🗂️</span><b>Kategorien</b><small>Alles auf einen Blick</small></a>
+        <a class="tile" href="angebote_neueste.html"><span class="ic" aria-hidden="true">✨</span><b>Neueste Angebote</b><small>Frisch eingestellt</small></a>
+        <a class="tile" href="hilfe-faq.html"><span class="ic" aria-hidden="true">💬</span><b>Hilfe &amp; FAQ</b><small>Antworten auf häufige Fragen</small></a>
+      </div>
+
+      <h2>Beliebt bei Locorent</h2>
+      <div class="chips">
+        <a href="search_results.html?category=werkzeuge-maschinen">🔧 Werkzeug</a>
+        <a href="search_results.html?category=camping-wandern">⛺ Camping</a>
+        <a href="search_results.html?category=event-partyausstattung">🎉 Party</a>
+        <a href="search_results.html?category=fahrrad-ebike">🚲 E-Bike</a>
+        <a href="search_results.html?category=garten-aussenbereich">🌿 Garten</a>
+        <a href="search_results.html?category=foto-film-kameraequipment">📷 Kamera</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+    </div>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
+
+    // Leere Suche: einfach alle Angebote zeigen statt „?title=“
+    $('search').addEventListener('submit', (e) => {
+      if (!$('q').value.trim()) { e.preventDefault(); location.href = 'search_results.html'; }
+    });
+
+    /* ---------- „Meintest du …?“ bei Tippfehlern in der Adresse ---------- */
+    const PAGES = {
+      'index.html': 'Startseite', 'kategorien.html': 'Kategorien', 'search_results.html': 'Suche',
+      'angebote_neueste.html': 'Neueste Angebote', 'angebote_beliebte.html': 'Beliebte Angebote',
+      'so-funktionierts.html': "So funktioniert's", 'vermieter-werden.html': 'Vermieter werden',
+      'vermieter-tipps.html': 'Tipps für Vermieter', 'hilfe-faq.html': 'Hilfe & FAQ', 'kontakt.html': 'Kontakt',
+      'mission.html': 'Unsere Mission', 'social-media.html': 'Folge uns', 'agb.html': 'AGB & Impressum',
+      'datenschutz.html': 'Datenschutz', 'login.html': 'Login', 'register.html': 'Registrieren',
+      'reset-password.html': 'Passwort vergessen', 'profil.html': 'Mein Profil', 'inserate.html': 'Meine Inserate',
+      'favoriten.html': 'Favoriten', 'nachrichten-inbox.html': 'Nachrichten', 'mietobjekt.html': 'Inserat',
+      'vermieter-profil.html': 'Vermieterprofil', 'bewertungen.html': 'Bewertungen'
+    };
+    function dist(a, b) {
+      const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) d[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return d[a.length][b.length];
+    }
+    (function guess() {
+      let name = '';
+      try { name = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || ''); } catch { return; }
+      name = name.toLowerCase().replace(/\.html?$/, '').replace(/[\s_]+/g, (m) => m.includes('_') ? '_' : '-');
+      if (!name) return;
+      let best = null, bestD = Infinity;
+      for (const file of Object.keys(PAGES)) {
+        const d = dist(name, file.replace('.html', ''));
+        if (d < bestD) { bestD = d; best = file; }
+      }
+      // Nur bei kleinen Tippfehlern vorschlagen (z. B. „profill“, „Kategorien.html“, „hilfe“)
+      if (best && bestD <= Math.max(2, Math.floor(best.length / 5))) {
+        $('guess').innerHTML = '';
+        $('guess').append('Meintest du ');
+        const a = document.createElement('a');
+        a.href = best + location.search + location.hash;
+        a.textContent = PAGES[best];
+        $('guess').append(a, '?');
+        $('guess').hidden = false;
+      }
+    })();
+
+    /* ---------- Navigation je nach Login ---------- */
+    (async () => {
+      if (!window.supabase) return;
+      try {
+        const sb = window.supabase.createClient(
+          'https://flnjalgqtkqycsaymmbd.supabase.co',
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+        );
+        const { data } = await sb.auth.getSession();
+        if (!data?.session?.user) return;
+        $('nav-links').innerHTML = `
+          <a href="index.html">Start</a>
+          <a href="favoriten.html">Favoriten</a>
+          <a href="nachrichten-inbox.html">Nachrichten</a>
+          <a href="inserate.html">Meine Inserate</a>
+          <a href="profil.html">Profil</a>
+          <a href="#" id="logout-link">Logout</a>`;
+        $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+      } catch (e) { console.error(e); }
+    })();
+  </script>
+</body>
+</html>
