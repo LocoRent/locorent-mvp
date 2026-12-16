@@ -6,6 +6,13 @@
   <title>Mein Profil – Locorent</title>
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#1e5a3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Locorent" />
+  <script src="pwa.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -129,6 +136,7 @@
     .suggest div:last-child { border-bottom: 0; }
     .suggest div[aria-selected="true"], .suggest div:hover { background: #e8f2e2; }
     .suggest .none { color: var(--muted); cursor: default; }
+    .okloc { color: var(--ok); font-weight: 700; font-size: 0.85rem; }
 
     .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0.75rem; }
     .links a { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; font-weight: 700; background: #fbfdf9; }
@@ -238,10 +246,10 @@
             </div>
 
             <div class="field" id="f-city">
-              <div class="lab"><label for="city">Ort</label><span class="count" id="c-city">0 / 80</span></div>
-              <input type="text" id="city" maxlength="80" placeholder="Dein Wohnort" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" />
+              <div class="lab"><label for="city">Ort</label><span class="okloc" id="city-ok" hidden>✓ Ort bestätigt</span></div>
+              <input type="text" id="city" maxlength="80" placeholder="Ort eingeben und aus der Liste wählen" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" aria-describedby="city-help" />
               <div class="suggest" id="suggest" role="listbox" hidden></div>
-              <div class="help">Nur der Ort, keine Straße.</div>
+              <div class="help" id="city-help">Ein paar Buchstaben tippen und deinen Ort aus der Liste wählen. Nur der Ort, keine Straße.</div>
               <div class="err" id="e-city"></div>
             </div>
 
@@ -596,7 +604,6 @@
     /* ---------- Formular ---------- */
     function counters() {
       $('c-name').textContent = `${$('name').value.length} / ${NAME_MAX}`;
-      $('c-city').textContent = `${$('city').value.length} / ${CITY_MAX}`;
       $('c-bio').textContent = `${$('bio').value.length} / ${BIO_MAX}`;
     }
     function setDirty(v) {
@@ -607,6 +614,7 @@
     function fillForm() {
       $('name').value = profile?.name || '';
       $('city').value = profile?.city || '';
+      setCityOk(!!profile?.city?.trim()); // gespeicherter Ort gilt als bestätigt
       $('bio').value = profile?.bio || '';
       $('email').value = user.email || '';
       $('public-link').href = `vermieter-profil.html?id=${encodeURIComponent(user.id)}`;
@@ -642,7 +650,8 @@
       let bad = null;
       if (name.length < 2) { setErr('name', 'Bitte gib deinen Namen ein.'); bad = bad || 'name'; }
       else if (CONTACT_RE.test(name)) { setErr('name', 'Bitte keine Telefonnummer oder E-Mail im Namen.'); bad = bad || 'name'; }
-      if (city.length < 2) { setErr('city', 'Bitte gib deinen Ort ein.'); bad = bad || 'city'; }
+      if (city.length < 2) { setErr('city', 'Bitte gib deinen Ort ein und wähle ihn aus der Liste.'); bad = bad || 'city'; }
+      else if (!cityOk && !geoDown) { setErr('city', 'Bitte wähle deinen Ort aus der Vorschlagsliste.'); bad = bad || 'city'; searchCity(); }
       if (bad) { $(bad).focus(); return; }
       if (CONTACT_RE.test(bio) && !await openModal({ title: 'Kontaktdaten im Profiltext?', text: 'Dein Text enthält offenbar eine Telefonnummer oder E-Mail-Adresse. Diese sind für alle sichtbar. Trotzdem speichern?', ok: 'Trotzdem speichern' })) { $('bio').focus(); return; }
 
@@ -663,34 +672,53 @@
       else toast('Profil gespeichert.');
     });
 
-    /* ---------- Ortssuche (Photon, nur Ortsname) ---------- */
-    let sugItems = [], sugIndex = -1;
+    /* ---------- Ortssuche (Photon): Ort muss aus der Liste gewählt werden ---------- */
+    // Gespeichert wird wie auf den Inserat-Karten: „Neuss, Nordrhein-Westfalen“
+    let sugItems = [], sugIndex = -1, cityOk = false, geoDown = false;
+    function setCityOk(ok) {
+      cityOk = ok;
+      $('city-ok').hidden = !ok;
+      $('city-help').textContent = ok && $('city').value.trim()
+        ? `Wird angezeigt als: 📍 ${$('city').value.trim()}`
+        : 'Ein paar Buchstaben tippen und deinen Ort aus der Liste wählen. Nur der Ort, keine Straße.';
+    }
     function closeSuggest() { $('suggest').hidden = true; $('city').setAttribute('aria-expanded', 'false'); $('city').removeAttribute('aria-activedescendant'); sugIndex = -1; }
+    function toPlace(f) {
+      const p = f.properties || {};
+      if ((p.osm_key !== 'place' && p.osm_key !== 'boundary') || p.countrycode !== 'DE') return null;
+      const name = p.name || p.city;
+      if (!name) return null;
+      // Ortsteil? Dann die Stadt dazu, z. B. „Holzheim (Neuss)“. Stadtstaaten nicht doppelt („Berlin“ statt „Berlin, Berlin“)
+      const town = p.city && p.city !== name ? `${name} (${p.city})` : name;
+      const state = p.state && p.state !== name && p.state !== p.city ? p.state : '';
+      return { label: [town, state].filter(Boolean).join(', ').slice(0, CITY_MAX) };
+    }
     async function photon(q, signal) {
-      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=de&bbox=5.8,47.2,15.1,55.1`;
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lang=de&bbox=5.8,47.2,15.1,55.1`;
       const res = await fetch(url, { signal });
       if (!res.ok) throw new Error('Photon ' + res.status);
       const json = await res.json();
       const seen = new Set(), out = [];
       for (const f of (json.features || [])) {
-        const p = f.properties || {};
-        if ((p.osm_key !== 'place' && p.osm_key !== 'boundary') || p.countrycode !== 'DE' || !p.name) continue;
-        const label = p.state ? `${p.name} (${p.state})` : p.name;
-        if (!seen.has(label)) { seen.add(label); out.push({ value: p.name, label }); }
+        const pl = toPlace(f);
+        if (pl && !seen.has(pl.label)) { seen.add(pl.label); out.push(pl); }
       }
       return out.slice(0, 6);
     }
     function showSuggest(items, msg) {
       sugItems = items; sugIndex = -1;
       $('suggest').innerHTML = items.length
-        ? items.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</div>`).join('')
-        : `<div class="none">${esc(msg || 'Kein Ort gefunden')}</div>`;
+        ? items.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">📍 ${esc(p.label)}</div>`).join('')
+        : `<div class="none">${esc(msg || 'Kein Ort gefunden. Prüfe die Schreibweise.')}</div>`;
       $('suggest').hidden = false;
       $('city').setAttribute('aria-expanded', 'true');
     }
-    function pick(p) { $('city').value = p.value.slice(0, CITY_MAX); closeSuggest(); setErr('city', ''); setDirty(true); counters(); }
-    $('city').addEventListener('input', () => {
-      setDirty(true); counters(); setErr('city', '');
+    function pick(p) {
+      $('city').value = p.label;
+      closeSuggest(); setErr('city', ''); setDirty(true);
+      setCityOk(true);
+    }
+    function searchCity() {
       clearTimeout(geoTimer);
       const q = $('city').value.trim();
       if (q.length < 2) { closeSuggest(); return; }
@@ -698,10 +726,29 @@
         const token = ++geoToken;
         if (geoCtl) geoCtl.abort();
         geoCtl = new AbortController();
-        try { const items = await photon(q, geoCtl.signal); if (token === geoToken) showSuggest(items); }
-        catch (err) { if (err.name !== 'AbortError') { console.error(err); if (token === geoToken) showSuggest([], 'Ortssuche gerade nicht erreichbar'); } }
-      }, 300);
+        try {
+          const items = await photon(q, geoCtl.signal);
+          geoDown = false;
+          if (token !== geoToken) return;
+          // Genau so geschrieben wie ein Vorschlag? Dann gilt der Ort direkt als gewählt
+          const exact = items.find(p => p.label.toLowerCase() === q.toLowerCase());
+          if (exact && document.activeElement !== $('city')) { pick(exact); return; }
+          showSuggest(items);
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          console.error(err);
+          // Ortssuche nicht erreichbar: Speichern trotzdem erlauben, damit niemand festhängt
+          geoDown = true;
+          if (token === geoToken) showSuggest([], 'Ortssuche gerade nicht erreichbar. Du kannst deinen Ort trotzdem speichern.');
+        }
+      }, 250);
+    }
+    $('city').addEventListener('input', () => {
+      setDirty(true); setErr('city', '');
+      setCityOk(false);
+      searchCity();
     });
+    $('city').addEventListener('focus', () => { if (!cityOk && $('city').value.trim().length >= 2) searchCity(); });
     $('city').addEventListener('keydown', (e) => {
       if ($('suggest').hidden || !sugItems.length) { if (e.key === 'Escape') closeSuggest(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -709,7 +756,7 @@
         sugIndex = (sugIndex + (e.key === 'ArrowDown' ? 1 : -1) + sugItems.length) % sugItems.length;
         [...$('suggest').children].forEach((el, i) => el.setAttribute('aria-selected', String(i === sugIndex)));
         $('city').setAttribute('aria-activedescendant', 'sg-' + sugIndex);
-      } else if (e.key === 'Enter' && sugIndex >= 0) { e.preventDefault(); pick(sugItems[sugIndex]); }
+      } else if (e.key === 'Enter') { e.preventDefault(); pick(sugItems[sugIndex >= 0 ? sugIndex : 0]); }
       else if (e.key === 'Escape') closeSuggest();
     });
     $('suggest').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(sugItems[+d.dataset.i]); } });
