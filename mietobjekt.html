@@ -405,7 +405,23 @@
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    // Suchmaschinen: eindeutige Adresse (ohne Zusatzparameter) und pausierte Inhalte nicht aufnehmen
+    function seoTags(url, index) {
+      let c = document.querySelector('link[rel=canonical]');
+      if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
+      c.href = url;
+      let r = document.querySelector('meta[name=robots]');
+      if (!index) { if (!r) { r = document.createElement('meta'); r.name = 'robots'; document.head.appendChild(r); } r.content = 'noindex'; }
+      else if (r) r.remove();
+    }
     function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    // Vorschaubild (…_t.jpg) für Karten. Ältere Inserate haben keins, dann lädt automatisch das Originalbild.
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    const fullAttr = (u) => thumbOf(u) !== u ? ` data-full="${esc(u)}"` : '';
+    addEventListener('error', (e) => {
+      const im = e.target;
+      if (im && im.tagName === 'IMG' && im.dataset.full) { const f = im.dataset.full; delete im.dataset.full; e.stopPropagation(); im.src = f; }
+    }, true);
 
     function toast(msg, href, linkText) {
       const t = $('toast');
@@ -623,7 +639,7 @@
 
       const thumbs = hasRealImages && images.length > 1
         ? `<div class="thumbs" id="thumbs">${images.map((u, i) =>
-            `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Bild ${i + 1} anzeigen"><img src="${esc(u)}" alt="" loading="lazy" /></button>`).join('')}</div>`
+            `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Bild ${i + 1} anzeigen"><img src="${esc(thumbOf(u))}"${fullAttr(u)} alt="" loading="lazy" /></button>`).join('')}</div>`
         : '';
       const multi = hasRealImages && images.length > 1;
 
@@ -791,6 +807,7 @@
       document.body.classList.toggle('has-mbar', !isOwner && !isPaused);
       $('page').removeAttribute('aria-busy');
       document.title = `${L.title || 'Mietobjekt'} – Locorent`;
+      seoTags(`https://www.locorent.de/mietobjekt.html?id=${encodeURIComponent(L.id)}`, L.is_available !== false);
       const meta = document.querySelector('meta[name="description"]');
       if (meta) meta.setAttribute('content', `${L.title || 'Mietobjekt'} mieten${loc ? ' in ' + loc : ''} ab ${priceText}${hasPrice ? ' pro Tag' : ''} bei Locorent.`);
       addStructuredData(hasPrice ? priceNum : null);
@@ -1223,7 +1240,7 @@
       const d = Number(it.deposit);
       const dep = 'deposit' in it ? `<div class="rdep">${Number.isFinite(d) && d > 0 ? '+ ' + esc(eur.format(d)) + ' Kaution' : 'Ohne Kaution'}</div>` : '';
       return `<a class="rcard" href="mietobjekt.html?id=${encodeURIComponent(it.id)}">
-        <div class="rimg"><img src="${esc(img)}" alt="" loading="lazy" /></div>
+        <div class="rimg"><img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" loading="lazy" /></div>
         <div class="rbody"><h3>${esc(it.title || 'Ohne Titel')}</h3><div class="rloc">${it.city || it.location ? '📍 ' + esc(it.city || it.location) : ''}</div>${tags.length ? `<div class="rtags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div class="rprice">${price}</div>${dep}</div>
       </a>`;
     }

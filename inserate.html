@@ -553,6 +553,13 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
     function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    // Vorschaubild (…_t.jpg) für Karten. Ältere Inserate haben keins, dann lädt automatisch das Originalbild.
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    const fullAttr = (u) => thumbOf(u) !== u ? ` data-full="${esc(u)}"` : '';
+    addEventListener('error', (e) => {
+      const im = e.target;
+      if (im && im.tagName === 'IMG' && im.dataset.full) { const f = im.dataset.full; delete im.dataset.full; e.stopPropagation(); im.src = f; }
+    }, true);
     function toast(msg, action) {
       $('toast-msg').textContent = msg;
       const b = $('toast-btn');
@@ -923,8 +930,25 @@
         const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
         if (error) { console.error(error); await removePaths(paths); throw new Error(`Bild ${n} konnte nicht hochgeladen werden.`); }
         paths.push(path);
+        await uploadThumb(blob, path);
       }
       return paths;
+    }
+    // Kleines Vorschaubild für Karten (max. 640 px, etwa 40–60 KB). Schlägt es fehl, zeigen die Karten einfach das große Bild.
+    async function uploadThumb(blob, path) {
+      try {
+        const bmp = await createImageBitmap(blob);
+        const scale = Math.min(1, 640 / Math.max(bmp.width, bmp.height));
+        const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
+        if (bmp.close) bmp.close();
+        const small = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.72));
+        if (!small) return;
+        const { error } = await sb.storage.from(BUCKET).upload(path.replace(/\.jpg$/, '_t.jpg'), small, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+        if (error) console.warn('Vorschaubild nicht gespeichert:', error.message);
+      } catch (e) { console.warn('Vorschaubild nicht erstellt:', e?.message || e); }
     }
     const publicUrl = (p) => sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
     function pathFromUrl(url) {
@@ -936,6 +960,8 @@
     }
     async function removePaths(paths) {
       if (!paths.length) return;
+      // Vorschaubilder (…_t.jpg) gleich mit löschen
+      paths = paths.flatMap(p => /\.jpg$/.test(p) && !/_t\.jpg$/.test(p) ? [p, p.replace(/\.jpg$/, '_t.jpg')] : [p]);
       const { error } = await sb.storage.from(BUCKET).remove(paths);
       if (error) console.error('Storage-Aufräumen fehlgeschlagen:', error);
     }
@@ -1198,7 +1224,7 @@
       }
       return `<article class="lcard${active ? '' : ' paused'}" data-id="${esc(l.id)}">
         <div class="ph">
-          ${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}
+          ${img ? `<img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}
           ${hasNewCols ? `<span class="state">${active ? 'Aktiv' : 'Pausiert'}</span>` : ''}
           ${nImg ? `<span class="imgcount">📷 ${nImg}</span>` : ''}
         </div>

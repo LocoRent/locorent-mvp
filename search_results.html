@@ -466,6 +466,13 @@
       return cleanTerm(s).split(' ').filter(Boolean).slice(0, 5);
     }
     function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    // Vorschaubild (…_t.jpg) für Karten. Ältere Inserate haben keins, dann lädt automatisch das Originalbild.
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    const fullAttr = (u) => thumbOf(u) !== u ? ` data-full="${esc(u)}"` : '';
+    addEventListener('error', (e) => {
+      const im = e.target;
+      if (im && im.tagName === 'IMG' && im.dataset.full) { const f = im.dataset.full; delete im.dataset.full; e.stopPropagation(); im.src = f; }
+    }, true);
     function toast(msg, href, linkText) {
       const t = $('toast');
       t.innerHTML = esc(msg) + (href ? ` <a href="${esc(href)}">${esc(linkText || 'Weiter')}</a>` : '');
@@ -1130,7 +1137,9 @@
         const imgWrap = document.createElement('div');
         imgWrap.className = 'card-img';
         const img = document.createElement('img');
-        img.src = safeImg(Array.isArray(item.image_urls) ? item.image_urls[0] : '') || PLACEHOLDER;
+        const full = safeImg(Array.isArray(item.image_urls) ? item.image_urls[0] : '');
+        img.src = full ? thumbOf(full) : PLACEHOLDER;
+        if (full && thumbOf(full) !== full) img.dataset.full = full;
         img.alt = '';
         img.loading = 'lazy';
         img.addEventListener('error', () => { img.src = PLACEHOLDER; }, { once: true });
@@ -1321,7 +1330,7 @@
         const html = `<div class="lr-pop"><b>${n > 1 ? n + ' Angebote' : esc(first.city || first.location || 'Angebot')}</b>${g.items.slice(0, 6).map(it => {
           const img = safeImg(Array.isArray(it.image_urls) ? it.image_urls[0] : '') || PLACEHOLDER;
           const p = Number(it.price_per_day);
-          return `<a href="mietobjekt.html?id=${encodeURIComponent(it.id)}${qs ? '&' + esc(qs) : ''}"><img src="${esc(img)}" alt="" /><span>${esc(it.title || 'Ohne Titel')}<small>${Number.isFinite(p) ? ' ' + esc(eur.format(p)) + ' / Tag' : ''}</small></span></a>`;
+          return `<a href="mietobjekt.html?id=${encodeURIComponent(it.id)}${qs ? '&' + esc(qs) : ''}"><img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" /><span>${esc(it.title || 'Ohne Titel')}<small>${Number.isFinite(p) ? ' ' + esc(eur.format(p)) + ' / Tag' : ''}</small></span></a>`;
         }).join('')}${n > 6 ? `<span style="color:var(--muted);font-size:.85rem">+ ${n - 6} weitere</span>` : ''}</div>`;
         L.marker([g.lat, g.lon], { icon, title: n > 1 ? `${n} Angebote` : (first.title || 'Angebot'), keyboard: true }).bindPopup(html, { maxWidth: 280 }).addTo(mapLayer);
         bounds.push([g.lat, g.lon]);

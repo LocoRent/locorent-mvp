@@ -270,7 +270,23 @@
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    // Suchmaschinen: eindeutige Adresse (ohne Zusatzparameter) und pausierte Inhalte nicht aufnehmen
+    function seoTags(url, index) {
+      let c = document.querySelector('link[rel=canonical]');
+      if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
+      c.href = url;
+      let r = document.querySelector('meta[name=robots]');
+      if (!index) { if (!r) { r = document.createElement('meta'); r.name = 'robots'; document.head.appendChild(r); } r.content = 'noindex'; }
+      else if (r) r.remove();
+    }
     function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    // Vorschaubild (…_t.jpg) für Karten. Ältere Inserate haben keins, dann lädt automatisch das Originalbild.
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    const fullAttr = (u) => thumbOf(u) !== u ? ` data-full="${esc(u)}"` : '';
+    addEventListener('error', (e) => {
+      const im = e.target;
+      if (im && im.tagName === 'IMG' && im.dataset.full) { const f = im.dataset.full; delete im.dataset.full; e.stopPropagation(); im.src = f; }
+    }, true);
     function toast(html) {
       const t = $('toast');
       t.innerHTML = html;
@@ -349,6 +365,7 @@
         </div>`;
       $('profile').querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.parentElement.textContent = initials(name); }, { once: true }));
       document.title = `${name} – Vermieterprofil – Locorent`;
+      seoTags(`https://www.locorent.de/vermieter-profil.html?id=${encodeURIComponent(userId)}`, true);
       const meta = document.querySelector('meta[name="description"]');
       if (meta) meta.setAttribute('content', `${name}${p.city ? ' aus ' + p.city : ''} auf Locorent: ${activeCount} ${activeCount === 1 ? 'Inserat' : 'Inserate'} zum Mieten, Bewertungen und Profil.`);
       const bt = $('bio-toggle');
@@ -440,7 +457,7 @@
           ${isMe ? '' : `<button type="button" class="fav" data-id="${esc(l.id)}" aria-pressed="${isFav}" aria-label="${isFav ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}: ${esc(l.title || 'Inserat')}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
           </button>`}
-          <div class="ph">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}${tags ? `<div class="ltags">${tags}</div>` : ''}</div>
+          <div class="ph">${img ? `<img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}${tags ? `<div class="ltags">${tags}</div>` : ''}</div>
           <div class="lbody">
             <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
             <div class="lloc">${place ? '📍 ' + esc(place) : ''}</div>

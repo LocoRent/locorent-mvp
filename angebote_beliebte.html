@@ -337,6 +337,13 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
     function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    // Vorschaubild (…_t.jpg) für Karten. Ältere Inserate haben keins, dann lädt automatisch das Originalbild.
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    const fullAttr = (u) => thumbOf(u) !== u ? ` data-full="${esc(u)}"` : '';
+    addEventListener('error', (e) => {
+      const im = e.target;
+      if (im && im.tagName === 'IMG' && im.dataset.full) { const f = im.dataset.full; delete im.dataset.full; e.stopPropagation(); im.src = f; }
+    }, true);
     const isSchemaError = (e) => e && (e.code === '42703' || /column/i.test(e.message || ''));
     function catLabel(c) {
       if (!c) return '';
@@ -535,7 +542,7 @@
         : `<button type="button" class="fav" data-login aria-pressed="false" aria-label="Zum Merken bitte einloggen">${HEART}</button>`;
 
       return `<article class="card" data-id="${esc(it.id)}" data-rank="${rank}">
-        <div class="card-img"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" data-img />${tags.length ? `<div class="card-tags">${tags.slice(0, 3).join('')}</div>` : ''}</div>
+        <div class="card-img"><img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" loading="lazy" decoding="async" data-img />${tags.length ? `<div class="card-tags">${tags.slice(0, 3).join('')}</div>` : ''}</div>
         ${rankBadge}
         ${favBtn}
         <div class="card-body">

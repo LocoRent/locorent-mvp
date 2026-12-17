@@ -375,6 +375,13 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
     function safeImg(url) { return /^https:\/\//i.test(url || '') ? url : ''; }
+    // Vorschaubild (…_t.jpg) für Karten. Ältere Inserate haben keins, dann lädt automatisch das Originalbild.
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    const fullAttr = (u) => thumbOf(u) !== u ? ` data-full="${esc(u)}"` : '';
+    addEventListener('error', (e) => {
+      const im = e.target;
+      if (im && im.tagName === 'IMG' && im.dataset.full) { const f = im.dataset.full; delete im.dataset.full; e.stopPropagation(); im.src = f; }
+    }, true);
     function fmtPrice(v) {
       const n = Number(v);
       if (v === null || v === '' || !isFinite(n)) return 'Preis auf Anfrage';
@@ -595,7 +602,7 @@
       }
       const paused = isPaused(l);
       const src = Array.isArray(l.image_urls) ? safeImg(l.image_urls[0]) : '';
-      const img = src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" />` : PLACEHOLDER;
+      const img = src ? `<img src="${esc(thumbOf(src))}"${fullAttr(src)} alt="" loading="lazy" decoding="async" />` : PLACEHOLDER;
       const place = l.city || l.location || '';
       const similar = l.category ? `search_results.html?category=${encodeURIComponent(l.category)}` : 'search_results.html';
       const dep = hasNewCols ? (depositOf(l) ? `<span class="dep">+ ${esc(fmtPrice(depositOf(l)))} Kaution</span>` : '<span class="dep">Ohne Kaution</span>') : '';
