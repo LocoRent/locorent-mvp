@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Meine Inserate – Locorent</title>
   <meta name="robots" content="noindex" />
+  <!-- Vorschau beim Teilen (WhatsApp, Facebook, Instagram, X …) -->
+  <meta property="og:site_name" content="Locorent" />
+  <meta property="og:title" content="Meine Inserate – Locorent" />
+  <meta property="og:description" content="Mieten statt kaufen: Dinge in deiner Nähe mieten und vermieten. Kostenlos und ohne Gebühren." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Locorent – Mieten statt kaufen. Von Nachbarn, für Nachbarn." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.locorent.de/og-image.jpg" />
   <meta name="theme-color" content="#1e5a3a" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -308,7 +320,7 @@
       </div>
 
       <div class="stats" id="stats" hidden>
-        <div class="stat"><b id="st-count">0</b><span id="st-count-l">von 15 Inseraten</span></div>
+        <div class="stat"><b id="st-count">0</b><span id="st-count-l">von 10 Inseraten</span></div>
         <div class="stat"><b id="st-active">0</b><span>aktiv</span></div>
         <div class="stat"><b id="st-views">0</b><span>Aufrufe gesamt</span></div>
         <div class="stat" id="st-4"><b id="st-4v">–</b><span id="st-4l">Ø Preis / Tag</span></div>
@@ -316,7 +328,7 @@
 
       <section class="panel" id="form-panel" hidden aria-labelledby="form-h">
         <h2 id="form-h">Neues Inserat</h2>
-        <div class="notice" id="limit-notice" hidden>Du hast das Limit von 15 Inseraten erreicht. Lösche ein Inserat, um ein neues anzulegen.</div>
+        <div class="notice" id="limit-notice" hidden>Du hast das Limit von 10 Inseraten erreicht. Lösche ein Inserat, um ein neues anzulegen. Tipp: Pausierte Inserate zählen mit.</div>
         <div class="notice ok" id="draft-notice" hidden>Dein letzter Entwurf wurde wiederhergestellt. <button type="button" class="linkbtn" id="draft-discard">Verwerfen</button></div>
         <form id="listing-form" novalidate>
           <div class="grid2">
@@ -391,10 +403,10 @@
             </div>
 
             <div class="field full" id="f-images">
-              <div class="lab"><label for="images">Bilder</label><span class="count" id="c-images">0 / 8</span></div>
+              <div class="lab"><label for="images">Bilder</label><span class="count" id="c-images">0 / 3</span></div>
               <div class="drop" id="drop" tabindex="0" role="button" aria-label="Bilder auswählen oder hierher ziehen">
                 <strong>Bilder hierher ziehen oder tippen</strong>
-                <span>Bis zu 8 Bilder. Das erste ist dein Titelbild. Mindestens 3 Bilder bringen deutlich mehr Anfragen. Versteckte Bildinfos wie der Aufnahmeort werden beim Hochladen automatisch entfernt.</span>
+                <span>Bis zu 3 Bilder. Das erste ist dein Titelbild. Nutze am besten alle 3, das bringt deutlich mehr Anfragen. Versteckte Bildinfos wie der Aufnahmeort werden beim Hochladen automatisch entfernt.</span>
                 <input type="file" id="images" accept="image/*" multiple class="sr" tabindex="-1" />
               </div>
               <div class="thumbs" id="thumbs"></div>
@@ -505,7 +517,7 @@
     $('year').textContent = new Date().getFullYear();
 
     const BUCKET = 'listing-images';
-    const MAX_LISTINGS = 15, MAX_IMAGES = 8, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
+    const MAX_LISTINGS = 10, MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
     const TITLE_MAX = 80, DESC_MAX = 500;
     const CATEGORIES = [
       ['anhaenger-transportmittel', 'Anhänger & Transportmittel'], ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'],
@@ -842,13 +854,14 @@
 
     function addFiles(fileList) {
       const files = Array.from(fileList || []);
-      let skipped = 0;
+      let skipped = 0, over = 0;
       for (const f of files) {
-        if (images.length >= MAX_IMAGES) { toast(`Maximal ${MAX_IMAGES} Bilder.`); break; }
+        if (images.length >= MAX_IMAGES) { over++; continue; }
         if (!f.type.startsWith('image/') || f.size > MAX_BYTES) { skipped++; continue; }
         images.push({ id: ++imgId, file: f, url: URL.createObjectURL(f) });
       }
-      if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
+      if (over) toast(`Maximal ${MAX_IMAGES} Bilder pro Inserat. ${over} ${over === 1 ? 'Bild wurde' : 'Bilder wurden'} nicht übernommen.`);
+      else if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
       dirty = true;
       setErr('images', '');
       renderThumbs();
@@ -932,7 +945,7 @@
       const desc = (l.description || '').trim().length;
       return [
         { ok: (l.title || '').trim().length >= 15, pts: 15, part: 0, tip: 'Titel konkreter formulieren', label: 'Aussagekräftiger Titel (ab 15 Zeichen)' },
-        { ok: imgs >= 3, pts: 30, part: imgs ? 10 : 0, tip: imgs ? 'Mehr Fotos hinzufügen (mind. 3)' : 'Fotos hinzufügen', label: 'Mindestens 3 Fotos' },
+        { ok: imgs >= 3, pts: 30, part: imgs ? 10 : 0, tip: imgs ? 'Alle 3 Fotos nutzen' : 'Fotos hinzufügen', label: 'Alle 3 Fotos genutzt' },
         { ok: desc >= 200, pts: 25, part: desc >= 80 ? 15 : 0, tip: 'Beschreibung ausführlicher', label: 'Ausführliche Beschreibung (ab 200 Zeichen)' },
         { ok: !!l.city, pts: 15, part: 0, tip: 'Ort ergänzen', label: 'Ort angegeben' },
         { ok: !hasNewCols || !!l.condition, pts: 15, part: 0, tip: 'Zustand angeben', label: 'Zustand angegeben' }
@@ -982,7 +995,7 @@
       e.preventDefault();
       if (saving || !user) return;
       if (!profileOk) { toast('Bitte fülle zuerst dein Profil aus.'); $('profile-notice').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      if (listings.length >= MAX_LISTINGS) { toast('Du hast das Limit von 15 Inseraten erreicht.'); return; }
+      if (listings.length >= MAX_LISTINGS) { toast(`Du hast das Limit von ${MAX_LISTINGS} Inseraten erreicht.`); return; }
       if (!validate()) return;
       if (!contactOk && hasContact()) {
         openModal({
@@ -1026,7 +1039,13 @@
           seller_type: sellerValue()
         });
         const { data: created, error } = await sb.from('listings').insert(row).select('id').maybeSingle();
-        if (error) { console.error(error); await removePaths(paths); throw new Error('Das Inserat konnte nicht gespeichert werden.'); }
+        if (error) {
+          console.error(error); await removePaths(paths);
+          // Grenzen werden auch in der Datenbank geprüft (siehe SQL „Limits“)
+          if (/LIMIT_INSERATE/.test(error.message || '')) throw new Error(`Du hast das Limit von ${MAX_LISTINGS} Inseraten erreicht.`);
+          if (/LIMIT_BILDER/.test(error.message || '')) throw new Error(`Höchstens ${MAX_IMAGES} Bilder pro Inserat.`);
+          throw new Error('Das Inserat konnte nicht gespeichert werden.');
+        }
 
         const wasActive = !hasNewCols || $('active').checked;
         dirty = false;
@@ -1357,7 +1376,7 @@
     }
 
     async function duplicate(l) {
-      if (listings.length >= MAX_LISTINGS) { toast('Du hast das Limit von 15 Inseraten erreicht.'); return; }
+      if (listings.length >= MAX_LISTINGS) { toast(`Du hast das Limit von ${MAX_LISTINGS} Inseraten erreicht.`); return; }
       resetForm();
       $('title').value = ((l.title || '') + ' (Kopie)').slice(0, TITLE_MAX);
       $('category').value = l.category || '';
@@ -1385,7 +1404,8 @@
       if (!urls.length) { toast('Kopie vorbereitet. Bitte füge noch Bilder hinzu.'); return; }
       toast('Kopie wird vorbereitet, Bilder werden übernommen …');
       const n = await copyImages(urls);
-      toast(n ? `Kopie vorbereitet, inklusive ${n} ${n === 1 ? 'Bild' : 'Bilder'}. Passe Titel und Details an.` : 'Kopie vorbereitet. Die Bilder ließen sich nicht übernehmen, bitte füge sie neu hinzu.');
+      const cut = urls.length > MAX_IMAGES ? ` (die ersten ${MAX_IMAGES} von ${urls.length}, mehr sind nicht erlaubt)` : '';
+      toast(n ? `Kopie vorbereitet, inklusive ${n} ${n === 1 ? 'Bild' : 'Bilder'}${cut}. Passe Titel und Details an.` : 'Kopie vorbereitet. Die Bilder ließen sich nicht übernehmen, bitte füge sie neu hinzu.');
     }
 
     /* ---------- Löschen ---------- */

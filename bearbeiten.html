@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Inserat bearbeiten – Locorent</title>
   <meta name="robots" content="noindex" />
+  <!-- Vorschau beim Teilen (WhatsApp, Facebook, Instagram, X …) -->
+  <meta property="og:site_name" content="Locorent" />
+  <meta property="og:title" content="Inserat bearbeiten – Locorent" />
+  <meta property="og:description" content="Mieten statt kaufen: Dinge in deiner Nähe mieten und vermieten. Kostenlos und ohne Gebühren." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Locorent – Mieten statt kaufen. Von Nachbarn, für Nachbarn." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.locorent.de/og-image.jpg" />
   <meta name="theme-color" content="#1e5a3a" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -309,11 +321,11 @@
           </section>
 
           <section class="panel" aria-labelledby="h-img">
-            <h2 id="h-img">Bilder <span class="count" id="c-images" style="font-family:var(--font-body);font-weight:500">0 / 8</span></h2>
+            <h2 id="h-img">Bilder <span class="count" id="c-images" style="font-family:var(--font-body);font-weight:500">0 / 3</span></h2>
             <div class="field" id="f-images">
               <div class="drop" id="drop" tabindex="0" role="button" aria-label="Bilder hinzufügen">
                 <strong>Bilder hinzufügen</strong>
-                <span>Ziehen oder tippen. Das erste Bild ist das Titelbild. Mit den Pfeilen änderst du die Reihenfolge.</span>
+                <span>Bis zu 3 Bilder. Ziehen oder tippen. Das erste Bild ist das Titelbild. Mit den Pfeilen änderst du die Reihenfolge.</span>
                 <input type="file" id="images" accept="image/*" multiple class="sr" tabindex="-1" />
               </div>
               <div class="thumbs" id="thumbs"></div>
@@ -401,7 +413,7 @@
     $('year').textContent = new Date().getFullYear();
 
     const BUCKET = 'listing-images';
-    const MAX_IMAGES = 8, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
+    const MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
     const TITLE_MAX = 80, DESC_MAX = 500;
     const CATEGORIES = [
       ['anhaenger-transportmittel', 'Anhänger & Transportmittel'], ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'],
@@ -490,6 +502,7 @@
       if ($('description').value.trim().length < 20) fail('description', 'Bitte beschreibe dein Inserat in mindestens 20 Zeichen.');
       if (hasNewCols && !depositValue().ok) fail('deposit', 'Bitte gib die Kaution als Zahl ein, z. B. 50 (max. 100000), oder lass das Feld leer.');
       if (!images.length) fail('images', 'Bitte behalte oder füge mindestens ein Bild hinzu.');
+      else if (images.length > MAX_IMAGES) fail('images', tooMany());
       if (first) { const el = $('f-' + first); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = el.querySelector('input,select,textarea'); if (i) i.focus({ preventScroll: true }); }
       return !first;
     }
@@ -497,7 +510,10 @@
       $('c-title').textContent = `${$('title').value.length} / ${TITLE_MAX}`;
       $('c-description').textContent = `${$('description').value.length} / ${DESC_MAX}`;
       $('c-images').textContent = `${images.length} / ${MAX_IMAGES}`;
+      $('c-images').style.color = images.length > MAX_IMAGES ? 'var(--danger)' : '';
     }
+    // Ältere Inserate können noch mehr Bilder haben als heute erlaubt
+    const tooMany = () => `Erlaubt sind höchstens ${MAX_IMAGES} Bilder pro Inserat. Bitte entferne noch ${images.length - MAX_IMAGES} ${images.length - MAX_IMAGES === 1 ? 'Bild' : 'Bilder'} (× oben rechts am Bild).`;
 
     /* ---------- Änderungen verfolgen ---------- */
     function snapshot() {
@@ -533,7 +549,7 @@
     function updateQuality() {
       const checks = [
         ['Konkreter Titel', $('title').value.trim().length >= 15, 15, 'title'],
-        ['Mind. 3 Fotos', images.length >= 3, 30, 'drop'],
+        ['Alle 3 Fotos genutzt', images.length >= 3, 30, 'drop'],
         ['Ausführliche Beschreibung', $('description').value.trim().length >= 200, 25, 'description'],
         ['Ort angegeben', !!$('location').value.trim(), 15, 'location']
       ];
@@ -685,13 +701,14 @@
     $('images').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
 
     function addFiles(fileList) {
-      let skipped = 0;
+      let skipped = 0, over = 0;
       for (const f of Array.from(fileList || [])) {
-        if (images.length >= MAX_IMAGES) { toast(`Maximal ${MAX_IMAGES} Bilder.`); break; }
+        if (images.length >= MAX_IMAGES) { over++; continue; }
         if (!f.type.startsWith('image/') || f.size > MAX_BYTES) { skipped++; continue; }
         images.push({ id: ++imgId, kind: 'new', url: URL.createObjectURL(f), file: f });
       }
-      if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
+      if (over) toast(`Maximal ${MAX_IMAGES} Bilder pro Inserat. ${over} ${over === 1 ? 'Bild wurde' : 'Bilder wurden'} nicht übernommen.`);
+      else if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
       setErr('images', ''); renderThumbs(); markChanged();
     }
     function renderThumbs() {
@@ -705,6 +722,9 @@
           <div class="mv"><button type="button" data-act="left" aria-label="Bild ${i + 1} nach vorne" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-act="right" aria-label="Bild ${i + 1} nach hinten" ${i === n - 1 ? 'disabled' : ''}>›</button></div>
         </div>`).join('');
       counters();
+      // Zu viele Bilder (ältere Inserate): Hinweis zeigen, sobald es passt wieder ausblenden
+      if (images.length > MAX_IMAGES) setErr('images', tooMany());
+      else if (($('e-images').textContent || '').startsWith('Erlaubt sind')) setErr('images', '');
     }
     $('thumbs').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');
@@ -776,6 +796,7 @@
       } else { $('loc-ok').hidden = false; }
       FIELDS.forEach(f => setErr(f, ''));
       renderThumbs(); counters(); updatePriceHint();
+      if (images.length > MAX_IMAGES) setErr('images', tooMany());
       baseline = snapshot();
       markChanged();
     }
@@ -903,7 +924,11 @@
           seller_type: sellerValue()
         });
         const { data, error } = await sb.from('listings').update(row).eq('id', listingId).eq('user_id', user.id).select('id');
-        if (error || !data || !data.length) { console.error(error); throw new Error('Die Änderungen konnten nicht gespeichert werden.'); }
+        if (error || !data || !data.length) {
+          console.error(error);
+          if (/LIMIT_BILDER/.test(error?.message || '')) throw new Error(`Höchstens ${MAX_IMAGES} Bilder pro Inserat.`);
+          throw new Error('Die Änderungen konnten nicht gespeichert werden.');
+        }
 
         // 3. Erst jetzt entfernte Bilder aus dem Speicher löschen
         const removed = (original.image_urls || []).filter(u => !finalUrls.includes(u)).map(pathFromUrl).filter(Boolean);
