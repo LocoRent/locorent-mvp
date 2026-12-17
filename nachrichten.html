@@ -118,6 +118,7 @@
     #send:disabled { opacity: 0.4; cursor: default; }
     #send svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0.5rem 0; font-size: 0.78rem; color: var(--muted); }
+    .hint .count { flex: none; white-space: nowrap; }
     .hint .count.near { color: var(--danger); font-weight: 700; }
     .hint .left { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; min-width: 0; }
     .tplbtn { border: 0; background: none; padding: 0; color: var(--forest); font-weight: 700; font-size: 0.78rem; cursor: pointer; text-decoration: underline; }
@@ -166,7 +167,7 @@
     </div>
 
     <p class="notice info" id="listing-note" hidden></p>
-    <p class="notice warn" id="scam-warn" hidden><span>⚠️ <b>Vorsicht:</b> In dieser Unterhaltung geht es um Vorkasse, Überweisungen ins Ausland oder Links nach außen. Zahle nie vorab an Unbekannte und gib keine Codes oder Zugangsdaten weiter. <a href="hilfe-faq.html#sicher-mieten">Sicher mieten</a></span></p>
+    <p class="notice warn" id="scam-warn" hidden><span>⚠️ <b>Vorsicht:</b> In dieser Unterhaltung geht es um Vorkasse, Überweisungen ins Ausland oder Links nach außen. Zahle nie vorab an Unbekannte und gib keine Codes oder Zugangsdaten weiter. <a href="sicher-mieten.html#betrug">Sicher mieten</a></span></p>
     <p class="notice" id="safety"><span>🔒 Keine Vorkasse an Unbekannte, keine Zugangsdaten oder Codes weitergeben. Halte Preis, Zeitraum und Kaution hier im Chat fest. <a href="kontakt.html" id="report-link">Problem melden</a></span><button type="button" class="x" id="safety-x" aria-label="Hinweis ausblenden">✕</button></p>
     <p class="notice warn" id="profile-warn" hidden><span>Bitte ergänze Name und Wohnort in deinem <a href="profil.html">Profil</a>, damit du schreiben kannst.</span></p>
 
@@ -179,7 +180,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
         </button>
       </div>
-      <div class="hint"><span class="left"><button type="button" class="tplbtn" id="tpl" disabled>📋 Absprache festhalten</button><span class="keys" id="keys">Enter sendet, Shift+Enter macht eine neue Zeile.</span></span><span class="count" id="count">0 / 500</span></div>
+      <div class="hint"><span class="left"><button type="button" class="tplbtn" id="tpl" disabled>📋 Absprache festhalten</button><a class="tplbtn" id="proto-link" href="sicher-mieten.html#protokoll" hidden>📝 Übergabeprotokoll</a><span class="keys" id="keys">Enter sendet, Shift+Enter macht eine neue Zeile.</span></span><span class="count" id="count">0 / 500</span></div>
     </form>
   </main>
 
@@ -469,6 +470,13 @@
       $('input').disabled = !canWrite;
       if (!canWrite) $('input').placeholder = 'Erst Profil ergänzen, dann schreiben';
       $('tpl').disabled = !canWrite;
+      // Übergabeprotokoll mit Inserat, Namen und Zeitraum vorausgefüllt öffnen
+      if (listing) {
+        const pp = new URLSearchParams({ id: listingId, with: chatWith });
+        ['from', 'to'].forEach(k => { if (validDate(params.get(k))) pp.set(k, params.get(k)); });
+        $('proto-link').href = 'sicher-mieten.html?' + pp.toString() + '#protokoll';
+        $('proto-link').hidden = false;
+      }
 
       await loadMessages();
       if (canWrite) {
