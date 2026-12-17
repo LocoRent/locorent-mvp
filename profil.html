@@ -111,6 +111,18 @@
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
     .panel h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 1rem; }
     .panel > p.lead { margin: -0.5rem 0 1rem; color: var(--muted); }
+    /* Benachrichtigungen */
+    .notify { display: flex; gap: 0.9rem; align-items: flex-start; justify-content: space-between; background: #f7faf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; cursor: pointer; }
+    .notify b { display: block; }
+    .notify small { display: block; color: var(--muted); font-size: 0.88rem; line-height: 1.45; margin-top: 0.15rem; }
+    .switch { position: relative; flex: none; width: 52px; height: 30px; margin-top: 2px; }
+    .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .switch i { position: absolute; inset: 0; border-radius: 999px; background: #c9d3cc; transition: background 0.2s; pointer-events: none; }
+    .switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.2s; }
+    .switch input:checked + i { background: var(--forest); }
+    .switch input:checked + i::after { transform: translateX(22px); }
+    .switch input:focus-visible + i { outline: 3px solid var(--lime); outline-offset: 2px; }
+    .switch input:disabled + i { opacity: 0.5; }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .field { display: grid; gap: 0.35rem; position: relative; align-content: start; min-width: 0; }
     .field.full { grid-column: 1 / -1; }
@@ -294,6 +306,14 @@
           <a href="favoriten.html"><span id="q-favs">Favoriten</span><small>Gemerkte Angebote</small></a>
           <a href="inserate.html#neu">+ Neues Inserat<small>In wenigen Minuten online</small></a>
         </div>
+      </section>
+
+      <section class="panel" id="benachrichtigungen" aria-labelledby="h-notify" hidden>
+        <h2 id="h-notify">Benachrichtigungen</h2>
+        <label class="notify" for="notify">
+          <span><b>E-Mail bei neuen Nachrichten</b><small>Wir schreiben dir, wenn dir jemand im Chat schreibt und du gerade nicht online bist. Höchstens eine Mail pro Unterhaltung, bis du sie gelesen hast. Der Nachrichtentext steht aus Sicherheitsgründen nicht in der Mail.</small></span>
+          <span class="switch"><input type="checkbox" id="notify" role="switch" /><i></i></span>
+        </label>
       </section>
 
       <section class="panel" aria-labelledby="h-login">
@@ -1179,7 +1199,32 @@
       fillForm();
       updateRules();
       if (!profile?.name?.trim()) $('name').focus({ preventScroll: true });
+      loadNotify();
     }
+
+    /* ---------- Benachrichtigungen ---------- */
+    async function loadNotify() {
+      // Spalte fehlt (SQL noch nicht ausgeführt): Bereich bleibt ausgeblendet
+      const { data, error } = await sb.from('profiles').select('email_notify').eq('id', user.id).maybeSingle();
+      if (error) return;
+      $('notify').checked = data ? data.email_notify !== false : true;
+      $('benachrichtigungen').hidden = false;
+      const m = new URLSearchParams(location.search).get('mail');
+      if (m) {
+        history.replaceState(null, '', location.pathname + location.hash);
+        if (m === 'aus') toast('E-Mails zu neuen Nachrichten sind abbestellt. Hier kannst du sie wieder einschalten.');
+        else if (m === 'fehler') toast('Der Abmelde-Link war ungültig. Du kannst die E-Mails hier abschalten.');
+        $('benachrichtigungen').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    $('notify').addEventListener('change', async () => {
+      const box = $('notify'), on = box.checked;
+      box.disabled = true;
+      const { data, error } = await sb.from('profiles').update({ email_notify: on }).eq('id', user.id).select('id');
+      box.disabled = false;
+      if (error || !data?.length) { box.checked = !on; toast('Das hat nicht geklappt. Bitte versuche es erneut.'); return; }
+      toast(on ? 'Du bekommst E-Mails bei neuen Nachrichten.' : 'Keine E-Mails mehr bei neuen Nachrichten.');
+    });
 
     // Zurück aus Bewertung oder Chat (Browser-Cache): Zahlen im Kopf aktualisieren, Formular bleibt unangetastet
     window.addEventListener('pageshow', async (e) => {
