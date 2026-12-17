@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anfragen &amp; Meldungen – Locorent Admin</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Locorent" />
+  <script src="pwa.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e; --ok: #1e7a45;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input, select { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
+
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    .logo small { font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; background: var(--forest); color: var(--lime); border-radius: 999px; padding: 0.1rem 0.55rem; letter-spacing: 0.03em; }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; }
+
+    main { padding: 2rem 0 3rem; min-height: 70vh; }
+    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.03em; margin: 0 0 0.3rem; }
+    .sub { margin: 0 0 1.4rem; color: var(--muted); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 40px; padding: 0.45rem 1rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn:hover { background: #eaf3e4; }
+    .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .btn.primary:hover { background: var(--forest-deep); }
+    .btn.warn { color: var(--danger); }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.2rem; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.85rem 1rem; }
+    .stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; }
+    .stat span { color: var(--muted); font-size: 0.88rem; }
+    .stat.hot b { color: var(--danger); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+    .tabs { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem; gap: 0.15rem; }
+    .tabs button { border: 0; background: none; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .tabs button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+    .toolbar select, .toolbar input { min-height: 40px; border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 0.4rem 0.9rem; color: var(--ink); min-width: 0; }
+    .toolbar input { flex: 1 1 200px; }
+
+    .list { display: grid; gap: 0.9rem; }
+    .req { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem 1.2rem; display: grid; gap: 0.6rem; }
+    .req.done { opacity: 0.72; }
+    .req.report { border-left: 5px solid var(--danger); }
+    .rhead { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; }
+    .chip { font-size: 0.78rem; font-weight: 800; border-radius: 999px; padding: 0.15rem 0.65rem; background: #eaf3e4; color: var(--forest-deep); }
+    .chip.red { background: #fde8e6; color: var(--danger); }
+    .chip.gray { background: #eef1ee; color: var(--muted); }
+    .meta { color: var(--muted); font-size: 0.85rem; }
+    .who { font-weight: 700; overflow-wrap: anywhere; }
+    .who a { color: var(--forest); }
+    .msg { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: #f8fbf5; border-radius: var(--r-sm); padding: 0.7rem 0.85rem; }
+    .ctx { margin: 0; font-size: 0.88rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ctx a { color: var(--forest); font-weight: 700; }
+    .lst { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0.8rem; align-items: center; border: 1px dashed #d8c7c4; background: #fffafa; border-radius: var(--r-md); padding: 0.7rem; }
+    .lst img, .lst .ph { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #e3ece0; display: grid; place-items: center; font-size: 1.5rem; }
+    .lst b { display: block; overflow-wrap: anywhere; }
+    .lst .row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+    .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    .empty, .gate { text-align: center; padding: 3rem 1rem; background: var(--card); border: 1px dashed var(--line); border-radius: var(--r-lg); color: var(--muted); }
+    .empty strong, .gate strong { display: block; font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); margin-bottom: 0.3rem; }
+    .gate code { background: #eef1ee; border-radius: 6px; padding: 0.1rem 0.4rem; }
+    .sk { height: 150px; border-radius: var(--r-lg); background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; }
+      nav#nav-links.show { display: flex; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .req { padding: 1rem; }
+      .acts .btn { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent <small>Admin</small></a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <h1>Anfragen &amp; Meldungen</h1>
+      <p class="sub">Alles, was über das Kontaktformular reinkommt. Nur für Admins sichtbar.</p>
+
+      <div id="gate" hidden></div>
+
+      <div id="app" hidden>
+        <div class="stats">
+          <div class="stat" id="st-open-wrap"><b id="st-open">0</b><span>offen</span></div>
+          <div class="stat" id="st-rep-wrap"><b id="st-rep">0</b><span>offene Meldungen</span></div>
+          <div class="stat"><b id="st-paused">0</b><span>gemeldete Inserate pausiert</span></div>
+          <div class="stat"><b id="st-today">0</b><span>heute neu</span></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs" role="group" aria-label="Status">
+            <button type="button" data-st="offen" aria-pressed="true">Offen</button>
+            <button type="button" data-st="erledigt" aria-pressed="false">Erledigt</button>
+            <button type="button" data-st="alle" aria-pressed="false">Alle</button>
+          </div>
+          <select id="topic" aria-label="Thema">
+            <option value="">Alle Themen</option>
+            <option value="melden">🚩 Meldungen</option>
+            <option value="frage">Fragen</option>
+            <option value="problem">Probleme</option>
+            <option value="konto-loeschen">Konto &amp; Datenschutz</option>
+            <option value="bug">Fehler auf der Website</option>
+            <option value="feedback">Feedback</option>
+            <option value="kooperation">Kooperation &amp; Presse</option>
+            <option value="sonstiges">Sonstiges</option>
+          </select>
+          <input type="search" id="q" placeholder="Suchen: Name, E-Mail, Text, Nummer" aria-label="Suchen" />
+          <button type="button" class="btn" id="reload">↻ Aktualisieren</button>
+        </div>
+
+        <div class="list" id="list" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const sb = window.supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
+    const $ = (id) => document.getElementById(id);
+    const TOPIC = { frage: 'Frage', problem: 'Problem', melden: 'Meldung', 'konto-loeschen': 'Konto & Datenschutz', bug: 'Fehler', feedback: 'Feedback', kooperation: 'Kooperation', sonstiges: 'Sonstiges' };
+    let user = null, rows = [], listings = {}, state = 'offen', toastTimer;
+
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3200); }
+    // Nur Links auf Locorent anklickbar machen, alles andere bleibt Text
+    function linkify(text) {
+      return esc(text).replace(/https:\/\/(?:www\.)?locorent\.de\/[^\s<]*/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?locorent\.de\//, '')}</a>`);
+    }
+    function ago(iso) {
+      const d = new Date(iso); if (isNaN(d)) return '';
+      const m = Math.round((Date.now() - d) / 60000);
+      if (m < 1) return 'gerade eben';
+      if (m < 60) return `vor ${m} Min.`;
+      if (m < 1440) return `vor ${Math.round(m / 60)} Std.`;
+      return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    $('nav-toggle').addEventListener('click', () => { const n = $('nav-links'); n.classList.toggle('show'); $('nav-toggle').setAttribute('aria-expanded', n.classList.contains('show')); });
+    $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+
+    function gate(title, html) {
+      $('app').hidden = true;
+      $('gate').hidden = false;
+      $('gate').innerHTML = `<div class="gate"><strong>${esc(title)}</strong>${html}</div>`;
+    }
+
+    /* ---------- Daten laden ---------- */
+    async function load() {
+      $('list').innerHTML = '<div class="sk"></div><div class="sk"></div>';
+      const { data, error } = await sb.from('contact_requests').select('*').order('created_at', { ascending: false }).limit(500);
+      if (error) {
+        console.error(error);
+        gate('Daten konnten nicht geladen werden', `<p>Hast du die Datei <code>supabase-meldungen.sql</code> in Supabase ausgeführt?<br>Technischer Grund: ${esc(error.message)}</p>`);
+        return;
+      }
+      rows = data || [];
+      const ids = [...new Set(rows.map(r => r.listing_ref).filter(Boolean))];
+      listings = {};
+      if (ids.length) {
+        const res = await sb.from('listings').select('id, title, is_available, image_urls, user_id').in('id', ids);
+        (res.data || []).forEach(l => { listings[String(l.id)] = l; });
+      }
+      render();
+    }
+
+    const openReports = (ref) => rows.filter(r => r.topic === 'melden' && r.listing_ref === ref && (r.status || 'offen') === 'offen');
+
+    function listingBox(r) {
+      if (!r.listing_ref) return '';
+      const l = listings[r.listing_ref];
+      const n = openReports(r.listing_ref).length;
+      if (!l) return `<div class="lst"><div class="ph" aria-hidden="true">🗑️</div><div><b>Inserat nicht mehr vorhanden</b><span class="meta">Wurde gelöscht.</span></div></div>`;
+      const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
+      const paused = l.is_available === false;
+      return `<div class="lst">
+        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<div class="ph" aria-hidden="true">📦</div>'}
+        <div>
+          <b>${esc(l.title || 'Ohne Titel')}</b>
+          <span class="meta">${paused ? '⏸ Pausiert' : '🟢 Aktiv'} · ${n} offene ${n === 1 ? 'Meldung' : 'Meldungen'}</span>
+          <div class="row">
+            <a class="btn" href="mietobjekt.html?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">Ansehen</a>
+            <button type="button" class="btn ${paused ? '' : 'warn'}" data-act="${paused ? 'activate' : 'pause'}" data-ref="${esc(r.listing_ref)}">${paused ? '▶ Wieder aktivieren' : '⏸ Pausieren'}</button>
+            ${n > 1 ? `<button type="button" class="btn" data-act="done-all" data-ref="${esc(r.listing_ref)}">✓ Alle ${n} erledigen</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function card(r) {
+      const done = (r.status || 'offen') === 'erledigt';
+      const isRep = r.topic === 'melden';
+      const subject = encodeURIComponent(`Re: [${r.reference || ''}] ${TOPIC[r.topic] || 'Anfrage'} – Locorent`);
+      return `<article class="req${done ? ' done' : ''}${isRep ? ' report' : ''}" data-id="${esc(r.id)}">
+        <div class="rhead">
+          <span class="chip ${isRep ? 'red' : ''}">${isRep ? '🚩 ' : ''}${esc(TOPIC[r.topic] || r.topic || 'Anfrage')}</span>
+          ${done ? '<span class="chip gray">✓ Erledigt</span>' : ''}
+          <span class="meta">${esc(ago(r.created_at))}${r.reference ? ' · Nr. ' + esc(r.reference) : ''}${r.user_id ? ' · eingeloggt' : ''}</span>
+        </div>
+        <div class="who">${esc(r.name || 'Ohne Namen')}${r.email ? ` · <a href="mailto:${esc(r.email)}?subject=${subject}">${esc(r.email)}</a>` : ''}</div>
+        ${r.message ? `<p class="msg">${esc(r.message)}</p>` : ''}
+        ${r.context ? `<p class="ctx">${linkify(r.context)}</p>` : ''}
+        ${listingBox(r)}
+        <div class="acts">
+          ${r.email ? `<a class="btn primary" href="mailto:${esc(r.email)}?subject=${subject}">✉️ Antworten</a>` : ''}
+          <button type="button" class="btn" data-act="${done ? 'reopen' : 'done'}">${done ? '↺ Wieder öffnen' : '✓ Erledigt'}</button>
+        </div>
+      </article>`;
+    }
+
+    function render() {
+      const open = rows.filter(r => (r.status || 'offen') === 'offen');
+      const today = new Date().toDateString();
+      $('st-open').textContent = open.length;
+      $('st-rep').textContent = open.filter(r => r.topic === 'melden').length;
+      $('st-rep-wrap').classList.toggle('hot', open.some(r => r.topic === 'melden'));
+      $('st-paused').textContent = Object.values(listings).filter(l => l.is_available === false).length;
+      $('st-today').textContent = rows.filter(r => new Date(r.created_at).toDateString() === today).length;
+
+      const t = $('topic').value, q = $('q').value.trim().toLowerCase();
+      const vis = rows.filter(r => (state === 'alle' || (r.status || 'offen') === state)
+        && (!t || r.topic === t)
+        && (!q || [r.name, r.email, r.message, r.context, r.reference].join(' ').toLowerCase().includes(q)));
+      $('list').innerHTML = vis.length ? vis.map(card).join('')
+        : `<div class="empty"><strong>${state === 'offen' ? 'Alles erledigt 🎉' : 'Nichts gefunden'}</strong>${state === 'offen' ? 'Gerade gibt es keine offenen Anfragen.' : 'Ändere die Filter oder die Suche.'}</div>`;
+      $('list').querySelectorAll('img').forEach(i => i.addEventListener('error', () => i.replaceWith(Object.assign(document.createElement('div'), { className: 'ph', textContent: '📦' })), { once: true }));
+    }
+
+    /* ---------- Aktionen ---------- */
+    async function setStatus(ids, status) {
+      const { data, error } = await sb.from('contact_requests')
+        .update({ status, handled_at: status === 'erledigt' ? new Date().toISOString() : null })
+        .in('id', ids).select('id');
+      if (error || !data || data.length !== ids.length) { console.error(error); toast('Das hat nicht geklappt.'); return false; }
+      rows.forEach(r => { if (ids.includes(r.id)) r.status = status; });
+      return true;
+    }
+    async function setAvailable(ref, on) {
+      const { data, error } = await sb.from('listings').update({ is_available: on }).eq('id', ref).select('id');
+      if (error || !data || !data.length) { console.error(error); toast('Das Inserat konnte nicht geändert werden.'); return false; }
+      if (listings[ref]) listings[ref].is_available = on;
+      return true;
+    }
+    $('list').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const art = b.closest('.req'); const id = art ? rows.find(r => String(r.id) === art.dataset.id)?.id : null;
+      b.disabled = true;
+      const act = b.dataset.act;
+      if (act === 'done' && await setStatus([id], 'erledigt')) toast('Als erledigt markiert.');
+      if (act === 'reopen' && await setStatus([id], 'offen')) toast('Wieder offen.');
+      if (act === 'done-all') {
+        const ids = openReports(b.dataset.ref).map(r => r.id);
+        if (await setStatus(ids, 'erledigt')) toast(`${ids.length} Meldungen erledigt.`);
+      }
+      if (act === 'pause' && await setAvailable(b.dataset.ref, false)) toast('Inserat pausiert. Es ist nicht mehr in der Suche.');
+      if (act === 'activate' && await setAvailable(b.dataset.ref, true)) toast('Inserat ist wieder sichtbar.');
+      render();
+    });
+
+    document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => {
+      state = b.dataset.st;
+      document.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    }));
+    $('topic').addEventListener('change', render);
+    $('q').addEventListener('input', render);
+    $('reload').addEventListener('click', load);
+    window.addEventListener('pageshow', (e) => { if (e.persisted && user) load(); });
+
+    /* ---------- Start ---------- */
+    (async () => {
+      let session = null;
+      try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { console.error(e); }
+      if (!session?.user) { location.href = 'login.html?redirect=admin.html'; return; }
+      user = session.user;
+      const { data, error } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+      if (error || !data) {
+        gate('Kein Zugriff', error
+          ? `<p>Die Admin-Tabelle fehlt noch. Führe in Supabase die Datei <code>supabase-meldungen.sql</code> aus.</p>`
+          : `<p>Diese Seite ist nur für Admins. Eingeloggt bist du als <b>${esc(user.email || '')}</b>.</p>`);
+        return;
+      }
+      $('app').hidden = false;
+      load();
+    })();
+  </script>
+</body>
+</html>

@@ -97,6 +97,7 @@
     .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
     .err { color: var(--danger); font-size: 0.85rem; }
     .help { color: var(--muted); font-size: 0.85rem; }
+    .cwarn { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.85rem; margin-top: 0.35rem; }
     .help a { color: var(--forest); font-weight: 700; }
     .okloc { color: var(--forest); font-weight: 700; font-size: 0.85rem; }
     .pricehint { font-size: 0.86rem; background: #f1f7ee; border-radius: 10px; padding: 0.5rem 0.7rem; color: var(--muted); }
@@ -279,6 +280,7 @@
                 <div class="lab"><label for="description">Beschreibung</label><span class="count" id="c-description">0 / 500</span></div>
                 <textarea id="description" maxlength="500"></textarea>
                 <div class="help">Tipp: Unsere <a href="vermieter-tipps.html#vorlage" target="_blank" rel="noopener">Vorlage für Beschreibungen</a> hilft dir.</div>
+                <div class="cwarn" id="w-contact" hidden>☝️ Telefonnummer oder E-Mail-Adresse erkannt. Inserate sind öffentlich. Tauscht Kontaktdaten besser erst im Chat aus.</div>
                 <div class="err" id="e-description"></div>
               </div>
             </div>
@@ -611,12 +613,24 @@
     /* ---------- Ortssuche (Photon) ---------- */
     let sugItems = [], sugIndex = -1, geoCtl = null;
     function closeSuggest() { $('suggest').hidden = true; $('location').setAttribute('aria-expanded', 'false'); $('location').removeAttribute('aria-activedescendant'); sugIndex = -1; }
+    // Bereich für die Karten: „Neuss, Nordrhein-Westfalen“ (wie beim Anlegen und im Profil)
+    const areaOf = (label) => String(label || '').replace(/\s*,\s*Deutschland\s*$/i, '').trim().slice(0, 80);
     function featureToPlace(f) {
       const p = f.properties || {}, c = f.geometry?.coordinates;
       if (!c || p.countrycode !== 'DE') return null;
-      const city = p.name || p.city;
-      if (!city) return null;
-      return { label: [city, p.state, 'Deutschland'].filter(Boolean).join(', ').slice(0, 80), city, lat: c[1], lon: c[0] };
+      const name = p.name || p.city;
+      if (!name) return null;
+      // Ortsteil? Dann die Stadt dazu, z. B. „Holzheim (Neuss)“. Stadtstaaten nicht doppelt
+      const town = p.city && p.city !== name ? `${name} (${p.city})` : name;
+      const state = p.state && p.state !== name && p.state !== p.city ? p.state : '';
+      const label = [town, state, 'Deutschland'].filter(Boolean).join(', ').slice(0, 80);
+      return { label, city: areaOf(label), lat: c[1], lon: c[0] };
+    }
+    function locHelp() {
+      const area = place ? areaOf(place.label) : ($('loc-ok').hidden ? '' : areaOf($('location').value));
+      $('loc-help').innerHTML = area
+        ? `Auf den Karten steht: <b>📍 ${esc(area)}</b>. Deine genaue Adresse wird nicht angezeigt.`
+        : 'Ort eintippen und aus der Liste wählen. Auf den Karten steht Ort und Bundesland, z. B. „Neuss, Nordrhein-Westfalen“.';
     }
     async function photon(q, limit = 6, signal) {
       const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=de&bbox=5.8,47.2,15.1,55.1`;
@@ -635,7 +649,7 @@
     function showSuggest(items, msg) {
       sugItems = items; sugIndex = -1;
       $('suggest').innerHTML = items.length
-        ? items.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</div>`).join('')
+        ? items.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">📍 ${esc(areaOf(p.label))}</div>`).join('')
         : `<div class="none">${esc(msg || 'Kein Ort gefunden')}</div>`;
       $('suggest').hidden = false;
       $('location').setAttribute('aria-expanded', 'true');
@@ -646,11 +660,12 @@
       $('loc-ok').hidden = false;
       setErr('location', '');
       closeSuggest();
+      locHelp();
       markChanged();
     }
     $('location').addEventListener('input', () => {
       place = null; $('loc-ok').hidden = true;
-      setErr('location', '');
+      setErr('location', ''); locHelp();
       clearTimeout(geoTimer);
       const q = $('location').value.trim();
       if (q.length < 2) { closeSuggest(); return; }
@@ -682,7 +697,7 @@
       if (place) return place;
       const text = $('location').value.trim();
       if (text === (original.location || '') && original.latitude != null && original.longitude != null) {
-        return { label: original.location, city: original.city || text.split(',')[0].trim(), lat: original.latitude, lon: original.longitude };
+        return { label: original.location, city: areaOf(original.location) || original.city, lat: original.latitude, lon: original.longitude };
       }
       for (const q of [text, text.split(',')[0].trim()]) {
         if (!q) continue;
@@ -793,11 +808,12 @@
       if (data.latitude == null || data.longitude == null) {
         $('loc-ok').hidden = true;
         $('loc-help').innerHTML = '⚠️ Für dieses Inserat sind noch keine Koordinaten gespeichert, deshalb fehlt es in der Umkreissuche. Speichern ergänzt sie automatisch.';
-      } else { $('loc-ok').hidden = false; }
+      } else { $('loc-ok').hidden = false; locHelp(); }
       FIELDS.forEach(f => setErr(f, ''));
       renderThumbs(); counters(); updatePriceHint();
       if (images.length > MAX_IMAGES) setErr('images', tooMany());
       baseline = snapshot();
+      checkContact();
       markChanged();
     }
     $('revert-btn').addEventListener('click', (e) => {
@@ -857,8 +873,12 @@
     }
 
     /* ---------- Speichern ---------- */
-    const CONTACT_RE = /(\+?\d[\d\s/().-]{7,}\d)|([\w.+-]+@[\w-]+\.[\w.]{2,})/;
+    // Telefonnummern beginnen mit 0 oder +, so lösen Jahreszahlen wie „2019-2023“ keinen Hinweis aus
+    const CONTACT_RE = /(?:\+\d|\b0\d)[\d\s/().-]{6,}\d|[\w.+-]+@[\w-]+\.[\w.]{2,}/;
     let contactOk = false;
+    // Gleich beim Tippen warnen, nicht erst beim Speichern
+    const checkContact = () => { $('w-contact').hidden = !CONTACT_RE.test($('title').value + ' ' + $('description').value); };
+    ['title', 'description'].forEach(id => $(id).addEventListener('input', () => { contactOk = false; checkContact(); }));
     $('edit-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (saving) return;
@@ -910,7 +930,7 @@
           category: $('category').value,
           price_per_day: parseMoney($('price').value),
           location: pl.label,
-          city: pl.city,
+          city: areaOf(pl.label) || pl.city,   // „Neuss, Nordrhein-Westfalen“, passt zum Datenbank-Trigger
           latitude: pl.lat,
           longitude: pl.lon,
           description: $('description').value.trim(),
