@@ -143,6 +143,8 @@
     .grid .msg { grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
     .grid .msg strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.4rem; }
     .grid .msg .go { margin-top: 1rem; min-height: 46px; }
+    .grid .msg .wanted { margin: 1.1rem auto 0; max-width: 30em; }
+    .grid .msg .wanted a { color: var(--forest); font-weight: 700; }
 
     .card { position: relative; background: var(--card); border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; min-width: 0; }
     .card:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.14); transform: translateY(-2px); }
@@ -378,6 +380,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
             <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
@@ -1115,7 +1118,11 @@
       if (state.radius) tips.push('einen größeren Umkreis');
       if (state.conditions.length || state.delivery || state.nodeposit || state.seller) tips.push('weniger Detail-Filter');
       if (state.minPrice || state.maxPrice) tips.push('einen anderen Preisbereich');
-      return `<div class="msg"><strong>Keine passenden Inserate gefunden.</strong>Versuche ${tips.length ? tips.join(', ') : 'einen anderen Suchbegriff oder weniger Filter'}.<br /><button type="button" class="go" id="empty-reset">Filter zurücksetzen</button></div>`;
+      const gq = new URLSearchParams({ neu: '1' });
+      if (state.title) gq.set('q', state.title);
+      if (state.categories.length === 1) gq.set('category', state.categories[0]);
+      return `<div class="msg"><strong>Keine passenden Inserate gefunden.</strong>Versuche ${tips.length ? tips.join(', ') : 'einen anderen Suchbegriff oder weniger Filter'}.<br /><button type="button" class="go" id="empty-reset">Filter zurücksetzen</button>
+        <p class="wanted">Oder <a href="gesuche.html?${gq}">🔎 gib ein Gesuch auf</a>: Vermieter in deiner Nähe sehen es und melden sich bei dir.</p></div>`;
     }
 
     function renderResults(items, total, page, prefix = '') {

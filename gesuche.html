@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gesuche – Wer sucht was? – Locorent</title>
+  <meta name="description" content="Gesuche auf Locorent: Sieh, was in deiner Nähe gerade gesucht wird, und biete deine Sachen an. Oder gib selbst ein Gesuch auf, wenn du etwas nicht findest." />
+  <meta property="og:title" content="Gesuche – Wer sucht was? – Locorent" />
+  <meta property="og:description" content="Was wird in deiner Nähe gesucht? Biete deine Sachen an oder gib selbst ein Gesuch auf." />
+  <meta property="og:type" content="website" />
+  <!-- Vorschau beim Teilen (WhatsApp, Facebook, Instagram, X …) -->
+  <meta property="og:site_name" content="Locorent" />
+  <meta property="og:url" content="https://www.locorent.de/gesuche.html" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Locorent – Mieten statt kaufen. Von Nachbarn, für Nachbarn." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Locorent" />
+  <script src="pwa.js" defer></script>
+  <link rel="canonical" href="https://www.locorent.de/gesuche.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12); --red: #b3261e;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    body.lock { overflow: hidden; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
+    h1 { font-weight: 800; font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.05; letter-spacing: -0.035em; }
+    h2 { font-size: clamp(1.35rem, 3.5vw, 1.8rem); line-height: 1.15; margin-bottom: 0.4rem; }
+    p { margin: 0 0 1rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.86rem; color: var(--muted); }
+    .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
+
+    .hero { padding: 2.6rem 0 1.2rem; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: end; }
+    .hero .lead { font-size: 1.1rem; color: var(--muted); max-width: 36em; margin: 0.9rem 0 1.2rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .how { background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 1.2rem 1.3rem; }
+    .how b { color: var(--lime); }
+    .how ol { margin: 0.4rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; color: rgba(255, 255, 255, 0.88); font-size: 0.95rem; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.55rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn:hover { background: #eaf3e4; }
+    .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .btn.primary:hover { background: var(--forest-deep); }
+    .btn.small { min-height: 38px; padding: 0.35rem 0.9rem; font-size: 0.88rem; }
+    .btn.danger { color: var(--red); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Formular */
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.05); margin-top: 1.2rem; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1rem; }
+    .full { grid-column: 1 / -1; }
+    .f label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.35rem; }
+    .f label .opt { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+    .f input, .f select, .f textarea { width: 100%; min-height: 48px; padding: 0.6rem 0.9rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .f textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+    .f input:focus, .f select:focus, .f textarea:focus { border-color: var(--forest); outline: none; }
+    .f.bad input, .f.bad textarea { border-color: var(--red); }
+    .err { color: var(--red); font-size: 0.86rem; font-weight: 600; margin-top: 0.3rem; min-height: 0; }
+    .help { color: var(--muted); font-size: 0.84rem; margin-top: 0.3rem; }
+    .budget { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
+    .loc { position: relative; }
+    .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: 0 14px 30px rgba(18, 57, 42, 0.14); overflow: hidden; }
+    .suggest div { padding: 0.7rem 0.9rem; cursor: pointer; }
+    .suggest div:hover, .suggest div[aria-selected="true"] { background: #eaf3e4; }
+    .suggest .none { color: var(--muted); cursor: default; }
+    .cwarn { background: #fff7dd; color: #5c4600; border-radius: 12px; padding: 0.6rem 0.8rem; font-size: 0.86rem; margin-top: 0.4rem; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.1rem; }
+    .gate { background: #f1f7ee; border-radius: var(--r-md); padding: 1rem 1.1rem; }
+    .gate p { margin: 0 0 0.7rem; }
+
+    /* Filter */
+    .tools { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 2rem 0 1rem; }
+    .tools .q { flex: 1 1 220px; position: relative; }
+    .tools input, .tools select { width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 1rem; background: #fff; color: var(--ink); }
+    .tools select { width: auto; max-width: 100%; font-weight: 600; }
+    .toggle { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 46px; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; color: var(--ink); }
+    .toggle[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .count { color: var(--muted); margin: 0 0 0.8rem; }
+
+    /* Karten */
+    .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+    .g { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.05rem; display: flex; flex-direction: column; gap: 0.45rem; position: relative; }
+    .g.hl { box-shadow: 0 0 0 3px var(--lime), 0 12px 30px rgba(18, 57, 42, 0.14); }
+    .g .cat { align-self: flex-start; background: #e3f0da; color: var(--forest-deep); border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.78rem; font-weight: 700; }
+    .g h3 { font-size: 1.08rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .g .meta { display: grid; gap: 0.15rem; font-size: 0.88rem; color: var(--muted); }
+    .g .meta b { color: var(--ink); font-weight: 700; }
+    .g .desc { font-size: 0.9rem; color: #2f4337; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .g .foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .g .who { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+    .g .av { width: 28px; height: 28px; border-radius: 50%; background: #e3f0da; color: var(--forest); display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; overflow: hidden; flex: none; }
+    .g .av img { width: 100%; height: 100%; object-fit: cover; }
+    .g .mine { font-size: 0.8rem; font-weight: 700; color: var(--forest); background: #f1f7ee; border-radius: 999px; padding: 0.2rem 0.6rem; }
+    .g .report { position: absolute; top: 0.6rem; right: 0.7rem; font-size: 0.78rem; color: var(--muted); }
+    .empty { grid-column: 1 / -1; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 2.4rem 1.2rem; color: var(--muted); }
+    .empty b { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 0.3rem; }
+    .sk { height: 190px; border-radius: var(--r-md); background: linear-gradient(90deg, #e9f0e5 25%, #f4f8f1 50%, #e9f0e5 75%); background-size: 200% 100%; animation: sh 1.2s infinite; }
+    @keyframes sh { to { background-position: -200% 0; } }
+
+    /* Meine Gesuche */
+    .mine-list { display: grid; gap: 0.6rem; }
+    .mrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.75rem 0.9rem; }
+    .mrow .t { min-width: 0; flex: 1 1 220px; }
+    .mrow .t b { display: block; overflow-wrap: anywhere; }
+    .st { display: inline-block; font-size: 0.76rem; font-weight: 800; border-radius: 999px; padding: 0.1rem 0.55rem; margin-right: 0.3rem; }
+    .st.on { background: var(--lime); color: var(--forest-deep); }
+    .st.off { background: #e7ece8; color: var(--muted); }
+    .mrow .acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    /* Dialog */
+    .modal { position: fixed; inset: 0; z-index: 700; background: rgba(10, 28, 18, 0.55); display: grid; place-items: center; padding: 1rem; }
+    .dlg { background: #fff; border-radius: var(--r-lg); width: min(520px, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: 1.4rem; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); }
+    .dlg h2 { font-size: 1.3rem; }
+    .dlg .x { float: right; border: 0; background: #f1f5ef; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+    .opts { display: grid; gap: 0.5rem; margin: 0.8rem 0 1rem; }
+    .opt { display: flex; align-items: center; gap: 0.7rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.55rem 0.7rem; cursor: pointer; }
+    .opt:has(input:checked) { border-color: var(--forest); background: #f1f7ee; }
+    .opt input { accent-color: var(--forest); width: 20px; height: 20px; flex: none; }
+    .opt img, .opt .ph { width: 52px; height: 40px; object-fit: cover; border-radius: 8px; background: #e9efe5; display: grid; place-items: center; flex: none; }
+    .opt span { min-width: 0; }
+    .opt b { display: block; font-size: 0.95rem; overflow-wrap: anywhere; }
+    .opt small { color: var(--muted); }
+    .or { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0.8rem 0; }
+
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 800; max-width: 92vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer.site { margin-top: 3.5rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      .hero { grid-template-columns: minmax(0, 1fr); padding-top: 1.8rem; }
+      .panel { padding: 1.1rem 1rem; }
+      .grid2 { grid-template-columns: minmax(0, 1fr); }
+      .tools select, .toggle { flex: 1 1 auto; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
+      /* Handy: zwei Spalten wie bei allen Kartenlisten */
+      .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+      .g { padding: 0.75rem 0.7rem; gap: 0.35rem; }
+      .g h3 { font-size: 0.98rem; }
+      .g .meta, .g .desc { font-size: 0.8rem; }
+      .g .cat { font-size: 0.7rem; padding: 0.1rem 0.45rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .g .report { position: static; order: 9; font-size: 0.72rem; align-self: flex-end; }
+      .g .foot { flex-direction: column; align-items: stretch; gap: 0.45rem; }
+      .g .foot .btn { width: 100%; padding: 0.35rem 0.5rem; font-size: 0.82rem; }
+      .g .who { font-size: 0.76rem; }
+      .g .mine { text-align: center; }
+      .empty { grid-column: 1 / -1; }
+    }
+    @media (max-width: 340px) { .list { grid-template-columns: minmax(0, 1fr); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation"></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">Gesuche</span>
+          <h1>Wer sucht gerade was?</h1>
+          <p class="lead">Hier stehen Dinge, die Leute in deiner Nähe gerade suchen. Hast du so etwas im Keller? Dann biete es an und verdiene etwas dazu. Findest du selbst nichts Passendes, gib einfach ein Gesuch auf.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn primary" id="open-form">＋ Gesuch aufgeben</button>
+            <a class="btn" href="search_results.html">Angebote durchsuchen</a>
+          </div>
+        </div>
+        <aside class="how" aria-label="So funktioniert's">
+          <b>So funktioniert's</b>
+          <ol>
+            <li>Du schreibst, was du suchst, wo und wann.</li>
+            <li>Vermieter in der Nähe bieten dir passende Sachen an.</li>
+            <li>Ihr klärt alles im Locorent-Chat.</li>
+          </ol>
+        </aside>
+      </section>
+
+      <!-- Gesuch aufgeben -->
+      <section class="panel" id="neu" aria-labelledby="h-form" hidden>
+        <h2 id="h-form">Neues Gesuch</h2>
+        <p class="muted" style="margin-top:-0.2rem">Dein Gesuch ist 30 Tage sichtbar. Du kannst es jederzeit als erledigt markieren.</p>
+        <div id="form-gate" class="gate" hidden></div>
+        <form id="form" novalidate>
+          <div class="grid2">
+            <div class="f full" id="f-title">
+              <label for="g-title">Was suchst du?</label>
+              <input id="g-title" maxlength="80" placeholder="z. B. Autoanhänger mit Plane" autocomplete="off" />
+              <div class="err" id="e-title"></div>
+            </div>
+            <div class="f">
+              <label for="g-cat">Kategorie <span class="opt">(empfohlen)</span></label>
+              <select id="g-cat"><option value="">Bitte wählen</option></select>
+            </div>
+            <div class="f loc" id="f-loc">
+              <label for="g-loc">Wo?</label>
+              <input id="g-loc" maxlength="80" placeholder="Ort eingeben, z. B. Neuss" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" />
+              <div class="suggest" id="suggest" role="listbox" hidden></div>
+              <div class="help" id="loc-help">Angezeigt wird nur der Ort, keine Adresse.</div>
+              <div class="err" id="e-loc"></div>
+            </div>
+            <div class="f">
+              <label for="g-from">Ab wann? <span class="opt">(optional)</span></label>
+              <input id="g-from" type="date" />
+            </div>
+            <div class="f" id="f-to">
+              <label for="g-to">Bis wann? <span class="opt">(optional)</span></label>
+              <input id="g-to" type="date" />
+              <div class="err" id="e-to"></div>
+            </div>
+            <div class="f full">
+              <label for="g-budget">Budget <span class="opt">(optional)</span></label>
+              <div class="budget">
+                <input id="g-budget" type="number" inputmode="decimal" min="0" step="1" placeholder="bis … €" />
+                <select id="g-unit" aria-label="Budget bezieht sich auf"><option value="tag">pro Tag</option><option value="gesamt">insgesamt</option></select>
+              </div>
+            </div>
+            <div class="f full">
+              <label for="g-desc">Details <span class="opt">(optional)</span></label>
+              <textarea id="g-desc" maxlength="600" placeholder="z. B. Brauche ihn für einen Umzug, Führerschein B, Abholung am Freitagabend wäre super."></textarea>
+              <div class="help"><span id="c-desc">0</span> / 600 Zeichen</div>
+              <div class="cwarn" id="w-contact" hidden>⚠️ Bitte keine Telefonnummern oder E-Mail-Adressen. Vermieter melden sich bei dir über den Locorent-Chat. Das schützt dich vor Spam.</div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="submit">Gesuch veröffentlichen</button>
+            <button type="button" class="btn" id="cancel">Abbrechen</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Meine Gesuche -->
+      <section id="mine-box" hidden aria-labelledby="h-mine" style="margin-top:2rem">
+        <h2 id="h-mine">Meine Gesuche</h2>
+        <div class="mine-list" id="mine"></div>
+      </section>
+
+      <!-- Liste -->
+      <div class="tools" role="search">
+        <div class="q"><label class="sr" for="q">Gesuche durchsuchen</label><input id="q" type="search" placeholder="Gesuche durchsuchen …" /></div>
+        <label class="sr" for="f-cat">Kategorie</label>
+        <select id="f-cat"><option value="">Alle Kategorien</option></select>
+        <button type="button" class="toggle" id="near" aria-pressed="false" hidden>📍 <span id="near-label">In meiner Nähe</span></button>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="list" id="list" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <button type="button" class="x" id="m-close" aria-label="Schließen">✕</button>
+      <h2 id="m-title">Anbieten</h2>
+      <div id="m-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="gesuche.html" aria-current="page">Gesuche</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="sicher-mieten.html">Sicher mieten</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+    </div>
+  </footer>
+
+  <script>
+    const sb = supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+    const params = new URLSearchParams(location.search);
+
+    const CATEGORIES = [
+      ['audio-dj-equipment', 'Audio & DJ-Equipment', '🎧'], ['auto-suv', 'Auto & SUV', '🚗'], ['baby-kind', 'Baby & Kind', '🍼'],
+      ['basteln-diy', 'Basteln & DIY', '✂️'], ['beauty-wellness', 'Beauty & Wellness', '💆'], ['boote-wassersport', 'Boote & Wassersport', '🛶'],
+      ['camping-wandern', 'Camping & Wandern', '⛺'], ['computer-laptops', 'Computer & Laptops', '💻'], ['drohnen-modellbau', 'Drohnen & Modellbau', '🚁'],
+      ['event-partyausstattung', 'Event- & Partyausstattung', '🎉'], ['fahrrad-ebike', 'Fahrrad & E-Bike', '🚲'], ['fitnessgeraete', 'Fitnessgeräte', '🏋️'],
+      ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment', '📷'], ['gaming-unterhaltung', 'Gaming & Unterhaltung', '🎮'], ['garten-aussenbereich', 'Garten & Außenbereich', '🌿'],
+      ['haushalt-kueche', 'Haushalt & Küche', '🍳'], ['mode-accessoires', 'Mode & Accessoires', '👗'], ['motorrad-roller', 'Motorrad & Roller', '🏍️'],
+      ['musikinstrumente', 'Musikinstrumente', '🎸'], ['praesentation-workshop', 'Präsentation & Workshop', '📽️'], ['raeume-flaechen', 'Räume & Flächen', '🏠'],
+      ['reise-urlaub', 'Reise & Urlaub', '🧳'], ['smartphones-tablets', 'Smartphones & Tablets', '📱'], ['sonstiges', 'Sonstiges', '📦'],
+      ['spiele-buecher-filme', 'Spiele, Bücher & Filme', '🎲'], ['sport', 'Sport', '⚽'], ['tierbedarf', 'Tierbedarf', '🐾'],
+      ['transport-umzug', 'Transport & Umzug', '🚛'], ['werkzeuge-maschinen', 'Werkzeuge & Maschinen', '🔧'], ['wintersport', 'Wintersport', '⛷️'],
+      ['wohnmobil-camper', 'Wohnmobil & Camper', '🚐']
+    ];
+    const CAT = Object.fromEntries(CATEGORIES.map(([s, l, e]) => [s, { label: l, emoji: e }]));
+    const NEAR_KM = 50;
+    const CONTACT_RE = /(?:\+\d|\b0\d)[\d\s/().-]{6,}\d|[\w.+-]+@[\w-]+\.[\w.]{2,}/;
+
+    let user = null, profile = null, items = [], names = new Map(), mine = [], toastTimer;
+    let filter = { q: '', cat: '', near: false };
+
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200); }
+    const eur = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n);
+    const deDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? `${m[3]}.${m[2]}.` : ''; };
+    const p2 = (n) => String(n).padStart(2, '0');
+    const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+    const areaOf = (label) => String(label || '').replace(/\s*,\s*Deutschland\s*$/i, '').trim().slice(0, 80);
+    function ago(iso) {
+      const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+      if (m < 2) return 'gerade eben';
+      if (m < 60) return `vor ${m} Min.`;
+      const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`;
+      const d = Math.round(h / 24); return d === 1 ? 'gestern' : `vor ${d} Tagen`;
+    }
+    function km(a, b, c, d) {
+      const R = 6371, r = (x) => x * Math.PI / 180;
+      const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+    const lastPlace = (() => { try { const p = JSON.parse(localStorage.getItem('locorent_last_place')); return p && typeof p.lat === 'number' && typeof p.lon === 'number' ? p : null; } catch { return null; } })();
+    const dist = (g) => lastPlace && Number.isFinite(g.latitude) && Number.isFinite(g.longitude) ? km(lastPlace.lat, lastPlace.lon, g.latitude, g.longitude) : null;
+
+    /* ---------- Navigation ---------- */
+    function renderNav() {
+      $('nav-links').innerHTML = user ? `
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>` : `
+        <a href="index.html">Start</a>
+        <a href="login.html?redirect=gesuche.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>`;
+      const lo = $('logout-link');
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+    }
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links'); nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
+
+    /* ---------- Kategorien in Auswahlfeldern ---------- */
+    const catOpts = CATEGORIES.slice().sort((a, b) => a[1].localeCompare(b[1], 'de')).map(([s, l, e]) => `<option value="${s}">${e} ${esc(l)}</option>`).join('');
+    $('g-cat').insertAdjacentHTML('beforeend', catOpts);
+    $('f-cat').insertAdjacentHTML('beforeend', catOpts);
+
+    /* ---------- Liste ---------- */
+    async function load() {
+      try {
+        const { data, error } = await sb.from('wanted_requests').select('*')
+          .eq('status', 'offen').gt('expires_at', new Date().toISOString())
+          .order('created_at', { ascending: false }).limit(300);
+        if (error) throw error;
+        items = data || [];
+        const ids = [...new Set(items.map(g => g.user_id))].filter(id => !names.has(id));
+        if (ids.length) {
+          const { data: ps } = await sb.from('profiles').select('id, name, avatar_url').in('id', ids);
+          (ps || []).forEach(p => names.set(p.id, p));
+        }
+      } catch (e) {
+        console.error(e);
+        $('list').removeAttribute('aria-busy');
+        $('list').innerHTML = '<div class="empty"><b>Das hat nicht geklappt.</b>Die Gesuche konnten gerade nicht geladen werden.</div>';
+        $('count').textContent = '';
+        return;
+      }
+      render();
+    }
+    function cardHtml(g) {
+      const c = CAT[g.category];
+      const p = names.get(g.user_id) || {};
+      const nm = (p.name || 'Locorent-Mitglied').trim().split(' ')[0];
+      const av = safeImg(p.avatar_url || '');
+      const d = dist(g);
+      const when = g.date_from || g.date_to ? `${deDate(g.date_from) || '…'} – ${deDate(g.date_to) || 'offen'}` : '';
+      const budget = Number(g.budget) > 0 ? `bis ${eur(Number(g.budget))} ${g.budget_unit === 'gesamt' ? 'insgesamt' : 'pro Tag'}` : '';
+      const own = user && g.user_id === user.id;
+      return `<article class="g" id="g-${esc(g.id)}">
+        ${own ? '' : `<a class="report" href="kontakt.html?report=gesuch&amp;about=${encodeURIComponent(g.id)}" aria-label="Gesuch melden">Melden</a>`}
+        <span class="cat">${c ? `${c.emoji} ${esc(c.label)}` : '🔎 Gesuch'}</span>
+        <h3>${esc(g.title)}</h3>
+        <div class="meta">
+          <span>📍 ${esc(g.city)}${d !== null ? ` · ${d < 1 ? '< 1' : Math.round(d)} km` : ''}</span>
+          ${when ? `<span>📅 <b>${esc(when)}</b></span>` : ''}
+          ${budget ? `<span>💶 ${esc(budget)}</span>` : ''}
+        </div>
+        ${g.description ? `<p class="desc">${esc(g.description)}</p>` : ''}
+        <div class="foot">
+          <span class="who"><span class="av" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" />` : esc(nm.charAt(0).toUpperCase())}</span>${esc(nm)} · ${esc(ago(g.created_at))}</span>
+          ${own ? '<span class="mine">Dein Gesuch</span>' : `<button type="button" class="btn primary small" data-offer="${esc(g.id)}">🙋 Ich hab so etwas</button>`}
+        </div>
+      </article>`;
+    }
+    function render() {
+      const q = filter.q.toLowerCase();
+      let list = items.filter(g => (!filter.cat || g.category === filter.cat)
+        && (!q || `${g.title} ${g.description || ''} ${g.city}`.toLowerCase().includes(q)));
+      if (filter.near) {
+        list = list.filter(g => { const d = dist(g); return d !== null && d <= NEAR_KM; });
+        list.sort((a, b) => dist(a) - dist(b));
+      }
+      $('list').removeAttribute('aria-busy');
+      $('count').textContent = items.length ? `${list.length} ${list.length === 1 ? 'Gesuch' : 'Gesuche'}${filter.near ? ` im Umkreis von ${NEAR_KM} km` : ''}` : '';
+      $('list').innerHTML = list.length ? list.map(cardHtml).join('')
+        : items.length ? '<div class="empty"><b>Keine passenden Gesuche</b>Ändere die Filter oder schau später noch mal vorbei.</div>'
+        : '<div class="empty"><b>Noch keine Gesuche</b>Du suchst etwas? Gib als Erste:r ein Gesuch auf. Vermieter in deiner Nähe sehen es hier.</div>';
+      const h = location.hash.match(/^#g-(.+)$/);
+      if (h) { const el = document.getElementById('g-' + decodeURIComponent(h[1])); if (el && !el.dataset.seen) { el.dataset.seen = '1'; el.classList.add('hl'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 100); } }
+    }
+    let qTimer;
+    $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { filter.q = $('q').value.trim(); render(); }, 200); });
+    $('f-cat').addEventListener('change', () => { filter.cat = $('f-cat').value; render(); });
+    if (lastPlace) {
+      $('near').hidden = false;
+      $('near-label').textContent = `Nähe ${String(lastPlace.label).split(',')[0]}`;
+      $('near').addEventListener('click', () => { filter.near = !filter.near; $('near').setAttribute('aria-pressed', String(filter.near)); render(); });
+    }
+
+    /* ---------- Anbieten ---------- */
+    let lastFocus = null;
+    function openModal(title, html) {
+      lastFocus = document.activeElement;
+      $('m-title').textContent = title; $('m-body').innerHTML = html;
+      $('modal').hidden = false; document.body.classList.add('lock');
+      $('m-close').focus();
+    }
+    function closeModal() { $('modal').hidden = true; document.body.classList.remove('lock'); if (lastFocus) lastFocus.focus(); }
+    $('m-close').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+
+    $('list').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-offer]'); if (!b) return;
+      const g = items.find(x => String(x.id) === b.dataset.offer); if (!g) return;
+      if (!user) {
+        openModal('Anbieten', `<p>Toll, dass du helfen kannst! Logge dich ein, um <b>„${esc(g.title)}“</b> eines deiner Inserate anzubieten.</p>
+          <a class="btn primary" href="login.html?redirect=${encodeURIComponent('gesuche.html#g-' + g.id)}">Einloggen</a> <a class="btn" href="register.html">Registrieren</a>`);
+        return;
+      }
+      openModal('Anbieten', '<p class="muted">Deine Inserate werden geladen …</p>');
+      let listings = [];
+      try {
+        const { data, error } = await sb.from('listings').select('id, title, price_per_day, image_urls, is_available, category').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20);
+        if (error) throw error;
+        listings = (data || []).filter(l => l.is_available !== false);
+      } catch (err) { console.error(err); }
+      listings.sort((a, b) => (b.category === g.category) - (a.category === g.category));
+      const newHref = `inserate.html?neu=1&gesuch=${encodeURIComponent(g.id)}`;
+      const opts = listings.map((l, i) => {
+        const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
+        const pr = Number(l.price_per_day);
+        return `<label class="opt"><input type="radio" name="offer" value="${esc(l.id)}"${i === 0 ? ' checked' : ''} />
+          ${img ? `<img src="${esc(img)}" alt="" />` : '<span class="ph" aria-hidden="true">📦</span>'}
+          <span><b>${esc(l.title || 'Ohne Titel')}</b><small>${Number.isFinite(pr) && pr > 0 ? eur(pr) + ' / Tag' : 'Preis auf Anfrage'}${l.category === g.category ? ' · passt zur Kategorie' : ''}</small></span></label>`;
+      }).join('');
+      $('m-body').innerHTML = `<p>Gesucht: <b>„${esc(g.title)}“</b> in ${esc(g.city)}.</p>` + (listings.length
+        ? `<p class="small" style="margin:0">Welches deiner Inserate möchtest du anbieten? Du landest im Chat mit einer vorbereiteten Nachricht.</p>
+           <div class="opts" role="radiogroup" aria-label="Deine Inserate">${opts}</div>
+           <button type="button" class="btn primary" id="m-go">💬 Im Chat anbieten</button>
+           <p class="or">oder</p><a class="btn" href="${newHref}">＋ Neues Inserat dafür anlegen</a>`
+        : `<p>Du hast noch kein aktives Inserat. Leg einfach eins an. Titel und Kategorie übernehmen wir aus dem Gesuch, danach kannst du es direkt anbieten.</p>
+           <a class="btn primary" href="${newHref}">＋ Inserat anlegen</a>`);
+      const go = $('m-go');
+      if (go) go.addEventListener('click', () => {
+        const id = $('m-body').querySelector('input[name=offer]:checked')?.value; if (!id) return;
+        location.href = `nachrichten.html?listing_id=${encodeURIComponent(id)}&with=${encodeURIComponent(g.user_id)}&gesuch=${encodeURIComponent(g.id)}`;
+      });
+    });
+
+    /* ---------- Gesuch aufgeben ---------- */
+    let place = null;
+    function setErr(k, msg) { const f = $('f-' + k), e = $('e-' + k); if (f) f.classList.toggle('bad', !!msg); if (e) e.textContent = msg || ''; }
+    async function openForm() {
+      $('neu').hidden = false;
+      $('neu').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const gate = $('form-gate');
+      if (!user) {
+        $('form').hidden = true; gate.hidden = false;
+        gate.innerHTML = `<p>Zum Aufgeben eines Gesuchs brauchst du ein kostenloses Konto. So können dir Vermieter über den Chat antworten.</p>
+          <a class="btn primary" href="login.html?redirect=${encodeURIComponent('gesuche.html?neu=1')}">Einloggen</a> <a class="btn" href="register.html">Registrieren</a>`;
+        return;
+      }
+      if (!profile?.name?.trim()) {
+        $('form').hidden = true; gate.hidden = false;
+        gate.innerHTML = `<p>Bitte ergänze zuerst deinen <b>Namen</b> im Profil. Er steht bei deinem Gesuch, damit Vermieter wissen, wem sie schreiben.</p>
+          <a class="btn primary" href="profil.html">Zum Profil</a>`;
+        return;
+      }
+      $('form').hidden = false; gate.hidden = true;
+      setTimeout(() => $('g-title').focus({ preventScroll: true }), 350);
+    }
+    $('open-form').addEventListener('click', openForm);
+    $('cancel').addEventListener('click', () => { $('neu').hidden = true; });
+    $('g-from').min = todayISO(); $('g-to').min = todayISO();
+    $('g-from').addEventListener('change', () => { if ($('g-from').value) { $('g-to').min = $('g-from').value; if ($('g-to').value && $('g-to').value < $('g-from').value) $('g-to').value = ''; } });
+    function checkContact() { $('w-contact').hidden = !CONTACT_RE.test($('g-title').value + ' ' + $('g-desc').value); }
+    $('g-desc').addEventListener('input', () => { $('c-desc').textContent = $('g-desc').value.length; checkContact(); });
+    $('g-title').addEventListener('input', () => { setErr('title', ''); checkContact(); });
+
+    // Ortssuche (Photon, nur Deutschland)
+    let sug = [], sugI = -1, geoT, geoCtl;
+    function featureToPlace(f) {
+      const p = f.properties || {}, c = f.geometry?.coordinates;
+      if (!c || p.countrycode !== 'DE') return null;
+      const name = p.name || p.city; if (!name) return null;
+      const town = p.city && p.city !== name ? `${name} (${p.city})` : name;
+      const state = p.state && p.state !== name && p.state !== p.city ? p.state : '';
+      return { label: [town, state, 'Deutschland'].filter(Boolean).join(', ').slice(0, 80), lat: c[1], lon: c[0] };
+    }
+    async function photon(q, limit = 6, signal) {
+      const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=de&bbox=5.8,47.2,15.1,55.1`, { signal });
+      if (!res.ok) throw new Error('Photon ' + res.status);
+      const json = await res.json(), seen = new Set(), out = [];
+      for (const f of (json.features || [])) {
+        const k = f.properties?.osm_key; if (k !== 'place' && k !== 'boundary') continue;
+        const pl = featureToPlace(f); if (pl && !seen.has(pl.label)) { seen.add(pl.label); out.push(pl); }
+      }
+      return out;
+    }
+    function closeSug() { $('suggest').hidden = true; $('g-loc').setAttribute('aria-expanded', 'false'); sugI = -1; }
+    function showSug(list, msg) {
+      sug = list; sugI = -1;
+      $('suggest').innerHTML = list.length ? list.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">📍 ${esc(areaOf(p.label))}</div>`).join('') : `<div class="none">${esc(msg || 'Kein Ort gefunden')}</div>`;
+      $('suggest').hidden = false; $('g-loc').setAttribute('aria-expanded', 'true');
+    }
+    function pickPlace(p) { place = p; $('g-loc').value = areaOf(p.label); setErr('loc', ''); closeSug(); $('loc-help').innerHTML = `Angezeigt wird: <b>📍 ${esc(areaOf(p.label))}</b>`; }
+    $('g-loc').addEventListener('input', () => {
+      place = null; setErr('loc', ''); $('loc-help').textContent = 'Angezeigt wird nur der Ort, keine Adresse.';
+      clearTimeout(geoT); const q = $('g-loc').value.trim();
+      if (q.length < 2) { closeSug(); return; }
+      geoT = setTimeout(async () => {
+        if (geoCtl) geoCtl.abort(); geoCtl = new AbortController();
+        try { showSug((await photon(q, 8, geoCtl.signal)).slice(0, 6)); }
+        catch (err) { if (err.name !== 'AbortError') showSug([], 'Ortssuche gerade nicht erreichbar'); }
+      }, 300);
+    });
+    $('g-loc').addEventListener('keydown', (e) => {
+      if ($('suggest').hidden || !sug.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + sug.length) % sug.length;
+        [...$('suggest').children].forEach((el, i) => el.setAttribute('aria-selected', String(i === sugI)));
+        $('g-loc').setAttribute('aria-activedescendant', 'sg-' + sugI);
+      } else if (e.key === 'Enter') { e.preventDefault(); pickPlace(sug[Math.max(0, sugI)]); }
+      else if (e.key === 'Escape') closeSug();
+    });
+    $('suggest').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pickPlace(sug[+d.dataset.i]); } });
+    document.addEventListener('click', (e) => { if (!$('f-loc').contains(e.target)) closeSug(); });
+
+    let sending = false;
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      const title = $('g-title').value.trim(), loc = $('g-loc').value.trim();
+      let ok = true;
+      if (title.length < 3) { setErr('title', 'Bitte beschreibe kurz, was du suchst (mindestens 3 Zeichen).'); ok = false; }
+      if (loc.length < 2) { setErr('loc', 'Bitte gib einen Ort an.'); ok = false; }
+      if ($('g-from').value && $('g-to').value && $('g-to').value < $('g-from').value) { setErr('to', 'Das Enddatum liegt vor dem Startdatum.'); ok = false; }
+      if (CONTACT_RE.test(title + ' ' + $('g-desc').value)) { checkContact(); toast('Bitte entferne Telefonnummer oder E-Mail-Adresse aus dem Gesuch.'); $('g-desc').focus(); return; }
+      if (!ok) { document.querySelector('.f.bad input, .f.bad textarea')?.focus(); return; }
+      sending = true; $('submit').disabled = true; $('submit').textContent = 'Wird veröffentlicht …';
+      try {
+        if (!place) { try { const r = await photon(loc, 1); if (r[0]) place = r[0]; } catch { /* ohne Koordinaten weiter */ } }
+        const budget = parseFloat(String($('g-budget').value).replace(',', '.'));
+        const row = {
+          title, category: $('g-cat').value || null, description: $('g-desc').value.trim() || null,
+          city: place ? areaOf(place.label) : loc.slice(0, 80), latitude: place?.lat ?? null, longitude: place?.lon ?? null,
+          date_from: $('g-from').value || null, date_to: $('g-to').value || null,
+          budget: Number.isFinite(budget) && budget > 0 ? Math.round(budget * 100) / 100 : null, budget_unit: $('g-unit').value
+        };
+        const { error } = await sb.from('wanted_requests').insert(row);
+        if (error) {
+          console.error(error);
+          toast(/LIMIT_GESUCHE/.test(error.message || '') ? 'Du hast schon 5 offene Gesuche. Markiere eins als erledigt, dann geht ein neues.' : 'Das Gesuch konnte nicht gespeichert werden.');
+          return;
+        }
+        $('form').reset(); place = null; $('c-desc').textContent = '0'; $('w-contact').hidden = true;
+        $('neu').hidden = true;
+        toast('Dein Gesuch ist online. Antworten kommen in deine Nachrichten.');
+        await Promise.all([load(), loadMine()]);
+        $('mine-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } finally {
+        sending = false; $('submit').disabled = false; $('submit').textContent = 'Gesuch veröffentlichen';
+      }
+    });
+
+    /* ---------- Meine Gesuche ---------- */
+    async function loadMine() {
+      if (!user) return;
+      const { data, error } = await sb.from('wanted_requests').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
+      if (error) { console.error(error); return; }
+      mine = data || [];
+      $('mine-box').hidden = !mine.length;
+      $('mine').innerHTML = mine.map(g => {
+        const left = Math.ceil((Date.parse(g.expires_at) - Date.now()) / 86400000);
+        const open = g.status === 'offen' && left > 0;
+        const state = open ? `<span class="st on">Online</span>noch ${left} ${left === 1 ? 'Tag' : 'Tage'}` : g.status === 'erledigt' ? '<span class="st off">Erledigt</span>' : '<span class="st off">Abgelaufen</span>';
+        return `<div class="mrow"><div class="t"><b>${esc(g.title)}</b><span class="small">${state} · 📍 ${esc(g.city)}</span></div>
+          <div class="acts">
+            ${open ? `<button type="button" class="btn small" data-act="done" data-id="${esc(g.id)}">✓ Erledigt</button>` : ''}
+            ${!open || left <= 7 ? `<button type="button" class="btn small" data-act="renew" data-id="${esc(g.id)}">↻ ${open ? 'Verlängern' : 'Wieder online stellen'}</button>` : ''}
+            <button type="button" class="btn small danger" data-act="del" data-id="${esc(g.id)}">Löschen</button>
+          </div></div>`;
+      }).join('');
+    }
+    let delArmed = null, delTimer;
+    $('mine').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const id = b.dataset.id, act = b.dataset.act;
+      if (act === 'del' && delArmed !== id) {
+        delArmed = id; b.textContent = 'Wirklich löschen?';
+        clearTimeout(delTimer); delTimer = setTimeout(() => { delArmed = null; loadMine(); }, 4000);
+        return;
+      }
+      b.disabled = true;
+      let res;
+      if (act === 'done') res = await sb.from('wanted_requests').update({ status: 'erledigt' }).eq('id', id).select('id');
+      else if (act === 'renew') res = await sb.from('wanted_requests').update({ status: 'offen', expires_at: new Date(Date.now() + 30 * 86400000).toISOString() }).eq('id', id).select('id');
+      else res = await sb.from('wanted_requests').delete().eq('id', id).select('id');
+      delArmed = null;
+      if (res.error || !res.data?.length) {
+        console.error(res.error);
+        toast(/LIMIT_GESUCHE/.test(res.error?.message || '') ? 'Du hast schon 5 offene Gesuche.' : 'Das hat nicht geklappt. Bitte versuche es erneut.');
+        b.disabled = false; return;
+      }
+      toast(act === 'done' ? 'Super! Das Gesuch ist als erledigt markiert.' : act === 'renew' ? 'Dein Gesuch ist wieder 30 Tage online.' : 'Gesuch gelöscht.');
+      await Promise.all([loadMine(), load()]);
+    });
+
+    /* ---------- Start ---------- */
+    async function init() {
+      try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; } catch (e) { console.error(e); }
+      renderNav();
+      if (user) {
+        try { const { data } = await sb.from('profiles').select('name, city').eq('id', user.id).maybeSingle(); profile = data || null; } catch { /* egal */ }
+        if (profile?.city) $('g-loc').value = profile.city;
+        loadMine();
+      }
+      // Vorbelegung, z. B. aus der Suche ohne Treffer: gesuche.html?neu=1&q=Anhänger&category=transport-umzug
+      if (params.get('q')) $('g-title').value = params.get('q').slice(0, 80);
+      if (CAT[params.get('category')]) $('g-cat').value = params.get('category');
+      if (params.get('neu') === '1' || location.hash === '#neu') openForm();
+      await load();
+    }
+    init();
+  </script>
+</body>
+</html>

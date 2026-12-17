@@ -406,6 +406,7 @@
       const p = new URLSearchParams();
       p.set('listing_id', listingId ?? '');
       if (chatWith) p.set('with', chatWith);
+      if (params.get('gesuch')) p.set('gesuch', params.get('gesuch'));
       ['from', 'to'].forEach(k => { if (validDate(params.get(k))) p.set(k, params.get(k)); });
       return 'login.html?redirect=' + encodeURIComponent('nachrichten.html?' + p.toString());
     }
@@ -513,8 +514,24 @@
     }
 
     // Anfrage aus dem Mietobjekt vorausfüllen (from/to), auch in bestehenden Chats
+    // Antwort auf ein Gesuch (aus gesuche.html): Vermieter bietet sein Inserat an
+    async function prefillOffer() {
+      const gid = params.get('gesuch');
+      if (!gid || !iAmOwner || $('input').value || !/^[0-9a-f-]{36}$/i.test(gid)) return false;
+      try {
+        const { data: g } = await sb.from('wanted_requests').select('title, date_from, date_to').eq('id', gid).maybeSingle();
+        if (!g || $('input').value) return false;
+        const price = Number(listing?.price_per_day);
+        const pr = listing && listing.price_per_day !== null && Number.isFinite(price) && price > 0 ? ` für ${eur.format(price)} pro Tag` : '';
+        const hello = msgs.length ? '' : `Hallo ${partner.name}, `;
+        $('input').value = `${hello}${hello ? 'ich' : 'Ich'} habe dein Gesuch „${g.title}“ gesehen. Ich kann dir mein Inserat „${listing?.title || ''}“${pr} anbieten. Passt das für dich?`.slice(0, MAX);
+        onInput();
+        return true;
+      } catch { return false; }
+    }
     function prefillRequest() {
       if ($('input').value) return;
+      if (params.get('gesuch')) { prefillOffer(); return; }
       const from = validDate(params.get('from')), to = validDate(params.get('to'));
       if (!from || !to || to < from || !listing?.title || iAmOwner) return;
       const days = Math.round((to - from) / 86400000) + 1;

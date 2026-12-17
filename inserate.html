@@ -487,6 +487,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
             <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
@@ -522,6 +523,7 @@
     $('year').textContent = new Date().getFullYear();
 
     const BUCKET = 'listing-images';
+    let fromGesuch = null;   // Gesuch, für das gerade ein Inserat angelegt wird
     const MAX_LISTINGS = 10, MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
     const TITLE_MAX = 80, DESC_MAX = 500;
     const CATEGORIES = [
@@ -573,7 +575,7 @@
       if (action) { b.textContent = action.label; b.onclick = () => { $('toast').classList.remove('show'); action.fn(); }; }
       $('toast').classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => $('toast').classList.remove('show'), action ? 6000 : 3200);
+      toastTimer = setTimeout(() => $('toast').classList.remove('show'), action ? (action.ms || 6000) : 3200);
     }
     const money = (v) => { const n = Number(v); return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
     const store = {
@@ -1099,7 +1101,10 @@
         resetForm();
         openForm(false);
         await loadListings();
-        if (created?.id && wasActive) {
+        if (created?.id && wasActive && fromGesuch) {
+          const g = fromGesuch; fromGesuch = null;
+          toast('Inserat veröffentlicht. Jetzt dem Suchenden anbieten?', { label: 'Im Chat anbieten', ms: 20000, fn: () => { location.href = `nachrichten.html?listing_id=${encodeURIComponent(created.id)}&with=${encodeURIComponent(g.user_id)}&gesuch=${encodeURIComponent(g.id)}`; } });
+        } else if (created?.id && wasActive) {
           toast('Inserat veröffentlicht. Viel Erfolg!', { label: 'Ansehen', fn: () => { location.href = 'mietobjekt.html?id=' + encodeURIComponent(created.id); } });
         } else {
           toast(wasActive ? 'Inserat veröffentlicht. Viel Erfolg!' : 'Inserat gespeichert. Es ist pausiert, bis du es aktivierst.');
@@ -1491,8 +1496,24 @@
 
       const draft = store.get(draftKey());
       const wantsNew = new URLSearchParams(location.search).get('neu') === '1' || location.hash === '#neu';
+      const gid = new URLSearchParams(location.search).get('gesuch');
+      if (gid && /^[0-9a-f-]{36}$/i.test(gid)) {
+        // Inserat für ein Gesuch: Titel und Kategorie übernehmen, nach dem Veröffentlichen direkt anbieten
+        try {
+          const { data: g } = await sb.from('wanted_requests').select('id, user_id, title, category').eq('id', gid).maybeSingle();
+          if (g && g.user_id !== user.id) {
+            fromGesuch = g;
+            if (!draft) {
+              $('title').value = g.title.slice(0, 80);
+              if (CATEGORIES.some(c => c[0] === g.category)) $('category').value = g.category;
+              counters(); updatePriceHint(); updateVehicleHint();
+            }
+            toast(`Inserat für das Gesuch „${g.title}“. Ergänze Fotos, Preis und Ort, dann kannst du es direkt anbieten.`);
+          }
+        } catch (e) { console.warn(e); }
+      }
       if (draft) { applyDraft(draft); $('draft-notice').hidden = false; $('draft-state').textContent = 'Entwurf gespeichert (ohne Bilder)'; openForm(true); }
-      else if (wantsNew) openForm(true);
+      else if (wantsNew || fromGesuch) openForm(true);
     }
     init();
   </script>
