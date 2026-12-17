@@ -415,16 +415,21 @@
     const BASE_COLS = 'id,user_id,title,price_per_day,city,location,latitude,longitude,image_urls,views,created_at';
     const NEW_COLS = 'is_available,delivery,deposit,condition,seller_type';
     const CATEGORIES = [
-      ['anhaenger-transportmittel', 'Anhänger & Transportmittel'], ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'],
-      ['basteln-diy', 'Basteln & DIY'], ['beauty', 'Beauty'], ['boote-wassersport', 'Boote & Wassersport'], ['brettspiele-spielzeug', 'Brettspiele & Spielzeug'],
+      ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'], ['baby-kind', 'Baby & Kind'],
+      ['basteln-diy', 'Basteln & DIY'], ['beauty-wellness', 'Beauty & Wellness'], ['boote-wassersport', 'Boote & Wassersport'],
       ['camping-wandern', 'Camping & Wandern'], ['computer-laptops', 'Computer & Laptops'], ['drohnen-modellbau', 'Drohnen & Modellbau'],
       ['event-partyausstattung', 'Event- & Partyausstattung'], ['fahrrad-ebike', 'Fahrrad & E-Bike'], ['fitnessgeraete', 'Fitnessgeräte'],
       ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment'], ['gaming-unterhaltung', 'Gaming & Unterhaltung'], ['garten-aussenbereich', 'Garten & Außenbereich'],
-      ['kursraeume-seminarraum', 'Kursräume & Seminarraum'], ['medien-kultur', 'Medien & Kultur'], ['mode-accessoires', 'Mode & Accessoires'],
-      ['motorrad-roller', 'Motorrad & Roller'], ['musikinstrumente', 'Musikinstrumente'], ['smartphones-tablets', 'Smartphones & Tablets'],
-      ['sonstiges', 'Sonstiges'], ['sport', 'Sport'], ['technik-praesentationen', 'Technik für Präsentationen'], ['tiere', 'Tiere'],
-      ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'], ['wohnmobil-camper', 'Wohnmobil & Camper'], ['workshop-schulungsmaterial', 'Workshop- & Schulungsmaterial']
+      ['haushalt-kueche', 'Haushalt & Küche'], ['mode-accessoires', 'Mode & Accessoires'], ['motorrad-roller', 'Motorrad & Roller'],
+      ['musikinstrumente', 'Musikinstrumente'], ['praesentation-workshop', 'Präsentation & Workshop'], ['raeume-flaechen', 'Räume & Flächen'],
+      ['reise-urlaub', 'Reise & Urlaub'], ['smartphones-tablets', 'Smartphones & Tablets'], ['sonstiges', 'Sonstiges'],
+      ['spiele-buecher-filme', 'Spiele, Bücher & Filme'], ['sport', 'Sport'], ['tierbedarf', 'Tierbedarf'],
+      ['transport-umzug', 'Transport & Umzug'], ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'], ['wintersport', 'Wintersport'],
+      ['wohnmobil-camper', 'Wohnmobil & Camper']
     ];
+    // Alte Kategorie-Links (vor der Umstellung) weiter unterstützen
+    const OLD_CATS = { 'anhaenger-transportmittel': 'transport-umzug', 'beauty': 'beauty-wellness', 'tiere': 'tierbedarf', 'kursraeume-seminarraum': 'raeume-flaechen',
+      'technik-praesentationen': 'praesentation-workshop', 'workshop-schulungsmaterial': 'praesentation-workshop', 'medien-kultur': 'spiele-buecher-filme', 'brettspiele-spielzeug': 'spiele-buecher-filme' };
     const CONDITIONS = [['neu', 'Neu'], ['sehr_gut', 'Sehr gut'], ['gut', 'Gut'], ['gebraucht', 'Gebraucht']];
     const SELLERS = [['', 'Alle'], ['privat', 'Privat'], ['gewerblich', 'Gewerblich']];
     const PRICE_PRESETS = [
@@ -488,7 +493,7 @@
       const seller = ['privat', 'gewerblich'].includes(p.get('seller')) ? p.get('seller') : '';
       return {
         title: p.get('title') || '',
-        categories: (p.get('category') || '').split(',').map(s => s.trim()).filter(Boolean),
+        categories: [...new Set((p.get('category') || '').split(',').map(s => s.trim()).filter(Boolean).map(s => OLD_CATS[s] || s))],
         minPrice: p.get('minPrice') || '',
         maxPrice: p.get('maxPrice') || '',
         location: p.get('location') || '',

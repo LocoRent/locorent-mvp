@@ -129,6 +129,9 @@
     .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
     .err { color: var(--danger); font-size: 0.85rem; }
     .help { color: var(--muted); font-size: 0.85rem; }
+    .vhint { margin-top: 0.6rem; background: #fff7dd; color: #5c4600; border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.88rem; line-height: 1.45; }
+    .vhint b { display: block; margin-bottom: 0.15rem; color: #3d2f00; }
+    .vhint a { color: inherit; font-weight: 700; }
     .cwarn { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.85rem; margin-top: 0.35rem; }
     .help a { color: var(--forest); font-weight: 700; }
     .okloc { color: var(--forest); font-weight: 700; font-size: 0.85rem; }
@@ -291,6 +294,7 @@
                 <div class="lab"><label for="category">Kategorie</label></div>
                 <select id="category"><option value="">Bitte wählen</option></select>
                 <div class="err" id="e-category"></div>
+                <div class="vhint" id="vehicle-hint" hidden></div>
               </div>
 
               <div class="field" id="f-price">
@@ -466,15 +470,17 @@
     const MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
     const TITLE_MAX = 80, DESC_MAX = 500;
     const CATEGORIES = [
-      ['anhaenger-transportmittel', 'Anhänger & Transportmittel'], ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'],
-      ['basteln-diy', 'Basteln & DIY'], ['beauty', 'Beauty'], ['boote-wassersport', 'Boote & Wassersport'], ['brettspiele-spielzeug', 'Brettspiele & Spielzeug'],
+      ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'], ['baby-kind', 'Baby & Kind'],
+      ['basteln-diy', 'Basteln & DIY'], ['beauty-wellness', 'Beauty & Wellness'], ['boote-wassersport', 'Boote & Wassersport'],
       ['camping-wandern', 'Camping & Wandern'], ['computer-laptops', 'Computer & Laptops'], ['drohnen-modellbau', 'Drohnen & Modellbau'],
       ['event-partyausstattung', 'Event- & Partyausstattung'], ['fahrrad-ebike', 'Fahrrad & E-Bike'], ['fitnessgeraete', 'Fitnessgeräte'],
       ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment'], ['gaming-unterhaltung', 'Gaming & Unterhaltung'], ['garten-aussenbereich', 'Garten & Außenbereich'],
-      ['kursraeume-seminarraum', 'Kursräume & Seminarraum'], ['medien-kultur', 'Medien & Kultur'], ['mode-accessoires', 'Mode & Accessoires'],
-      ['motorrad-roller', 'Motorrad & Roller'], ['musikinstrumente', 'Musikinstrumente'], ['smartphones-tablets', 'Smartphones & Tablets'],
-      ['sonstiges', 'Sonstiges'], ['sport', 'Sport'], ['technik-praesentationen', 'Technik für Präsentationen'], ['tiere', 'Tiere'],
-      ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'], ['wohnmobil-camper', 'Wohnmobil & Camper'], ['workshop-schulungsmaterial', 'Workshop- & Schulungsmaterial']
+      ['haushalt-kueche', 'Haushalt & Küche'], ['mode-accessoires', 'Mode & Accessoires'], ['motorrad-roller', 'Motorrad & Roller'],
+      ['musikinstrumente', 'Musikinstrumente'], ['praesentation-workshop', 'Präsentation & Workshop'], ['raeume-flaechen', 'Räume & Flächen'],
+      ['reise-urlaub', 'Reise & Urlaub'], ['smartphones-tablets', 'Smartphones & Tablets'], ['sonstiges', 'Sonstiges'],
+      ['spiele-buecher-filme', 'Spiele, Bücher & Filme'], ['sport', 'Sport'], ['tierbedarf', 'Tierbedarf'],
+      ['transport-umzug', 'Transport & Umzug'], ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'], ['wintersport', 'Wintersport'],
+      ['wohnmobil-camper', 'Wohnmobil & Camper']
     ];
     $('category').insertAdjacentHTML('beforeend', CATEGORIES.map(c => `<option value="${c[0]}">${c[1]}</option>`).join(''));
 
@@ -656,6 +662,19 @@
       box.innerHTML = `Üblich in dieser Kategorie: <b>${money(med)} €</b> pro Tag (meist ${money(q1)}–${money(q3)} €, ${p.length} Inserate).${verdict}`;
     }
     $('category').addEventListener('change', updatePriceHint);
+    // Fahrzeuge und Boote: Hinweis zu Versicherung und Führerschein
+    function vehicleHints() { return {
+      'auto-suv': 'Kläre vor dem Vermieten mit deiner Kfz-Versicherung, ob sie das Verleihen an andere abdeckt. Viele Verträge schließen das aus. Lass dir den Führerschein zeigen und halte Kilometerstand und Tankfüllung im Übergabeprotokoll fest.',
+      'wohnmobil-camper': 'Kläre vor dem Vermieten mit deiner Versicherung, ob sie das Verleihen an andere abdeckt. Viele Verträge schließen das aus. Lass dir den Führerschein zeigen und halte Kilometerstand, Tank und Zustand im Übergabeprotokoll fest.',
+      'motorrad-roller': 'Kläre vor dem Vermieten mit deiner Versicherung, ob sie das Verleihen an andere abdeckt. Lass dir den passenden Führerschein zeigen und halte den Zustand im Übergabeprotokoll fest.',
+      'boote-wassersport': 'Für manche Boote ist ein Bootsführerschein nötig. Kläre außerdem, ob deine Versicherung Schäden beim Verleihen abdeckt.'
+    }; }
+    function updateVehicleHint() {
+      const t = vehicleHints()[$('category').value];
+      $('vehicle-hint').hidden = !t;
+      $('vehicle-hint').innerHTML = t ? `<b>🛡️ Wichtig bei dieser Kategorie</b>${t} <a href="sicher-mieten.html#vermieter">Mehr zum sicheren Vermieten</a>` : '';
+    }
+    $('category').addEventListener('change', updateVehicleHint);
     $('price').addEventListener('input', () => { clearTimeout(updatePriceHint.t); updatePriceHint.t = setTimeout(updatePriceHint, 400); });
 
     /* ---------- Ortssuche (Photon) ---------- */
@@ -855,6 +874,7 @@
     function fill(data) {
       $('title').value = data.title || '';
       $('category').value = data.category || '';
+      updateVehicleHint();
       $('price').value = data.price_per_day != null ? String(data.price_per_day).replace('.', ',') : '';
       $('location').value = data.location || '';
       $('description').value = data.description || '';

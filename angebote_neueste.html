@@ -269,16 +269,17 @@
     const NEW_COLS = 'delivery,deposit,condition,seller_type';
     const VISIT_KEY = 'locorent_last_visit_neueste';
     const CATEGORY_LABELS = {
-      'anhaenger-transportmittel': 'Anhänger & Transportmittel', 'audio-dj-equipment': 'Audio & DJ-Equipment', 'auto-suv': 'Auto & SUV',
-      'basteln-diy': 'Basteln & DIY', 'beauty': 'Beauty', 'boote-wassersport': 'Boote & Wassersport',
-      'brettspiele-spielzeug': 'Brettspiele & Spielzeug', 'camping-wandern': 'Camping & Wandern', 'computer-laptops': 'Computer & Laptops',
-      'drohnen-modellbau': 'Drohnen & Modellbau', 'event-partyausstattung': 'Event- & Partyausstattung', 'fahrrad-ebike': 'Fahrrad & E-Bike',
-      'fitnessgeraete': 'Fitnessgeräte', 'foto-film-kameraequipment': 'Foto-, Film- & Kameraequipment', 'gaming-unterhaltung': 'Gaming & Unterhaltung',
-      'garten-aussenbereich': 'Garten & Außenbereich', 'kursraeume-seminarraum': 'Kursräume & Seminarraum', 'medien-kultur': 'Medien & Kultur',
-      'mode-accessoires': 'Mode & Accessoires', 'motorrad-roller': 'Motorrad & Roller', 'musikinstrumente': 'Musikinstrumente',
-      'smartphones-tablets': 'Smartphones & Tablets', 'sonstiges': 'Sonstiges', 'sport': 'Sport',
-      'technik-praesentationen': 'Technik für Präsentationen', 'tiere': 'Tiere', 'werkzeuge-maschinen': 'Werkzeuge & Maschinen',
-      'wohnmobil-camper': 'Wohnmobil & Camper', 'workshop-schulungsmaterial': 'Workshop- & Schulungsmaterial'
+      'audio-dj-equipment': 'Audio & DJ-Equipment', 'auto-suv': 'Auto & SUV', 'baby-kind': 'Baby & Kind',
+      'basteln-diy': 'Basteln & DIY', 'beauty-wellness': 'Beauty & Wellness', 'boote-wassersport': 'Boote & Wassersport',
+      'camping-wandern': 'Camping & Wandern', 'computer-laptops': 'Computer & Laptops', 'drohnen-modellbau': 'Drohnen & Modellbau',
+      'event-partyausstattung': 'Event- & Partyausstattung', 'fahrrad-ebike': 'Fahrrad & E-Bike', 'fitnessgeraete': 'Fitnessgeräte',
+      'foto-film-kameraequipment': 'Foto-, Film- & Kameraequipment', 'gaming-unterhaltung': 'Gaming & Unterhaltung', 'garten-aussenbereich': 'Garten & Außenbereich',
+      'haushalt-kueche': 'Haushalt & Küche', 'mode-accessoires': 'Mode & Accessoires', 'motorrad-roller': 'Motorrad & Roller',
+      'musikinstrumente': 'Musikinstrumente', 'praesentation-workshop': 'Präsentation & Workshop', 'raeume-flaechen': 'Räume & Flächen',
+      'reise-urlaub': 'Reise & Urlaub', 'smartphones-tablets': 'Smartphones & Tablets', 'sonstiges': 'Sonstiges',
+      'spiele-buecher-filme': 'Spiele, Bücher & Filme', 'sport': 'Sport', 'tierbedarf': 'Tierbedarf',
+      'transport-umzug': 'Transport & Umzug', 'werkzeuge-maschinen': 'Werkzeuge & Maschinen', 'wintersport': 'Wintersport',
+      'wohnmobil-camper': 'Wohnmobil & Camper'
     };
     const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e3ece0"/><path d="M150 190l35-45 25 30 20-22 40 37z" fill="#b9d3bd"/><circle cx="165" cy="120" r="14" fill="#b9d3bd"/></svg>'
@@ -365,9 +366,12 @@
       // Die Suche versteht dieselben Filter, dazu „neueste zuerst“
       $('to-search').href = 'search_results.html?' + (qs ? qs + '&' : '') + 'sort=newest';
     }
+    // Alte Kategorie-Links (vor der Umstellung) weiter unterstützen
+    const OLD_CATS = { 'anhaenger-transportmittel': 'transport-umzug', 'beauty': 'beauty-wellness', 'tiere': 'tierbedarf', 'kursraeume-seminarraum': 'raeume-flaechen',
+      'technik-praesentationen': 'praesentation-workshop', 'workshop-schulungsmaterial': 'praesentation-workshop', 'medien-kultur': 'spiele-buecher-filme', 'brettspiele-spielzeug': 'spiele-buecher-filme' };
     function readCategory() {
       const p = new URLSearchParams(location.search);
-      const c = p.get('category') || '';
+      const c = OLD_CATS[p.get('category')] || p.get('category') || '';
       category = CATEGORY_LABELS[c] ? c : '';
       flags.delivery = p.get('delivery') === '1';
       flags.nodeposit = p.get('nodeposit') === '1';
