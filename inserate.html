@@ -85,6 +85,11 @@
     .stat span { color: var(--muted); font-size: 0.9rem; }
     .stat.hot b { color: var(--forest); }
 
+    .runtime { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .notice.exp { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; justify-content: space-between; }
+    .expwarn { margin-top: 0.45rem; font-size: 0.86rem; background: #fff4d8; color: #6b4a00; border-radius: var(--r-sm); padding: 0.45rem 0.6rem; }
+    .expwarn.bad { background: #fbe9e7; color: #8f1d17; }
+    .expwarn button { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: inherit; text-decoration: underline; cursor: pointer; }
     .notice { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1rem; }
     .notice a, .notice .linkbtn { color: var(--forest); font-weight: 700; }
     .notice.ok { background: #eef5ea; color: var(--forest-deep); border-color: #c9dfc0; }
@@ -347,6 +352,8 @@
         <a class="btn small primary" href="nachrichten-inbox.html">Zu den Nachrichten</a>
       </div>
 
+      <div class="notice exp" id="exp-notice" hidden><span id="exp-text"></span> <button type="button" class="btn small primary" id="exp-all">Alle verlängern</button></div>
+
       <div class="stats" id="stats" hidden>
         <div class="stat"><b id="st-count">0</b><span id="st-count-l">von 10 Inseraten</span></div>
         <div class="stat"><b id="st-active">0</b><span>aktiv</span></div>
@@ -585,6 +592,7 @@
             <button type="button" class="btn" id="reset-btn">Zurücksetzen</button>
             <button type="submit" class="btn primary" id="save-btn">Inserat veröffentlichen</button>
           </div>
+          <p class="runtime" id="runtime-note" hidden>Inserate laufen 30 Tage. Ein paar Tage vorher siehst du hier einen Hinweis und kannst mit einem Tipp verlängern. Sonst wird das Inserat pausiert und 30 Tage später gelöscht.</p>
         </form>
       </section>
 
@@ -951,7 +959,53 @@
     let xAcc = [];
     const xSeller = () => (document.querySelector('input[name=seller]:checked') || {}).value || 'privat';
     const VEHICLE_CATS = ['auto-suv', 'wohnmobil-camper', 'motorrad-roller', 'transport-umzug'];
+    // Laufzeit: Inserate laufen 30 Tage, dann pausiert, nach weiteren 30 Tagen gelöscht (SQL „Aufräumen“)
+    let hasExpiry = false;
+    const DAY = 86400000;
+    const expOf = (l) => (hasExpiry && l.expires_at ? new Date(l.expires_at) : null);
+    const dmy = (d) => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    function expState(l) {
+      const e = expOf(l);
+      if (!e || isNaN(e)) return null;
+      const days = Math.ceil((e - Date.now()) / DAY);
+      if (days <= 0) return { kind: 'expired', del: new Date(e.getTime() + 30 * DAY) };
+      if (!isActive(l)) return null;
+      return { kind: days <= 7 ? 'soon' : 'ok', days, date: e };
+    }
+    function expHtml(l) {
+      const st = expState(l);
+      if (!st) return '';
+      if (st.kind === 'ok') return '';
+      if (st.kind === 'soon') return `<div class="expwarn">⏳ Läuft ${st.days === 1 ? 'morgen' : `in ${st.days} Tagen`} ab und wird dann pausiert. <button type="button" data-act="extend">Um 30 Tage verlängern</button></div>`;
+      return `<div class="expwarn bad">⏸ Abgelaufen. Wird am ${dmy(st.del)} gelöscht, wenn du es nicht verlängerst. <button type="button" data-act="extend">Verlängern und aktivieren</button></div>`;
+    }
+    const expMeta = (l) => { const st = expState(l); return st && st.kind === 'ok' ? `<span title="Danach wird es pausiert, außer du verlängerst es">⏳ läuft bis ${esc(dmy(st.date))}</span>` : ''; };
+    function renderExpNotice() {
+      const due = listings.filter(l => { const st = expState(l); return st && st.kind !== 'ok'; });
+      $('exp-notice').hidden = !due.length;
+      $('exp-text').textContent = due.length === 1 ? '⏳ Ein Inserat läuft bald ab oder ist schon abgelaufen.' : `⏳ ${due.length} Inserate laufen bald ab oder sind schon abgelaufen.`;
+      $('exp-all').hidden = due.length < 2;
+    }
+    async function extend(list) {
+      const until = new Date(Date.now() + 30 * DAY).toISOString();
+      let ok = 0;
+      for (const l of list) {
+        const expired = expState(l)?.kind === 'expired';
+        const patch = { expires_at: until, ...(expired && hasNewCols ? { is_available: true } : {}) };
+        const { data, error } = await sb.from('listings').update(patch).eq('id', l.id).eq('user_id', user.id).select('expires_at').maybeSingle();
+        if (error || !data) { console.error(error); continue; }
+        l.expires_at = data.expires_at;
+        if (patch.is_available) l.is_available = true;
+        ok++;
+      }
+      renderList();
+      toast(ok === list.length ? (ok === 1 ? 'Verlängert. Das Inserat läuft jetzt weitere 30 Tage.' : `${ok} Inserate um 30 Tage verlängert.`) : 'Das hat nicht ganz geklappt. Bitte versuche es noch einmal.');
+    }
+    $('exp-all').addEventListener('click', () => extend(listings.filter(l => { const st = expState(l); return st && st.kind !== 'ok'; })));
+
     async function probeExtras() {
+      { const r0 = await sb.from('listings').select('expires_at').limit(1); hasExpiry = !r0.error; }
+      $('runtime-note').hidden = !hasExpiry;
       const { error } = await sb.from('listings').select('price_week').limit(1);
       hasExtras = !error;
       if (hasExtras) { const r2 = await sb.from('listings').select('quantity').limit(1); hasExtras2 = !r2.error; } else hasExtras2 = false;
@@ -1180,37 +1234,12 @@
         if (!f.type.startsWith('image/') || f.size > MAX_BYTES) { skipped++; continue; }
         const im = { id: ++imgId, file: f, url: URL.createObjectURL(f) };
         images.push(im);
-        im.check = checkPhoto(im);
       }
       if (over) toast(`Maximal ${MAX_IMAGES} Bilder pro Inserat. ${over} ${over === 1 ? 'Bild wurde' : 'Bilder wurden'} nicht übernommen.`);
       else if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
       dirty = true;
       setErr('images', '');
       renderThumbs();
-    }
-    // Foto im Browser prüfen (Nacktheit/Pornografie). Anstößige Bilder werden gleich wieder entfernt.
-    function checkPhoto(im) {
-      if (!window.lrSchutz) return Promise.resolve(true);
-      return window.lrSchutz.checkImage(im.file).then((r) => {
-        im.check = null;
-        if (r.ok) return true;
-        const i = images.indexOf(im);
-        if (i >= 0) { URL.revokeObjectURL(im.url); images.splice(i, 1); renderThumbs(); }
-        toast(window.lrSchutz.PHOTO_MSG);
-        return false;
-      });
-    }
-    // Vor dem Speichern auf laufende Fotoprüfungen warten
-    let photoWait = false;
-    async function photosOk(btn, label) {
-      const pend = images.filter(i => i.check);
-      if (!pend.length) return true;
-      photoWait = true;
-      const old = btn.textContent; btn.disabled = true; btn.textContent = label;
-      const res = await Promise.all(pend.map(i => i.check));
-      photoWait = false; btn.disabled = false; btn.textContent = old;
-      if (res.includes(false)) { validate(); return false; }
-      return true;
     }
     function renderThumbs() {
       const n = images.length;
@@ -1362,7 +1391,6 @@
       if (!profileOk) { toast('Bitte fülle zuerst dein Profil aus.'); $('profile-notice').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (listings.length >= MAX_LISTINGS) { toast(`Du hast das Limit von ${MAX_LISTINGS} Inseraten erreicht.`); return; }
       if (!validate()) return;
-      if (photoWait || !(await photosOk($('save-btn'), 'Fotos werden geprüft …'))) return;
       if (!contactOk && hasContact()) {
         openModal({
           title: 'Kontaktdaten im Inserat?',
@@ -1595,8 +1623,9 @@
           <div class="tags">${tags.join('')}</div>
           <h3>${esc(l.title || 'Ohne Titel')}</h3>
           <div class="lprice">${l.price_per_day != null ? esc(money(l.price_per_day)) + ' € <small>/ Tag</small>' : 'k. A.'}</div>
-          <div class="lmeta"><span>👁 ${(Number(l.views) || 0).toLocaleString('de-DE')} Aufrufe</span>${statHtml(l)}${cardArea(l) ? `<span class="lloc">📍 ${esc(cardArea(l))}</span>` : ''}<span>${isNaN(d) ? '' : 'seit ' + d.toLocaleDateString('de-DE')}</span></div>
+          <div class="lmeta"><span>👁 ${(Number(l.views) || 0).toLocaleString('de-DE')} Aufrufe</span>${statHtml(l)}${expMeta(l)}${cardArea(l) ? `<span class="lloc">📍 ${esc(cardArea(l))}</span>` : ''}<span>${isNaN(d) ? '' : 'seit ' + d.toLocaleDateString('de-DE')}</span></div>
           ${reqHtml(l)}
+          ${expHtml(l)}
           <div class="quality" title="Wie vollständig dein Inserat ist">
             <div class="qbar"><i style="width:${q.score}%;background:${qColor(q.score)}"></i></div>
             <small>Inserat-Qualität ${q.score} %${q.tip ? ` · Tipp: <a href="bearbeiten.html?id=${encodeURIComponent(l.id)}">${esc(q.tip)}</a>` : ' · Top!'}</small>
@@ -1620,6 +1649,7 @@
       const box = $('listings');
       box.removeAttribute('aria-busy');
       renderStats();
+      renderExpNotice();
       if (!listings.length) {
         box.style.display = 'block';
         box.innerHTML = `<div class="empty"><strong>Noch keine Inserate</strong>Verdiene mit Dingen Geld, die bei dir ungenutzt herumliegen.<br /><br />
@@ -1640,7 +1670,7 @@
     }
 
     async function loadListings() {
-      let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}${extraCols()}`).eq('user_id', user.id).order('created_at', { ascending: false });
+      let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}${extraCols()}${hasExpiry ? ', expires_at' : ''}`).eq('user_id', user.id).order('created_at', { ascending: false });
       if (isColErr(res.error)) {
         // Neue Spalten fehlen noch: ohne sie weiterarbeiten
         hasNewCols = false;
@@ -1716,6 +1746,7 @@
       if (!l) return;
       const act = b.dataset.act;
       if (act === 'toggle') return toggleActive(l);
+      if (act === 'extend') return extend([l]);
       if (act === 'share') return shareListing(l);
       if (act === 'dup') return duplicate(l);
       if (act === 'del') {

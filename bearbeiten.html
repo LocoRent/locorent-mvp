@@ -950,35 +950,10 @@
         if (!f.type.startsWith('image/') || f.size > MAX_BYTES) { skipped++; continue; }
         const im = { id: ++imgId, kind: 'new', url: URL.createObjectURL(f), file: f };
         images.push(im);
-        im.check = checkPhoto(im);
       }
       if (over) toast(`Maximal ${MAX_IMAGES} Bilder pro Inserat. ${over} ${over === 1 ? 'Bild wurde' : 'Bilder wurden'} nicht übernommen.`);
       else if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
       setErr('images', ''); renderThumbs(); markChanged();
-    }
-    // Foto im Browser prüfen (Nacktheit/Pornografie). Anstößige Bilder werden gleich wieder entfernt.
-    function checkPhoto(im) {
-      if (!window.lrSchutz) return Promise.resolve(true);
-      return window.lrSchutz.checkImage(im.file).then((r) => {
-        im.check = null;
-        if (r.ok) return true;
-        const i = images.indexOf(im);
-        if (i >= 0) { URL.revokeObjectURL(im.url); images.splice(i, 1); renderThumbs(); }
-        toast(window.lrSchutz.PHOTO_MSG);
-        return false;
-      });
-    }
-    // Vor dem Speichern auf laufende Fotoprüfungen warten
-    let photoWait = false;
-    async function photosOk(btn, label) {
-      const pend = images.filter(i => i.check);
-      if (!pend.length) return true;
-      photoWait = true;
-      const old = btn.textContent; btn.disabled = true; btn.textContent = label;
-      const res = await Promise.all(pend.map(i => i.check));
-      photoWait = false; btn.disabled = false; btn.textContent = old;
-      if (res.includes(false)) { validate(); return false; }
-      return true;
     }
     function renderThumbs() {
       const n = images.length;
@@ -1421,7 +1396,6 @@
       if (saving) return;
       if (!dirty) { toast('Es gibt nichts zu speichern.'); return; }
       if (!validate()) return;
-      if (photoWait || !(await photosOk($('save-btn'), 'Fotos werden geprüft …'))) return;
       const extras = extrasRead();
       if (extras === null) return;
       // Kontaktdaten im Text? Sie wären für alle sichtbar (siehe AGB Nr. 4)

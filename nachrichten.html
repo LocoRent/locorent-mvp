@@ -117,14 +117,6 @@
     #send { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--forest); color: #fff; cursor: pointer; display: grid; place-items: center; }
     #send:hover:not(:disabled) { background: var(--forest-deep); }
     #send:disabled { opacity: 0.4; cursor: default; }
-    #photo-btn { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--forest); cursor: pointer; display: grid; place-items: center; }
-    #photo-btn:hover:not(:disabled) { background: #eaf3e4; }
-    #photo-btn:disabled { opacity: 0.45; cursor: default; }
-    #photo-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linejoin: round; }
-    .bubble.pic { padding: 0.3rem; }
-    .bubble.pic a { display: block; }
-    .bubble.pic img { display: block; width: min(240px, 60vw); max-height: 320px; object-fit: cover; border-radius: 14px; background: #dfe7da; min-height: 120px; }
-    .bubble.pic .stamp { padding: 0 0.5rem 0.1rem; }
     #send svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0.5rem 0; font-size: 0.78rem; color: var(--muted); }
     .hint .count { flex: none; white-space: nowrap; }
@@ -221,8 +213,6 @@
       <div class="quick" id="quick" role="group" aria-label="Schnellantworten" hidden></div>
       <div class="compose-row">
         <label class="sr" for="input">Nachricht schreiben</label>
-        <button type="button" id="photo-btn" aria-label="Foto senden" title="Foto senden" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg></button>
-        <input type="file" id="photo-input" accept="image/*" class="sr" tabindex="-1" aria-hidden="true" />
         <textarea id="input" rows="1" maxlength="500" placeholder="Nachricht schreiben …" disabled></textarea>
         <button type="submit" id="send" aria-label="Senden" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
@@ -335,8 +325,7 @@
         const stamp = m.status === 'failed'
           ? `Nicht gesendet · <button type="button" class="retry" data-tmp="${esc(m.tmp)}">Erneut versuchen</button>`
           : m.status === 'pending' ? 'Wird gesendet …' : esc(fmtTime(m.created_at));
-        const pic = m.image_path ? `<a href="${esc(picUrls.get(m.image_path) || '#')}" data-pic="${esc(m.image_path)}" target="_blank" rel="noopener" aria-label="Foto öffnen"><img data-path="${esc(m.image_path)}"${picUrls.has(m.image_path) ? ` src="${esc(picUrls.get(m.image_path))}"` : ''} alt="Foto von ${esc(mine ? 'dir' : partner.name)}" /></a>` : '';
-        html += `<div class="${cls}">${mine ? '' : `<img class="av" src="${esc(partner.avatar)}" alt="" />`}<div class="bubble${pic ? ' pic' : ''}">${pic || esc(m.content)}<span class="stamp">${stamp}</span></div></div>`;
+        html += `<div class="${cls}">${mine ? '' : `<img class="av" src="${esc(partner.avatar)}" alt="" />`}<div class="bubble">${esc(m.content)}<span class="stamp">${stamp}</span></div></div>`;
       });
       html += '<button type="button" id="jump" hidden>Neue Nachricht ↓</button>';
       log.innerHTML = html;
@@ -345,7 +334,6 @@
       checkScam();
       updateQuick();
       updateHeadActions();
-      showPics();
     }
 
     function renderEmpty() {
@@ -737,73 +725,6 @@
     }
     $('bk-open').addEventListener('click', () => openRequest(false));
 
-    /* ---------- Fotos im Chat (SQL „Stufe 5“; fehlt es, bleibt der Knopf verborgen) ---------- */
-    let hasPics = false;
-    const picUrls = new Map();   // Pfad -> befristeter Link (1 Stunde)
-    async function probePics() {
-      const { error } = await sb.from('messages').select('image_path').limit(1);
-      hasPics = !error;
-      $('photo-btn').hidden = !hasPics;
-      $('photo-btn').disabled = !canWrite;
-    }
-    async function showPics() {
-      const imgs = [...$('log').querySelectorAll('img[data-path]')];
-      const need = [...new Set(imgs.map(i => i.dataset.path).filter(p => !picUrls.has(p)))];
-      if (need.length) {
-        try {
-          const { data } = await sb.storage.from('chat-images').createSignedUrls(need, 3600);
-          (data || []).forEach(d => { if (d.signedUrl) picUrls.set(d.path, d.signedUrl); });
-        } catch (e) { console.warn('Fotos nicht ladbar:', e); }
-      }
-      $('log').querySelectorAll('img[data-path]').forEach(i => {
-        const u = picUrls.get(i.dataset.path);
-        if (u && i.getAttribute('src') !== u) { i.src = u; i.closest('a').href = u; }
-        if (!u) i.alt = 'Foto nicht mehr verfügbar';
-      });
-    }
-    $('log').addEventListener('click', (e) => { const a = e.target.closest('a[data-pic]'); if (a && a.getAttribute('href') === '#') e.preventDefault(); });
-    async function photoJpeg(file) {
-      const bmp = await createImageBitmap(file);
-      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-      const cv = document.createElement('canvas');
-      cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
-      const ctx = cv.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
-      if (bmp.close) bmp.close();
-      return await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.82));
-    }
-    $('photo-btn').addEventListener('click', () => { if (canWrite) { if (window.lrSchutz) window.lrSchutz.warmUp(); $('photo-input').click(); } });
-    $('photo-input').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file || !canWrite) return;
-      if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) { toast('Bitte wähle ein Foto bis 15 MB.'); return; }
-      const btn = $('photo-btn');
-      btn.disabled = true;
-      try {
-        if (window.lrSchutz) {
-          toast('Foto wird geprüft …');
-          const chk = await window.lrSchutz.checkImage(file);
-          if (!chk.ok) { toast(window.lrSchutz.PHOTO_MSG); return; }
-        }
-        toast('Foto wird gesendet …');
-        const blob = await photoJpeg(file);
-        if (!blob) throw new Error('Bild nicht lesbar');
-        const id = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
-        const path = `${me.id}/${id}.jpg`;
-        const up = await sb.storage.from('chat-images').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
-        if (up.error) throw up.error;
-        const { error } = await sb.from('messages').insert({ sender_id: me.id, receiver_id: chatWith, listing_id: listingId, content: '📷 Foto', image_path: path });
-        if (error) { await sb.storage.from('chat-images').remove([path]); throw error; }
-        toast('Foto gesendet.');
-        await loadMessages();
-      } catch (err) {
-        console.error(err);
-        toast('Das Foto konnte nicht gesendet werden. Bitte versuche es noch einmal.');
-      } finally { btn.disabled = !canWrite; }
-    });
-
     /* ---------- Laden ---------- */
     function loginTarget() {
       const p = new URLSearchParams();
@@ -883,7 +804,6 @@
         $('proto-link').hidden = false;
       }
 
-      await probePics();
       await loadMessages();
       await loadBookings();
       if (canWrite) {
@@ -899,7 +819,7 @@
     async function loadMessages({ keepScroll = false } = {}) {
       const stick = !keepScroll || nearBottom();
       const prevTop = $('log').scrollTop;
-      let q = sb.from('messages').select('id,sender_id,receiver_id,content,created_at' + (hasPics ? ',image_path' : ''));
+      let q = sb.from('messages').select('id,sender_id,receiver_id,content,created_at');
       q = listingId ? q.eq('listing_id', listingId) : q.is('listing_id', null);
       const { data, error } = await q
         .or(`and(sender_id.eq.${me.id},receiver_id.eq.${chatWith}),and(sender_id.eq.${chatWith},receiver_id.eq.${me.id})`)
@@ -1056,7 +976,7 @@
             if (!fromPartner) return;
             if (msgs.some(x => x.id === m.id)) return;
             const stick = nearBottom();
-            msgs.push({ id: m.id, tmp: null, sender_id: m.sender_id, content: m.content, created_at: m.created_at, image_path: m.image_path || null, status: null });
+            msgs.push({ id: m.id, tmp: null, sender_id: m.sender_id, content: m.content, created_at: m.created_at, status: null });
             render();
             if (stick) scrollBottom(); else if ($('jump')) $('jump').hidden = false;
             loadBookingsSoon();

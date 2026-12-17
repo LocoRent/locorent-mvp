@@ -937,11 +937,6 @@
       if (!file) return;
       if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) { toast('Bitte wähle ein Bild (JPG, PNG oder WebP) bis 15 MB.'); return; }
       avatarBusy(true);
-      if (window.lrSchutz) {
-        toast('Foto wird geprüft …');
-        const chk = await window.lrSchutz.checkImage(file);
-        if (!chk.ok) { avatarBusy(false); toast(window.lrSchutz.PHOTO_MSG); return; }
-      }
       toast('Profilbild wird hochgeladen …');
       let path = null, blob;
       try { blob = await squareJpeg(file); }
@@ -1157,12 +1152,6 @@
         if (error) throw error;
         removed += (data || []).length;
       }
-      // Eigene Chat-Fotos (eigener Speicherbereich, nur wenn vorhanden)
-      try {
-        const { data: cp } = await sb.storage.from('chat-images').list(user.id, { limit: 1000 });
-        const chatPaths = (cp || []).filter(f => f.name && f.id !== null).map(f => `${user.id}/${f.name}`);
-        for (let i = 0; i < chatPaths.length; i += 100) await sb.storage.from('chat-images').remove(chatPaths.slice(i, i + 100));
-      } catch { /* Chat-Fotos sind optional */ }
       // Kontrolle: Liegen danach noch Dateien im eigenen Ordner?
       // (Adressen in Inseraten können auf längst gelöschte Dateien zeigen. Das ist kein Fehler.)
       const { data: left, error: leftErr } = await sb.storage.from(BUCKET).list(user.id, { limit: 1000 });
