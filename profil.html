@@ -905,7 +905,7 @@
         return i >= 0 ? decodeURIComponent(parts.slice(i + 1).join('/')) : null;
       } catch { return null; }
     }
-    async function squareJpeg(file, size = 512) {
+    async function squareJpeg(file, size = 400) {
       const bmp = await createImageBitmap(file);
       const side = Math.min(bmp.width, bmp.height);
       const cv = document.createElement('canvas');
@@ -915,7 +915,7 @@
       ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, cv.width, cv.height);
       if (bmp.close) bmp.close();
-      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.88));
+      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.8));
       if (!blob) throw new Error('fail');
       return blob;
     }

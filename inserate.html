@@ -683,7 +683,7 @@
     const BUCKET = 'listing-images';
     let defaultSeller = 'privat'; // aus dem Profil (privat/gewerblich)
     let fromGesuch = null;   // Gesuch, für das gerade ein Inserat angelegt wird
-    const MAX_LISTINGS = 10, MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
+    const MAX_LISTINGS = 10, MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1280;  // 1280 px reicht fürs Handy und spart Speicher und Datenverkehr
     const TITLE_MAX = 80, DESC_MAX = 500;
     const CATEGORIES = [
       ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'], ['baby-kind', 'Baby & Kind'],
@@ -1279,7 +1279,7 @@
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
       ctx.drawImage(bmp, 0, 0, w, h);
       if (bmp.close) bmp.close();
-      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.85));
+      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.78));
       if (!blob) throw new Error('Komprimierung fehlgeschlagen');
       return blob;
     }
@@ -1311,7 +1311,7 @@
         cv.width = w; cv.height = h;
         cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
         if (bmp.close) bmp.close();
-        const small = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.72));
+        const small = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.7));
         if (!small) return;
         const { error } = await sb.storage.from(BUCKET).upload(path.replace(/\.jpg$/, '_t.jpg'), small, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
         if (error) console.warn('Vorschaubild nicht gespeichert:', error.message);
