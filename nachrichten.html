@@ -391,12 +391,13 @@
       const hasPrice = listing && listing.price_per_day !== null && listing.price_per_day !== '' && Number.isFinite(price) && price > 0;
       const dep = Number(listing?.deposit);
       const lines = ['📋 Unsere Absprache:'];
-      if (listing?.title) lines.push(`Mietobjekt: ${listing.title}`);
+      const aq = Math.min(999, parseInt(params.get('qty'), 10) || 1);
+      if (listing?.title) lines.push(`Mietobjekt: ${aq > 1 ? aq + '× ' : ''}${listing.title}`);
       if (from && to && to >= from) {
         const days = Math.round((to - from) / 86400000) + 1;
         lines.push(`Zeitraum: ${fmtDate(from)} bis ${fmtDate(to)} (${days} ${days === 1 ? 'Tag' : 'Tage'})`);
         const bp = bestPrice(listing, params.get('from'), params.get('to'));
-        lines.push(`Preis: ${bp ? eur.format(bp.total) + ' gesamt' + (bp.how === 'woche' ? ' (mit Wochenpreis)' : bp.how === 'wochenende' ? ' (Wochenendpreis)' : '') : hasPrice ? eur.format(days * price) + ' gesamt' : '… €'}`);
+        lines.push(`Preis: ${bp ? eur.format(bp.total * aq) + ' gesamt' + (bp.how === 'woche' ? ' (mit Wochenpreis)' : bp.how === 'wochenende' ? ' (Wochenendpreis)' : '') : hasPrice ? eur.format(days * price) + ' gesamt' : '… €'}`);
       } else {
         lines.push('Zeitraum: … bis …');
         lines.push(`Preis: ${hasPrice ? eur.format(price) + ' pro Tag' : '… €'}`);
@@ -427,6 +428,7 @@
       if (chatWith) p.set('with', chatWith);
       if (params.get('gesuch')) p.set('gesuch', params.get('gesuch'));
       ['from', 'to'].forEach(k => { if (validDate(params.get(k))) p.set(k, params.get(k)); });
+      if (params.get('qty')) p.set('qty', params.get('qty'));
       return 'login.html?redirect=' + encodeURIComponent('nachrichten.html?' + p.toString());
     }
 
@@ -559,7 +561,8 @@
       const cost = bp ? `, laut Inserat ${eur.format(bp.total)}` : '';
       const hello = msgs.length ? '' : `Hallo ${partner.name}, `;
       const start = hello ? 'ich' : 'Ich';
-      $('input').value = `${hello}${start} würde gern „${listing.title}“ vom ${fmtDate(from)} bis ${fmtDate(to)} mieten (${days} ${days === 1 ? 'Tag' : 'Tage'}${cost}). Ist der Zeitraum frei?`.slice(0, MAX);
+      const qty = Math.min(999, parseInt(params.get('qty'), 10) || 1);
+      $('input').value = `${hello}${start} würde gern ${qty > 1 ? qty + '× ' : ''}„${listing.title}“ vom ${fmtDate(from)} bis ${fmtDate(to)} mieten (${days} ${days === 1 ? 'Tag' : 'Tage'}${bp && qty > 1 ? `, laut Inserat ${eur.format(bp.total * qty)}` : cost}). Ist der Zeitraum frei?`.slice(0, MAX);
       onInput();
     }
 

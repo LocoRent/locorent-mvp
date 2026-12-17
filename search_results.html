@@ -364,6 +364,7 @@
             <fieldset class="group">
               <legend>Weitere Optionen</legend>
               <label class="check"><input type="checkbox" id="f-photo" /> Nur Inserate mit Foto</label>
+              <label class="check xx2"><input type="checkbox" id="f-bundle" /> 📦 Nur Pakete / Sets</label>
               <label class="check"><input type="checkbox" id="f-recent" /> Neu eingestellt (letzte 7 Tage)</label>
             </fieldset>
           </div>
@@ -384,6 +385,7 @@
         <button type="button" class="qchip xf" data-q="nodeposit" aria-pressed="false">🔓 Ohne Kaution</button>
         <button type="button" class="qchip xx" data-q="pickwe" aria-pressed="false">🕒 Abholung am Wochenende</button>
         <button type="button" class="qchip xx" data-q="invoice" aria-pressed="false">🧾 Rechnung</button>
+        <button type="button" class="qchip xx2" data-q="bundle" aria-pressed="false">📦 Pakete</button>
       </div>
       <div id="active-filters" class="active-row" aria-label="Aktive Filter"></div>
       <div class="results-head">
@@ -464,6 +466,8 @@
     const NEW_COLS = 'is_available,delivery,deposit,condition,seller_type';
     const EXTRA_COLS = 'price_weekend,price_week,delivery_km,pickup_times,invoice,license_class,sleeps';
     let hasExtras = true;     // false, solange das SQL „Inserat-Details“ noch fehlt
+    const EXTRA2_COLS = 'quantity,is_bundle,price_hour';
+    let hasExtras2 = true;    // false, solange das SQL „Stufe 4“ noch fehlt
     const CATEGORIES = [
       ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'], ['baby-kind', 'Baby & Kind'],
       ['basteln-diy', 'Basteln & DIY'], ['beauty-wellness', 'Beauty & Wellness'], ['boote-wassersport', 'Boote & Wassersport'],
@@ -592,13 +596,14 @@
         invoice: p.get('invoice') === '1',
         licb: p.get('lic') === 'B',
         sleeps: /^[2-6]$/.test(p.get('sleeps') || '') ? p.get('sleeps') : '',
+        bundle: p.get('bundle') === '1',
         view: p.get('view') === 'map' ? 'map' : 'list',
         page: Math.max(1, parseInt(p.get('page') || '1', 10) || 1)
       };
     }
 
     function emptyState() {
-      return { title: '', categories: [], minPrice: '', maxPrice: '', location: '', lat: '', lon: '', radius: '', sort: 'newest', photo: false, recent: false, delivery: false, nodeposit: false, conditions: [], seller: '', from: '', to: '', pick: [], invoice: false, licb: false, sleeps: '', view: state ? state.view : 'list', page: 1 };
+      return { title: '', categories: [], minPrice: '', maxPrice: '', location: '', lat: '', lon: '', radius: '', sort: 'newest', photo: false, recent: false, delivery: false, nodeposit: false, conditions: [], seller: '', from: '', to: '', pick: [], invoice: false, licb: false, sleeps: '', bundle: false, view: state ? state.view : 'list', page: 1 };
     }
 
     function stateToParams(s) {
@@ -623,6 +628,7 @@
       if (s.invoice) p.set('invoice', '1');
       if (s.licb) p.set('lic', 'B');
       if (s.sleeps) p.set('sleeps', s.sleeps);
+      if (s.bundle) p.set('bundle', '1');
       if (s.seller) p.set('seller', s.seller);
       if (s.view === 'map') p.set('view', 'map');
       if (s.page > 1 && s.view !== 'map') p.set('page', String(s.page));
@@ -735,7 +741,8 @@
       $('f-licb').checked = state.licb;
       $('f-sleeps').value = state.sleeps;
       const [ws, we] = weekendRange(false);
-      const quickOn = { weekend: state.from === ws && state.to === we, delivery: state.delivery, nodeposit: state.nodeposit, pickwe: state.pick.includes('wochenende'), invoice: state.invoice };
+      const quickOn = { weekend: state.from === ws && state.to === we, delivery: state.delivery, nodeposit: state.nodeposit, pickwe: state.pick.includes('wochenende'), invoice: state.invoice, bundle: state.bundle };
+      $('f-bundle').checked = state.bundle;
       document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', String(!!quickOn[b.dataset.q])));
       $('sort-select').value = state.sort;
       document.querySelectorAll('#cat-chips .chipbtn').forEach(b => b.setAttribute('aria-pressed', String(state.categories.includes(b.dataset.value))));
@@ -769,6 +776,7 @@
       if (state.invoice) n++;
       if (state.licb) n++;
       if (state.sleeps) n++;
+      if (state.bundle) n++;
       return n;
     }
 
@@ -816,6 +824,7 @@
         if (state.invoice) items.push(['Rechnung möglich', () => { state.invoice = false; }]);
         if (state.licb) items.push(['Führerschein B', () => { state.licb = false; }]);
         if (state.sleeps) items.push([`ab ${state.sleeps} Schlafplätze`, () => { state.sleeps = ''; }]);
+        if (state.bundle) items.push(['Nur Pakete', () => { state.bundle = false; }]);
       }
       if (state.photo) items.push(['Mit Foto', () => { state.photo = false; }]);
       if (state.recent) items.push(['Neu (7 Tage)', () => { state.recent = false; }]);
@@ -909,6 +918,7 @@
       else if (q === 'delivery') state.delivery = on;
       else if (q === 'nodeposit') state.nodeposit = on;
       else if (q === 'invoice') state.invoice = on;
+      else if (q === 'bundle') state.bundle = on;
       else if (q === 'pickwe') state.pick = on ? [...new Set([...state.pick, 'wochenende'])] : state.pick.filter(x => x !== 'wochenende');
       state.page = 1;
       commit();
@@ -938,6 +948,7 @@
       next.invoice = $('f-invoice').checked;
       next.licb = $('f-licb').checked;
       next.sleeps = $('f-sleeps').value;
+      next.bundle = $('f-bundle').checked;
       next.sort = $('sort-select').value;
       next.view = state.view;
 
@@ -1151,7 +1162,7 @@
 
     function buildQuery(withNew, { place, useRadius, radius, clientSide, from, to, blocked }) {
       const ex = withNew && hasExtras;
-      let query = sb.from('listings').select(withNew ? `${BASE_COLS},${NEW_COLS}${ex ? ',' + EXTRA_COLS : ''}` : BASE_COLS, { count: 'estimated' });
+      let query = sb.from('listings').select(withNew ? `${BASE_COLS},${NEW_COLS}${ex ? ',' + EXTRA_COLS + (hasExtras2 ? ',' + EXTRA2_COLS : '') : ''}` : BASE_COLS, { count: 'estimated' });
       // Jedes Suchwort muss in Titel, Beschreibung (oder Marke/Modell) vorkommen
       searchWords(state.title).forEach(w => {
         query = query.or(`title.ilike."%${w}%",description.ilike."%${w}%"${ex ? `,brand_model.ilike."%${w}%"` : ''}`);
@@ -1163,6 +1174,7 @@
         if (state.invoice) query = query.eq('invoice', true);
         if (state.licb) query = query.or('license_class.is.null,license_class.in.(keiner,AM,B)');
         if (state.sleeps) query = query.gte('sleeps', Number(state.sleeps));
+        if (state.bundle && hasExtras2) query = query.eq('is_bundle', true);
       }
       // Ort ohne Umkreis: direkt in der Datenbank nach Stadt/Ort filtern
       if (state.location && !useRadius) {
@@ -1236,6 +1248,11 @@
       const opts = { place, useRadius, radius, clientSide, from, to, blocked };
 
       let res = await buildQuery(hasNewCols, opts);
+      if (res.error && hasNewCols && hasExtras && hasExtras2 && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+        hasExtras2 = false;                       // Stufe-4-Spalten fehlen noch
+        applySchemaMode();
+        res = await buildQuery(hasNewCols, opts);
+      }
       if (res.error && hasNewCols && hasExtras && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
         hasExtras = false;                        // Zusatzspalten fehlen noch: ohne sie weiter
         applySchemaMode();
@@ -1300,6 +1317,8 @@
     function applySchemaMode() {
       document.querySelectorAll('.xf').forEach(el => { el.hidden = !hasNewCols; });
       document.querySelectorAll('.xx').forEach(el => { el.hidden = !(hasNewCols && hasExtras); });
+      document.querySelectorAll('.xx2').forEach(el => { el.hidden = !(hasNewCols && hasExtras && hasExtras2); });
+      if (!hasExtras2) state.bundle = false;
       if (!hasExtras) { state.pick = []; state.invoice = false; state.licb = false; state.sleeps = ''; }
       if (!hasNewCols) {
         // Filter, die ohne die neuen Spalten nicht gehen, aus Zustand und URL entfernen
@@ -1370,6 +1389,8 @@
         if (isNew(item)) tags.push('<span class="ctag new">Neu</span>');
         if (hasNewCols && item.delivery) tags.push('<span class="ctag">🚚 Lieferung</span>');
         if (hasNewCols && item.condition === 'neu') tags.push('<span class="ctag">Neuzustand</span>');
+        if (item.is_bundle) tags.push('<span class="ctag">📦 Paket</span>');
+        if (Number(item.quantity) > 1) tags.push(`<span class="ctag">${Number(item.quantity)} Stück</span>`);
         if (hasNewCols && item.seller_type === 'gewerblich') tags.push('<span class="ctag">Gewerblich</span>');
         if (tags.length) imgWrap.insertAdjacentHTML('beforeend', `<div class="card-tags">${tags.slice(0, 3).join('')}</div>`);
 

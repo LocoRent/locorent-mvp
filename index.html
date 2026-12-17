@@ -204,6 +204,9 @@
     .impact h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -0.025em; margin: 0 0 0.75rem; line-height: 1.1; }
     .impact p { margin: 0; color: rgba(255, 255, 255, 0.85); max-width: 48ch; }
     .impact p a { color: var(--lime); font-weight: 700; }
+    .impact .impact-num { display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; margin: 0 0 1rem; }
+    .impact .impact-num b { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.4rem); color: var(--lime); line-height: 1; }
+    .impact .impact-num span { color: rgba(255, 255, 255, 0.9); font-weight: 600; }
     .impact ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
     .impact li { background: rgba(255, 255, 255, 0.08); border-radius: var(--r-md); padding: 1rem 1.2rem; }
     .impact li strong { display: block; font-family: var(--font-display); font-size: 1.1rem; }
@@ -417,6 +420,7 @@
       <div class="wrap">
         <div class="impact">
           <div>
+            <p class="impact-num" id="impact-num" hidden><b id="imp-n">0</b><span id="imp-t">Mal schon geteilt statt gekauft</span></p>
             <h2 id="h-impact">Was du nicht kaufst, muss nicht produziert werden.</h2>
             <p>Die meisten Dinge liegen die meiste Zeit ungenutzt herum. Teilen spart Geld, Platz und Ressourcen. <a href="mission.html">Unsere Mission</a></p>
           </div>
@@ -584,6 +588,18 @@
     }
 
     /* ---------- Zahlen ---------- */
+    // Nachhaltigkeits-Zähler (SQL „Stufe 4“): zeigt, wie oft schon geteilt statt gekauft wurde
+    async function loadImpact() {
+      try {
+        const { data, error } = await sb.rpc('locorent_impact');
+        if (error || !data) return;
+        if (data.geteilt > 0) {
+          $('imp-n').textContent = Number(data.geteilt).toLocaleString('de-DE');
+          $('imp-t').textContent = (data.geteilt === 1 ? 'Mal schon geteilt statt gekauft' : 'Mal schon geteilt statt gekauft') + (data.mitglieder > 1 ? ` · ${Number(data.mitglieder).toLocaleString('de-DE')} Mitglieder` : '');
+          $('impact-num').hidden = false;
+        }
+      } catch { /* nur eine Ergänzung */ }
+    }
     async function loadStats() {
       let q = sb.from('listings').select('city', { count: 'exact' }).range(0, 1999);
       let res = await q.neq('is_available', false);
@@ -1017,7 +1033,7 @@
       await loadFavoriteIds();
       // Erst eine Liste laden, damit ein Schemafehler nur einmal auftritt
       await loadOffers('created_at', 'newest-offers');
-      await Promise.all([loadOffers('views', 'popular-offers'), loadStats(), loadNear(), loadFresh()]);
+      await Promise.all([loadOffers('views', 'popular-offers'), loadStats(), loadNear(), loadFresh(), loadImpact()]);
     }
 
     init();

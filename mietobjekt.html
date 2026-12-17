@@ -127,6 +127,10 @@
     .price-line .dep { flex-basis: 100%; font-size: 0.9rem; color: var(--muted); }
     .price-line .tiers { flex-basis: 100%; font-size: 0.92rem; font-weight: 700; color: var(--forest-deep); }
     .price-line .np { flex-basis: 100%; font-size: 0.85rem; color: var(--muted); }
+    .qtyrow { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; font-size: 0.9rem; }
+    .qtyrow label { font-weight: 700; color: var(--muted); font-size: 0.82rem; }
+    .qtyrow select { min-height: 40px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.3rem 0.6rem; font: inherit; background: #fff; }
+    .qtyrow span { color: var(--muted); font-size: 0.85rem; }
     .calc .saveline { display: block; font-size: 0.86rem; margin-top: 0.25rem; color: var(--forest); font-weight: 700; }
     .acch { font-size: 1rem; margin: 1.1rem 0 0.5rem; }
     ul.accs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -667,7 +671,8 @@
         : `<div class="banner paused" role="status"><div>Dieses Angebot ist gerade nicht verfügbar<small>Der Vermieter hat es pausiert. Schau dir ähnliche Angebote unten an.</small></div><a class="bbtn" href="#related">Ähnliche Angebote</a></div>`)
         : '';
 
-      const tiers = [Number(L.price_weekend) > 0 ? `Wochenende ${eur.format(Number(L.price_weekend))}` : '', Number(L.price_week) > 0 ? `Woche ${eur.format(Number(L.price_week))}` : ''].filter(Boolean).join(' · ');
+      const tiers = [Number(L.price_hour) > 0 ? `Stunde ${eur.format(Number(L.price_hour))}` : '', Number(L.price_weekend) > 0 ? `Wochenende ${eur.format(Number(L.price_weekend))}` : '', Number(L.price_week) > 0 ? `Woche ${eur.format(Number(L.price_week))}` : ''].filter(Boolean).join(' · ');
+      const qtyMax = Math.min(50, Number(L.quantity) || 1);
       const npv = Number(L.new_price);
       const priceLine = `<div class="price-line"><strong>${esc(priceText)}</strong>${hasPrice ? '<span>/ Tag</span>' : ''}${tiers ? `<span class="tiers">💶 ${esc(tiers)}</span>` : ''}${'deposit' in L ? `<span class="dep">${dep ? 'zzgl. ' + esc(eur.format(dep)) + ' Kaution (bekommst du bei Rückgabe zurück)' : 'Keine Kaution'}</span>` : ''}${npv > 0 ? `<span class="np">Neupreis ca. ${esc(eur.format(npv))}. Mieten statt kaufen spart Geld und Ressourcen.</span>` : ''}</div>`;
 
@@ -691,6 +696,7 @@
             <div><label for="d-from">Von</label><input type="date" id="d-from" /></div>
             <div><label for="d-to">Bis</label><input type="date" id="d-to" /></div>
           </div>
+          ${qtyMax > 1 ? `<div class="qtyrow"><label for="d-qty">Anzahl</label><select id="d-qty">${Array.from({ length: qtyMax }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select><span>von ${Number(L.quantity)} verfügbar</span></div>` : ''}
           <div class="presets" id="presets" role="group" aria-label="Zeitraum schnell wählen">
             <button type="button" data-preset="today" aria-pressed="false">Heute</button>
             <button type="button" data-preset="weekend" aria-pressed="false">Nächstes Wochenende</button>
@@ -729,6 +735,9 @@
         'deposit' in L ? ['Kaution', dep ? eur.format(dep) : 'Keine'] : null,
         'delivery' in L ? ['Übergabe', L.delivery ? `Abholung oder Lieferung${L.delivery_km ? ` bis ${L.delivery_km} km` : ''}${Number(L.delivery_fee) > 0 ? ` (Liefergebühr ${eur.format(Number(L.delivery_fee))})` : L.delivery_km ? ' (kostenlos)' : ' (nach Absprache)'}` : 'Abholung beim Vermieter'] : null,
         Array.isArray(L.pickup_times) && L.pickup_times.length ? ['Abholung', L.pickup_times.map(p => ({ werktags_tag: 'werktags tagsüber', werktags_abend: 'werktags abends', wochenende: 'am Wochenende' })[p]).filter(Boolean).join(', ')] : null,
+        L.is_bundle ? ['Art', 'Paket / Set'] : null,
+        Number(L.quantity) > 1 ? ['Stückzahl', `${L.quantity} Stück`] : null,
+        Number(L.price_hour) > 0 ? ['Preis pro Stunde', eur.format(Number(L.price_hour))] : null,
         L.brand_model ? ['Marke / Modell', L.brand_model] : null,
         L.instruction ? ['Einweisung', 'Inklusive'] : null,
         L.invoice ? ['Rechnung', 'Mit MwSt. möglich'] : null,
@@ -793,7 +802,7 @@
                 <dt>Standort</dt><dd>${esc(loc || '–')}</dd>
                 <dt>Online seit</dt><dd>${esc(formatDate(L.created_at))}</dd>
               </dl>
-              ${Array.isArray(L.accessories) && L.accessories.length ? `<h3 class="acch">Im Lieferumfang</h3><ul class="accs">${L.accessories.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+              ${Array.isArray(L.accessories) && L.accessories.length ? `<h3 class="acch">${L.is_bundle ? '📦 Im Paket enthalten' : 'Im Lieferumfang'}</h3><ul class="accs">${L.accessories.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
               ${hasDetails && isBiz ? '<div class="bizinfo">🏢 <b>Gewerblicher Anbieter:</b> Hier gelten die gesetzlichen Verbraucherrechte. Pflichtangaben wie Impressum und Widerrufsbelehrung erhältst du vom Anbieter.</div>' : ''}
             </section>
 
@@ -920,6 +929,7 @@
           updateCalc();
         });
         to.addEventListener('change', () => { markPreset(''); updateCalc(); });
+        if ($('d-qty')) $('d-qty').addEventListener('change', updateCalc);
         $('presets').addEventListener('click', (e) => {
           const b = e.target.closest('[data-preset]'); if (!b) return;
           applyPreset(b.dataset.preset);
@@ -1076,17 +1086,22 @@
       const depLine = dep ? `<span class="depline">+ ${esc(eur.format(dep))} Kaution (zurück bei Rückgabe)</span>` : '';
       calc.classList.remove('warn');
       const hasPrice = !(listing.price_per_day === null || listing.price_per_day === '' || isNaN(price));
-      updateMbar(days > 0 && hasPrice ? days : 0, price, bestPrice(listing, $('d-from').value, $('d-to').value));
+      const mq = $('d-qty') ? Math.max(1, Number($('d-qty').value) || 1) : 1;
+      const mb = bestPrice(listing, $('d-from').value, $('d-to').value);
+      updateMbar(days > 0 && hasPrice ? days : 0, price, mb && { ...mb, total: mb.total * mq });
       if (days === -1) { calc.classList.add('warn'); calc.textContent = 'Das Enddatum muss nach dem Startdatum liegen.'; return; }
       if (days === 0) { calc.textContent = 'Wähle deinen Zeitraum, um den Preis zu sehen.'; return; }
-      const bp = bestPrice(listing, $('d-from').value, $('d-to').value);
+      const qty = $('d-qty') ? Math.max(1, Number($('d-qty').value) || 1) : 1;
+      const bp1 = bestPrice(listing, $('d-from').value, $('d-to').value);
+      const bp = bp1 && { ...bp1, total: Math.round(bp1.total * qty * 100) / 100 };
       if (!bp) { calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} · Preis auf Anfrage${depLine}`; return; }
       const np = Number(listing.new_price);
       const save = np > 0 && bp.total < np ? `<span class="saveline">💚 Du sparst ${Math.round((1 - bp.total / np) * 100)} % gegenüber dem Kauf (Neupreis ca. ${esc(eur.format(np))})</span>` : '';
       const how = bp.how === 'wochenende' ? ' (Wochenendpreis)' : bp.how === 'woche' ? ' (mit Wochenpreis)' : '';
+      const qtxt = qty > 1 ? ` × ${qty} Stück` : '';
       calc.innerHTML = (bp.how === 'tag' && hasPrice
-        ? `${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))} = <strong>${esc(eur.format(bp.total))}</strong>`
-        : `${days} ${days === 1 ? 'Tag' : 'Tage'} = <strong>${esc(eur.format(bp.total))}</strong>${how}`) + depLine + save;
+        ? `${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))}${qtxt} = <strong>${esc(eur.format(bp.total))}</strong>`
+        : `${days} ${days === 1 ? 'Tag' : 'Tage'}${qtxt} = <strong>${esc(eur.format(bp.total))}</strong>${how}`) + depLine + save;
     }
 
     /* ---------- Verfügbarkeitskalender (gleicher Baustein in Inserat und Bearbeiten) ---------- */
@@ -1249,6 +1264,7 @@
       if (from && to && rentalDays(from, to) === -1) { updateCalc(); return toast('Bitte prüfe deinen Zeitraum.'); }
       let url = `nachrichten.html?listing_id=${encodeURIComponent(listing.id)}&with=${encodeURIComponent(listing.user_id)}`;
       if (from && to) url += `&from=${from}&to=${to}`;
+      if ($('d-qty') && Number($('d-qty').value) > 1) url += `&qty=${Number($('d-qty').value)}`;
       // Nicht eingeloggt: nach dem Login direkt im Chat landen, der gewählte Zeitraum bleibt erhalten
       if (!currentUser) return toast('Bitte logge dich ein, um eine Anfrage zu senden.', loginHref(url), 'Einloggen');
       window.location.href = url;

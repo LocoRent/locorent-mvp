@@ -598,6 +598,14 @@
         if (cities.size) items.push([nf.format(cities.size), cities.size === 1 ? 'Ort mit Angeboten' : 'Orte mit Angeboten', '']);
         if (cats.size) items.push([nf.format(cats.size), cats.size === 1 ? 'Kategorie belegt' : 'Kategorien belegt', 'kategorien.html']);
         if (fresh) items.push([nf.format(fresh), 'neu in den letzten 7 Tagen', 'angebote_neueste.html']);
+        // Nachhaltigkeits-Zähler (SQL „Stufe 4“): bewertete Mieten = geteilt statt gekauft
+        try {
+          const { data: imp, error: ie } = await sb.rpc('locorent_impact');
+          if (!ie && imp) {
+            if (imp.geteilt > 0) items.splice(1, 0, [nf.format(imp.geteilt), imp.geteilt === 1 ? 'Mal geteilt statt gekauft' : 'Mal geteilt statt gekauft', '', 'near']);
+            if (imp.mitglieder > 0) items.push([nf.format(imp.mitglieder), imp.mitglieder === 1 ? 'Mitglied' : 'Mitglieder', 'register.html']);
+          }
+        } catch { /* Zähler ist nur eine Ergänzung */ }
         $('stats').innerHTML = items.map(([a, b, href, cls]) => href
           ? `<a class="stat${cls ? ' ' + cls : ''}" href="${esc(href)}"><b>${esc(a)}</b><span>${esc(b)}</span></a>`
           : `<div class="stat"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');

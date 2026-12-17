@@ -111,6 +111,14 @@
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
     .panel h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 1rem; }
     .panel > p.lead { margin: -0.5rem 0 1rem; color: var(--muted); }
+    /* Urlaubsmodus */
+    .awayrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; max-width: 460px; }
+    .awayrow label { display: block; font-weight: 700; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .awayrow input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.5rem 0.7rem; font: inherit; background: #fff; color: var(--ink); }
+    .awayacts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+    .awayacts .btn.small { min-height: 40px; padding: 0.4rem 1rem; font-size: 0.9rem; }
+    .awaymsg { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.92rem; min-height: 1.2em; }
+    .awaymsg.err { color: var(--danger, #b3261e); font-weight: 600; }
     /* Suchaufträge */
     .srows { display: grid; gap: 0.6rem; }
     .srow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.75rem 0.9rem; background: #fbfdfa; }
@@ -324,6 +332,20 @@
           <span><b>E-Mail bei neuen Nachrichten</b><small>Wir schreiben dir, wenn dir jemand im Chat schreibt und du gerade nicht online bist. Höchstens eine Mail pro Unterhaltung, bis du sie gelesen hast. Der Nachrichtentext steht aus Sicherheitsgründen nicht in der Mail.</small></span>
           <span class="switch"><input type="checkbox" id="notify" role="switch" /><i></i></span>
         </label>
+      </section>
+
+      <section class="panel" id="urlaub" aria-labelledby="h-away" hidden>
+        <h2 id="h-away">🏖️ Urlaubsmodus</h2>
+        <p class="lead">Bist du eine Weile nicht da? Trag den Zeitraum ein, dann sind <b>alle deine Inserate</b> in diesen Tagen als belegt markiert. Mieter sehen das im Kalender und in der Suche.</p>
+        <div class="awayrow">
+          <div><label for="away-from">Von</label><input type="date" id="away-from" /></div>
+          <div><label for="away-to">Bis</label><input type="date" id="away-to" /></div>
+        </div>
+        <div class="awayacts">
+          <button type="button" class="btn primary small" id="away-set">Alle Inserate belegt eintragen</button>
+          <button type="button" class="btn small" id="away-clear">Zeitraum wieder freigeben</button>
+        </div>
+        <p class="awaymsg" id="away-msg" role="status" aria-live="polite"></p>
       </section>
 
       <section class="panel" id="suchauftraege" aria-labelledby="h-search" hidden>
@@ -1218,7 +1240,47 @@
       if (!profile?.name?.trim()) $('name').focus({ preventScroll: true });
       loadNotify();
       loadSearches();
+      loadAway();
     }
+
+    /* ---------- Urlaubsmodus: alle Inserate für einen Zeitraum als belegt markieren ---------- */
+    let myListingIds = [];
+    const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function awayMsg(t, err) { $('away-msg').textContent = t; $('away-msg').classList.toggle('err', !!err); }
+    async function loadAway() {
+      const [l, b] = await Promise.all([
+        sb.from('listings').select('id').eq('user_id', user.id).limit(50),
+        sb.from('listing_blocked_days').select('day').limit(1)
+      ]);
+      if (l.error || b.error || !(l.data || []).length) return; // keine Inserate oder Kalender-SQL fehlt
+      myListingIds = l.data.map(x => x.id);
+      $('urlaub').hidden = false;
+      const t = dayStr(new Date());
+      $('away-from').min = t; $('away-to').min = t;
+    }
+    $('away-from').addEventListener('change', () => { const f = $('away-from').value; if (f) { $('away-to').min = f; if (!$('away-to').value || $('away-to').value < f) $('away-to').value = f; } });
+    async function awayAction(block) {
+      const f = $('away-from').value, to = $('away-to').value || f;
+      if (!f) { awayMsg('Bitte wähle zuerst, ab wann du weg bist.', true); return; }
+      if (to < f) { awayMsg('Das Enddatum liegt vor dem Startdatum.', true); return; }
+      const days = [];
+      for (let d = new Date(f + 'T12:00:00'); dayStr(d) <= to && days.length < 92; d.setDate(d.getDate() + 1)) days.push(dayStr(d));
+      if (days.length > 90) { awayMsg('Bitte höchstens 90 Tage auf einmal.', true); return; }
+      const btn = $(block ? 'away-set' : 'away-clear'); btn.disabled = true;
+      let error;
+      if (block) {
+        const rows = myListingIds.flatMap(id => days.map(day => ({ listing_id: id, day })));
+        ({ error } = await sb.from('listing_blocked_days').upsert(rows, { onConflict: 'listing_id,day', ignoreDuplicates: true }));
+      } else {
+        ({ error } = await sb.from('listing_blocked_days').delete().in('listing_id', myListingIds).gte('day', days[0]).lte('day', days[days.length - 1]));
+      }
+      btn.disabled = false;
+      if (error) { console.error(error); awayMsg(/KALENDER_VOLL/.test(error.message || '') ? 'Bei einem Inserat sind schon sehr viele Tage eingetragen.' : 'Das hat nicht geklappt. Bitte versuche es erneut.', true); return; }
+      const span = days.length === 1 ? days[0].split('-').reverse().join('.') : `${days[0].split('-').reverse().join('.')} bis ${days[days.length - 1].split('-').reverse().join('.')}`;
+      awayMsg(block ? `✓ ${span}: ${myListingIds.length === 1 ? 'dein Inserat ist' : `alle ${myListingIds.length} Inserate sind`} als belegt eingetragen. Gute Reise!` : `✓ ${span} ist bei allen Inseraten wieder frei.`);
+    }
+    $('away-set').addEventListener('click', () => awayAction(true));
+    $('away-clear').addEventListener('click', () => awayAction(false));
 
     /* ---------- Suchaufträge ---------- */
     function searchHref(p) {

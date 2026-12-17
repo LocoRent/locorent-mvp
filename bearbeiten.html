@@ -392,6 +392,12 @@
                     <input type="text" inputmode="decimal" id="x-week" placeholder="z. B. 60" autocomplete="off" />
                     <div class="err" id="e-x-week"></div>
                   </div>
+                  <div class="field full xx2" id="f-x-hour">
+                    <div class="lab"><label for="x-hour">Preis pro Stunde (€)</label></div>
+                    <input type="text" inputmode="decimal" id="x-hour" placeholder="z. B. 15, wenn auch stundenweise" autocomplete="off" />
+                    <div class="help">Praktisch für Räume, Beamer, Hüpfburg oder Fotobox.</div>
+                    <div class="err" id="e-x-hour"></div>
+                  </div>
                   <div class="field full" id="f-x-newprice">
                     <div class="lab"><label for="x-newprice">Neupreis ungefähr (€)</label></div>
                     <input type="text" inputmode="decimal" id="x-newprice" placeholder="z. B. 400" autocomplete="off" />
@@ -399,9 +405,20 @@
                     <div class="err" id="e-x-newprice"></div>
                   </div>
 
+                  <div class="xsub full xx2">📦 Menge &amp; Paket</div>
+                  <div class="field xx2" id="f-x-qty">
+                    <div class="lab"><label for="x-qty">Stückzahl</label></div>
+                    <input type="text" inputmode="numeric" id="x-qty" placeholder="z. B. 10" autocomplete="off" />
+                    <div class="help">Hast du mehrere gleiche, z. B. 10 Bierbänke? Mieter wählen die Anzahl.</div>
+                    <div class="err" id="e-x-qty"></div>
+                  </div>
+                  <div class="field xx2">
+                    <label class="switch"><input type="checkbox" id="x-bundle" /><span><b>Das ist ein Paket</b><small>Mehrere Dinge zusammen, z. B. Zelt mit Bänken und Lichterkette. Liste unten auf, was drin ist.</small></span></label>
+                  </div>
+
                   <div class="xsub full">🧰 Lieferumfang</div>
                   <div class="field full">
-                    <div class="lab"><label for="x-acc">Was ist dabei?</label><span class="count" id="c-x-acc">0 / 15</span></div>
+                    <div class="lab"><label for="x-acc" id="l-x-acc">Was ist dabei?</label><span class="count" id="c-x-acc">0 / 15</span></div>
                     <div class="accrow"><input type="text" id="x-acc" maxlength="40" placeholder="z. B. 2 Akkus, Ladegerät" autocomplete="off" /><button type="button" class="btn small" id="x-acc-add">Hinzufügen</button></div>
                     <ul class="acclist" id="x-acclist"></ul>
                     <div class="help">Landet automatisch im Übergabeprotokoll zum Abhaken.</div>
@@ -994,13 +1011,18 @@
     /* ---------- Mehr Details (freiwillige Angaben, Spalten aus „Inserat-Details“-SQL) ---------- */
     const EXTRA_COLS = 'price_weekend, price_week, new_price, accessories, pickup_times, delivery_km, delivery_fee, brand_model, instruction, invoice, license_class, total_weight, seats, sleeps';
     let hasExtras = true;      // false, solange das SQL noch nicht ausgeführt ist
+    const EXTRA2_COLS = 'quantity, price_hour, is_bundle';
+    let hasExtras2 = true;     // Stückzahl, Stundenpreis, Paket (SQL „Stufe 4“)
+    const extraCols = () => !hasExtras ? '' : ', ' + EXTRA_COLS + (hasExtras2 ? ', ' + EXTRA2_COLS : '');
     let xAcc = [];
     const xSeller = () => (document.querySelector('input[name=seller]:checked') || {}).value || 'privat';
     const VEHICLE_CATS = ['auto-suv', 'wohnmobil-camper', 'motorrad-roller', 'transport-umzug'];
     async function probeExtras() {
       const { error } = await sb.from('listings').select('price_week').limit(1);
       hasExtras = !error;
+      if (hasExtras) { const r2 = await sb.from('listings').select('quantity').limit(1); hasExtras2 = !r2.error; } else hasExtras2 = false;
       document.querySelectorAll('.xx').forEach(el => { el.hidden = !hasExtras; });
+      document.querySelectorAll('.xx2').forEach(el => { el.hidden = !hasExtras2; });
     }
     function xVisibility() {
       const cat = $('category').value;
@@ -1012,6 +1034,7 @@
       show('trailer', cat === 'transport-umzug');
       show('seats', cat === 'auto-suv' || cat === 'wohnmobil-camper');
       show('sleeps', cat === 'wohnmobil-camper');
+      $('l-x-acc').textContent = $('x-bundle').checked ? 'Was ist im Paket?' : 'Was ist dabei?';
     }
     function xRenderAcc() {
       $('x-acclist').innerHTML = xAcc.map((a, i) => `<li>${esc(a)}<button type="button" data-xdel="${i}" aria-label="${esc(a)} entfernen">✕</button></li>`).join('');
@@ -1028,6 +1051,7 @@
     $('f-extras').addEventListener('input', (e) => { if (e.target.id !== 'x-acc') xChanged(); });
     $('f-extras').addEventListener('change', (e) => { if (e.target.id !== 'x-acc') xChanged(); });
     $('category').addEventListener('change', xVisibility);
+    $('x-bundle').addEventListener('change', xVisibility);
     if ($('delivery')) $('delivery').addEventListener('change', xVisibility);
     document.querySelectorAll('input[name=seller]').forEach(r => r.addEventListener('change', xVisibility));
 
@@ -1046,7 +1070,9 @@
         ['x-dfee', xMoney('x-dfee', 10000), 'Bitte als Zahl angeben oder leer lassen.'],
         ['x-weight', xInt('x-weight', 40000), 'Bitte eine ganze Zahl in kg angeben.'],
         ['x-seats', xInt('x-seats', 60), 'Bitte eine ganze Zahl angeben.'],
-        ['x-sleeps', xInt('x-sleeps', 20), 'Bitte eine ganze Zahl angeben.']
+        ['x-sleeps', xInt('x-sleeps', 20), 'Bitte eine ganze Zahl angeben.'],
+        ['x-hour', xMoney('x-hour', 100000), 'Bitte als Zahl angeben, z. B. 15.'],
+        ['x-qty', (() => { const r = xInt('x-qty', 999); return r.ok && r.value === 0 ? { ok: false } : r; })(), 'Bitte eine Zahl von 1 bis 999 angeben.']
       ];
       let bad = null;
       checks.forEach(([id, r, msg]) => { xSetErr(id, r.ok ? '' : msg); if (!r.ok && !bad) bad = id; });
@@ -1064,7 +1090,8 @@
         license_class: vehicle ? ($('x-license').value || null) : null,
         total_weight: cat === 'transport-umzug' ? v['x-weight'] : null,
         seats: cat === 'auto-suv' || cat === 'wohnmobil-camper' ? v['x-seats'] : null,
-        sleeps: cat === 'wohnmobil-camper' ? v['x-sleeps'] : null
+        sleeps: cat === 'wohnmobil-camper' ? v['x-sleeps'] : null,
+        ...(hasExtras2 ? { quantity: v['x-qty'] && v['x-qty'] > 1 ? v['x-qty'] : null, price_hour: v['x-hour'] || null, is_bundle: $('x-bundle').checked || null } : {})
       };
     }
     const xNum = (n) => n === null || n === undefined || n === '' ? '' : String(n).replace('.', ',');
@@ -1076,8 +1103,9 @@
       $('x-dkm').value = l.delivery_km ?? ''; $('x-dfee').value = xNum(l.delivery_fee);
       $('x-brand').value = l.brand_model || ''; $('x-instr').checked = !!l.instruction; $('x-invoice').checked = !!l.invoice;
       $('x-license').value = l.license_class || ''; $('x-weight').value = l.total_weight ?? ''; $('x-seats').value = l.seats ?? ''; $('x-sleeps').value = l.sleeps ?? '';
+      $('x-hour').value = xNum(l.price_hour); $('x-qty').value = l.quantity ?? ''; $('x-bundle').checked = !!l.is_bundle;
       // Aufklappen, wenn schon etwas ausgefüllt ist
-      $('f-extras').open = !!(l.price_weekend || l.price_week || l.new_price || xAcc.length || (l.pickup_times || []).length || l.brand_model || l.license_class);
+      $('f-extras').open = !!(l.price_weekend || l.price_week || l.new_price || xAcc.length || (l.pickup_times || []).length || l.brand_model || l.license_class || l.price_hour || l.quantity > 1 || l.is_bundle);
       xVisibility();
     }
     // Rohzustand der Felder (für Entwurf und „ungespeicherte Änderungen“)
@@ -1085,7 +1113,8 @@
       if (!hasExtras) return null;
       return { we: $('x-weekend').value, wk: $('x-week').value, np: $('x-newprice').value, acc: xAcc.slice(),
         pk: [...document.querySelectorAll('input[name=x-pick]:checked')].map(c => c.value), dk: $('x-dkm').value, df: $('x-dfee').value,
-        br: $('x-brand').value, ins: $('x-instr').checked, inv: $('x-invoice').checked, lic: $('x-license').value, w: $('x-weight').value, s: $('x-seats').value, sl: $('x-sleeps').value };
+        br: $('x-brand').value, ins: $('x-instr').checked, inv: $('x-invoice').checked, lic: $('x-license').value, w: $('x-weight').value, s: $('x-seats').value, sl: $('x-sleeps').value,
+        hr: $('x-hour').value, q: $('x-qty').value, bu: $('x-bundle').checked };
     }
     function extrasRestore(d) {
       if (!d) return;
@@ -1095,6 +1124,7 @@
       $('x-dkm').value = d.dk || ''; $('x-dfee').value = d.df || ''; $('x-brand').value = d.br || '';
       $('x-instr').checked = !!d.ins; $('x-invoice').checked = !!d.inv; $('x-license').value = d.lic || '';
       $('x-weight').value = d.w || ''; $('x-seats').value = d.s || ''; $('x-sleeps').value = d.sl || '';
+      $('x-hour').value = d.hr || ''; $('x-qty').value = d.q || ''; $('x-bundle').checked = !!d.bu;
       xVisibility();
     }
     xVisibility();
@@ -1150,7 +1180,7 @@
       user = session.user;
 
       await probeExtras();
-      let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}${hasExtras ? ', ' + EXTRA_COLS : ''}`).eq('id', listingId).maybeSingle();
+      let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}${extraCols()}`).eq('id', listingId).maybeSingle();
       if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
         hasNewCols = false;
         res = await sb.from('listings').select(BASE_COLS).eq('id', listingId).maybeSingle();
