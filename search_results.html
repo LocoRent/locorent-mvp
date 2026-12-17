@@ -132,9 +132,6 @@
     .af button:hover { background: rgba(18, 57, 42, 0.28); }
     .rh-left { display: flex; align-items: center; gap: 0.6rem 0.9rem; flex-wrap: wrap; }
     .rh-left p { margin: 0; }
-    .savebtn { border: 1px solid var(--forest); background: #fff; color: var(--forest); border-radius: 999px; padding: 0.4rem 0.9rem; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; min-height: 38px; }
-    .savebtn:hover { background: #eaf3e4; }
-    .savebtn.on { background: var(--forest); color: #fff; }
     .quick { display: flex; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; padding: 0.1rem 0 0.6rem; margin-top: 0.2rem; }
     .quick::-webkit-scrollbar { display: none; }
     .qchip { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.88rem; font-weight: 700; color: var(--ink); cursor: pointer; min-height: 40px; white-space: nowrap; }
@@ -389,7 +386,7 @@
       </div>
       <div id="active-filters" class="active-row" aria-label="Aktive Filter"></div>
       <div class="results-head">
-        <div class="rh-left"><p id="result-count" aria-live="polite"></p><button type="button" class="savebtn" id="save-search">🔔 Suche speichern</button></div>
+        <div class="rh-left"><p id="result-count" aria-live="polite"></p></div>
         <div class="rh-tools">
           <div class="viewtoggle" role="group" aria-label="Ansicht">
             <button type="button" data-view="list" aria-pressed="true">☰ Liste</button>
@@ -643,7 +640,6 @@
 
     // Übernimmt den Zustand in alle Anzeigen und lädt die Ergebnisse neu
     async function commit({ replace = false } = {}) {
-      const sv = $('save-search'); sv.classList.remove('on'); sv.textContent = '🔔 Suche speichern';
       pushUrl(replace);
       syncForm();
       updateTitle();
@@ -860,45 +856,6 @@
     $('reset-btn').addEventListener('click', resetAll);
 
 
-    /* ---------- Suche speichern (Suchauftrag mit E-Mail) ---------- */
-    function searchLabel(st) {
-      const what = st.title ? `„${st.title}“` : st.categories.length ? st.categories.slice(0, 2).map(labelFor).join(', ') + (st.categories.length > 2 ? ' …' : '') : 'Alle Angebote';
-      const where = st.location ? st.location.split(',')[0].trim() + (st.radius ? ` +${st.radius} km` : '') : '';
-      const extra = [st.maxPrice ? `bis ${st.maxPrice} €` : '', st.delivery ? 'Lieferung' : '', st.nodeposit ? 'ohne Kaution' : '', st.invoice ? 'Rechnung' : ''].filter(Boolean).join(', ');
-      return [what, where, extra].filter(Boolean).join(' · ').slice(0, 80);
-    }
-    function searchParams(st) {
-      const p = { title: st.title, categories: st.categories, location: st.location, lat: st.lat, lon: st.lon, radius: st.radius,
-        minPrice: st.minPrice, maxPrice: st.maxPrice, delivery: st.delivery, nodeposit: st.nodeposit, invoice: st.invoice, seller: st.seller, conditions: st.conditions };
-      // leere Angaben weglassen
-      return Object.fromEntries(Object.entries(p).filter(([, v]) => Array.isArray(v) ? v.length : !!v));
-    }
-    async function saveSearch(btn) {
-      if (!userSession?.user) { toast('Logge dich ein, um die Suche zu speichern.', 'login.html?redirect=' + encodeURIComponent(location.pathname.split('/').pop() + location.search), 'Einloggen'); return; }
-      const params = searchParams(state);
-      if (!Object.keys(params).length) { toast('Wähle zuerst einen Suchbegriff, eine Kategorie oder einen Ort.'); return; }
-      btn.disabled = true;
-      try {
-        const { data: mine, error: e1 } = await sb.from('saved_searches').select('params').eq('user_id', userSession.user.id).limit(20);
-        if (e1) {
-          console.error(e1);
-          toast(e1.code === '42P01' || /saved_searches/.test(e1.message || '') ? 'Suchaufträge sind noch nicht eingerichtet.' : 'Das hat nicht geklappt. Bitte versuche es erneut.');
-          return;
-        }
-        const key = JSON.stringify(params);
-        if ((mine || []).some(m => JSON.stringify(m.params) === key)) { toast('Diese Suche hast du schon gespeichert.', 'profil.html#suchauftraege', 'Verwalten'); return; }
-        const { error } = await sb.from('saved_searches').insert({ label: searchLabel(state), params });
-        if (error) {
-          console.error(error);
-          toast(/LIMIT_SUCHAUFTRAEGE/.test(error.message || '') ? 'Du hast schon 10 Suchaufträge. Lösche einen, dann geht ein neuer.' : 'Das hat nicht geklappt. Bitte versuche es erneut.', /LIMIT/.test(error.message || '') ? 'profil.html#suchauftraege' : '', 'Verwalten');
-          return;
-        }
-        btn.classList.add('on'); btn.textContent = '🔔 Gespeichert';
-        toast('Gespeichert! Wir schreiben dir, sobald ein passendes Angebot online geht.', 'profil.html#suchauftraege', 'Verwalten');
-      } finally { btn.disabled = false; }
-    }
-    $('save-search').addEventListener('click', () => saveSearch($('save-search')));
-    $('results').addEventListener('click', (e) => { const b = e.target.closest('[data-save-search]'); if (b) saveSearch(b); });
 
     /* ---------- Zeitraum und Schnellfilter ---------- */
     $('f-from').min = isoDay(new Date()); $('f-to').min = isoDay(new Date());
@@ -1347,7 +1304,6 @@
       if (state.title) gq.set('q', state.title);
       if (state.categories.length === 1) gq.set('category', state.categories[0]);
       return `<div class="msg"><strong>Keine passenden Inserate gefunden.</strong>Versuche ${tips.length ? tips.join(', ') : 'einen anderen Suchbegriff oder weniger Filter'}.<br /><button type="button" class="go" id="empty-reset">Filter zurücksetzen</button>
-        <p class="wanted"><button type="button" class="savebtn" data-save-search>🔔 Suche speichern</button><br />Wir schreiben dir eine E-Mail, sobald ein passendes Angebot online geht.</p>
         <p class="wanted">Oder <a href="gesuche.html?${gq}">🔎 gib ein Gesuch auf</a>: Vermieter in deiner Nähe sehen es und melden sich bei dir.</p></div>`;
     }
 
