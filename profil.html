@@ -111,6 +111,16 @@
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
     .panel h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 1rem; }
     .panel > p.lead { margin: -0.5rem 0 1rem; color: var(--muted); }
+    /* Suchaufträge */
+    .srows { display: grid; gap: 0.6rem; }
+    .srow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.75rem 0.9rem; background: #fbfdfa; }
+    .srow .t { min-width: 0; flex: 1 1 220px; }
+    .srow .t b { display: block; overflow-wrap: anywhere; }
+    .srow .t small { color: var(--muted); }
+    .srow .acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .srow .btn.small { min-height: 38px; padding: 0.35rem 0.9rem; font-size: 0.88rem; }
+    .srow.off { opacity: 0.7; }
+    .sempty { color: var(--muted); background: #f1f7ee; border-radius: var(--r-md); padding: 0.9rem 1rem; }
     /* Benachrichtigungen */
     .notify { display: flex; gap: 0.9rem; align-items: flex-start; justify-content: space-between; background: #f7faf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; cursor: pointer; }
     .notify b { display: block; }
@@ -314,6 +324,12 @@
           <span><b>E-Mail bei neuen Nachrichten</b><small>Wir schreiben dir, wenn dir jemand im Chat schreibt und du gerade nicht online bist. Höchstens eine Mail pro Unterhaltung, bis du sie gelesen hast. Der Nachrichtentext steht aus Sicherheitsgründen nicht in der Mail.</small></span>
           <span class="switch"><input type="checkbox" id="notify" role="switch" /><i></i></span>
         </label>
+      </section>
+
+      <section class="panel" id="suchauftraege" aria-labelledby="h-search" hidden>
+        <h2 id="h-search">🔔 Suchaufträge</h2>
+        <p class="lead">Gespeicherte Suchen: Wir schreiben dir eine E-Mail, sobald ein passendes neues Angebot online geht. Eine Suche speicherst du auf der <a href="search_results.html">Suchseite</a> mit „🔔 Suche speichern“.</p>
+        <div class="srows" id="srows"></div>
       </section>
 
       <section class="panel" aria-labelledby="h-login">
@@ -1201,7 +1217,62 @@
       updateRules();
       if (!profile?.name?.trim()) $('name').focus({ preventScroll: true });
       loadNotify();
+      loadSearches();
     }
+
+    /* ---------- Suchaufträge ---------- */
+    function searchHref(p) {
+      const q = new URLSearchParams();
+      if (p.title) q.set('title', p.title);
+      if (Array.isArray(p.categories) && p.categories.length) q.set('category', p.categories.join(','));
+      if (p.minPrice) q.set('minPrice', p.minPrice);
+      if (p.maxPrice) q.set('maxPrice', p.maxPrice);
+      if (p.location) { q.set('location', p.location); if (p.lat && p.lon) { q.set('lat', p.lat); q.set('lon', p.lon); } if (p.radius) q.set('radius', p.radius); }
+      if (p.delivery) q.set('delivery', '1');
+      if (p.nodeposit) q.set('nodeposit', '1');
+      if (p.invoice) q.set('invoice', '1');
+      if (p.seller) q.set('seller', p.seller);
+      if (Array.isArray(p.conditions) && p.conditions.length) q.set('cond', p.conditions.join(','));
+      return 'search_results.html' + (q.toString() ? '?' + q : '');
+    }
+    let searches = [], sDel = null, sDelTimer;
+    async function loadSearches() {
+      const { data, error } = await sb.from('saved_searches').select('id, label, params, active, created_at').eq('user_id', user.id).order('created_at', { ascending: false });
+      if (error) return; // SQL noch nicht ausgeführt: Bereich bleibt ausgeblendet
+      searches = data || [];
+      $('suchauftraege').hidden = false;
+      $('srows').innerHTML = searches.length ? searches.map(x => `<div class="srow${x.active ? '' : ' off'}">
+          <div class="t"><b>${esc(x.label)}</b><small>${x.active ? '🔔 Aktiv' : '⏸ Pausiert'} · seit ${esc(new Date(x.created_at).toLocaleDateString('de-DE'))}</small></div>
+          <div class="acts">
+            <a class="btn small" href="${esc(searchHref(x.params || {}))}">Öffnen</a>
+            <button type="button" class="btn small" data-s="toggle" data-id="${esc(x.id)}">${x.active ? 'Pausieren' : 'Aktivieren'}</button>
+            <button type="button" class="btn small" data-s="del" data-id="${esc(x.id)}">Löschen</button>
+          </div></div>`).join('')
+        : '<div class="sempty">Noch keine Suchaufträge. Such etwas und tippe auf „🔔 Suche speichern“.</div>';
+      const m = new URLSearchParams(location.search).get('suche');
+      if (m) {
+        history.replaceState(null, '', location.pathname + '#suchauftraege');
+        toast(m === 'aus' ? 'Der Suchauftrag ist pausiert. Du kannst ihn hier wieder aktivieren.' : 'Der Link war ungültig. Du kannst deine Suchaufträge hier verwalten.');
+      }
+      if (m || location.hash === '#suchauftraege') $('suchauftraege').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('srows').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-s]'); if (!b) return;
+      const x = searches.find(z => z.id === b.dataset.id); if (!x) return;
+      if (b.dataset.s === 'del' && sDel !== x.id) {
+        sDel = x.id; b.textContent = 'Wirklich löschen?';
+        clearTimeout(sDelTimer); sDelTimer = setTimeout(() => { sDel = null; loadSearches(); }, 4000);
+        return;
+      }
+      b.disabled = true;
+      const res = b.dataset.s === 'del'
+        ? await sb.from('saved_searches').delete().eq('id', x.id).select('id')
+        : await sb.from('saved_searches').update({ active: !x.active }).eq('id', x.id).select('id');
+      sDel = null;
+      if (res.error || !res.data?.length) { console.error(res.error); toast('Das hat nicht geklappt. Bitte versuche es erneut.'); b.disabled = false; return; }
+      toast(b.dataset.s === 'del' ? 'Suchauftrag gelöscht.' : x.active ? 'Suchauftrag pausiert.' : 'Suchauftrag ist wieder aktiv.');
+      loadSearches();
+    });
 
     /* ---------- Benachrichtigungen ---------- */
     async function loadNotify() {
