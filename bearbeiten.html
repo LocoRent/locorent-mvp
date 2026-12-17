@@ -25,6 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
+  <script src="schutz.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -157,6 +158,7 @@
     .cwarn { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.85rem; margin-top: 0.35rem; }
     .help a { color: var(--forest); font-weight: 700; }
     .okloc { color: var(--forest); font-weight: 700; font-size: 0.85rem; }
+    .phtake { border: 1px solid var(--forest); background: #fff; color: var(--forest); border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.2rem 0.7rem; margin-left: 0.3rem; cursor: pointer; min-height: 32px; }
     .pricehint { font-size: 0.86rem; background: #f1f7ee; border-radius: 10px; padding: 0.5rem 0.7rem; color: var(--muted); }
     .pricehint b { color: var(--ink); }
     .pricehint .hi { color: #8a5a00; font-weight: 700; }
@@ -434,6 +436,16 @@
                       <label><input type="checkbox" name="x-pick" value="wochenende" /><span>Am Wochenende</span></label>
                     </div>
                   </div>
+                  <div class="field full xx3">
+                    <div class="lab"><span class="lbl">Wie kann man bezahlen?</span></div>
+                    <div class="xchips" role="group" aria-label="Zahlungsarten">
+                      <label><input type="checkbox" name="x-pay" value="bar" /><span>💶 Bar</span></label>
+                      <label><input type="checkbox" name="x-pay" value="paypal" /><span>PayPal</span></label>
+                      <label><input type="checkbox" name="x-pay" value="ueberweisung" /><span>Überweisung</span></label>
+                      <label><input type="checkbox" name="x-pay" value="karte" /><span>💳 Karte</span></label>
+                    </div>
+                    <div class="help">Bezahlt wird direkt bei dir, nicht über Locorent.</div>
+                  </div>
                   <div class="field" id="f-x-dkm" data-x="delivery">
                     <div class="lab"><label for="x-dkm">Lieferung bis (km)</label></div>
                     <input type="text" inputmode="numeric" id="x-dkm" placeholder="z. B. 15" autocomplete="off" />
@@ -569,6 +581,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
@@ -695,6 +708,8 @@
       if (!$('location').value.trim()) fail('location', 'Bitte gib einen Ort ein.');
       if ($('description').value.trim().length < 20) fail('description', 'Bitte beschreibe dein Inserat in mindestens 20 Zeichen.');
       if (hasNewCols && !depositValue().ok) fail('deposit', 'Bitte gib die Kaution als Zahl ein, z. B. 50 (max. 100000), oder lass das Feld leer.');
+      if (window.lrSchutz && !window.lrSchutz.textOk($('title').value)) fail('title', window.lrSchutz.TEXT_MSG);
+      else if (window.lrSchutz && !window.lrSchutz.textOk($('description').value)) fail('description', window.lrSchutz.TEXT_MSG);
       if (!images.length) fail('images', 'Bitte behalte oder füge mindestens ein Bild hinzu.');
       else if (images.length > MAX_IMAGES) fail('images', tooMany());
       if (first) { const el = $('f-' + first); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = el.querySelector('input,select,textarea'); if (i) i.focus({ preventScroll: true }); }
@@ -797,8 +812,16 @@
       if (mine !== null && mine > q3 * 1.5) verdict = ' <span class="hi">Dein Preis liegt deutlich darüber.</span>';
       else if (mine !== null && mine < q1 * 0.5) verdict = ' <span class="hi">Dein Preis liegt deutlich darunter.</span>';
       box.hidden = false;
-      box.innerHTML = `Üblich in dieser Kategorie: <b>${money(med)} €</b> pro Tag (meist ${money(q1)}–${money(q3)} €, ${p.length} Inserate).${verdict}`;
+      box.innerHTML = `Üblich in dieser Kategorie: <b>${money(med)} €</b> pro Tag (meist ${money(q1)}–${money(q3)} €, ${p.length} Inserate).${verdict}${mine === null ? ` <button type="button" class="phtake" data-take="${med}">${money(med)} € übernehmen</button>` : ''}`;
     }
+    // Vorschlag mit einem Tipp übernehmen
+    $('price-hint').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-take]');
+      if (!b) return;
+      $('price').value = money(Number(b.dataset.take));
+      $('price').dispatchEvent(new Event('input', { bubbles: true }));
+      $('price').focus();
+    });
     $('category').addEventListener('change', updatePriceHint);
     // Fahrzeuge und Boote: Hinweis zu Versicherung und Führerschein
     function vehicleHints() { return {
@@ -925,11 +948,37 @@
       for (const f of Array.from(fileList || [])) {
         if (images.length >= MAX_IMAGES) { over++; continue; }
         if (!f.type.startsWith('image/') || f.size > MAX_BYTES) { skipped++; continue; }
-        images.push({ id: ++imgId, kind: 'new', url: URL.createObjectURL(f), file: f });
+        const im = { id: ++imgId, kind: 'new', url: URL.createObjectURL(f), file: f };
+        images.push(im);
+        im.check = checkPhoto(im);
       }
       if (over) toast(`Maximal ${MAX_IMAGES} Bilder pro Inserat. ${over} ${over === 1 ? 'Bild wurde' : 'Bilder wurden'} nicht übernommen.`);
       else if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
       setErr('images', ''); renderThumbs(); markChanged();
+    }
+    // Foto im Browser prüfen (Nacktheit/Pornografie). Anstößige Bilder werden gleich wieder entfernt.
+    function checkPhoto(im) {
+      if (!window.lrSchutz) return Promise.resolve(true);
+      return window.lrSchutz.checkImage(im.file).then((r) => {
+        im.check = null;
+        if (r.ok) return true;
+        const i = images.indexOf(im);
+        if (i >= 0) { URL.revokeObjectURL(im.url); images.splice(i, 1); renderThumbs(); }
+        toast(window.lrSchutz.PHOTO_MSG);
+        return false;
+      });
+    }
+    // Vor dem Speichern auf laufende Fotoprüfungen warten
+    let photoWait = false;
+    async function photosOk(btn, label) {
+      const pend = images.filter(i => i.check);
+      if (!pend.length) return true;
+      photoWait = true;
+      const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+      const res = await Promise.all(pend.map(i => i.check));
+      photoWait = false; btn.disabled = false; btn.textContent = old;
+      if (res.includes(false)) { validate(); return false; }
+      return true;
     }
     function renderThumbs() {
       const n = images.length;
@@ -1014,7 +1063,8 @@
     let hasExtras = true;      // false, solange das SQL noch nicht ausgeführt ist
     const EXTRA2_COLS = 'quantity, price_hour, is_bundle';
     let hasExtras2 = true;     // Stückzahl, Stundenpreis, Paket (SQL „Stufe 4“)
-    const extraCols = () => !hasExtras ? '' : ', ' + EXTRA_COLS + (hasExtras2 ? ', ' + EXTRA2_COLS : '');
+    let hasExtras3 = true;     // Zahlungsarten (SQL „Vertrauen“)
+    const extraCols = () => !hasExtras ? '' : ', ' + EXTRA_COLS + (hasExtras2 ? ', ' + EXTRA2_COLS : '') + (hasExtras3 ? ', payment_methods' : '');
     let xAcc = [];
     const xSeller = () => (document.querySelector('input[name=seller]:checked') || {}).value || 'privat';
     const VEHICLE_CATS = ['auto-suv', 'wohnmobil-camper', 'motorrad-roller', 'transport-umzug'];
@@ -1022,8 +1072,10 @@
       const { error } = await sb.from('listings').select('price_week').limit(1);
       hasExtras = !error;
       if (hasExtras) { const r2 = await sb.from('listings').select('quantity').limit(1); hasExtras2 = !r2.error; } else hasExtras2 = false;
+      if (hasExtras) { const r3 = await sb.from('listings').select('payment_methods').limit(1); hasExtras3 = !r3.error; } else hasExtras3 = false;
       document.querySelectorAll('.xx').forEach(el => { el.hidden = !hasExtras; });
       document.querySelectorAll('.xx2').forEach(el => { el.hidden = !hasExtras2; });
+      document.querySelectorAll('.xx3').forEach(el => { el.hidden = !hasExtras3; });
     }
     function xVisibility() {
       const cat = $('category').value;
@@ -1092,7 +1144,8 @@
         total_weight: cat === 'transport-umzug' ? v['x-weight'] : null,
         seats: cat === 'auto-suv' || cat === 'wohnmobil-camper' ? v['x-seats'] : null,
         sleeps: cat === 'wohnmobil-camper' ? v['x-sleeps'] : null,
-        ...(hasExtras2 ? { quantity: v['x-qty'] && v['x-qty'] > 1 ? v['x-qty'] : null, price_hour: v['x-hour'] || null, is_bundle: $('x-bundle').checked || null } : {})
+        ...(hasExtras2 ? { quantity: v['x-qty'] && v['x-qty'] > 1 ? v['x-qty'] : null, price_hour: v['x-hour'] || null, is_bundle: $('x-bundle').checked || null } : {}),
+        ...(hasExtras3 ? { payment_methods: (() => { const p = [...document.querySelectorAll('input[name=x-pay]:checked')].map(c => c.value); return p.length ? p : null; })() } : {})
       };
     }
     const xNum = (n) => n === null || n === undefined || n === '' ? '' : String(n).replace('.', ',');
@@ -1105,8 +1158,9 @@
       $('x-brand').value = l.brand_model || ''; $('x-instr').checked = !!l.instruction; $('x-invoice').checked = !!l.invoice;
       $('x-license').value = l.license_class || ''; $('x-weight').value = l.total_weight ?? ''; $('x-seats').value = l.seats ?? ''; $('x-sleeps').value = l.sleeps ?? '';
       $('x-hour').value = xNum(l.price_hour); $('x-qty').value = l.quantity ?? ''; $('x-bundle').checked = !!l.is_bundle;
+      document.querySelectorAll('input[name=x-pay]').forEach(c => { c.checked = Array.isArray(l.payment_methods) && l.payment_methods.includes(c.value); });
       // Aufklappen, wenn schon etwas ausgefüllt ist
-      $('f-extras').open = !!(l.price_weekend || l.price_week || l.new_price || xAcc.length || (l.pickup_times || []).length || l.brand_model || l.license_class || l.price_hour || l.quantity > 1 || l.is_bundle);
+      $('f-extras').open = !!(l.price_weekend || l.price_week || l.new_price || xAcc.length || (l.pickup_times || []).length || l.brand_model || l.license_class || l.price_hour || l.quantity > 1 || l.is_bundle || (l.payment_methods || []).length);
       xVisibility();
     }
     // Rohzustand der Felder (für Entwurf und „ungespeicherte Änderungen“)
@@ -1115,7 +1169,7 @@
       return { we: $('x-weekend').value, wk: $('x-week').value, np: $('x-newprice').value, acc: xAcc.slice(),
         pk: [...document.querySelectorAll('input[name=x-pick]:checked')].map(c => c.value), dk: $('x-dkm').value, df: $('x-dfee').value,
         br: $('x-brand').value, ins: $('x-instr').checked, inv: $('x-invoice').checked, lic: $('x-license').value, w: $('x-weight').value, s: $('x-seats').value, sl: $('x-sleeps').value,
-        hr: $('x-hour').value, q: $('x-qty').value, bu: $('x-bundle').checked };
+        hr: $('x-hour').value, q: $('x-qty').value, bu: $('x-bundle').checked, pay: [...document.querySelectorAll('input[name=x-pay]:checked')].map(c => c.value) };
     }
     function extrasRestore(d) {
       if (!d) return;
@@ -1126,6 +1180,7 @@
       $('x-instr').checked = !!d.ins; $('x-invoice').checked = !!d.inv; $('x-license').value = d.lic || '';
       $('x-weight').value = d.w || ''; $('x-seats').value = d.s || ''; $('x-sleeps').value = d.sl || '';
       $('x-hour').value = d.hr || ''; $('x-qty').value = d.q || ''; $('x-bundle').checked = !!d.bu;
+      document.querySelectorAll('input[name=x-pay]').forEach(c => { c.checked = (d.pay || []).includes(c.value); });
       xVisibility();
     }
     xVisibility();
@@ -1366,6 +1421,7 @@
       if (saving) return;
       if (!dirty) { toast('Es gibt nichts zu speichern.'); return; }
       if (!validate()) return;
+      if (photoWait || !(await photosOk($('save-btn'), 'Fotos werden geprüft …'))) return;
       const extras = extrasRead();
       if (extras === null) return;
       // Kontaktdaten im Text? Sie wären für alle sichtbar (siehe AGB Nr. 4)
@@ -1445,7 +1501,7 @@
         setTimeout(() => { location.href = 'inserate.html'; }, 800);
       } catch (err) {
         await removePaths(uploaded);          // halbfertige Uploads wieder aufräumen
-        if (err.message !== '__silent') toast(err.message || 'Das hat nicht geklappt.');
+        if (err.message !== '__silent') toast(window.lrSchutz && window.lrSchutz.isLangError(err) ? window.lrSchutz.TEXT_MSG : err.message || 'Das hat nicht geklappt.');
         saving = false;
         $('save-btn').disabled = false;
         $('save-btn').textContent = 'Änderungen speichern';

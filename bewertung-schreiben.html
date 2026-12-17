@@ -26,6 +26,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
+  <script src="schutz.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -220,6 +221,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
@@ -582,6 +584,7 @@
       if (hasRoleCol && !role) { showMsg('Bitte wähle oben, ob du die Person als Vermieter oder als Mieter bewertest.'); document.querySelector('input[name=role]').focus(); return; }
       if (!rating) { showMsg('Bitte vergib zuerst eine Sternebewertung.'); $('stars').querySelector('.star[tabindex="0"]').focus(); return; }
       if (comment.length < 3) { showMsg('Bitte schreibe einen kurzen Kommentar.'); $('comment').focus(); return; }
+      if (window.lrSchutz && !window.lrSchutz.textOk(comment)) { showMsg('Bitte bleib sachlich: Beleidigungen und anstößige Wörter sind nicht erlaubt. Kritik darfst du natürlich trotzdem äußern.'); $('comment').focus(); return; }
       if (CONTACT_RE.test(comment)) { showMsg('Bitte entferne Telefonnummern, E-Mail-Adressen und Links aus dem Kommentar.'); $('comment').focus(); return; }
       if (!isUpdate && !$('real').checked) { showMsg('Bitte bestätige, dass du eine echte Miete oder Vermietung mit dieser Person hattest.'); $('real').focus(); return; }
 
@@ -610,6 +613,7 @@
         console.error(error);
         btn.disabled = false; btn.textContent = oldText;
         if (error.code === '23505') showMsg(hasRoleCol ? `Du hast diese Person ${ROLE_LABEL[role] || ''} bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.` : 'Du hast diese Person bereits bewertet. Lade die Seite neu, um deine Bewertung zu ändern.');
+        else if (/LOCORENT_SPRACHE/.test(error.message || '')) showMsg('Bitte bleib sachlich: Beleidigungen und anstößige Wörter sind nicht erlaubt.');
         else if (error.code === '42501' && !isUpdate) showMsg('Bewerten geht erst, wenn ihr euch beide über den Locorent-Chat geschrieben habt. Falls das so ist, melde dich bitte erneut an oder schreib uns.');
         else if (error.code === '42501') showMsg('Das Speichern ist nicht erlaubt. Bitte melde dich erneut an oder kontaktiere uns.');
         else showMsg('Das hat leider nicht geklappt. Dein Entwurf ist gespeichert, bitte versuche es gleich noch einmal.');

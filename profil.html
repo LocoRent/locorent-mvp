@@ -25,6 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
+  <script src="schutz.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -125,6 +126,8 @@
     .awayrow input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.5rem 0.7rem; font: inherit; background: #fff; color: var(--ink); }
     .awayacts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
     .awayacts .btn.small { min-height: 40px; padding: 0.4rem 1rem; font-size: 0.9rem; }
+    .invrow { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .invrow input { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 0.5rem 0.8rem; border: 1px solid var(--line); border-radius: var(--r-sm); font: inherit; font-size: 0.9rem; background: #f6f9f4; color: var(--ink); }
     .awaymsg { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.92rem; min-height: 1.2em; }
     .awaymsg.err { color: var(--danger, #b3261e); font-weight: 600; }
     /* Benachrichtigungen */
@@ -365,6 +368,13 @@
         <p class="awaymsg" id="away-msg" role="status" aria-live="polite"></p>
       </section>
 
+      <section class="panel" id="einladen" aria-labelledby="h-invite" hidden>
+        <h2 id="h-invite">🎁 Freunde einladen</h2>
+        <p class="lead">Je mehr Nachbarn mitmachen, desto mehr gibt es in deiner Nähe zu mieten. Teil deinen persönlichen Link mit Freunden, Familie oder in der Nachbarschaftsgruppe.</p>
+        <div class="invrow"><input type="text" id="inv-link" readonly aria-label="Dein Einladungslink" /><button type="button" class="btn primary small" id="inv-share">Link teilen</button></div>
+        <p class="awaymsg" id="inv-msg" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="panel" aria-labelledby="h-login">
         <h2 id="h-login">Anmeldung &amp; Sicherheit</h2>
 
@@ -479,6 +489,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
@@ -758,6 +769,13 @@
       else if (!cityOk && !geoDown) { setErr('city', 'Bitte wähle deinen Ort aus der Vorschlagsliste.'); bad = bad || 'city'; searchCity(); }
       const acct = hasAcct ? acctValue() : null, company = $('company').value.trim(), imprint = $('imprint').value.trim();
       if (hasAcct && acct === 'gewerblich' && imprint.length < 20) { setErr('imprint', 'Bitte gib als gewerblicher Anbieter deine Anbieterangaben an (mindestens Name, Anschrift und Kontakt).'); bad = bad || 'imprint'; }
+      if (window.lrSchutz) {
+        const S = window.lrSchutz;
+        if (!bad && !S.textOk(name)) { setErr('name', S.TEXT_MSG); bad = 'name'; }
+        if (!bad && !S.textOk(bio)) { toast(S.TEXT_MSG); bad = 'bio'; }
+        if (!bad && hasAcct && acct === 'gewerblich' && !S.textOk(company)) { toast(S.TEXT_MSG); bad = 'company'; }
+        if (!bad && hasAcct && acct === 'gewerblich' && !S.textOk(imprint)) { setErr('imprint', S.TEXT_MSG); bad = 'imprint'; }
+      }
       if (bad) { $(bad).focus(); return; }
       if (CONTACT_RE.test(bio) && !await openModal({ title: 'Kontaktdaten im Profiltext?', text: 'Dein Text enthält offenbar eine Telefonnummer oder E-Mail-Adresse. Diese sind für alle sichtbar. Trotzdem speichern?', ok: 'Trotzdem speichern' })) { $('bio').focus(); return; }
 
@@ -766,13 +784,16 @@
       $('save-btn').textContent = 'Wird gespeichert …';
       const prevAcct = profile?.account_type || 'privat';
       const row = { id: user.id, name, city, bio };
+      const refBy = refForSave();
+      if (refBy) row.referred_by = refBy;
       if (hasAcct) Object.assign(row, { account_type: acct, company_name: acct === 'gewerblich' ? company || null : null, imprint: acct === 'gewerblich' ? imprint || null : null });
       const { data, error } = await sb.from('profiles').upsert(row).select(`id, name, city, bio, avatar_url${hasAcct ? ', account_type, company_name, imprint' : ''}`).maybeSingle();
       saving = false;
       $('save-btn').disabled = false;
       $('save-btn').textContent = 'Änderungen speichern';
-      if (error) { console.error(error); toast('Das Profil konnte nicht gespeichert werden.'); return; }
+      if (error) { console.error(error); toast(window.lrSchutz && window.lrSchutz.isLangError(error) ? window.lrSchutz.TEXT_MSG : 'Das Profil konnte nicht gespeichert werden.'); return; }
       profile = { ...(profile || {}), ...(data || row) };
+      if (refBy) { profile.referred_by = refBy; try { localStorage.removeItem('lr_ref'); } catch { /* egal */ } }
       // Kontotyp geändert: alle eigenen Inserate passend kennzeichnen
       if (hasAcct && acct !== prevAcct) {
         const { data: upd } = await sb.from('listings').update({ seller_type: acct }).eq('user_id', user.id).select('id');
@@ -916,6 +937,11 @@
       if (!file) return;
       if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) { toast('Bitte wähle ein Bild (JPG, PNG oder WebP) bis 15 MB.'); return; }
       avatarBusy(true);
+      if (window.lrSchutz) {
+        toast('Foto wird geprüft …');
+        const chk = await window.lrSchutz.checkImage(file);
+        if (!chk.ok) { avatarBusy(false); toast(window.lrSchutz.PHOTO_MSG); return; }
+      }
       toast('Profilbild wird hochgeladen …');
       let path = null, blob;
       try { blob = await squareJpeg(file); }
@@ -1131,6 +1157,12 @@
         if (error) throw error;
         removed += (data || []).length;
       }
+      // Eigene Chat-Fotos (eigener Speicherbereich, nur wenn vorhanden)
+      try {
+        const { data: cp } = await sb.storage.from('chat-images').list(user.id, { limit: 1000 });
+        const chatPaths = (cp || []).filter(f => f.name && f.id !== null).map(f => `${user.id}/${f.name}`);
+        for (let i = 0; i < chatPaths.length; i += 100) await sb.storage.from('chat-images').remove(chatPaths.slice(i, i + 100));
+      } catch { /* Chat-Fotos sind optional */ }
       // Kontrolle: Liegen danach noch Dateien im eigenen Ordner?
       // (Adressen in Inseraten können auf längst gelöschte Dateien zeigen. Das ist kein Fehler.)
       const { data: left, error: leftErr } = await sb.storage.from(BUCKET).list(user.id, { limit: 1000 });
@@ -1282,6 +1314,7 @@
       if (!profile?.name?.trim()) $('name').focus({ preventScroll: true });
       loadNotify();
       loadAcct();
+      loadInvite();
       loadAway();
     }
 
@@ -1325,6 +1358,38 @@
     $('away-clear').addEventListener('click', () => awayAction(false));
 
     /* ---------- Benachrichtigungen ---------- */
+    /* ---------- Freunde einladen (SQL „Stufe 5“; fehlt es, bleibt der Bereich verborgen) ---------- */
+    let hasRef = false;
+    async function loadInvite() {
+      const { data, error } = await sb.from('profiles').select('referred_by').eq('id', user.id).maybeSingle();
+      if (error) return;
+      hasRef = true;
+      if (profile) profile.referred_by = data?.referred_by ?? null;
+      const link = 'https://www.locorent.de/register.html?ref=' + user.id;
+      $('inv-link').value = link;
+      $('einladen').hidden = false;
+      const { data: n } = await sb.rpc('referral_count');
+      const c = Number(n) || 0;
+      $('inv-msg').textContent = c ? `🌱 Schon ${c} ${c === 1 ? 'Person ist' : 'Leute sind'} über deinen Link dazugekommen. Danke!` : 'Noch niemand über deinen Link dabei. Der erste Freund zählt hier mit.';
+    }
+    $('inv-share').addEventListener('click', async () => {
+      const url = $('inv-link').value;
+      const text = 'Ich bin auf Locorent: Dinge von Nachbarn mieten statt kaufen. Schau mal rein:';
+      try {
+        if (navigator.share) { await navigator.share({ title: 'Locorent', text, url }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); toast('Link kopiert.'); }
+      catch { $('inv-link').select(); toast('Bitte markierten Link kopieren.'); }
+    });
+    $('inv-link').addEventListener('focus', () => $('inv-link').select());
+    // Beim ersten Speichern merken, wer eingeladen hat (nur einmal, nie sich selbst)
+    function refForSave() {
+      if (!hasRef || profile?.referred_by) return null;
+      let r = null;
+      try { r = localStorage.getItem('lr_ref'); } catch { /* egal */ }
+      return r && r !== user.id && /^[0-9a-f-]{36}$/.test(r) ? r : null;
+    }
+
     async function loadNotify() {
       // Spalte fehlt (SQL noch nicht ausgeführt): Bereich bleibt ausgeblendet
       const { data, error } = await sb.from('profiles').select('email_notify').eq('id', user.id).maybeSingle();

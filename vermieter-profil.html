@@ -75,6 +75,7 @@
     .linkbtn { border: 0; background: none; padding: 0; margin-top: 0.3rem; color: var(--forest); font-weight: 700; cursor: pointer; text-decoration: underline; }
     .stats { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
     .pill { display: inline-flex; align-items: center; gap: 0.4rem; background: #eaf3e4; color: var(--forest-deep); border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
+    .pill.top { background: var(--lime); }
     a.pill:hover { background: #dcebd3; }
     .pill small { font-weight: 600; opacity: 0.8; }
     .actions { display: grid; gap: 0.6rem; align-content: start; }
@@ -232,6 +233,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
@@ -332,6 +334,30 @@
         : `<a href="index.html">Start</a><a href="search_results.html">Angebote</a><a href="${esc(loginHref())}">Einloggen</a><a href="register.html" class="cta">Registrieren</a>`;
       const lo = $('logout-link');
       if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+    }
+
+    // Vertrauens-Hinweise: Top-Vermieter, Antwortzeit, abgeschlossene Mieten (SQL „Stufe 5“ bzw. „Buchungen“)
+    function trustBits(t) {
+      const out = [];
+      const n = Number(t.anfragen) || 0, ans = Number(t.beantwortet) || 0, rn = Number(t.bewertungen) || 0, avg = Number(t.schnitt) || 0;
+      const v = Number(t.vermietet) || 0, g = Number(t.gemietet) || 0;
+      const reliable = n < 3 || ans / n >= 0.8;
+      if (reliable && ((rn >= 5 && avg >= 4.7) || (v >= 5 && (!rn || avg >= 4.5)))) out.push(['top', '🏅 Top-Vermieter', 'Viele sehr gute Bewertungen oder abgeschlossene Mieten und zuverlässige Antworten']);
+      if (n >= 3 && t.antwort_min !== null && t.antwort_min !== undefined) {
+        const m = Number(t.antwort_min);
+        const when = m <= 60 ? 'innerhalb einer Stunde' : m <= 180 ? 'innerhalb weniger Stunden' : m <= 1440 ? 'innerhalb eines Tages' : 'innerhalb einiger Tage';
+        out.push(['fast', `⚡ Antwortet meist ${when}`, `${Math.round(100 * ans / n)} % der Anfragen beantwortet (letzte 6 Monate)`]);
+      }
+      if (v + g) out.push(['deals', `🤝 ${v + g} ${v + g === 1 ? 'abgeschlossene Miete' : 'abgeschlossene Mieten'}`, `${v}× vermietet, ${g}× gemietet`]);
+      return out;
+    }
+    async function loadTrust(uid) {
+      try {
+        const r = await sb.rpc('trust_info', { p_user: uid });
+        if (!r.error && r.data) return r.data;
+        const b = await sb.rpc('booking_stats', { p_user: uid });
+        return !b.error && b.data ? b.data : null;
+      } catch { return null; }
     }
 
     /* ---------- Profil ---------- */
@@ -584,13 +610,12 @@
 
       renderProfile({ ...pRes.data, ...(accRes && !accRes.error && accRes.data ? accRes.data : {}) }, active, rows);
       renderReviews(latest, rows, myRoles, contact);
-      // Abgeschlossene Mieten über Locorent (SQL „Buchungen“; fehlt es, einfach ohne)
-      sb.rpc('booking_stats', { p_user: userId }).then(({ data, error }) => {
-        const n = !error && data ? (Number(data.vermietet) || 0) + (Number(data.gemietet) || 0) : 0;
+      // Top-Vermieter, Antwortzeit und abgeschlossene Mieten (fehlt das SQL, einfach ohne)
+      loadTrust(userId).then((t) => {
         const box = document.querySelector('#profile .stats');
-        if (!n || !box) return;
-        box.insertAdjacentHTML('beforeend', `<span class="pill" title="${Number(data.vermietet) || 0}× vermietet, ${Number(data.gemietet) || 0}× gemietet">🤝 ${n} ${n === 1 ? 'abgeschlossene Miete' : 'abgeschlossene Mieten'}</span>`);
-      }, () => {});
+        if (!t || !box) return;
+        box.insertAdjacentHTML('beforeend', trustBits(t).map(([k, label, tip]) => `<span class="pill${k === 'top' ? ' top' : ''}" title="${esc(tip)}">${esc(label)}</span>`).join(''));
+      });
       if (lRes.error) { console.error(lRes.error); $('listings').innerHTML = '<div class="empty">Die Inserate konnten nicht geladen werden.</div>'; }
       else renderListings(listings, isMe);
     }

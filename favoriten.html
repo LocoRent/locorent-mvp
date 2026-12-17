@@ -122,6 +122,8 @@
     .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
     .tag { font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; background: #eef5ea; color: var(--forest-deep); }
     .tag.new { background: var(--lime); }
+    .tag.drop { background: #ffe9c7; color: #7a4100; }
+    .price s.was { color: var(--muted); font-weight: 500; font-size: 0.88em; }
     .tag.asked { background: #e6eefb; color: #23406f; }
     .tag.own { background: #fff4d8; color: #6b4a00; }
     .price { margin-top: 0.35rem; font-weight: 700; font-size: 1.05rem; }
@@ -290,6 +292,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
@@ -466,12 +469,10 @@
     }
 
     async function load() {
-      const { data: favs, error } = await sb
-        .from('favorites')
-        .select('listing_id, created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(500);
+      // saved_price/saved_available: Preis und Verfügbarkeit beim Merken (SQL „Stufe 5“; fehlt es, ohne)
+      const favQuery = (cols) => sb.from('favorites').select(cols).eq('user_id', user.id).order('created_at', { ascending: false }).limit(500);
+      let { data: favs, error } = await favQuery('listing_id, created_at, saved_price, saved_available');
+      if (error && (error.code === '42703' || /column/i.test(error.message || ''))) ({ data: favs, error } = await favQuery('listing_id, created_at'));
       if (error) { console.error(error); showState('Favoriten konnten nicht geladen werden', 'Bitte lade die Seite neu oder versuche es später noch einmal.', 'Neu laden', () => location.reload()); return; }
 
       const ids = (favs || []).map(f => f.listing_id);
@@ -489,7 +490,7 @@
         if (mRes.error) console.warn('Anfragen nicht verfügbar:', mRes.error.message || mRes.error);
         else (mRes.data || []).forEach(m => asked.add(String(m.listing_id)));
       }
-      items = (favs || []).map(f => ({ listing_id: f.listing_id, created_at: f.created_at, listing: map.get(String(f.listing_id)) || null }));
+      items = (favs || []).map(f => ({ listing_id: f.listing_id, created_at: f.created_at, saved_price: f.saved_price ?? null, saved_available: f.saved_available ?? null, listing: map.get(String(f.listing_id)) || null }));
       document.querySelectorAll('.xf').forEach(el => { el.hidden = !hasNewCols; });
       if (!hasNewCols) { quick.delivery = false; quick.nodeposit = false; }
       render();
@@ -572,10 +573,14 @@
       $('quick').hidden = !anyVisible || items.length < 2;
     }
 
+    // Seit dem Merken günstiger geworden?
+    const priceDropped = (l, it) => !!it && it.saved_price !== null && l.price_per_day !== null && l.price_per_day !== undefined && Number(l.price_per_day) < Number(it.saved_price) - 0.009;
     function tagsHtml(l, it) {
       const t = [];
       if (isOwn(l)) t.push('<span class="tag own">Dein Inserat</span>');
       else if (isAsked(it)) t.push('<span class="tag asked">✉️ Angefragt</span>');
+      if (priceDropped(l, it)) t.push('<span class="tag drop">📉 Preis gesenkt</span>');
+      if (it && it.saved_available === false && l.is_available !== false && hasNewCols) t.push('<span class="tag drop">✅ Wieder verfügbar</span>');
       if (!hasNewCols) return t.length ? `<div class="tags">${t.join('')}</div>` : '';
       const created = Date.parse(l.created_at);
       if (!Number.isNaN(created) && Date.now() - created < 7 * 86400000) t.push('<span class="tag new">Neu</span>');
@@ -618,7 +623,7 @@
           <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
           ${place ? `<span class="loc">📍 ${esc(place)}</span>` : ''}
           ${tagsHtml(l, it)}
-          <div class="price">${esc(fmtPrice(l.price_per_day))} <small>/ Tag</small></div>
+          <div class="price">${priceDropped(l, it) ? `<s class="was">${esc(fmtPrice(it.saved_price))}</s> ` : ''}${esc(fmtPrice(l.price_per_day))} <small>/ Tag</small></div>
           ${dep}
           ${paused ? `<div class="pause-note">Der Vermieter hat das Inserat gerade pausiert. Es bleibt in deinen Favoriten, bis du es entfernst.</div>
           <div class="gone-actions"><a class="btn" href="${esc(similar)}">Ähnliches suchen</a></div>` : ''}

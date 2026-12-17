@@ -197,6 +197,10 @@
     .rating span.n { color: var(--muted); font-weight: 500; }
     .rating .role { font-size: 0.75rem; font-weight: 700; background: #eef5ea; color: var(--forest-deep); border-radius: 999px; padding: 0.05rem 0.5rem; }
     .asked { background: #eef5ea; border-radius: 12px; padding: 0.55rem 0.75rem; font-size: 0.9rem; font-weight: 600; color: var(--forest-deep); margin: 0.75rem 0 0; }
+    .trust { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.7rem; }
+    .trust:empty { display: none; }
+    .tchip { font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: #eaf3e4; color: var(--forest-deep); }
+    .tchip.top { background: var(--lime); }
     .bio { margin: 0 0 0.75rem; color: #3d4a40; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
     .seller-tag { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.55rem; border-radius: 999px; background: #eef1f6; color: #34405a; margin-left: 0.35rem; vertical-align: middle; }
     a.textlink { color: var(--forest); font-weight: 700; }
@@ -345,6 +349,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
@@ -556,6 +561,11 @@
       render();
       loadRelated();
       loadPriceContext();
+      loadTrust(listing.user_id).then((t) => {
+        const slot = $('trust-slot');
+        if (!t || !slot) return;
+        slot.innerHTML = trustBits(t).map(([k, label, tip]) => `<span class="tchip${k === 'top' ? ' top' : ''}" title="${esc(tip)}">${esc(label)}</span>`).join('');
+      });
       loadBlocked();
       countView();
     }
@@ -722,6 +732,7 @@
             </div>
           </div>
           ${rating ? `<a class="rating" href="${esc(rating.href)}" aria-label="Durchschnittlich ${rating.avg.toFixed(1).replace('.', ',')} von 5 Sternen aus ${rating.count} Bewertungen${rating.asLandlord ? ' als Vermieter' : ''}"><span class="stars" aria-hidden="true">${stars}</span>${esc(rating.avg.toFixed(1).replace('.', ','))} <span class="n">(${rating.count} ${rating.count === 1 ? 'Bewertung' : 'Bewertungen'})</span>${rating.asLandlord ? '<span class="role">als Vermieter</span>' : ''}</a>` : '<p class="hint" style="margin:0 0 .6rem">Noch keine Bewertungen</p>'}
+          <div class="trust" id="trust-slot"></div>
           ${profile?.bio ? `<p class="bio">${esc(profile.bio)}</p>` : ''}
           <a class="textlink" href="vermieter-profil.html?id=${encodeURIComponent(L.user_id)}">Profil ansehen</a>
         </div>`;
@@ -735,6 +746,7 @@
         L.condition && CONDITION_LABELS[L.condition] ? ['Zustand', CONDITION_LABELS[L.condition]] : null,
         'deposit' in L ? ['Kaution', dep ? eur.format(dep) : 'Keine'] : null,
         'delivery' in L ? ['Übergabe', L.delivery ? `Abholung oder Lieferung${L.delivery_km ? ` bis ${L.delivery_km} km` : ''}${Number(L.delivery_fee) > 0 ? ` (Liefergebühr ${eur.format(Number(L.delivery_fee))})` : L.delivery_km ? ' (kostenlos)' : ' (nach Absprache)'}` : 'Abholung beim Vermieter'] : null,
+        Array.isArray(L.payment_methods) && L.payment_methods.length ? ['Bezahlung', L.payment_methods.map(p => ({ bar: 'Bar', paypal: 'PayPal', ueberweisung: 'Überweisung', karte: 'Karte' })[p]).filter(Boolean).join(', ') + ' (direkt beim Vermieter)'] : null,
         Array.isArray(L.pickup_times) && L.pickup_times.length ? ['Abholung', L.pickup_times.map(p => ({ werktags_tag: 'werktags tagsüber', werktags_abend: 'werktags abends', wochenende: 'am Wochenende' })[p]).filter(Boolean).join(', ')] : null,
         L.is_bundle ? ['Art', 'Paket / Set'] : null,
         Number(L.quantity) > 1 ? ['Stückzahl', `${L.quantity} Stück`] : null,
@@ -1269,6 +1281,30 @@
       // Nicht eingeloggt: nach dem Login direkt im Chat landen, der gewählte Zeitraum bleibt erhalten
       if (!currentUser) return toast('Bitte logge dich ein, um eine Anfrage zu senden.', loginHref(url), 'Einloggen');
       window.location.href = url;
+    }
+
+    // Vertrauens-Hinweise: Top-Vermieter, Antwortzeit, abgeschlossene Mieten (SQL „Stufe 5“ bzw. „Buchungen“)
+    function trustBits(t) {
+      const out = [];
+      const n = Number(t.anfragen) || 0, ans = Number(t.beantwortet) || 0, rn = Number(t.bewertungen) || 0, avg = Number(t.schnitt) || 0;
+      const v = Number(t.vermietet) || 0, g = Number(t.gemietet) || 0;
+      const reliable = n < 3 || ans / n >= 0.8;
+      if (reliable && ((rn >= 5 && avg >= 4.7) || (v >= 5 && (!rn || avg >= 4.5)))) out.push(['top', '🏅 Top-Vermieter', 'Viele sehr gute Bewertungen oder abgeschlossene Mieten und zuverlässige Antworten']);
+      if (n >= 3 && t.antwort_min !== null && t.antwort_min !== undefined) {
+        const m = Number(t.antwort_min);
+        const when = m <= 60 ? 'innerhalb einer Stunde' : m <= 180 ? 'innerhalb weniger Stunden' : m <= 1440 ? 'innerhalb eines Tages' : 'innerhalb einiger Tage';
+        out.push(['fast', `⚡ Antwortet meist ${when}`, `${Math.round(100 * ans / n)} % der Anfragen beantwortet (letzte 6 Monate)`]);
+      }
+      if (v + g) out.push(['deals', `🤝 ${v + g} ${v + g === 1 ? 'abgeschlossene Miete' : 'abgeschlossene Mieten'}`, `${v}× vermietet, ${g}× gemietet`]);
+      return out;
+    }
+    async function loadTrust(uid) {
+      try {
+        const r = await sb.rpc('trust_info', { p_user: uid });
+        if (!r.error && r.data) return r.data;
+        const b = await sb.rpc('booking_stats', { p_user: uid });
+        return !b.error && b.data ? b.data : null;
+      } catch { return null; }
     }
 
     /* ---------- Preis im Vergleich zur Kategorie ---------- */

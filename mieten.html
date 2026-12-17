@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mieten in deiner Stadt – Locorent</title>
+  <meta name="description" content="Werkzeug, Partyzubehör, Camping und mehr von Nachbarn mieten: alle Angebote in deiner Stadt auf Locorent." />
+  <link rel="canonical" href="https://www.locorent.de/mieten.html" id="canon" />
+  <meta name="robots" content="index, follow" />
+  <!-- Vorschau beim Teilen (WhatsApp, Facebook, Instagram, X …) -->
+  <meta property="og:site_name" content="Locorent" />
+  <meta property="og:title" content="Mieten in deiner Stadt – Locorent" />
+  <meta property="og:description" content="Werkzeug, Partyzubehör, Camping und mehr von Nachbarn mieten: alle Angebote in deiner Stadt auf Locorent." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Locorent – Mieten statt kaufen. Von Nachbarn, für Nachbarn." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Locorent" />
+  <script src="pwa.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
+
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+
+    main { padding: 1.5rem 0 1rem; min-height: 60vh; }
+    .crumbs { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .crumbs a { color: var(--muted); }
+    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 4.8vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+    .lead { color: var(--muted); max-width: 720px; margin: 0.6rem 0 1.2rem; font-size: 1.05rem; }
+    .townform { display: flex; gap: 0.5rem; max-width: 520px; margin-bottom: 1.4rem; }
+    .townform input { flex: 1; min-width: 0; min-height: 48px; padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: #fff; color: var(--ink); }
+    .townform input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); white-space: nowrap; }
+    .btn:hover { background: #eaf3e4; }
+    .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .btn.primary:hover { background: var(--forest-deep); }
+    h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 1.8rem 0 0.8rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .chip { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.45rem 0.95rem; font-weight: 600; font-size: 0.92rem; text-decoration: none; color: var(--ink); min-height: 40px; }
+    .chip:hover { background: #eaf3e4; }
+    .chip[aria-current="page"] { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .chip small { color: var(--muted); font-weight: 700; }
+    .chip[aria-current="page"] small { color: var(--lime); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 1.1rem; }
+    .card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(18, 57, 42, 0.12); }
+    .thumb { aspect-ratio: 4 / 3; background: #e3ece0; display: grid; place-items: center; font-size: 2rem; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .cbody { padding: 0.8rem 0.95rem 1rem; display: grid; gap: 0.2rem; }
+    .cbody h3 { font-family: var(--font-display); font-size: 1.05rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+    .cbody h3 a { text-decoration: none; }
+    .cbody h3 a::after { content: ''; position: absolute; inset: 0; }
+    .cloc { color: var(--muted); font-size: 0.88rem; }
+    .cprice { font-weight: 700; }
+    .cprice small { color: var(--muted); font-weight: 500; }
+    .more { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .empty { background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 2rem 1.4rem; text-align: center; }
+    .empty h2 { margin: 0 0 0.4rem; }
+    .empty p { color: var(--muted); margin: 0 auto 1rem; max-width: 520px; }
+    .empty .more { justify-content: center; }
+    .cta { margin-top: 2.2rem; background: var(--forest-deep); color: #fff; border-radius: var(--r-lg); padding: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    .cta h2 { margin: 0 0 0.3rem; color: #fff; }
+    .cta p { margin: 0; color: rgba(255, 255, 255, 0.82); max-width: 560px; }
+    .cta .btn { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+    .steps li { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem; }
+    .steps b { display: block; font-family: var(--font-display); margin-bottom: 0.25rem; }
+    .steps span { color: var(--muted); font-size: 0.95rem; }
+    .sk { height: 260px; background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+      .card { border-radius: var(--r-md); }
+      .card:hover { transform: none; }
+      .cbody { padding: 0.6rem 0.7rem 0.8rem; }
+      .cbody h3 { font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .cloc { font-size: 0.78rem; }
+      .chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; }
+      .chips.scroll .chip { flex: none; }
+      .steps { grid-template-columns: minmax(0, 1fr); }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="search_results.html">Angebote</a>
+        <a href="login.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Brotkrumen" id="crumbs"><a href="index.html">Start</a> › <span>Mieten in deiner Stadt</span></nav>
+      <h1 id="h1">Mieten in deiner Stadt</h1>
+      <p class="lead" id="lead">Werkzeug, Partyzubehör, Camping, Technik und vieles mehr: Leih dir, was du brauchst, von Menschen aus deiner Nähe. Günstiger als kaufen und gut für die Umwelt.</p>
+      <form class="townform" id="townform" role="search">
+        <label class="sr-only" for="town">Stadt</label>
+        <input type="text" id="town" maxlength="60" placeholder="Stadt eingeben, z. B. Neuss" autocomplete="address-level2" />
+        <button type="submit" class="btn primary">Zeigen</button>
+      </form>
+
+      <section id="cats-sec" hidden aria-labelledby="cats-h">
+        <h2 id="cats-h">Kategorien</h2>
+        <div class="chips scroll" id="cats"></div>
+      </section>
+
+      <section aria-labelledby="list-h">
+        <h2 id="list-h">Angebote</h2>
+        <div class="grid" id="list" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        <div class="more" id="more" hidden></div>
+      </section>
+
+      <section id="towns-sec" hidden aria-labelledby="towns-h">
+        <h2 id="towns-h">Städte mit Angeboten</h2>
+        <div class="chips" id="towns"></div>
+      </section>
+
+      <section aria-labelledby="how-h">
+        <h2 id="how-h">So einfach geht's</h2>
+        <ol class="steps">
+          <li><b>1. Finden</b><span id="how1">Such dir aus, was du brauchst, und wähle deinen Zeitraum.</span></li>
+          <li><b>2. Anfragen</b><span>Schick eine Buchungsanfrage. Der Vermieter nimmt an und ihr klärt die Übergabe im Chat.</span></li>
+          <li><b>3. Abholen und nutzen</b><span>Übergabe mit Protokoll, bezahlt wird direkt beim Vermieter. Danach bewertet ihr euch.</span></li>
+        </ol>
+      </section>
+
+      <div class="cta">
+        <div><h2 id="cta-h">Du hast selbst etwas zu verleihen?</h2><p id="cta-p">Stell es kostenlos ein und verdiene nebenbei, statt dass es im Keller liegt.</p></div>
+        <a class="btn" href="vermieter-werden.html">Jetzt vermieten</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
+            <li><a href="gesuche.html">Gesuche</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="sicher-mieten.html">Sicher mieten</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+    </div>
+  </footer>
+
+  <script>
+    const sb = supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+    const SITE = 'https://www.locorent.de';
+    const CATEGORIES = [
+      ['audio-dj-equipment', 'Audio & DJ-Equipment', '🎧'], ['auto-suv', 'Auto & SUV', '🚗'], ['baby-kind', 'Baby & Kind', '🍼'],
+      ['basteln-diy', 'Basteln & DIY', '✂️'], ['beauty-wellness', 'Beauty & Wellness', '💆'], ['boote-wassersport', 'Boote & Wassersport', '🛶'],
+      ['camping-wandern', 'Camping & Wandern', '⛺'], ['computer-laptops', 'Computer & Laptops', '💻'], ['drohnen-modellbau', 'Drohnen & Modellbau', '🚁'],
+      ['event-partyausstattung', 'Event- & Partyausstattung', '🎉'], ['fahrrad-ebike', 'Fahrrad & E-Bike', '🚲'], ['fitnessgeraete', 'Fitnessgeräte', '🏋️'],
+      ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment', '📷'], ['gaming-unterhaltung', 'Gaming & Unterhaltung', '🎮'], ['garten-aussenbereich', 'Garten & Außenbereich', '🌿'],
+      ['haushalt-kueche', 'Haushalt & Küche', '🍳'], ['mode-accessoires', 'Mode & Accessoires', '👗'], ['motorrad-roller', 'Motorrad & Roller', '🏍️'],
+      ['musikinstrumente', 'Musikinstrumente', '🎸'], ['praesentation-workshop', 'Präsentation & Workshop', '📽️'], ['raeume-flaechen', 'Räume & Flächen', '🏠'],
+      ['reise-urlaub', 'Reise & Urlaub', '🧳'], ['smartphones-tablets', 'Smartphones & Tablets', '📱'], ['sonstiges', 'Sonstiges', '📦'],
+      ['spiele-buecher-filme', 'Spiele, Bücher & Filme', '🎲'], ['sport', 'Sport', '⚽'], ['tierbedarf', 'Tierbedarf', '🐾'],
+      ['transport-umzug', 'Transport & Umzug', '🚛'], ['werkzeuge-maschinen', 'Werkzeuge & Maschinen', '🔧'], ['wintersport', 'Wintersport', '⛷️'],
+      ['wohnmobil-camper', 'Wohnmobil & Camper', '🚐']
+    ];
+    const params = new URLSearchParams(location.search);
+    const clean = (s) => String(s || '').replace(/[%_*"\\(),;<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const town = clean(params.get('ort'));
+    const cat = CATEGORIES.find(c => c[0] === params.get('kategorie')) || null;
+    const PAGE = 24;
+
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    const townOf = (l) => String(l.city || l.location || '').split(',')[0].trim();
+    const money = (v) => { const n = Math.round(Number(v) * 100) / 100; return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+    const url = (o, k) => 'mieten.html' + (o ? '?ort=' + encodeURIComponent(o) + (k ? '&kategorie=' + encodeURIComponent(k) : '') : '');
+
+    /* ---------- Navigation ---------- */
+    async function renderNav() {
+      let user = null;
+      try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; } catch { /* egal */ }
+      if (!user) return;
+      $('nav-links').innerHTML = `
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
+        <a href="buchungen.html">Buchungen</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+    }
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
+    $('townform').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = clean($('town').value);
+      if (t) location.href = url(t, cat ? cat[0] : '');
+    });
+
+    /* ---------- Texte und Suchmaschinen ---------- */
+    function seo(count) {
+      const what = cat ? cat[1] : '';
+      const title = town ? (cat ? `${what} mieten in ${town}` : `Mieten in ${town}`) : (cat ? `${what} mieten` : 'Mieten in deiner Stadt');
+      document.title = `${title} – Locorent`;
+      $('h1').textContent = title;
+      const lead = town
+        ? (count ? `${count} ${count === 1 ? 'Angebot' : 'Angebote'} ${cat ? 'aus ' + what : ''} von Nachbarn in ${town}. Leih dir, was du brauchst, statt es zu kaufen: günstig, nachhaltig und ganz in deiner Nähe.`
+                 : `In ${town} gibt es ${cat ? 'in dieser Kategorie ' : ''}gerade noch keine Angebote. Schau in der Umgebung oder gib ein Gesuch auf, dann melden sich Vermieter bei dir.`)
+        : $('lead').textContent;
+      $('lead').textContent = lead.replace(/\s+/g, ' ');
+      $('town').value = town;
+      $('town').placeholder = town ? 'Andere Stadt eingeben' : 'Stadt eingeben, z. B. Neuss';
+      if (town) { $('how1').textContent = `Such dir in ${town} aus, was du brauchst, und wähle deinen Zeitraum.`; $('cta-h').textContent = `Du hast in ${town} etwas zu verleihen?`; }
+      const canon = SITE + '/' + url(town, cat ? cat[0] : '');
+      $('canon').href = canon;
+      const meta = document.querySelector('meta[name="description"]');
+      meta.setAttribute('content', `${title}: ${count ? count + ' Angebote' : 'Angebote'} von Privatleuten und Firmen auf Locorent. Günstig leihen statt kaufen.`);
+      document.querySelector('meta[property="og:title"]').setAttribute('content', `${title} – Locorent`);
+      // Ohne Angebote soll Google die Seite nicht als leere Seite aufnehmen
+      document.querySelector('meta[name="robots"]').setAttribute('content', town && !count ? 'noindex, follow' : 'index, follow');
+      // Brotkrumen
+      const crumbs = [['Start', 'index.html'], ['Mieten in deiner Stadt', 'mieten.html']];
+      if (town) crumbs.push([town, url(town)]);
+      if (town && cat) crumbs.push([what, url(town, cat[0])]);
+      $('crumbs').innerHTML = crumbs.map(([t, h], i) => i === crumbs.length - 1 ? `<span aria-current="page">${esc(t)}</span>` : `<a href="${esc(h)}">${esc(t)}</a>`).join(' › ');
+      const ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map(([t, h], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: SITE + '/' + h })) });
+      document.head.appendChild(ld);
+    }
+
+    /* ---------- Daten ---------- */
+    function base(cols) {
+      let q = sb.from('listings').select(cols);
+      if (hasAvail) q = q.neq('is_available', false);
+      if (town) q = q.or(`city.ilike."%${town}%",location.ilike."%${town}%"`);
+      return q;
+    }
+    let hasAvail = true;
+    async function fetchList() {
+      const cols = 'id, title, price_per_day, image_urls, city, location, category, created_at';
+      let q = base(cols);
+      if (cat) q = q.eq('category', cat[0]);
+      let res = await q.order('created_at', { ascending: false }).limit(PAGE);
+      if (res.error && /is_available/.test(res.error.message || '')) { hasAvail = false; q = base(cols); if (cat) q = q.eq('category', cat[0]); res = await q.order('created_at', { ascending: false }).limit(PAGE); }
+      return res;
+    }
+    function card(l) {
+      const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
+      const c = CATEGORIES.find(x => x[0] === l.category);
+      return `<article class="card"><div class="thumb">${img ? `<img src="${esc(thumbOf(img))}" data-full="${esc(img)}" alt="" loading="lazy" />` : `<span aria-hidden="true">${c ? c[2] : '📦'}</span>`}</div>
+        <div class="cbody"><h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Angebot')}</a></h3>
+        <div class="cprice">${l.price_per_day != null ? esc(money(l.price_per_day)) + ' € <small>/ Tag</small>' : 'Preis auf Anfrage'}</div>
+        <div class="cloc">📍 ${esc(townOf(l) || 'Ort unbekannt')}</div></div></article>`;
+    }
+
+    async function load() {
+      const [res, meta] = await Promise.all([
+        fetchList(),
+        base('category, city, location').limit(2000)
+      ]);
+      const rows = res.data || [];
+      const all = meta.data || [];
+      $('list').removeAttribute('aria-busy');
+      if (res.error) {
+        console.error(res.error);
+        $('list').innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>Das hat nicht geklappt</h2><p>Die Angebote konnten nicht geladen werden. Bitte lade die Seite neu.</p></div>';
+        return;
+      }
+      const total = cat ? all.filter(l => l.category === cat[0]).length : all.length;
+      seo(Math.max(total, rows.length));
+      $('list-h').textContent = town ? (cat ? `${cat[1]} in ${town}` : `Neueste Angebote in ${town}`) : (cat ? `Neueste Angebote: ${cat[1]}` : 'Neueste Angebote');
+
+      // Kategorien (mit Anzahl) für diesen Ort
+      const byCat = new Map();
+      all.forEach(l => { if (l.category) byCat.set(l.category, (byCat.get(l.category) || 0) + 1); });
+      if (town && byCat.size) {
+        $('cats-sec').hidden = false;
+        $('cats-h').textContent = `Kategorien in ${town}`;
+        $('cats').innerHTML = `<a class="chip" href="${esc(url(town))}"${cat ? '' : ' aria-current="page"'}>Alle <small>${all.length}</small></a>`
+          + [...byCat].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const c = CATEGORIES.find(x => x[0] === k); return c ? `<a class="chip" href="${esc(url(town, k))}"${cat && cat[0] === k ? ' aria-current="page"' : ''}>${c[2]} ${esc(c[1])} <small>${n}</small></a>` : ''; }).join('');
+      }
+
+      // Städte-Übersicht (ohne Ort) bzw. weitere Städte
+      const byTown = new Map();
+      (town ? [] : all).forEach(l => { const t = townOf(l); if (t) byTown.set(t, (byTown.get(t) || 0) + 1); });
+      if (byTown.size) {
+        $('towns-sec').hidden = false;
+        $('towns').innerHTML = [...byTown].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de')).slice(0, 120)
+          .map(([t, n]) => `<a class="chip" href="${esc(url(t, cat ? cat[0] : ''))}">📍 ${esc(t)} <small>${n}</small></a>`).join('');
+      }
+
+      const near = town ? `search_results.html?location=${encodeURIComponent(town)}&radius=20${cat ? '&category=' + encodeURIComponent(cat[0]) : ''}&sort=distance` : 'search_results.html' + (cat ? '?category=' + encodeURIComponent(cat[0]) : '');
+      if (!rows.length) {
+        $('list').innerHTML = `<div class="empty" style="grid-column:1/-1"><h2>${town ? 'Hier ist noch Platz' : 'Noch keine Angebote'}</h2><p>${town ? `In ${esc(town)} gibt es ${cat ? 'in dieser Kategorie ' : ''}noch nichts. In der Umgebung vielleicht schon.` : 'Sei unter den Ersten und stell etwas ein.'}</p>
+          <div class="more">${town ? `<a class="btn primary" href="${esc(near)}">Im Umkreis von 20 km suchen</a>` : ''}<a class="btn" href="gesuche.html">Gesuch aufgeben</a><a class="btn" href="inserate.html">Selbst etwas anbieten</a></div></div>`;
+        return;
+      }
+      $('list').innerHTML = rows.map(card).join('');
+      $('list').querySelectorAll('img[data-full]').forEach(i => i.addEventListener('error', () => { if (i.src !== i.dataset.full) i.src = i.dataset.full; }, { once: true }));
+      $('more').hidden = false;
+      $('more').innerHTML = `<a class="btn primary" href="${esc(near)}">${town ? 'Alle Angebote im Umkreis' : 'Alle Angebote ansehen'}</a>`
+        + (town ? '<a class="btn" href="gesuche.html">Nicht gefunden? Gesuch aufgeben</a>' : '');
+      // Liste für Suchmaschinen
+      const ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList',
+        itemListElement: rows.slice(0, 20).map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/mietobjekt.html?id=${encodeURIComponent(l.id)}`, name: l.title })) });
+      document.head.appendChild(ld);
+    }
+
+    renderNav();
+    load();
+  </script>
+</body>
+</html>

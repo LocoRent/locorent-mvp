@@ -354,6 +354,7 @@
                   <textarea id="p-damage" maxlength="1000" placeholder="z. B. Riss im Griff, Ladekabel fehlt"></textarea>
                 </div>
                 <div class="full" data-show="uebergabe"><label class="check"><input type="checkbox" id="p-id" /><span>Ausweis wurde gezeigt<small>Nur ansehen und den Namen vergleichen, nicht abfotografieren oder kopieren</small></span></label></div>
+                <div class="full" data-show="uebergabe"><label class="check"><input type="checkbox" id="p-contract" /><span>📜 Mietvereinbarung mit ins PDF<small>Kurze Mustervereinbarung mit den wichtigsten Regeln zu Nutzung, Schäden, Rückgabe und Kaution. Gilt mit euren Unterschriften.</small></span></label></div>
               </div>
             </fieldset>
 
@@ -480,6 +481,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html" aria-current="page">Sicher mieten</a></li>
@@ -562,7 +564,7 @@
     const KEY = 'locorent_protokoll';
     const MAX_PHOTOS = 6;
     const FIELDS = ['title', 'owner', 'renter', 'date', 'place', 'from', 'to', 'price', 'deposit', 'depret', 'kept', 'keptwhy', 'notes', 'damage'];
-    const CHECKS = ['depgiven', 'works', 'id'];
+    const CHECKS = ['depgiven', 'works', 'id', 'contract'];
     const QUICK = ['Akku', 'Ladegerät', 'Kabel', 'Tasche / Koffer', 'Anleitung', 'Fernbedienung', 'Schlüssel', 'Zubehör-Set'];
     let P = null;          // aktueller Stand
     let lastPdf = null;    // { blob, name }
@@ -936,6 +938,7 @@
     async function buildPdf() {
       const d = MiniPDF.create();
       const r = P.mode === 'rueckgabe';
+      const contract = !r && !!P.c.contract;
       const M = 42, CW = d.PW - 2 * M, BOTTOM = d.PH - 58;
       const GREEN = '#1e5a3a', INK = '#14281c', MUTED = '#5b6f62', LINE = '#d5ded7', SOFT = '#f1f6ee';
       const now = new Date();
@@ -947,7 +950,7 @@
         d.rect(0, 0, d.PW, 78, { fill: GREEN });
         d.rect(M, 27, 11, 11, { fill: '#c8ea6a' });
         d.text(M + 18, 38, 'Locorent', { size: 15, font: 'F2', color: '#ffffff' });
-        d.text(M, 62, r ? 'Rückgabeprotokoll' : 'Übergabeprotokoll', { size: 19, font: 'F2', color: '#ffffff' });
+        d.text(M, 62, r ? 'Rückgabeprotokoll' : contract ? 'Übergabeprotokoll und Mietvereinbarung' : 'Übergabeprotokoll', { size: contract ? 17 : 19, font: 'F2', color: '#ffffff' });
         d.text(d.PW - M, 38, 'Protokoll-Nr. ' + P.ref, { size: 9, color: '#e3f0da', align: 'right' });
         d.text(d.PW - M, 52, 'Erstellt am ' + created, { size: 9, color: '#e3f0da', align: 'right' });
         y = 104;
@@ -1043,8 +1046,25 @@
         }
       }
 
+      if (contract) {
+        // Kurze Mustervereinbarung (keine Rechtsberatung). Bewusst einfach gehalten, damit beide sie verstehen.
+        section('Mietvereinbarung');
+        const until = deDate(P.f.to);
+        [
+          `1. Mietsache und Zeit: Vermieter:in überlässt Mieter:in das oben genannte Mietobjekt samt aufgeführtem Zubehör${until ? ` bis zum ${until}` : ' für den vereinbarten Zeitraum'}. Eine Verlängerung ist nur nach Absprache möglich.`,
+          '2. Preis und Kaution: Der Mietpreis und die Kaution stehen oben. Die Kaution sichert Schäden, fehlendes Zubehör und verspätete Rückgabe ab und wird nach ordnungsgemäßer Rückgabe zurückgezahlt.',
+          '3. Sorgfalt: Mieter:in behandelt das Mietobjekt pfleglich, nutzt es nur bestimmungsgemäß und nach Einweisung bzw. Anleitung und gibt es nicht ohne Zustimmung an Dritte weiter.',
+          '4. Schäden und Verlust: Schäden, Störungen oder Verlust meldet Mieter:in sofort. Für Schäden, die während der Mietzeit durch unsachgemäße Nutzung entstehen, haftet Mieter:in nach den gesetzlichen Regeln. Normale Abnutzung ist kein Schaden.',
+          '5. Rückgabe: Rückgabe pünktlich, sauber und vollständig am vereinbarten Ort. Der Zustand wird mit einem Rückgabeprotokoll festgehalten.',
+          '6. Sonstiges: Es gelten die gesetzlichen Vorschriften (§§ 535 ff. BGB). Mündliche Nebenabreden gelten nur, wenn sie hier oder im Locorent-Chat festgehalten sind.'
+        ].forEach(t => { para(t, { size: 9.5 }); y += 3; });
+        para('Muster ohne Gewähr, keine Rechtsberatung. Bei wertvollen Gegenständen oder Fahrzeugen lohnt sich ein ausführlicher Vertrag.', { size: 8, color: MUTED });
+        y += 4;
+      }
+
       section('Unterschriften');
       para(r ? 'Beide bestätigen, dass das Mietobjekt im oben beschriebenen Zustand zurückgegeben wurde.'
+             : contract ? 'Beide bestätigen die Übergabe im oben beschriebenen Zustand und sind mit der Mietvereinbarung einverstanden.'
              : 'Beide bestätigen, dass das Mietobjekt im oben beschriebenen Zustand übergeben wurde.', { size: 9.5, color: MUTED });
       y += 6;
       const sw = (CW - 24) / 2, sh = 82;

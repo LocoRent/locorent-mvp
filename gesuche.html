@@ -26,6 +26,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
+  <script src="schutz.js" defer></script>
   <link rel="canonical" href="https://www.locorent.de/gesuche.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -326,6 +327,7 @@
             <li><a href="so-funktionierts.html">So funktioniert's</a></li>
             <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
             <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="mieten.html">Mieten in deiner Stadt</a></li>
             <li><a href="gesuche.html" aria-current="page">Gesuche</a></li>
             <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
             <li><a href="sicher-mieten.html">Sicher mieten</a></li>
@@ -642,6 +644,7 @@
       if (loc.length < 2) { setErr('loc', 'Bitte gib einen Ort an.'); ok = false; }
       if ($('g-from').value && $('g-to').value && $('g-to').value < $('g-from').value) { setErr('to', 'Das Enddatum liegt vor dem Startdatum.'); ok = false; }
       if (CONTACT_RE.test(title + ' ' + $('g-desc').value)) { checkContact(); toast('Bitte entferne Telefonnummer oder E-Mail-Adresse aus dem Gesuch.'); $('g-desc').focus(); return; }
+      if (ok && window.lrSchutz && !window.lrSchutz.textOk(title, $('g-desc').value)) { toast(window.lrSchutz.TEXT_MSG); $('g-desc').focus(); return; }
       if (!ok) { document.querySelector('.f.bad input, .f.bad textarea')?.focus(); return; }
       sending = true; $('submit').disabled = true; $('submit').textContent = 'Wird veröffentlicht …';
       try {
@@ -656,7 +659,7 @@
         const { error } = await sb.from('wanted_requests').insert(row);
         if (error) {
           console.error(error);
-          toast(/LIMIT_GESUCHE/.test(error.message || '') ? 'Du hast schon 5 offene Gesuche. Markiere eins als erledigt, dann geht ein neues.' : 'Das Gesuch konnte nicht gespeichert werden.');
+          toast(/LIMIT_GESUCHE/.test(error.message || '') ? 'Du hast schon 5 offene Gesuche. Markiere eins als erledigt, dann geht ein neues.' : /LOCORENT_SPRACHE/.test(error.message || '') ? (window.lrSchutz ? window.lrSchutz.TEXT_MSG : 'Bitte bleib freundlich.') : 'Das Gesuch konnte nicht gespeichert werden.');
           return;
         }
         $('form').reset(); place = null; $('c-desc').textContent = '0'; $('w-contact').hidden = true;
