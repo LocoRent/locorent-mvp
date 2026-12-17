@@ -84,6 +84,38 @@
 
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
     .panel h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 1rem; }
+    /* Verfügbarkeitskalender */
+    .cal { margin-top: 0.9rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.6rem 0.6rem; background: #fff; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .cal-head b { font-family: var(--font-display); font-size: 1rem; }
+    .cal-nav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; }
+    .cal-nav:disabled { opacity: 0.3; cursor: default; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .cal-wd { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0.15rem 0; }
+    .cal-day { position: relative; aspect-ratio: 1 / 1; min-height: 36px; border: 0; border-radius: 10px; background: #f3f7f1; color: var(--ink); font: 600 0.88rem/1 var(--font-body); cursor: pointer; padding: 0; }
+    .cal-day:hover { background: #e3efdc; }
+    .cal-pad { visibility: hidden; }
+    .cal-day.past { background: none; color: #b5c0b8; cursor: default; }
+    .cal-day.today { box-shadow: inset 0 0 0 2px var(--leaf); }
+    .cal-day.blocked { background: #fbe4e0; color: #a3331f; text-decoration: line-through; }
+    .cal-day.blocked:hover { background: #f8d5cf; }
+    .cal-day.past.blocked { background: none; color: #b5c0b8; }
+    .cal-day.in { background: #d5ebc8; border-radius: 4px; }
+    .cal-day.start, .cal-day.end { background: var(--forest); color: #fff; border-radius: 10px; text-decoration: none; }
+    .cal-day.in.blocked { background: #f3c4bb; color: #7d1f10; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.55rem; font-size: 0.78rem; color: var(--muted); }
+    .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 0.3rem; background: #f3f7f1; border: 1px solid var(--line); }
+    .cal-legend i.b { background: #fbe4e0; border-color: #f3c4bb; }
+    .cal-legend i.s { background: var(--forest); border-color: var(--forest); }
+    .cal-note { font-size: 0.8rem; color: var(--muted); margin: 0.45rem 0 0; line-height: 1.4; }
+    #verfuegbarkeit .lead { color: var(--muted); margin: -0.4rem 0 0.4rem; }
+    #verfuegbarkeit .cal { max-width: 420px; }
+    .cal-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; max-width: 420px; }
+    .cal-range label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
+    .cal-range input { width: 100%; min-width: 0; min-height: 46px; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
+    .cal-range .btn { min-height: 42px; padding: 0.5rem 1rem; font-size: 0.92rem; }
+    .cal-state { min-height: 1.4em; margin: 0.7rem 0 0; font-size: 0.9rem; color: var(--muted); }
+    .cal-state.err { color: var(--danger); font-weight: 600; }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .field { display: grid; gap: 0.35rem; position: relative; align-content: start; min-width: 0; }
     .field.full { grid-column: 1 / -1; }
@@ -350,6 +382,21 @@
             </div>
           </div>
         </form>
+
+        <section class="panel" id="verfuegbarkeit" aria-labelledby="h-cal" hidden>
+          <h2 id="h-cal">📅 Verfügbarkeit</h2>
+          <p class="lead">Tippe die Tage an, an denen dein Artikel verliehen oder nicht da ist. Mieter sehen sie im Inserat als belegt. Nochmal tippen gibt den Tag wieder frei. Jede Änderung wird sofort gespeichert.</p>
+          <div class="cal"><div id="cal-body"></div>
+            <div class="cal-legend" aria-hidden="true"><span><i></i>Frei</span><span><i class="b"></i>Belegt</span></div>
+          </div>
+          <div class="cal-range" role="group" aria-label="Mehrere Tage auf einmal">
+            <div><label for="b-from">Von</label><input type="date" id="b-from" /></div>
+            <div><label for="b-to">Bis</label><input type="date" id="b-to" /></div>
+            <button type="button" class="btn" id="b-block">Als belegt eintragen</button>
+            <button type="button" class="btn" id="b-free">Wieder freigeben</button>
+          </div>
+          <p class="cal-state" id="cal-state" role="status" aria-live="polite"></p>
+        </section>
 
         <section class="panel dangerzone" aria-label="Inserat löschen">
           <div><h2>Inserat löschen</h2><p>Das Inserat und alle Bilder werden endgültig entfernt.<span class="xf"> Nur vorübergehend nicht verfügbar? Dann lieber pausieren.</span></p></div>
@@ -849,11 +896,145 @@
 
       original = data;
       loadStats(data);
+      loadCal();
       $('view-link').href = `mietobjekt.html?id=${encodeURIComponent(data.id)}`;
       $('state').hidden = true;
       $('editor').hidden = false;
       fill(data);
     }
+
+    /* ---------- Verfügbarkeitskalender (gleicher Baustein in Inserat und Bearbeiten) ---------- */
+    // opts: { blocked: Set('JJJJ-MM-TT'), getRange: () => [von, bis], onDay(iso), months: 12 }
+    function makeCal(host, opts) {
+      const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+      const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+      const WDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+      const p2 = (n) => String(n).padStart(2, '0');
+      const iso = (y, m, d) => `${y}-${p2(m + 1)}-${p2(d)}`;
+      const now = new Date();
+      const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
+      const first = { y: now.getFullYear(), m: now.getMonth() };
+      const maxOffset = opts.months ?? 12;
+      let offset = 0;
+      function ym(off) { const d = new Date(first.y, first.m + off, 1); return { y: d.getFullYear(), m: d.getMonth() }; }
+      function paint() {
+        const { y, m } = ym(offset);
+        const [from, to] = opts.getRange ? opts.getRange() : ['', ''];
+        const days = new Date(y, m + 1, 0).getDate();
+        const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+        let cells = WD.map(w => `<span class="cal-wd" aria-hidden="true">${w}</span>`).join('');
+        for (let i = 0; i < lead; i++) cells += '<span class="cal-pad" aria-hidden="true"></span>';
+        for (let d = 1; d <= days; d++) {
+          const k = iso(y, m, d);
+          const past = k < today, bl = opts.blocked.has(k);
+          const start = from && k === from, end = to && k === to;
+          const inR = from && to && k > from && k < to;
+          const cls = ['cal-day', past && 'past', k === today && 'today', bl && 'blocked', inR && 'in', start && 'start', end && 'end'].filter(Boolean).join(' ');
+          const label = `${WDL[new Date(y, m, d).getDay()]}, ${d}. ${MONTHS[m]}${bl ? ', belegt' : past ? '' : ', frei'}${start ? ', Beginn' : ''}${end ? ', Ende' : ''}`;
+          cells += `<button type="button" class="${cls}" data-day="${k}" aria-label="${label}"${past ? ' disabled' : ''}${start || end || inR ? ' aria-pressed="true"' : ''}>${d}</button>`;
+        }
+        host.innerHTML = `<div class="cal-head">
+            <button type="button" class="cal-nav" data-nav="-1" aria-label="Vorheriger Monat"${offset <= 0 ? ' disabled' : ''}>‹</button>
+            <b aria-live="polite">${MONTHS[m]} ${y}</b>
+            <button type="button" class="cal-nav" data-nav="1" aria-label="Nächster Monat"${offset >= maxOffset ? ' disabled' : ''}>›</button>
+          </div>
+          <div class="cal-grid">${cells}</div>`;
+      }
+      host.addEventListener('click', (e) => {
+        const n = e.target.closest('[data-nav]');
+        if (n && !n.disabled) { offset = Math.max(0, Math.min(maxOffset, offset + Number(n.dataset.nav))); paint(); return; }
+        const b = e.target.closest('[data-day]');
+        if (b && !b.disabled && opts.onDay) opts.onDay(b.dataset.day);
+      });
+      paint();
+      return {
+        paint,
+        // zum Monat eines Datums springen (z. B. wenn der Zeitraum per Eingabefeld gewählt wurde)
+        show(k) {
+          if (!k) return;
+          const [y, m] = k.split('-').map(Number);
+          const off = (y - first.y) * 12 + (m - 1 - first.m);
+          if (off >= 0 && off <= maxOffset && off !== offset) { offset = off; }
+          paint();
+        }
+      };
+    }
+    // Alle Tage zwischen zwei Daten (beide eingeschlossen)
+    function daysBetween(a, b) {
+      const out = [];
+      if (!a || !b || b < a) return out;
+      const d = new Date(a + 'T12:00:00'), end = new Date(b + 'T12:00:00');
+      while (d <= end && out.length < 400) {
+        out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+        d.setDate(d.getDate() + 1);
+      }
+      return out;
+    }
+
+    let blockedE = new Set(), calE = null, calBusy = false;
+    const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const deDay = (k) => k.split('-').reverse().join('.');
+    function calMsg(t, err) { const el = $('cal-state'); el.textContent = t; el.classList.toggle('err', !!err); }
+    function calErr(error) {
+      const m = String(error?.message || '');
+      if (m.includes('LOCORENT_KALENDER_VOLL')) return 'Es sind schon sehr viele Tage eingetragen (höchstens 400).';
+      if (m.includes('LOCORENT_KALENDER_DATUM')) return 'Du kannst nur Tage bis etwa ein Jahr im Voraus eintragen.';
+      return 'Das hat nicht geklappt. Bitte versuche es erneut.';
+    }
+    async function loadCal() {
+      try {
+        const { data, error } = await sb.from('listing_blocked_days').select('day').eq('listing_id', listingId).gte('day', todayStr()).limit(400);
+        if (error) throw error;
+        blockedE = new Set((data || []).map(r => String(r.day).slice(0, 10)));
+      } catch (e) { console.warn('Kalender nicht verfügbar:', e?.message || e); return; } // SQL noch nicht ausgeführt
+      $('verfuegbarkeit').hidden = false;
+      calE = makeCal($('cal-body'), { blocked: blockedE, onDay: toggleDay });
+      const t = todayStr();
+      $('b-from').min = t; $('b-to').min = t;
+      calMsg(blockedE.size ? `${blockedE.size} ${blockedE.size === 1 ? 'Tag ist' : 'Tage sind'} als belegt eingetragen.` : 'Noch keine belegten Tage eingetragen.');
+      if (location.hash === '#verfuegbarkeit') setTimeout(() => $('verfuegbarkeit').scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+    }
+    async function toggleDay(k) {
+      if (calBusy) return;
+      const on = !blockedE.has(k);
+      on ? blockedE.add(k) : blockedE.delete(k);
+      calE.paint();
+      calBusy = true;
+      const { error } = on
+        ? await sb.from('listing_blocked_days').insert({ listing_id: listingId, day: k })
+        : await sb.from('listing_blocked_days').delete().eq('listing_id', listingId).eq('day', k);
+      calBusy = false;
+      if (error) { console.error(error); on ? blockedE.delete(k) : blockedE.add(k); calE.paint(); calMsg(calErr(error), true); return; }
+      calMsg(`✓ ${deDay(k)} ist jetzt ${on ? 'belegt' : 'wieder frei'}.`);
+    }
+    async function rangeAction(block) {
+      const f = $('b-from').value, t = $('b-to').value || $('b-from').value;
+      if (!f) { calMsg('Bitte wähle zuerst ein Startdatum.', true); return; }
+      if (t < f) { calMsg('Das Enddatum muss nach dem Startdatum liegen.', true); return; }
+      const days = daysBetween(f, t).filter(d => d >= todayStr());
+      if (!days.length) { calMsg('Der Zeitraum liegt in der Vergangenheit.', true); return; }
+      if (days.length > 366) { calMsg('Bitte höchstens ein Jahr auf einmal.', true); return; }
+      if (calBusy) return;
+      calBusy = true;
+      let error;
+      if (block) {
+        const rows = days.filter(d => !blockedE.has(d)).map(d => ({ listing_id: listingId, day: d }));
+        if (rows.length) ({ error } = await sb.from('listing_blocked_days').insert(rows));
+        if (!error) days.forEach(d => blockedE.add(d));
+      } else {
+        ({ error } = await sb.from('listing_blocked_days').delete().eq('listing_id', listingId).gte('day', days[0]).lte('day', days[days.length - 1]));
+        if (!error) days.forEach(d => blockedE.delete(d));
+      }
+      calBusy = false;
+      if (error) { console.error(error); calMsg(calErr(error), true); return; }
+      calE.show(days[0]);
+      const span = days.length === 1 ? deDay(days[0]) : `${deDay(days[0])} bis ${deDay(days[days.length - 1])}`;
+      calMsg(`✓ ${span} ${block ? (days.length === 1 ? 'ist jetzt belegt' : 'sind jetzt belegt') : (days.length === 1 ? 'ist wieder frei' : 'sind wieder frei')}.`);
+      $('b-from').value = ''; $('b-to').value = '';
+    }
+    $('b-block').addEventListener('click', () => rangeAction(true));
+    $('b-free').addEventListener('click', () => rangeAction(false));
+    $('b-from').addEventListener('change', () => { const f = $('b-from').value; if (f) { $('b-to').min = f; if ($('b-to').value && $('b-to').value < f) $('b-to').value = ''; } });
 
     /* ---------- Kennzahlen: Aufrufe, Anfragen, online seit ---------- */
     async function loadStats(data) {
