@@ -73,3 +73,75 @@
   // iPhone/iPad: dort gibt es keine Installations-Meldung, also eine kurze Anleitung zeigen
   if (isIOS) addEventListener('load', () => setTimeout(() => show('ios'), 4000));
 })();
+
+// Ungelesene Nachrichten: Zahl am Menüpunkt „Nachrichten“, am Menü-Knopf (Handy) und am App-Symbol
+(() => {
+  const client = () => { try { return typeof sb !== 'undefined' && sb && sb.auth ? sb : null; } catch { return null; } };
+  let count = 0, timer = null, busy = false;
+
+  const css = document.createElement('style');
+  css.textContent = `
+    .lr-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#d93025;color:#fff;font:700 .74rem/1 'Figtree',system-ui,sans-serif;vertical-align:2px}
+    #nav-toggle{position:relative}
+    .lr-dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#d93025;color:#fff;font:700 .72rem/20px 'Figtree',system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #f4f7f2}
+    .lr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}`;
+  document.head.appendChild(css);
+
+  function paint() {
+    const label = count > 99 ? '99+' : String(count);
+    const text = count === 1 ? '1 Unterhaltung mit neuen Nachrichten' : `${count} Unterhaltungen mit neuen Nachrichten`;
+    document.querySelectorAll('header a[href^="nachrichten-inbox.html"]').forEach(a => {
+      let b = a.querySelector('.lr-badge');
+      if (!count) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'lr-badge'; a.appendChild(b); }
+      if (b.dataset.n !== label) { b.dataset.n = label; b.innerHTML = `<span aria-hidden="true">${label}</span><span class="lr-sr">, ${text}</span>`; }
+    });
+    const t = document.getElementById('nav-toggle');
+    if (t) {
+      let d = t.querySelector('.lr-dot');
+      if (!count) { if (d) d.remove(); }
+      else {
+        if (!d) { d = document.createElement('span'); d.className = 'lr-dot'; t.appendChild(d); }
+        if (d.dataset.n !== label) { d.dataset.n = label; d.innerHTML = `<span aria-hidden="true">${label}</span><span class="lr-sr">, ${text}</span>`; }
+      }
+    }
+  }
+
+  let appBadge = -1;
+  function set(n) {
+    count = Math.max(0, Number(n) || 0);
+    paint();
+    // Zahl am App-Symbol (Android, iPhone ab iOS 16.4 als installierte App)
+    if (count !== appBadge) {
+      appBadge = count;
+      try { if (navigator.setAppBadge) (count ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(() => {}); } catch { /* egal */ }
+    }
+  }
+  async function refresh() {
+    const c = client();
+    if (!c || busy) return;
+    busy = true;
+    try {
+      const { data: { session } } = await c.auth.getSession();
+      if (!session) { set(0); return; }
+      const { data, error } = await c.rpc('unread_chat_count');
+      if (!error && typeof data === 'number') set(data);
+    } catch { /* offline oder Funktion fehlt: still bleiben */ }
+    finally { busy = false; }
+  }
+  function schedule() {
+    clearInterval(timer);
+    if (document.visibilityState === 'visible') timer = setInterval(refresh, 45000);
+  }
+
+  // Seiten können die Zahl direkt melden oder neu laden lassen
+  window.lrSetUnread = set;
+  window.lrRefreshUnread = refresh;
+
+  // Das Menü wird nach dem Login-Check neu aufgebaut: dann erneut einzeichnen
+  document.querySelectorAll('header').forEach(h => new MutationObserver(() => { if (count) paint(); }).observe(h, { childList: true, subtree: true }));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); schedule(); });
+  // Im Chat erst zählen, nachdem die Unterhaltung als gelesen markiert wurde
+  setTimeout(refresh, /nachrichten\.html$/i.test(location.pathname) ? 2500 : 600);
+  schedule();
+})();
