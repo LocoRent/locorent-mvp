@@ -125,6 +125,12 @@
     .price-line strong { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--forest); letter-spacing: -0.02em; }
     .price-line span { color: var(--muted); font-weight: 500; }
     .price-line .dep { flex-basis: 100%; font-size: 0.9rem; color: var(--muted); }
+    .price-line .tiers { flex-basis: 100%; font-size: 0.92rem; font-weight: 700; color: var(--forest-deep); }
+    .price-line .np { flex-basis: 100%; font-size: 0.85rem; color: var(--muted); }
+    .calc .saveline { display: block; font-size: 0.86rem; margin-top: 0.25rem; color: var(--forest); font-weight: 700; }
+    .acch { font-size: 1rem; margin: 1.1rem 0 0.5rem; }
+    ul.accs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    ul.accs li { background: #eef5ea; color: var(--forest-deep); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.9rem; font-weight: 600; }
     .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
     .dates label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
     .dates input { width: 100%; min-width: 0; font: inherit; padding: 0.7rem 0.75rem; border: 1px solid var(--line); border-radius: var(--r-sm); min-height: 48px; background: #fff; color: var(--ink); }
@@ -661,7 +667,9 @@
         : `<div class="banner paused" role="status"><div>Dieses Angebot ist gerade nicht verfügbar<small>Der Vermieter hat es pausiert. Schau dir ähnliche Angebote unten an.</small></div><a class="bbtn" href="#related">Ähnliche Angebote</a></div>`)
         : '';
 
-      const priceLine = `<div class="price-line"><strong>${esc(priceText)}</strong>${hasPrice ? '<span>/ Tag</span>' : ''}${'deposit' in L ? `<span class="dep">${dep ? 'zzgl. ' + esc(eur.format(dep)) + ' Kaution (bekommst du bei Rückgabe zurück)' : 'Keine Kaution'}</span>` : ''}</div>`;
+      const tiers = [Number(L.price_weekend) > 0 ? `Wochenende ${eur.format(Number(L.price_weekend))}` : '', Number(L.price_week) > 0 ? `Woche ${eur.format(Number(L.price_week))}` : ''].filter(Boolean).join(' · ');
+      const npv = Number(L.new_price);
+      const priceLine = `<div class="price-line"><strong>${esc(priceText)}</strong>${hasPrice ? '<span>/ Tag</span>' : ''}${tiers ? `<span class="tiers">💶 ${esc(tiers)}</span>` : ''}${'deposit' in L ? `<span class="dep">${dep ? 'zzgl. ' + esc(eur.format(dep)) + ' Kaution (bekommst du bei Rückgabe zurück)' : 'Keine Kaution'}</span>` : ''}${npv > 0 ? `<span class="np">Neupreis ca. ${esc(eur.format(npv))}. Mieten statt kaufen spart Geld und Ressourcen.</span>` : ''}</div>`;
 
       const bookingCard = isOwner ? `
         <div class="card">
@@ -719,7 +727,15 @@
       const extraFacts = [
         L.condition && CONDITION_LABELS[L.condition] ? ['Zustand', CONDITION_LABELS[L.condition]] : null,
         'deposit' in L ? ['Kaution', dep ? eur.format(dep) : 'Keine'] : null,
-        'delivery' in L ? ['Übergabe', L.delivery ? 'Abholung oder Lieferung (nach Absprache)' : 'Abholung beim Vermieter'] : null,
+        'delivery' in L ? ['Übergabe', L.delivery ? `Abholung oder Lieferung${L.delivery_km ? ` bis ${L.delivery_km} km` : ''}${Number(L.delivery_fee) > 0 ? ` (Liefergebühr ${eur.format(Number(L.delivery_fee))})` : L.delivery_km ? ' (kostenlos)' : ' (nach Absprache)'}` : 'Abholung beim Vermieter'] : null,
+        Array.isArray(L.pickup_times) && L.pickup_times.length ? ['Abholung', L.pickup_times.map(p => ({ werktags_tag: 'werktags tagsüber', werktags_abend: 'werktags abends', wochenende: 'am Wochenende' })[p]).filter(Boolean).join(', ')] : null,
+        L.brand_model ? ['Marke / Modell', L.brand_model] : null,
+        L.instruction ? ['Einweisung', 'Inklusive'] : null,
+        L.invoice ? ['Rechnung', 'Mit MwSt. möglich'] : null,
+        L.license_class ? ['Führerschein', L.license_class === 'keiner' ? 'Nicht nötig' : 'Klasse ' + L.license_class] : null,
+        Number(L.total_weight) > 0 ? ['Zul. Gesamtgewicht', `${Number(L.total_weight).toLocaleString('de-DE')} kg`] : null,
+        Number(L.seats) > 0 ? ['Sitzplätze', String(L.seats)] : null,
+        Number(L.sleeps) > 0 ? ['Schlafplätze', String(L.sleeps)] : null,
         'seller_type' in L ? ['Anbieter', isBiz ? 'Gewerblich' : 'Privat'] : null,
         'is_available' in L ? ['Verfügbarkeit', isPaused ? 'Gerade nicht verfügbar' : 'Verfügbar'] : null
       ].filter(Boolean).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
@@ -777,6 +793,7 @@
                 <dt>Standort</dt><dd>${esc(loc || '–')}</dd>
                 <dt>Online seit</dt><dd>${esc(formatDate(L.created_at))}</dd>
               </dl>
+              ${Array.isArray(L.accessories) && L.accessories.length ? `<h3 class="acch">Im Lieferumfang</h3><ul class="accs">${L.accessories.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
               ${hasDetails && isBiz ? '<div class="bizinfo">🏢 <b>Gewerblicher Anbieter:</b> Hier gelten die gesetzlichen Verbraucherrechte. Pflichtangaben wie Impressum und Widerrufsbelehrung erhältst du vom Anbieter.</div>' : ''}
             </section>
 
@@ -894,6 +911,9 @@
         const from = $('d-from'), to = $('d-to');
         const today = todayISO();
         from.min = today; to.min = today;
+        // Zeitraum aus der Suche übernehmen (…&from=JJJJ-MM-TT&to=JJJJ-MM-TT)
+        const sp = new URLSearchParams(location.search), pf = sp.get('from'), pt = sp.get('to');
+        if (/^\d{4}-\d{2}-\d{2}$/.test(pf || '') && /^\d{4}-\d{2}-\d{2}$/.test(pt || '') && pf >= today && pt >= pf) { from.value = pf; to.min = pf; to.value = pt; }
         from.addEventListener('change', () => {
           if (from.value) { to.min = from.value; if (to.value && to.value < from.value) to.value = ''; }
           markPreset('');
@@ -1030,6 +1050,23 @@
       return diff < 0 ? -1 : diff + 1; // Abhol- und Rückgabetag zählen mit
     }
 
+    // Günstigster Gesamtpreis für einen Zeitraum mit Tages-, Wochenend- und Wochenpreis (beide Tage zählen mit)
+    function bestPrice(L, from, to) {
+      if (!L || !from || !to || to < from) return null;
+      const a = new Date(from + 'T12:00:00'), b = new Date(to + 'T12:00:00');
+      const days = Math.round((b - a) / 86400000) + 1;
+      const day = Number(L.price_per_day), we = Number(L.price_weekend), wk = Number(L.price_week);
+      const okDay = L.price_per_day !== null && L.price_per_day !== '' && Number.isFinite(day) && day > 0;
+      let total = okDay ? days * day : Infinity, how = 'tag';
+      // Wochenende: Abholung Fr/Sa, Rückgabe So/Mo, höchstens 4 Tage
+      if (we > 0 && days <= 4 && [5, 6].includes(a.getDay()) && [0, 1].includes(b.getDay()) && we < total) { total = we; how = 'wochenende'; }
+      if (wk > 0) {
+        const w = Math.floor(days / 7), r = days % 7;
+        const cand = w * wk + (r ? Math.min(okDay ? r * day : Infinity, wk) : 0);
+        if (cand < total) { total = cand; how = 'woche'; }
+      }
+      return Number.isFinite(total) ? { total: Math.round(total * 100) / 100, how, days } : null;
+    }
     function baseCalc() {
       const calc = $('calc');
       if (!calc) return;
@@ -1039,11 +1076,17 @@
       const depLine = dep ? `<span class="depline">+ ${esc(eur.format(dep))} Kaution (zurück bei Rückgabe)</span>` : '';
       calc.classList.remove('warn');
       const hasPrice = !(listing.price_per_day === null || listing.price_per_day === '' || isNaN(price));
-      updateMbar(days > 0 && hasPrice ? days : 0, price);
+      updateMbar(days > 0 && hasPrice ? days : 0, price, bestPrice(listing, $('d-from').value, $('d-to').value));
       if (days === -1) { calc.classList.add('warn'); calc.textContent = 'Das Enddatum muss nach dem Startdatum liegen.'; return; }
       if (days === 0) { calc.textContent = 'Wähle deinen Zeitraum, um den Preis zu sehen.'; return; }
-      if (!hasPrice) { calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} · Preis auf Anfrage${depLine}`; return; }
-      calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))} = <strong>${esc(eur.format(days * price))}</strong>${depLine}`;
+      const bp = bestPrice(listing, $('d-from').value, $('d-to').value);
+      if (!bp) { calc.innerHTML = `${days} ${days === 1 ? 'Tag' : 'Tage'} · Preis auf Anfrage${depLine}`; return; }
+      const np = Number(listing.new_price);
+      const save = np > 0 && bp.total < np ? `<span class="saveline">💚 Du sparst ${Math.round((1 - bp.total / np) * 100)} % gegenüber dem Kauf (Neupreis ca. ${esc(eur.format(np))})</span>` : '';
+      const how = bp.how === 'wochenende' ? ' (Wochenendpreis)' : bp.how === 'woche' ? ' (mit Wochenpreis)' : '';
+      calc.innerHTML = (bp.how === 'tag' && hasPrice
+        ? `${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))} = <strong>${esc(eur.format(bp.total))}</strong>`
+        : `${days} ${days === 1 ? 'Tag' : 'Tage'} = <strong>${esc(eur.format(bp.total))}</strong>${how}`) + depLine + save;
     }
 
     /* ---------- Verfügbarkeitskalender (gleicher Baustein in Inserat und Bearbeiten) ---------- */
@@ -1168,12 +1211,12 @@
     }
 
     // Unten auf dem Handy direkt den Gesamtpreis für den gewählten Zeitraum zeigen
-    function updateMbar(days, price) {
+    function updateMbar(days, price, bp) {
       const box = $('mbar-price');
       if (!box) return;
       const hasPrice = !(listing.price_per_day === null || listing.price_per_day === '' || isNaN(price));
       box.innerHTML = days > 0
-        ? `<strong>${esc(eur.format(days * price))}</strong> <span>gesamt</span><small>${days} ${days === 1 ? 'Tag' : 'Tage'} × ${esc(eur.format(price))}</small>`
+        ? `<strong>${esc(eur.format(bp ? bp.total : days * price))}</strong> <span>gesamt</span><small>${days} ${days === 1 ? 'Tag' : 'Tage'}${bp && bp.how !== 'tag' ? (bp.how === 'woche' ? ' · Wochenpreis' : ' · Wochenende') : ' × ' + esc(eur.format(price))}</small>`
         : `<strong>${esc(hasPrice ? eur.format(price) : 'Auf Anfrage')}</strong> ${hasPrice ? '<span>/ Tag</span>' : ''}`;
     }
 

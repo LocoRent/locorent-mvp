@@ -130,6 +130,13 @@
     .af { display: inline-flex; align-items: center; gap: 0.4rem; background: #e2eddb; border-radius: 999px; padding: 0.3rem 0.4rem 0.3rem 0.85rem; font-size: 0.9rem; font-weight: 600; max-width: 100%; }
     .af button { border: 0; background: rgba(18, 57, 42, 0.14); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8rem; line-height: 1; color: var(--ink); flex: none; }
     .af button:hover { background: rgba(18, 57, 42, 0.28); }
+    .quick { display: flex; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; padding: 0.1rem 0 0.6rem; margin-top: 0.2rem; }
+    .quick::-webkit-scrollbar { display: none; }
+    .qchip { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.88rem; font-weight: 700; color: var(--ink); cursor: pointer; min-height: 40px; white-space: nowrap; }
+    .qchip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .card .total { font-size: 0.82rem; color: var(--muted); }
+    #filter-panel input[type=date] { min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.4rem 0.6rem; font: inherit; background: #fff; color: var(--ink); min-width: 0; }
+    #f-sleeps { min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.4rem 0.6rem; font: inherit; background: #fff; }
     .results-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
     #result-count { color: var(--muted); font-weight: 600; margin: 0; min-height: 1.5em; }
     .rh-tools { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
@@ -291,6 +298,22 @@
           </div>
           <div class="panel-body">
             <fieldset class="group wide">
+              <legend>Verfügbar im Zeitraum <small>(belegte Angebote werden ausgeblendet)</small></legend>
+              <div class="price-row">
+                <label class="sr" for="f-from">Von</label>
+                <input type="date" id="f-from" />
+                <span aria-hidden="true">–</span>
+                <label class="sr" for="f-to">Bis</label>
+                <input type="date" id="f-to" />
+              </div>
+              <div class="chip-row" id="date-presets">
+                <button type="button" class="chipbtn" data-dp="weekend">Dieses Wochenende</button>
+                <button type="button" class="chipbtn" data-dp="next">Nächstes Wochenende</button>
+                <button type="button" class="chipbtn" data-dp="week">Ab heute 1 Woche</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="group wide">
               <legend>Kategorie <small>(Mehrfachauswahl möglich)</small></legend>
               <div class="chip-row" id="cat-chips"></div>
             </fieldset>
@@ -316,11 +339,21 @@
               <legend>Übergabe &amp; Kaution</legend>
               <label class="check"><input type="checkbox" id="f-delivery" /> 🚚 Lieferung möglich</label>
               <label class="check"><input type="checkbox" id="f-nodeposit" /> 🔓 Ohne Kaution</label>
+              <label class="check xx"><input type="checkbox" id="f-pick-we" /> 🕒 Abholung am Wochenende</label>
+              <label class="check xx"><input type="checkbox" id="f-pick-ev" /> 🌙 Abholung werktags abends</label>
             </fieldset>
 
             <fieldset class="group xf">
               <legend>Anbieter</legend>
               <div class="chip-row" id="seller-chips" role="radiogroup" aria-label="Anbieter"></div>
+              <label class="check xx"><input type="checkbox" id="f-invoice" /> 🧾 Rechnung mit MwSt. möglich</label>
+            </fieldset>
+
+            <fieldset class="group xx">
+              <legend>Fahrzeuge &amp; Anhänger</legend>
+              <label class="check"><input type="checkbox" id="f-licb" /> 🚗 Mit Autoführerschein (B) fahrbar</label>
+              <label for="f-sleeps" style="display:block;font-weight:600;margin:0.4rem 0 0.3rem">Schlafplätze (Wohnmobil)</label>
+              <select id="f-sleeps"><option value="">Egal</option><option value="2">ab 2</option><option value="3">ab 3</option><option value="4">ab 4</option><option value="5">ab 5</option><option value="6">ab 6</option></select>
             </fieldset>
 
             <fieldset class="group">
@@ -340,6 +373,13 @@
 
   <main id="main">
     <div class="wrap">
+      <div class="quick" id="quick" role="group" aria-label="Schnellfilter">
+        <button type="button" class="qchip" data-q="weekend" aria-pressed="false">📅 Dieses Wochenende frei</button>
+        <button type="button" class="qchip xf" data-q="delivery" aria-pressed="false">🚚 Lieferung</button>
+        <button type="button" class="qchip xf" data-q="nodeposit" aria-pressed="false">🔓 Ohne Kaution</button>
+        <button type="button" class="qchip xx" data-q="pickwe" aria-pressed="false">🕒 Abholung am Wochenende</button>
+        <button type="button" class="qchip xx" data-q="invoice" aria-pressed="false">🧾 Rechnung</button>
+      </div>
       <div id="active-filters" class="active-row" aria-label="Aktive Filter"></div>
       <div class="results-head">
         <p id="result-count" aria-live="polite"></p>
@@ -417,6 +457,8 @@
     // Nur die Spalten laden, die Karten und Karte wirklich brauchen (keine Beschreibung)
     const BASE_COLS = 'id,user_id,title,price_per_day,city,location,latitude,longitude,image_urls,views,created_at';
     const NEW_COLS = 'is_available,delivery,deposit,condition,seller_type';
+    const EXTRA_COLS = 'price_weekend,price_week,delivery_km,pickup_times,invoice,license_class,sleeps';
+    let hasExtras = true;     // false, solange das SQL „Inserat-Details“ noch fehlt
     const CATEGORIES = [
       ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'], ['baby-kind', 'Baby & Kind'],
       ['basteln-diy', 'Basteln & DIY'], ['beauty-wellness', 'Beauty & Wellness'], ['boote-wassersport', 'Boote & Wassersport'],
@@ -490,6 +532,35 @@
     }
 
     /* ---------- Zustand <-> URL ---------- */
+    function validDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !isNaN(new Date(v + 'T12:00:00')); }
+    function isoDay(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    // Kommendes Wochenende (Sa–So); next = das Wochenende danach
+    function weekendRange(next) {
+      const d = new Date(); d.setHours(12, 0, 0, 0);
+      const dow = d.getDay();
+      const sat = new Date(d); sat.setDate(d.getDate() + (dow === 0 ? -1 : 6 - dow) + (next ? 7 : 0));
+      if (!next && dow === 0) sat.setDate(d.getDate()); // Sonntag: nur noch heute
+      const sun = new Date(sat); sun.setDate(sat.getDate() + (dow === 0 && !next ? 0 : 1));
+      return [isoDay(sat), isoDay(sun)];
+    }
+    // Günstigster Gesamtpreis für einen Zeitraum mit Tages-, Wochenend- und Wochenpreis (beide Tage zählen mit)
+    function bestPrice(L, from, to) {
+      if (!L || !from || !to || to < from) return null;
+      const a = new Date(from + 'T12:00:00'), b = new Date(to + 'T12:00:00');
+      const days = Math.round((b - a) / 86400000) + 1;
+      const day = Number(L.price_per_day), we = Number(L.price_weekend), wk = Number(L.price_week);
+      const okDay = L.price_per_day !== null && L.price_per_day !== '' && Number.isFinite(day) && day > 0;
+      let total = okDay ? days * day : Infinity, how = 'tag';
+      // Wochenende: Abholung Fr/Sa, Rückgabe So/Mo, höchstens 4 Tage
+      if (we > 0 && days <= 4 && [5, 6].includes(a.getDay()) && [0, 1].includes(b.getDay()) && we < total) { total = we; how = 'wochenende'; }
+      if (wk > 0) {
+        const w = Math.floor(days / 7), r = days % 7;
+        const cand = w * wk + (r ? Math.min(okDay ? r * day : Infinity, wk) : 0);
+        if (cand < total) { total = cand; how = 'woche'; }
+      }
+      return Number.isFinite(total) ? { total: Math.round(total * 100) / 100, how, days } : null;
+    }
+
     function readState() {
       const p = new URLSearchParams(window.location.search);
       const conds = (p.get('cond') || '').split(',').filter(c => CONDITIONS.some(x => x[0] === c));
@@ -510,13 +581,19 @@
         nodeposit: p.get('nodeposit') === '1',
         conditions: conds,
         seller,
+        from: validDay(p.get('from')) ? p.get('from') : '',
+        to: validDay(p.get('to')) ? p.get('to') : '',
+        pick: (p.get('pick') || '').split(',').filter(v => ['wochenende', 'werktags_abend'].includes(v)),
+        invoice: p.get('invoice') === '1',
+        licb: p.get('lic') === 'B',
+        sleeps: /^[2-6]$/.test(p.get('sleeps') || '') ? p.get('sleeps') : '',
         view: p.get('view') === 'map' ? 'map' : 'list',
         page: Math.max(1, parseInt(p.get('page') || '1', 10) || 1)
       };
     }
 
     function emptyState() {
-      return { title: '', categories: [], minPrice: '', maxPrice: '', location: '', lat: '', lon: '', radius: '', sort: 'newest', photo: false, recent: false, delivery: false, nodeposit: false, conditions: [], seller: '', view: state ? state.view : 'list', page: 1 };
+      return { title: '', categories: [], minPrice: '', maxPrice: '', location: '', lat: '', lon: '', radius: '', sort: 'newest', photo: false, recent: false, delivery: false, nodeposit: false, conditions: [], seller: '', from: '', to: '', pick: [], invoice: false, licb: false, sleeps: '', view: state ? state.view : 'list', page: 1 };
     }
 
     function stateToParams(s) {
@@ -536,6 +613,11 @@
       if (s.delivery) p.set('delivery', '1');
       if (s.nodeposit) p.set('nodeposit', '1');
       if (s.conditions.length) p.set('cond', s.conditions.join(','));
+      if (s.from && s.to) { p.set('from', s.from); p.set('to', s.to); }
+      if (s.pick.length) p.set('pick', s.pick.join(','));
+      if (s.invoice) p.set('invoice', '1');
+      if (s.licb) p.set('lic', 'B');
+      if (s.sleeps) p.set('sleeps', s.sleeps);
       if (s.seller) p.set('seller', s.seller);
       if (s.view === 'map') p.set('view', 'map');
       if (s.page > 1 && s.view !== 'map') p.set('page', String(s.page));
@@ -640,6 +722,15 @@
       $('f-recent').checked = state.recent;
       $('f-delivery').checked = state.delivery;
       $('f-nodeposit').checked = state.nodeposit;
+      $('f-from').value = state.from; $('f-to').value = state.to;
+      $('f-pick-we').checked = state.pick.includes('wochenende');
+      $('f-pick-ev').checked = state.pick.includes('werktags_abend');
+      $('f-invoice').checked = state.invoice;
+      $('f-licb').checked = state.licb;
+      $('f-sleeps').value = state.sleeps;
+      const [ws, we] = weekendRange(false);
+      const quickOn = { weekend: state.from === ws && state.to === we, delivery: state.delivery, nodeposit: state.nodeposit, pickwe: state.pick.includes('wochenende'), invoice: state.invoice };
+      document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', String(!!quickOn[b.dataset.q])));
       $('sort-select').value = state.sort;
       document.querySelectorAll('#cat-chips .chipbtn').forEach(b => b.setAttribute('aria-pressed', String(state.categories.includes(b.dataset.value))));
       document.querySelectorAll('#cond-chips .chipbtn').forEach(b => b.setAttribute('aria-pressed', String(state.conditions.includes(b.dataset.value))));
@@ -667,6 +758,11 @@
       if (state.nodeposit) n++;
       if (state.conditions.length) n++;
       if (state.seller) n++;
+      if (state.from && state.to) n++;
+      if (state.pick.length) n++;
+      if (state.invoice) n++;
+      if (state.licb) n++;
+      if (state.sleeps) n++;
       return n;
     }
 
@@ -707,6 +803,14 @@
         if (state.nodeposit) items.push(['Ohne Kaution', () => { state.nodeposit = false; }]);
         if (state.seller) items.push([state.seller === 'privat' ? 'Nur privat' : 'Nur gewerblich', () => { state.seller = ''; }]);
       }
+      if (state.from && state.to) items.push([`Frei: ${state.from.slice(8, 10)}.${state.from.slice(5, 7)}.–${state.to.slice(8, 10)}.${state.to.slice(5, 7)}.`, () => { state.from = ''; state.to = ''; }]);
+      if (hasExtras) {
+        if (state.pick.includes('wochenende')) items.push(['Abholung am Wochenende', () => { state.pick = state.pick.filter(x => x !== 'wochenende'); }]);
+        if (state.pick.includes('werktags_abend')) items.push(['Abholung abends', () => { state.pick = state.pick.filter(x => x !== 'werktags_abend'); }]);
+        if (state.invoice) items.push(['Rechnung möglich', () => { state.invoice = false; }]);
+        if (state.licb) items.push(['Führerschein B', () => { state.licb = false; }]);
+        if (state.sleeps) items.push([`ab ${state.sleeps} Schlafplätze`, () => { state.sleeps = ''; }]);
+      }
       if (state.photo) items.push(['Mit Foto', () => { state.photo = false; }]);
       if (state.recent) items.push(['Neu (7 Tage)', () => { state.recent = false; }]);
 
@@ -740,6 +844,29 @@
     }
     $('reset-btn').addEventListener('click', resetAll);
 
+    /* ---------- Zeitraum und Schnellfilter ---------- */
+    $('f-from').min = isoDay(new Date()); $('f-to').min = isoDay(new Date());
+    $('f-from').addEventListener('change', () => { const f = $('f-from').value; if (f) { $('f-to').min = f; if (!$('f-to').value || $('f-to').value < f) $('f-to').value = f; } });
+    $('date-presets').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dp]'); if (!b) return;
+      let r;
+      if (b.dataset.dp === 'week') { const d = new Date(); const e7 = new Date(); e7.setDate(d.getDate() + 6); r = [isoDay(d), isoDay(e7)]; }
+      else r = weekendRange(b.dataset.dp === 'next');
+      $('f-from').value = r[0]; $('f-to').value = r[1];
+    });
+    $('quick').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-q]'); if (!b) return;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      const q = b.dataset.q;
+      if (q === 'weekend') { const [a, z] = weekendRange(false); state.from = on ? a : ''; state.to = on ? z : ''; }
+      else if (q === 'delivery') state.delivery = on;
+      else if (q === 'nodeposit') state.nodeposit = on;
+      else if (q === 'invoice') state.invoice = on;
+      else if (q === 'pickwe') state.pick = on ? [...new Set([...state.pick, 'wochenende'])] : state.pick.filter(x => x !== 'wochenende');
+      state.page = 1;
+      commit();
+    });
+
     /* ---------- Absenden ---------- */
     $('filters').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -758,6 +885,12 @@
       next.recent = $('f-recent').checked;
       next.delivery = $('f-delivery').checked;
       next.nodeposit = $('f-nodeposit').checked;
+      const fFrom = $('f-from').value, fTo = $('f-to').value || $('f-from').value;
+      if (validDay(fFrom) && validDay(fTo) && fTo >= fFrom) { next.from = fFrom; next.to = fTo; }
+      next.pick = [$('f-pick-we').checked && 'wochenende', $('f-pick-ev').checked && 'werktags_abend'].filter(Boolean);
+      next.invoice = $('f-invoice').checked;
+      next.licb = $('f-licb').checked;
+      next.sleeps = $('f-sleeps').value;
       next.sort = $('sort-select').value;
       next.view = state.view;
 
@@ -969,12 +1102,21 @@
       $('pagination').innerHTML = '';
     }
 
-    function buildQuery(withNew, { place, useRadius, radius, clientSide, from, to }) {
-      let query = sb.from('listings').select(withNew ? `${BASE_COLS},${NEW_COLS}` : BASE_COLS, { count: 'estimated' });
-      // Jedes Suchwort muss in Titel ODER Beschreibung vorkommen
+    function buildQuery(withNew, { place, useRadius, radius, clientSide, from, to, blocked }) {
+      const ex = withNew && hasExtras;
+      let query = sb.from('listings').select(withNew ? `${BASE_COLS},${NEW_COLS}${ex ? ',' + EXTRA_COLS : ''}` : BASE_COLS, { count: 'estimated' });
+      // Jedes Suchwort muss in Titel, Beschreibung (oder Marke/Modell) vorkommen
       searchWords(state.title).forEach(w => {
-        query = query.or(`title.ilike."%${w}%",description.ilike."%${w}%"`);
+        query = query.or(`title.ilike."%${w}%",description.ilike."%${w}%"${ex ? `,brand_model.ilike."%${w}%"` : ''}`);
       });
+      // Im gewählten Zeitraum belegte Inserate ausblenden (Verfügbarkeitskalender)
+      if (blocked && blocked.length) query = query.not('id', 'in', `(${blocked.map(id => `"${String(id).replace(/"/g, '')}"`).join(',')})`);
+      if (ex) {
+        if (state.pick.length) query = query.overlaps('pickup_times', state.pick);
+        if (state.invoice) query = query.eq('invoice', true);
+        if (state.licb) query = query.or('license_class.is.null,license_class.in.(keiner,AM,B)');
+        if (state.sleeps) query = query.gte('sleeps', Number(state.sleeps));
+      }
       // Ort ohne Umkreis: direkt in der Datenbank nach Stadt/Ort filtern
       if (state.location && !useRadius) {
         const city = cleanTerm(state.location.split(',')[0]);
@@ -1035,10 +1177,23 @@
       const radius = state.radius ? parseFloat(state.radius) : null;
       const useRadius = !!(place && radius);
       // Nur diese Fälle brauchen den Browser: exakter Umkreis, Foto-Filter, Entfernungs-Sortierung, Karte
-      const clientSide = useRadius || state.photo || isMap || (state.sort === 'distance' && !!place);
-      const opts = { place, useRadius, radius, clientSide, from, to };
+      const clientSide = useRadius || state.photo || isMap || (state.sort === 'distance' && !!place) || (state.delivery && !!place);
+      // Belegte Inserate im gewählten Zeitraum
+      let blocked = [];
+      if (state.from && state.to) {
+        try {
+          const { data: bd, error: be } = await sb.from('listing_blocked_days').select('listing_id').gte('day', state.from).lte('day', state.to).limit(5000);
+          if (!be) blocked = [...new Set((bd || []).map(r => r.listing_id))];
+        } catch (e) { console.warn(e); }
+      }
+      const opts = { place, useRadius, radius, clientSide, from, to, blocked };
 
       let res = await buildQuery(hasNewCols, opts);
+      if (res.error && hasNewCols && hasExtras && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
+        hasExtras = false;                        // Zusatzspalten fehlen noch: ohne sie weiter
+        applySchemaMode();
+        res = await buildQuery(hasNewCols, opts);
+      }
       if (res.error && hasNewCols && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
         hasNewCols = false;                       // neue Spalten fehlen noch: ohne sie weiter
         applySchemaMode();
@@ -1076,6 +1231,8 @@
             const imgs = it.image_urls;
             if (!(Array.isArray(imgs) ? imgs.length > 0 : !!imgs)) return false;
           }
+          // Lieferung: nur, wenn der Vermieter bis zu dir liefert (sofern er eine Grenze angegeben hat)
+          if (state.delivery && hasExtras && it.delivery_km && typeof it._km === 'number' && it._km > it.delivery_km) return false;
           if (useRadius) return it._km !== null && it._km <= radius;
           return true;
         });
@@ -1095,6 +1252,8 @@
 
     function applySchemaMode() {
       document.querySelectorAll('.xf').forEach(el => { el.hidden = !hasNewCols; });
+      document.querySelectorAll('.xx').forEach(el => { el.hidden = !(hasNewCols && hasExtras); });
+      if (!hasExtras) { state.pick = []; state.invoice = false; state.licb = false; state.sleeps = ''; }
       if (!hasNewCols) {
         // Filter, die ohne die neuen Spalten nicht gehen, aus Zustand und URL entfernen
         state.delivery = false; state.nodeposit = false; state.conditions = []; state.seller = '';
@@ -1181,7 +1340,10 @@
         loc.textContent = (item.city || item.location || 'Ort nicht angegeben') + km;
 
         const price = document.createElement('div');
-        price.innerHTML = formatPrice(item.price_per_day);
+        const bpr = state.from && state.to ? bestPrice(item, state.from, state.to) : null;
+        price.innerHTML = bpr
+          ? `<span class="price">${eur.format(bpr.total)} <small>für ${bpr.days} ${bpr.days === 1 ? 'Tag' : 'Tage'}</small></span>${Number(item.price_per_day) > 0 ? `<div class="total">${eur.format(Number(item.price_per_day))} / Tag${bpr.how !== 'tag' ? (bpr.how === 'woche' ? ' · Wochenpreis' : ' · Wochenendpreis') : ''}</div>` : ''}`
+          : formatPrice(item.price_per_day);
         body.append(h3, loc, price);
 
         if (hasNewCols && 'deposit' in item) {

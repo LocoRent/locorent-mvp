@@ -366,6 +366,24 @@
         : `<a class="hbtn" href="bewertung-schreiben.html?id=${encodeURIComponent(chatWith)}">⭐ ${first} bewerten</a>`;
     }
 
+    // Günstigster Gesamtpreis für einen Zeitraum mit Tages-, Wochenend- und Wochenpreis (beide Tage zählen mit)
+    function bestPrice(L, from, to) {
+      if (!L || !from || !to || to < from) return null;
+      const a = new Date(from + 'T12:00:00'), b = new Date(to + 'T12:00:00');
+      const days = Math.round((b - a) / 86400000) + 1;
+      const day = Number(L.price_per_day), we = Number(L.price_weekend), wk = Number(L.price_week);
+      const okDay = L.price_per_day !== null && L.price_per_day !== '' && Number.isFinite(day) && day > 0;
+      let total = okDay ? days * day : Infinity, how = 'tag';
+      // Wochenende: Abholung Fr/Sa, Rückgabe So/Mo, höchstens 4 Tage
+      if (we > 0 && days <= 4 && [5, 6].includes(a.getDay()) && [0, 1].includes(b.getDay()) && we < total) { total = we; how = 'wochenende'; }
+      if (wk > 0) {
+        const w = Math.floor(days / 7), r = days % 7;
+        const cand = w * wk + (r ? Math.min(okDay ? r * day : Infinity, wk) : 0);
+        if (cand < total) { total = cand; how = 'woche'; }
+      }
+      return Number.isFinite(total) ? { total: Math.round(total * 100) / 100, how, days } : null;
+    }
+
     /* ---------- Vorlage: Absprache festhalten ---------- */
     function agreementTemplate() {
       const from = validDate(params.get('from')), to = validDate(params.get('to'));
@@ -377,7 +395,8 @@
       if (from && to && to >= from) {
         const days = Math.round((to - from) / 86400000) + 1;
         lines.push(`Zeitraum: ${fmtDate(from)} bis ${fmtDate(to)} (${days} ${days === 1 ? 'Tag' : 'Tage'})`);
-        lines.push(`Preis: ${hasPrice ? eur.format(days * price) + ' gesamt' : '… €'}`);
+        const bp = bestPrice(listing, params.get('from'), params.get('to'));
+        lines.push(`Preis: ${bp ? eur.format(bp.total) + ' gesamt' + (bp.how === 'woche' ? ' (mit Wochenpreis)' : bp.how === 'wochenende' ? ' (Wochenendpreis)' : '') : hasPrice ? eur.format(days * price) + ' gesamt' : '… €'}`);
       } else {
         lines.push('Zeitraum: … bis …');
         lines.push(`Preis: ${hasPrice ? eur.format(price) + ' pro Tag' : '… €'}`);
@@ -536,7 +555,8 @@
       if (!from || !to || to < from || !listing?.title || iAmOwner) return;
       const days = Math.round((to - from) / 86400000) + 1;
       const price = Number(listing.price_per_day);
-      const cost = listing.price_per_day !== null && Number.isFinite(price) && price > 0 ? `, laut Inserat ${eur.format(days * price)}` : '';
+      const bp = bestPrice(listing, params.get('from'), params.get('to'));
+      const cost = bp ? `, laut Inserat ${eur.format(bp.total)}` : '';
       const hello = msgs.length ? '' : `Hallo ${partner.name}, `;
       const start = hello ? 'ich' : 'Ich';
       $('input').value = `${hello}${start} würde gern „${listing.title}“ vom ${fmtDate(from)} bis ${fmtDate(to)} mieten (${days} ${days === 1 ? 'Tag' : 'Tage'}${cost}). Ist der Zeitraum frei?`.slice(0, MAX);

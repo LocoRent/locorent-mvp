@@ -129,6 +129,28 @@
     .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
     .err { color: var(--danger); font-size: 0.85rem; }
     .help { color: var(--muted); font-size: 0.85rem; }
+    /* Mehr Details (freiwillige Angaben) */
+    details.extras { border: 1px solid var(--line); border-radius: 16px; background: #fbfdfa; padding: 0; }
+    details.extras > summary { list-style: none; cursor: pointer; padding: 0.9rem 1rem; display: grid; gap: 0.15rem; }
+    details.extras > summary::-webkit-details-marker { display: none; }
+    details.extras > summary .xs-t { font-weight: 800; color: var(--forest); }
+    details.extras > summary .xs-s { font-size: 0.86rem; color: var(--muted); }
+    details.extras[open] > summary { border-bottom: 1px solid var(--line); }
+    .xgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1rem; padding: 0.9rem 1rem 1.1rem; }
+    .xgrid .full { grid-column: 1 / -1; }
+    .xsub { font-weight: 800; font-size: 0.95rem; margin-top: 0.3rem; color: var(--ink); }
+    .accrow { display: flex; gap: 0.5rem; }
+    .accrow input { flex: 1; min-width: 0; }
+    .acclist { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .acclist li { display: inline-flex; align-items: center; gap: 0.3rem; background: #e3f0da; color: var(--forest-deep); border-radius: 999px; padding: 0.25rem 0.3rem 0.25rem 0.75rem; font-size: 0.88rem; font-weight: 600; }
+    .acclist button { border: 0; background: rgba(255, 255, 255, 0.7); width: 26px; height: 26px; border-radius: 50%; cursor: pointer; color: var(--forest-deep); }
+    .xchips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .xchips label { cursor: pointer; }
+    .xchips input { position: absolute; opacity: 0; pointer-events: none; }
+    .xchips span { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 0.9rem; }
+    .xchips input:checked + span { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .xchips input:focus-visible + span { outline: 3px solid var(--lime); outline-offset: 2px; }
+    @media (max-width: 760px) { .xgrid { grid-template-columns: minmax(0, 1fr); padding: 0.8rem; } }
     .vhint { margin-top: 0.6rem; background: #fff7dd; color: #5c4600; border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.88rem; line-height: 1.45; }
     .vhint b { display: block; margin-bottom: 0.15rem; color: #3d2f00; }
     .vhint a { color: inherit; font-weight: 700; }
@@ -355,6 +377,103 @@
                 </div>
                 <div class="help" id="seller-help" hidden>Als gewerblicher Anbieter können für dich zusätzliche gesetzliche Pflichten gelten, etwa zu Impressum und Verbraucherinformationen. Mehr dazu in den <a href="agb.html#anbieter" target="_blank" rel="noopener">AGB</a>.</div>
               </div>
+
+              <details class="field full xx extras" id="f-extras">
+                <summary><span class="xs-t">➕ Mehr Details <span class="opt">(optional)</span></span><span class="xs-s">Staffelpreise, Zubehör, Abholzeiten und mehr. Vollständige Inserate bekommen mehr Anfragen.</span></summary>
+                <div class="xgrid">
+                  <div class="xsub full">💶 Preise</div>
+                  <div class="field" id="f-x-weekend">
+                    <div class="lab"><label for="x-weekend">Wochenende (Fr–So, €)</label></div>
+                    <input type="text" inputmode="decimal" id="x-weekend" placeholder="z. B. 25" autocomplete="off" />
+                    <div class="err" id="e-x-weekend"></div>
+                  </div>
+                  <div class="field" id="f-x-week">
+                    <div class="lab"><label for="x-week">Woche (7 Tage, €)</label></div>
+                    <input type="text" inputmode="decimal" id="x-week" placeholder="z. B. 60" autocomplete="off" />
+                    <div class="err" id="e-x-week"></div>
+                  </div>
+                  <div class="field full" id="f-x-newprice">
+                    <div class="lab"><label for="x-newprice">Neupreis ungefähr (€)</label></div>
+                    <input type="text" inputmode="decimal" id="x-newprice" placeholder="z. B. 400" autocomplete="off" />
+                    <div class="help">Wird im Inserat als „Du sparst … gegenüber dem Kauf“ gezeigt. Ein starkes Argument fürs Mieten.</div>
+                    <div class="err" id="e-x-newprice"></div>
+                  </div>
+
+                  <div class="xsub full">🧰 Lieferumfang</div>
+                  <div class="field full">
+                    <div class="lab"><label for="x-acc">Was ist dabei?</label><span class="count" id="c-x-acc">0 / 15</span></div>
+                    <div class="accrow"><input type="text" id="x-acc" maxlength="40" placeholder="z. B. 2 Akkus, Ladegerät" autocomplete="off" /><button type="button" class="btn small" id="x-acc-add">Hinzufügen</button></div>
+                    <ul class="acclist" id="x-acclist"></ul>
+                    <div class="help">Landet automatisch im Übergabeprotokoll zum Abhaken.</div>
+                  </div>
+
+                  <div class="xsub full">🕒 Abholung</div>
+                  <div class="field full">
+                    <div class="lab"><span class="lbl">Wann kann man abholen?</span></div>
+                    <div class="xchips" role="group" aria-label="Abholzeiten">
+                      <label><input type="checkbox" name="x-pick" value="werktags_tag" /><span>Werktags tagsüber</span></label>
+                      <label><input type="checkbox" name="x-pick" value="werktags_abend" /><span>Werktags abends</span></label>
+                      <label><input type="checkbox" name="x-pick" value="wochenende" /><span>Am Wochenende</span></label>
+                    </div>
+                  </div>
+                  <div class="field" id="f-x-dkm" data-x="delivery">
+                    <div class="lab"><label for="x-dkm">Lieferung bis (km)</label></div>
+                    <input type="text" inputmode="numeric" id="x-dkm" placeholder="z. B. 15" autocomplete="off" />
+                    <div class="err" id="e-x-dkm"></div>
+                  </div>
+                  <div class="field" id="f-x-dfee" data-x="delivery">
+                    <div class="lab"><label for="x-dfee">Liefergebühr (€)</label></div>
+                    <input type="text" inputmode="decimal" id="x-dfee" placeholder="Leer = kostenlos" autocomplete="off" />
+                    <div class="err" id="e-x-dfee"></div>
+                  </div>
+
+                  <div class="xsub full">ℹ️ Weitere Angaben</div>
+                  <div class="field full" id="f-x-brand">
+                    <div class="lab"><label for="x-brand">Marke und Modell</label></div>
+                    <input type="text" id="x-brand" maxlength="60" placeholder="z. B. Bosch GBH 18V-26" autocomplete="off" />
+                    <div class="help">Hilft, dass dein Inserat bei der Suche nach der Marke gefunden wird.</div>
+                  </div>
+                  <div class="field full">
+                    <label class="switch"><input type="checkbox" id="x-instr" /><span><b>Einweisung inklusive</b><small>Du zeigst bei der Übergabe kurz, wie es funktioniert.</small></span></label>
+                  </div>
+                  <div class="field full" data-x="business">
+                    <label class="switch"><input type="checkbox" id="x-invoice" /><span><b>Rechnung mit MwSt. möglich</b><small>Wichtig für Firmen als Mieter. Erscheint als eigener Filter in der Suche.</small></span></label>
+                  </div>
+
+                  <div class="xsub full" data-x="vehicle">🚗 Fahrzeug</div>
+                  <div class="field" data-x="license">
+                    <div class="lab"><label for="x-license">Nötiger Führerschein</label></div>
+                    <select id="x-license">
+                      <option value="">Keine Angabe</option>
+                      <option value="keiner">Kein Führerschein nötig</option>
+                      <option value="AM">AM (Roller bis 45 km/h)</option>
+                      <option value="A1">A1</option>
+                      <option value="A2">A2</option>
+                      <option value="A">A</option>
+                      <option value="B">B (Auto)</option>
+                      <option value="BE">BE (Auto mit großem Anhänger)</option>
+                      <option value="C1">C1 (bis 7,5 t)</option>
+                      <option value="C1E">C1E</option>
+                      <option value="C">C (Lkw)</option>
+                    </select>
+                  </div>
+                  <div class="field" id="f-x-weight" data-x="trailer">
+                    <div class="lab"><label for="x-weight">Zulässiges Gesamtgewicht (kg)</label></div>
+                    <input type="text" inputmode="numeric" id="x-weight" placeholder="z. B. 750" autocomplete="off" />
+                    <div class="err" id="e-x-weight"></div>
+                  </div>
+                  <div class="field" id="f-x-seats" data-x="seats">
+                    <div class="lab"><label for="x-seats">Sitzplätze</label></div>
+                    <input type="text" inputmode="numeric" id="x-seats" placeholder="z. B. 5" autocomplete="off" />
+                    <div class="err" id="e-x-seats"></div>
+                  </div>
+                  <div class="field" id="f-x-sleeps" data-x="sleeps">
+                    <div class="lab"><label for="x-sleeps">Schlafplätze</label></div>
+                    <input type="text" inputmode="numeric" id="x-sleeps" placeholder="z. B. 4" autocomplete="off" />
+                    <div class="err" id="e-x-sleeps"></div>
+                  </div>
+                </div>
+              </details>
             </div>
           </section>
 
@@ -577,7 +696,7 @@
       return JSON.stringify({
         t: $('title').value.trim(), c: $('category').value, p: $('price').value.trim(), l: $('location').value.trim(), d: $('description').value.trim(),
         co: $('condition').value, de: $('deposit').value.trim(), dl: $('delivery').checked, s: sellerValue(), a: $('active').checked,
-        i: images.map(i => i.kind === 'old' ? i.url : 'new:' + i.id)
+        i: images.map(i => i.kind === 'old' ? i.url : 'new:' + i.id), x: extrasSnap()
       });
     }
     let baseline = '';
@@ -871,6 +990,115 @@
       if (error) console.error('Storage-Aufräumen fehlgeschlagen:', error);
     }
 
+    function xChanged() { markChanged(); }
+    /* ---------- Mehr Details (freiwillige Angaben, Spalten aus „Inserat-Details“-SQL) ---------- */
+    const EXTRA_COLS = 'price_weekend, price_week, new_price, accessories, pickup_times, delivery_km, delivery_fee, brand_model, instruction, invoice, license_class, total_weight, seats, sleeps';
+    let hasExtras = true;      // false, solange das SQL noch nicht ausgeführt ist
+    let xAcc = [];
+    const xSeller = () => (document.querySelector('input[name=seller]:checked') || {}).value || 'privat';
+    const VEHICLE_CATS = ['auto-suv', 'wohnmobil-camper', 'motorrad-roller', 'transport-umzug'];
+    async function probeExtras() {
+      const { error } = await sb.from('listings').select('price_week').limit(1);
+      hasExtras = !error;
+      document.querySelectorAll('.xx').forEach(el => { el.hidden = !hasExtras; });
+    }
+    function xVisibility() {
+      const cat = $('category').value;
+      const show = (key, on) => document.querySelectorAll(`[data-x="${key}"]`).forEach(el => { el.hidden = !on; });
+      show('delivery', $('delivery') ? $('delivery').checked : false);
+      show('business', xSeller() === 'gewerblich');
+      show('vehicle', VEHICLE_CATS.includes(cat));
+      show('license', VEHICLE_CATS.includes(cat));
+      show('trailer', cat === 'transport-umzug');
+      show('seats', cat === 'auto-suv' || cat === 'wohnmobil-camper');
+      show('sleeps', cat === 'wohnmobil-camper');
+    }
+    function xRenderAcc() {
+      $('x-acclist').innerHTML = xAcc.map((a, i) => `<li>${esc(a)}<button type="button" data-xdel="${i}" aria-label="${esc(a)} entfernen">✕</button></li>`).join('');
+      $('c-x-acc').textContent = `${xAcc.length} / 15`;
+    }
+    function xAddAcc() {
+      const parts = $('x-acc').value.split(/[,;\n]/).map(s => s.trim().slice(0, 40)).filter(Boolean);
+      for (const p of parts) { if (xAcc.length >= 15) { toast('Höchstens 15 Teile.'); break; } if (!xAcc.some(a => a.toLowerCase() === p.toLowerCase())) xAcc.push(p); }
+      $('x-acc').value = ''; xRenderAcc(); xChanged();
+    }
+    $('x-acc-add').addEventListener('click', xAddAcc);
+    $('x-acc').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); xAddAcc(); } });
+    $('x-acclist').addEventListener('click', (e) => { const b = e.target.closest('[data-xdel]'); if (b) { xAcc.splice(+b.dataset.xdel, 1); xRenderAcc(); xChanged(); } });
+    $('f-extras').addEventListener('input', (e) => { if (e.target.id !== 'x-acc') xChanged(); });
+    $('f-extras').addEventListener('change', (e) => { if (e.target.id !== 'x-acc') xChanged(); });
+    $('category').addEventListener('change', xVisibility);
+    if ($('delivery')) $('delivery').addEventListener('change', xVisibility);
+    document.querySelectorAll('input[name=seller]').forEach(r => r.addEventListener('change', xVisibility));
+
+    const xInt = (id, max) => { const v = $(id).value.trim(); if (!v) return { ok: true, value: null }; const n = Number(v.replace(/\./g, '')); return Number.isInteger(n) && n >= 0 && n <= max ? { ok: true, value: n } : { ok: false }; };
+    const xMoney = (id, max) => { const v = $(id).value.trim(); if (!v) return { ok: true, value: null }; const n = parseMoney(v, { allowZero: true, max }); return n === null ? { ok: false } : { ok: true, value: n }; };
+    function xSetErr(id, msg) { const f = $('f-' + id), e = $('e-' + id); if (f) f.classList.toggle('invalid', !!msg); if (e) e.textContent = msg || ''; }
+    // Liest die Felder; bei Fehlern null (Fehler stehen dann am Feld)
+    function extrasRead() {
+      if (!hasExtras) return {};
+      const cat = $('category').value, deliv = $('delivery') ? $('delivery').checked : false, biz = xSeller() === 'gewerblich';
+      const checks = [
+        ['x-weekend', xMoney('x-weekend', 100000), 'Bitte als Zahl angeben, z. B. 25.'],
+        ['x-week', xMoney('x-week', 100000), 'Bitte als Zahl angeben, z. B. 60.'],
+        ['x-newprice', xMoney('x-newprice', 9999999), 'Bitte als Zahl angeben, z. B. 400.'],
+        ['x-dkm', xInt('x-dkm', 1000), 'Bitte eine ganze Zahl bis 1000 angeben.'],
+        ['x-dfee', xMoney('x-dfee', 10000), 'Bitte als Zahl angeben oder leer lassen.'],
+        ['x-weight', xInt('x-weight', 40000), 'Bitte eine ganze Zahl in kg angeben.'],
+        ['x-seats', xInt('x-seats', 60), 'Bitte eine ganze Zahl angeben.'],
+        ['x-sleeps', xInt('x-sleeps', 20), 'Bitte eine ganze Zahl angeben.']
+      ];
+      let bad = null;
+      checks.forEach(([id, r, msg]) => { xSetErr(id, r.ok ? '' : msg); if (!r.ok && !bad) bad = id; });
+      if (bad) { $('f-extras').open = true; $(bad).focus(); return null; }
+      const v = Object.fromEntries(checks.map(([id, r]) => [id, r.value]));
+      const vehicle = VEHICLE_CATS.includes(cat);
+      return {
+        price_weekend: v['x-weekend'] || null, price_week: v['x-week'] || null, new_price: v['x-newprice'] || null,
+        accessories: xAcc.length ? xAcc.slice(0, 15) : null,
+        pickup_times: (() => { const p = [...document.querySelectorAll('input[name=x-pick]:checked')].map(c => c.value); return p.length ? p : null; })(),
+        delivery_km: deliv ? v['x-dkm'] : null, delivery_fee: deliv ? v['x-dfee'] : null,
+        brand_model: $('x-brand').value.trim().slice(0, 60) || null,
+        instruction: $('x-instr').checked || null,
+        invoice: biz && $('x-invoice').checked ? true : null,
+        license_class: vehicle ? ($('x-license').value || null) : null,
+        total_weight: cat === 'transport-umzug' ? v['x-weight'] : null,
+        seats: cat === 'auto-suv' || cat === 'wohnmobil-camper' ? v['x-seats'] : null,
+        sleeps: cat === 'wohnmobil-camper' ? v['x-sleeps'] : null
+      };
+    }
+    const xNum = (n) => n === null || n === undefined || n === '' ? '' : String(n).replace('.', ',');
+    function extrasFill(l) {
+      l = l || {};
+      $('x-weekend').value = xNum(l.price_weekend); $('x-week').value = xNum(l.price_week); $('x-newprice').value = xNum(l.new_price);
+      xAcc = Array.isArray(l.accessories) ? l.accessories.slice(0, 15) : []; xRenderAcc();
+      document.querySelectorAll('input[name=x-pick]').forEach(c => { c.checked = Array.isArray(l.pickup_times) && l.pickup_times.includes(c.value); });
+      $('x-dkm').value = l.delivery_km ?? ''; $('x-dfee').value = xNum(l.delivery_fee);
+      $('x-brand').value = l.brand_model || ''; $('x-instr').checked = !!l.instruction; $('x-invoice').checked = !!l.invoice;
+      $('x-license').value = l.license_class || ''; $('x-weight').value = l.total_weight ?? ''; $('x-seats').value = l.seats ?? ''; $('x-sleeps').value = l.sleeps ?? '';
+      // Aufklappen, wenn schon etwas ausgefüllt ist
+      $('f-extras').open = !!(l.price_weekend || l.price_week || l.new_price || xAcc.length || (l.pickup_times || []).length || l.brand_model || l.license_class);
+      xVisibility();
+    }
+    // Rohzustand der Felder (für Entwurf und „ungespeicherte Änderungen“)
+    function extrasSnap() {
+      if (!hasExtras) return null;
+      return { we: $('x-weekend').value, wk: $('x-week').value, np: $('x-newprice').value, acc: xAcc.slice(),
+        pk: [...document.querySelectorAll('input[name=x-pick]:checked')].map(c => c.value), dk: $('x-dkm').value, df: $('x-dfee').value,
+        br: $('x-brand').value, ins: $('x-instr').checked, inv: $('x-invoice').checked, lic: $('x-license').value, w: $('x-weight').value, s: $('x-seats').value, sl: $('x-sleeps').value };
+    }
+    function extrasRestore(d) {
+      if (!d) return;
+      $('x-weekend').value = d.we || ''; $('x-week').value = d.wk || ''; $('x-newprice').value = d.np || '';
+      xAcc = Array.isArray(d.acc) ? d.acc.slice(0, 15) : []; xRenderAcc();
+      document.querySelectorAll('input[name=x-pick]').forEach(c => { c.checked = (d.pk || []).includes(c.value); });
+      $('x-dkm').value = d.dk || ''; $('x-dfee').value = d.df || ''; $('x-brand').value = d.br || '';
+      $('x-instr').checked = !!d.ins; $('x-invoice').checked = !!d.inv; $('x-license').value = d.lic || '';
+      $('x-weight').value = d.w || ''; $('x-seats').value = d.s || ''; $('x-sleeps').value = d.sl || '';
+      xVisibility();
+    }
+    xVisibility();
+
     /* ---------- Formular füllen ---------- */
     function fill(data) {
       $('title').value = data.title || '';
@@ -898,6 +1126,7 @@
       } else { $('loc-ok').hidden = false; locHelp(); }
       FIELDS.forEach(f => setErr(f, ''));
       renderThumbs(); counters(); updatePriceHint();
+      if (hasExtras) extrasFill(data);
       if (images.length > MAX_IMAGES) setErr('images', tooMany());
       baseline = snapshot();
       checkContact();
@@ -920,7 +1149,8 @@
       if (!session?.user) { location.href = 'login.html?redirect=' + encodeURIComponent('bearbeiten.html?id=' + listingId); return; }
       user = session.user;
 
-      let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}`).eq('id', listingId).maybeSingle();
+      await probeExtras();
+      let res = await sb.from('listings').select(`${BASE_COLS}, ${NEW_COLS}${hasExtras ? ', ' + EXTRA_COLS : ''}`).eq('id', listingId).maybeSingle();
       if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
         hasNewCols = false;
         res = await sb.from('listings').select(BASE_COLS).eq('id', listingId).maybeSingle();
@@ -1105,6 +1335,8 @@
       if (saving) return;
       if (!dirty) { toast('Es gibt nichts zu speichern.'); return; }
       if (!validate()) return;
+      const extras = extrasRead();
+      if (extras === null) return;
       // Kontaktdaten im Text? Sie wären für alle sichtbar (siehe AGB Nr. 4)
       const txt = $('title').value + ' ' + $('description').value;
       if (!contactOk && CONTACT_RE.test(txt)) {
@@ -1165,6 +1397,7 @@
           condition: $('condition').value || null,
           seller_type: sellerValue()
         });
+        if (hasExtras) Object.assign(row, extras);
         const { data, error } = await sb.from('listings').update(row).eq('id', listingId).eq('user_id', user.id).select('id');
         if (error || !data || !data.length) {
           console.error(error);

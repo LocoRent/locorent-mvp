@@ -1136,6 +1136,24 @@
       $('protokoll').scrollIntoView({ behavior: 'smooth' });
     });
 
+    // Günstigster Gesamtpreis für einen Zeitraum mit Tages-, Wochenend- und Wochenpreis (beide Tage zählen mit)
+    function bestPrice(L, from, to) {
+      if (!L || !from || !to || to < from) return null;
+      const a = new Date(from + 'T12:00:00'), b = new Date(to + 'T12:00:00');
+      const days = Math.round((b - a) / 86400000) + 1;
+      const day = Number(L.price_per_day), we = Number(L.price_weekend), wk = Number(L.price_week);
+      const okDay = L.price_per_day !== null && L.price_per_day !== '' && Number.isFinite(day) && day > 0;
+      let total = okDay ? days * day : Infinity, how = 'tag';
+      // Wochenende: Abholung Fr/Sa, Rückgabe So/Mo, höchstens 4 Tage
+      if (we > 0 && days <= 4 && [5, 6].includes(a.getDay()) && [0, 1].includes(b.getDay()) && we < total) { total = we; how = 'wochenende'; }
+      if (wk > 0) {
+        const w = Math.floor(days / 7), r = days % 7;
+        const cand = w * wk + (r ? Math.min(okDay ? r * day : Infinity, wk) : 0);
+        if (cand < total) { total = cand; how = 'woche'; }
+      }
+      return Number.isFinite(total) ? { total: Math.round(total * 100) / 100, how, days } : null;
+    }
+
     /* ---------- Vorausfüllen aus Inserat oder Chat ---------- */
     // Aufruf z. B. sicher-mieten.html?id=<Inserat>&with=<Chatpartner>&from=…&to=…#protokoll
     async function prefill() {
@@ -1162,11 +1180,12 @@
         const from = params.get('from'), to = params.get('to');
         if (validDay(from)) P.f.from = from;
         if (validDay(to)) P.f.to = to;
-        const ppd = Number(L.price_per_day);
-        if (validDay(from) && validDay(to) && to >= from && Number.isFinite(ppd) && ppd > 0) {
-          const days = Math.round((new Date(to + 'T00:00:00') - new Date(from + 'T00:00:00')) / 86400000) + 1;
-          P.f.price = String(Math.round(days * ppd * 100) / 100);
+        if (validDay(from) && validDay(to) && to >= from) {
+          const bp = bestPrice(L, from, to);
+          if (bp) P.f.price = String(bp.total);
         }
+        // Lieferumfang aus dem Inserat zum Abhaken übernehmen
+        if (Array.isArray(L.accessories)) P.acc = L.accessories.slice(0, 20).map(n => ({ n: String(n).slice(0, 60), ok: false }));
         fillForm(); save();
         $('prefill').textContent = '✓ Angaben aus dem Inserat übernommen. Bitte prüfen und ergänzen.';
         $('prefill').hidden = false;
