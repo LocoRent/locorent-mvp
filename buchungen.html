@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meine Buchungen – Locorent</title>
+  <meta name="description" content="Deine Buchungsanfragen und Mieten auf Locorent." />
+  <meta name="robots" content="noindex" />
+  <!-- Vorschau beim Teilen (WhatsApp, Facebook, Instagram, X …) -->
+  <meta property="og:site_name" content="Locorent" />
+  <meta property="og:title" content="Meine Buchungen – Locorent" />
+  <meta property="og:description" content="Deine Buchungsanfragen und Mieten auf Locorent." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Locorent – Mieten statt kaufen. Von Nachbarn, für Nachbarn." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Locorent" />
+  <script src="pwa.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
+      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
+
+    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-dot { width: 14px; height: 14px; border-radius: 50% 50% 50% 4px; background: var(--lime); border: 3px solid var(--forest); }
+    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
+    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
+    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
+    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
+    nav#nav-links a.cta { background: var(--forest); color: #fff; }
+    nav#nav-links a.cta:hover { background: var(--forest-deep); }
+    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+    /* Buchungen */
+    .bk-pill { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 0.12rem 0.6rem; border-radius: 999px; white-space: nowrap; }
+    .bk-pill.wait { background: #fff4d8; color: #6b4a00; }
+    .bk-pill.ok { background: #dcf0d5; color: #1d4a2c; }
+    .bk-pill.done { background: var(--lime); color: var(--forest-deep); }
+    .bk-pill.off { background: #e6e9e5; color: #4a554d; }
+    .bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 40px; padding: 0.45rem 1rem; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; }
+    .bk-btn:hover { background: #eaf3e4; }
+    .bk-btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .bk-btn.primary:hover { background: var(--forest-deep); }
+    .bk-btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .bk-btn.danger-text { color: var(--danger); border-color: transparent; background: none; }
+    .bk-btn.danger-text:hover { background: rgba(179, 38, 30, 0.08); }
+    .bk-btn:disabled { opacity: 0.55; cursor: default; }
+    .bk-modal-bg { position: fixed; inset: 0; background: rgba(10, 25, 17, 0.55); display: grid; place-items: center; z-index: 900; padding: 1rem; }
+    .bk-modal { background: #fff; border-radius: var(--r-lg); padding: 1.4rem; max-width: 440px; width: 100%; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+    .bk-modal h2 { font-family: var(--font-display); margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.2; }
+    .bk-modal p { margin: 0 0 1rem; color: var(--muted); }
+    .bk-lab { display: block; font-weight: 700; font-size: 0.9rem; margin: 0.2rem 0 0.3rem; }
+    .bk-modal textarea, .bk-modal input, .bk-modal select { width: 100%; font: inherit; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); background: #fff; min-height: 44px; }
+    .bk-modal textarea { resize: vertical; min-height: 64px; }
+    .bk-modal textarea:focus, .bk-modal input:focus, .bk-modal select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .bk-row { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }
+
+    main { padding: 2rem 0 1rem; min-height: 60vh; }
+    .wrap.narrow { max-width: 880px; }
+    h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+    .sub { margin: 0.4rem 0 1.25rem; color: var(--muted); }
+    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem; margin-bottom: 0.9rem; }
+    .tabs button { border: 0; background: none; border-radius: 999px; min-height: 44px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 0.3rem 0.6rem; }
+    .tabs button[aria-selected="true"] { background: var(--forest); color: #fff; }
+    .tabs .cnt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 0.3rem; border-radius: 11px; background: var(--lime); color: var(--forest-deep); font-size: 0.78rem; }
+    .chips { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 40px; }
+    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .alert { background: #fff8e6; border: 1px solid #f0d9a8; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1rem; font-weight: 600; }
+    .list { display: grid; gap: 0.9rem; }
+    .bcard { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1rem; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0.4rem 1rem; }
+    .bcard.new { border-color: #e9c46a; box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.25); }
+    .bcard.off { background: #fafbf9; }
+    .bthumb { width: 84px; height: 84px; border-radius: var(--r-md); overflow: hidden; background: #e3ece0; display: grid; place-items: center; font-size: 1.8rem; text-decoration: none; }
+    .bthumb img { width: 100%; height: 100%; object-fit: cover; }
+    .bcard.off .bthumb img { filter: grayscale(0.7); opacity: 0.75; }
+    .bmain { min-width: 0; display: grid; gap: 0.2rem; align-content: start; }
+    .btop { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+    .bmain h2 { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+    .bmain h2 a { text-decoration: none; }
+    .bmain h2 a:hover { text-decoration: underline; }
+    .bwho { color: var(--muted); font-size: 0.92rem; }
+    .bwho a { font-weight: 700; color: var(--ink); text-decoration: none; }
+    .bdates { font-weight: 700; }
+    .bmoney { font-size: 0.9rem; color: var(--muted); }
+    .bnote { margin: 0.35rem 0 0; padding: 0.5rem 0.75rem; background: #f4f7f2; border-radius: var(--r-sm); font-size: 0.92rem; white-space: pre-line; overflow-wrap: anywhere; }
+    .bacts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.4rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+    .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 2.5rem 1.5rem; }
+    .state h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 0.4rem; }
+    .state p { color: var(--muted); margin: 0 auto 1.1rem; max-width: 460px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--forest); background: var(--forest); color: #fff; }
+    .how { margin-top: 2rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem 1.25rem; }
+    .how h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 0.5rem; }
+    .how ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--muted); }
+    .sk { height: 150px; background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 950; max-width: calc(100% - 2rem); text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
+    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+    footer a:hover { color: var(--lime); text-decoration: underline; }
+    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 1rem; }
+      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
+      #nav-toggle { display: block; }
+      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+      nav#nav-links.show { display: flex; }
+      nav#nav-links a { padding: 0.75rem 1rem; }
+      main { padding-top: 1.25rem; }
+      .bcard { grid-template-columns: 64px minmax(0, 1fr); padding: 0.85rem; gap: 0.3rem 0.75rem; }
+      .bthumb { width: 64px; height: 64px; }
+      .btop { flex-direction: column; gap: 0.25rem; }
+      .bmain h2 { font-size: 1rem; }
+      .bacts .bk-btn { flex: 1 1 auto; }
+      .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .chip { flex: none; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="logo-dot" aria-hidden="true"></span>Locorent</a>
+      <button id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav id="nav-links" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="login.html?redirect=buchungen.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap narrow">
+      <h1>Meine Buchungen</h1>
+      <p class="sub">Anfragen, Zusagen und Rückgaben an einem Ort.</p>
+
+      <div class="tabs" role="tablist" aria-label="Rolle" id="tabs" hidden>
+        <button type="button" role="tab" id="tab-mieter" data-role="mieter" aria-selected="true" aria-controls="list">Ich miete<span class="cnt" id="cnt-mieter" hidden></span></button>
+        <button type="button" role="tab" id="tab-vermieter" data-role="vermieter" aria-selected="false" aria-controls="list">Ich vermiete<span class="cnt" id="cnt-vermieter" hidden></span></button>
+      </div>
+      <div class="chips" role="group" aria-label="Status filtern" id="chips" hidden>
+        <button type="button" class="chip" data-f="offen" aria-pressed="true">Aktuell</button>
+        <button type="button" class="chip" data-f="erledigt" aria-pressed="false">Erledigt</button>
+        <button type="button" class="chip" data-f="alle" aria-pressed="false">Alle</button>
+      </div>
+      <p class="alert" id="alert" hidden></p>
+
+      <div class="list" id="list" aria-busy="true"><div class="sk"></div><div class="sk"></div></div>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+
+      <section class="how" aria-labelledby="how-h">
+        <h2 id="how-h">So läuft eine Buchung</h2>
+        <ol>
+          <li>Im Inserat Zeitraum wählen und <b>Buchung anfragen</b>.</li>
+          <li>Der Vermieter <b>nimmt an</b> oder lehnt ab. Angenommene Tage sind im Kalender automatisch belegt.</li>
+          <li>Bei der Übergabe das <a href="sicher-mieten.html#protokoll">Übergabeprotokoll</a> machen und <b>Übergabe bestätigen</b>. Bezahlt wird direkt beim Vermieter.</li>
+          <li>Nach der Rückgabe bestätigt der Vermieter die <b>Rückgabe</b>. Danach könnt ihr euch bewerten.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Mieten &amp; Vermieten</h4>
+          <ul>
+            <li><a href="so-funktionierts.html">So funktioniert's</a></li>
+            <li><a href="vermieter-werden.html">Werde zum Vermieter</a></li>
+            <li><a href="kategorien.html">Beliebte Kategorien</a></li>
+            <li><a href="gesuche.html">Gesuche</a></li>
+            <li><a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a></li>
+            <li><a href="sicher-mieten.html">Sicher mieten</a></li>
+            <li><a href="hilfe-faq.html">Hilfe und FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Wissenswertes</h4>
+          <ul>
+            <li><a href="agb.html">AGB &amp; Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Über uns</h4>
+          <ul>
+            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="social-media.html">Folge uns</a></li>
+            <li><a href="mission.html">Unsere Mission</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span id="year">2025</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+    </div>
+  </footer>
+
+  <script>
+    const sb = supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+    const params = new URLSearchParams(location.search);
+
+    let me = null;
+    let all = [];
+    let listings = new Map();
+    let people = new Map();
+    let role = params.get('rolle') === 'vermieter' ? 'vermieter' : params.get('rolle') === 'mieter' ? 'mieter' : '';
+    let filter = ['offen', 'erledigt', 'alle'].includes(params.get('f')) ? params.get('f') : 'offen';
+    let toastTimer;
+
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function safeImg(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } }
+    const thumbOf = (u) => /\/listing-images\/.+\.jpg$/i.test(u || '') && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+    /* ---------- Buchungen: gemeinsame Bausteine (gleich in nachrichten.html und buchungen.html) ---------- */
+    const BK_LABEL = {
+      angefragt: ['⏳ Angefragt', 'wait'], bestaetigt: ['✅ Bestätigt', 'ok'], uebergeben: ['📦 Übergeben', 'ok'],
+      zurueckgegeben: ['🏁 Abgeschlossen', 'done'], abgelehnt: ['Abgelehnt', 'off'], storniert: ['Storniert', 'off'], abgelaufen: ['Abgelaufen', 'off']
+    };
+    const BK_ERR = {
+      LOCORENT_LOGIN: 'Bitte logge dich erneut ein.',
+      LOCORENT_INSERAT_FEHLT: 'Dieses Inserat gibt es nicht mehr.',
+      LOCORENT_EIGENES_INSERAT: 'Dein eigenes Inserat kannst du nicht buchen.',
+      LOCORENT_PAUSIERT: 'Das Inserat ist gerade pausiert.',
+      LOCORENT_DATUM: 'Bitte prüfe den Zeitraum (ab heute, höchstens 91 Tage am Stück).',
+      LOCORENT_MENGE: 'So viele Stück hat der Vermieter nicht.',
+      LOCORENT_PROFIL: 'Bitte ergänze zuerst Name und Wohnort in deinem Profil.',
+      LOCORENT_BELEGT: 'Im Zeitraum ist schon etwas belegt. Bitte wähle andere Tage.',
+      LOCORENT_SCHON_ANGEFRAGT: 'Du hast hier schon eine offene Anfrage. Warte auf die Antwort oder zieh sie zurück.',
+      LOCORENT_ZU_VIELE: 'Du hast gerade sehr viele offene Anfragen. Bitte warte auf Antworten.',
+      LOCORENT_VORBEI: 'Der Zeitraum ist schon vorbei.',
+      LOCORENT_KEINE_BUCHUNG: 'Diese Buchung wurde nicht gefunden.',
+      LOCORENT_NICHT_ERLAUBT: 'Das geht bei dieser Buchung gerade nicht mehr. Lade die Seite neu.'
+    };
+    function bkErr(e) {
+      const m = String(e?.message || '');
+      const k = Object.keys(BK_ERR).find(x => m.includes(x));
+      return k ? BK_ERR[k] : 'Das hat nicht geklappt. Bitte versuche es noch einmal.';
+    }
+    // Fehlt die Tabelle (SQL noch nicht ausgeführt), bleiben die Buchungsfunktionen einfach ausgeblendet
+    const bkMissing = (e) => !!e && (['42P01', 'PGRST205', 'PGRST202', '42883'].includes(e.code) || /bookings|booking_|does not exist|schema cache/i.test(e.message || ''));
+    const bkPad = (n) => String(n).padStart(2, '0');
+    const bkIso = (d) => `${d.getFullYear()}-${bkPad(d.getMonth() + 1)}-${bkPad(d.getDate())}`;
+    const bkToday = () => bkIso(new Date());
+    const bkDate = (s) => new Date(s + 'T12:00:00');
+    const bkDays = (b) => Math.round((bkDate(b.date_to) - bkDate(b.date_from)) / 86400000) + 1;
+    function bkState(b) { return b.status === 'angefragt' && b.date_to < bkToday() ? 'abgelaufen' : b.status; }
+    const bkActive = (b) => ['angefragt', 'bestaetigt', 'uebergeben'].includes(bkState(b));
+    function bkRange(b) {
+      const a = bkDate(b.date_from), z = bkDate(b.date_to);
+      const f = (d, y) => d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', ...(y ? { year: 'numeric' } : {}) });
+      const n = bkDays(b);
+      return (b.date_from === b.date_to ? f(a, true) : `${f(a, a.getFullYear() !== z.getFullYear())} – ${f(z, true)}`) + ` · ${n} ${n === 1 ? 'Tag' : 'Tage'}`;
+    }
+    const bkEur = (v) => { const n = Math.round(Number(v) * 100) / 100; return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; };
+    function bkMoney(b) {
+      const p = [];
+      if (b.total_price !== null && b.total_price !== undefined && Number(b.total_price) > 0) p.push(`${bkEur(b.total_price)} laut Inserat`);
+      if (Number(b.deposit) > 0) p.push(`Kaution ${bkEur(b.deposit)}`);
+      return p.join(' · ');
+    }
+    function bkPill(b) { const [t, c] = BK_LABEL[bkState(b)] || [b.status, 'off']; return `<span class="bk-pill ${c}">${esc(t)}</span>`; }
+
+    // Welche Knöpfe gibt es für mich bei dieser Buchung?
+    function bkActions(b, uid) {
+      const own = b.owner_id === uid, st = bkState(b), today = bkToday();
+      const a = [];
+      if (st === 'angefragt' && own) {
+        a.push({ act: 'annehmen', label: '✅ Annehmen', kind: 'primary', ask: { title: 'Anfrage annehmen?', text: 'Die Tage werden in deinem Kalender als belegt eingetragen und der Mieter bekommt Bescheid. Übergabe und Kaution sprecht ihr danach im Chat ab.', ok: 'Ja, annehmen' } });
+        a.push({ act: 'ablehnen', label: 'Ablehnen', kind: '', ask: { title: 'Anfrage ablehnen?', text: 'Der Mieter bekommt eine kurze Nachricht. Du kannst freundlich einen Grund dazuschreiben.', ok: 'Ablehnen', danger: true, reason: 'Grund (freiwillig), z. B. „Da bin ich leider im Urlaub.“' } });
+      } else if (st === 'angefragt') {
+        a.push({ act: 'zurueckziehen', label: 'Anfrage zurückziehen', kind: '', ask: { title: 'Anfrage zurückziehen?', text: 'Der Vermieter bekommt Bescheid, dass du nicht mehr anfragst.', ok: 'Zurückziehen', danger: true } });
+      } else if (st === 'bestaetigt') {
+        if (b.date_from <= today || bkDays({ date_from: today, date_to: b.date_from }) <= 2) {
+          a.push({ act: 'uebergeben', label: '📦 Übergabe bestätigen', kind: 'primary', ask: { title: 'Übergabe bestätigen?', text: own ? 'Bestätige, dass du die Sache übergeben hast. Tipp: Macht vorher das Übergabeprotokoll mit Fotos.' : 'Bestätige, dass du die Sache bekommen hast. Tipp: Macht vorher das Übergabeprotokoll mit Fotos.', ok: 'Ja, übergeben' } });
+        }
+        if (own && b.date_to <= today) a.push({ act: 'zurueckgegeben', label: '🏁 Rückgabe bestätigen', kind: 'primary', ask: { title: 'Rückgabe bestätigen?', text: 'Damit ist die Miete abgeschlossen und ihr könnt euch bewerten.', ok: 'Ja, zurückbekommen' } });
+        a.push({ act: 'stornieren', label: 'Stornieren', kind: 'danger-text', ask: { title: 'Buchung stornieren?', text: 'Die Tage werden wieder frei und dein Gegenüber bekommt Bescheid. Bitte storniere nur, wenn es wirklich nicht anders geht.', ok: 'Stornieren', danger: true, reason: 'Grund (freiwillig)' } });
+      } else if (st === 'uebergeben' && own) {
+        a.push({ act: 'zurueckgegeben', label: '🏁 Rückgabe bestätigen', kind: 'primary', ask: { title: 'Rückgabe bestätigen?', text: 'Bestätige, dass du alles zurückbekommen hast. Damit ist die Miete abgeschlossen und ihr könnt euch bewerten.', ok: 'Ja, zurückbekommen' } });
+      }
+      return a;
+    }
+    function bkButtons(b, uid) {
+      return bkActions(b, uid).map(x => `<button type="button" class="bk-btn ${x.kind}" data-bk="${esc(b.id)}" data-act="${x.act}">${esc(x.label)}</button>`).join('');
+    }
+
+    // Kleiner Bestätigen-Dialog, optional mit Textfeld
+    function bkDialog({ title, text, ok, danger, reason }) {
+      return new Promise((resolve) => {
+        let bg = document.getElementById('bk-dialog');
+        if (!bg) {
+          bg = document.createElement('div');
+          bg.id = 'bk-dialog';
+          bg.className = 'bk-modal-bg';
+          document.body.appendChild(bg);
+        }
+        bg.innerHTML = `<div class="bk-modal" role="dialog" aria-modal="true" aria-labelledby="bkd-t">
+          <h2 id="bkd-t">${esc(title)}</h2><p>${esc(text)}</p>
+          ${reason ? `<label class="bk-lab" for="bkd-r">${esc(reason)}</label><textarea id="bkd-r" rows="2" maxlength="200"></textarea>` : ''}
+          <div class="bk-row"><button type="button" class="bk-btn" data-x="0">Abbrechen</button><button type="button" class="bk-btn ${danger ? 'danger' : 'primary'}" data-x="1">${esc(ok)}</button></div></div>`;
+        bg.hidden = false;
+        const prev = document.activeElement;
+        const done = (v) => { bg.hidden = true; document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); resolve(v); };
+        const onKey = (e) => { if (e.key === 'Escape') done(null); };
+        document.addEventListener('keydown', onKey);
+        bg.onclick = (e) => {
+          if (e.target === bg) return done(null);
+          const x = e.target.closest('[data-x]');
+          if (!x) return;
+          done(x.dataset.x === '1' ? { text: (document.getElementById('bkd-r')?.value || '').trim() } : null);
+        };
+        (bg.querySelector('textarea') || bg.querySelector('[data-x="1"]')).focus();
+      });
+    }
+
+    // Knopf gedrückt: nachfragen, ausführen, Ergebnis melden. Gibt true zurück, wenn sich etwas geändert hat.
+    async function bkRun(b, act, btn) {
+      const x = bkActions(b, me.id).find(y => y.act === act);
+      if (!x) return false;
+      const r = await bkDialog(x.ask);
+      if (!r) return false;
+      if (btn) btn.disabled = true;
+      const { error } = await sb.rpc('booking_update', { p_id: b.id, p_action: act, p_text: r.text || null });
+      if (btn) btn.disabled = false;
+      if (error) { console.error(error); toast(bkErr(error)); return true; }
+      toast({ annehmen: 'Angenommen. Der Mieter bekommt Bescheid.', ablehnen: 'Abgelehnt.', zurueckziehen: 'Anfrage zurückgezogen.', stornieren: 'Buchung storniert. Die Tage sind wieder frei.', uebergeben: 'Übergabe bestätigt. Viel Spaß!', zurueckgegeben: 'Rückgabe bestätigt. Jetzt noch bewerten?' }[act]);
+      return true;
+    }
+
+    // Kalendereintrag (.ics) für bestätigte Buchungen
+    function bkIcs(b, title, who) {
+      const d = (s, add) => { const x = bkDate(s); x.setDate(x.getDate() + (add || 0)); return bkIso(x).replace(/-/g, ''); };
+      const clean = (s) => String(s || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\r?\n/g, ' ');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Locorent//Buchung//DE', 'BEGIN:VEVENT',
+        `UID:${b.id}@locorent.de`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+        `DTSTART;VALUE=DATE:${d(b.date_from)}`, `DTEND;VALUE=DATE:${d(b.date_to, 1)}`,
+        `SUMMARY:${clean('Locorent: ' + title)}`, `DESCRIPTION:${clean((who ? 'Mit ' + who + '. ' : '') + 'Details im Chat auf locorent.de')}`,
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = 'locorent-buchung.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    /* ---------- Navigation ---------- */
+    function renderNav() {
+      if (!me) return;
+      $('nav-links').innerHTML = `
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
+        <a href="buchungen.html" aria-current="page">Buchungen</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>`;
+      $('logout-link').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+    }
+    $('nav-toggle').addEventListener('click', () => {
+      const nav = $('nav-links');
+      nav.classList.toggle('show');
+      $('nav-toggle').setAttribute('aria-expanded', nav.classList.contains('show'));
+    });
+
+    /* ---------- Anzeige ---------- */
+    function showState(title, text, btnLabel, href) {
+      $('list').removeAttribute('aria-busy');
+      $('list').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${btnLabel ? `<a class="btn" href="${esc(href)}">${esc(btnLabel)}</a>` : ''}</div>`;
+    }
+    const mine = (r) => all.filter(b => r === 'vermieter' ? b.owner_id === me.id : b.renter_id === me.id);
+    const needsMe = (b) => bkState(b) === 'angefragt' && b.owner_id === me.id;
+    function matches(b) {
+      if (filter === 'alle') return true;
+      return filter === 'offen' ? bkActive(b) : !bkActive(b);
+    }
+    function syncUrl() {
+      const p = new URLSearchParams();
+      p.set('rolle', role);
+      if (filter !== 'offen') p.set('f', filter);
+      history.replaceState(null, '', 'buchungen.html?' + p.toString());
+    }
+
+    function card(b) {
+      const own = b.owner_id === me.id;
+      const other = own ? b.renter_id : b.owner_id;
+      const L = listings.get(String(b.listing_id));
+      const P = people.get(other) || {};
+      const name = P.name || 'Gelöschtes Mitglied';
+      const title = L?.title || b.listing_title || 'Inserat gelöscht';
+      const img = safeImg(Array.isArray(L?.image_urls) ? L.image_urls[0] : '');
+      const st = bkState(b);
+      const href = L ? `mietobjekt.html?id=${encodeURIComponent(b.listing_id)}` : '';
+      const chat = other ? `nachrichten.html?listing_id=${encodeURIComponent(b.listing_id ?? '')}&with=${encodeURIComponent(other)}` : '';
+      const extra = [];
+      if (chat) extra.push(`<a class="bk-btn" href="${esc(chat)}">💬 Chat</a>`);
+      if (['bestaetigt', 'uebergeben'].includes(st)) {
+        extra.push(`<button type="button" class="bk-btn" data-ics="${esc(b.id)}">📅 In Kalender</button>`);
+        if (L && other) extra.push(`<a class="bk-btn" href="${esc('sicher-mieten.html?' + new URLSearchParams({ id: b.listing_id, with: other, from: b.date_from, to: b.date_to }).toString() + '#protokoll')}">📝 Protokoll</a>`);
+      }
+      if (st === 'zurueckgegeben' && other) extra.push(`<a class="bk-btn" href="bewertung-schreiben.html?id=${encodeURIComponent(other)}&amp;role=${own ? 'mieter' : 'vermieter'}">⭐ ${esc(name.split(' ')[0])} bewerten</a>`);
+      const money = bkMoney(b);
+      return `<article class="bcard${needsMe(b) ? ' new' : ''}${bkActive(b) || st === 'zurueckgegeben' ? '' : ' off'}">
+        ${href ? `<a class="bthumb" href="${href}" tabindex="-1" aria-hidden="true">` : '<span class="bthumb" aria-hidden="true">'}${img ? `<img src="${esc(thumbOf(img))}" data-full="${esc(img)}" alt="" loading="lazy" />` : '📦'}${href ? '</a>' : '</span>'}
+        <div class="bmain">
+          <div class="btop"><h2>${href ? `<a href="${href}">${esc(title)}</a>` : esc(title)}</h2>${bkPill(b)}</div>
+          <div class="bwho">${own ? 'Mieter' : 'Vermieter'}: ${other ? `<a href="vermieter-profil.html?id=${encodeURIComponent(other)}">${esc(name)}</a>` : esc(name)}</div>
+          <div class="bdates">${esc(bkRange(b))}${b.qty > 1 ? ` · ${b.qty} Stück` : ''}</div>
+          ${money ? `<div class="bmoney">${esc(money)}</div>` : ''}
+          ${b.note ? `<p class="bnote">„${esc(b.note)}“</p>` : ''}
+        </div>
+        <div class="bacts">${bkButtons(b, me.id)}${extra.join('')}</div>
+      </article>`;
+    }
+
+    function render() {
+      ['mieter', 'vermieter'].forEach(r => {
+        const t = $('tab-' + r);
+        t.setAttribute('aria-selected', String(role === r));
+        const n = r === 'vermieter' ? all.filter(needsMe).length : mine('mieter').filter(bkActive).length;
+        $('cnt-' + r).hidden = !n;
+        $('cnt-' + r).textContent = n;
+      });
+      document.querySelectorAll('#chips [data-f]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === filter)));
+      const waiting = all.filter(needsMe).length;
+      $('alert').hidden = !waiting || role !== 'vermieter';
+      $('alert').textContent = waiting === 1 ? '⏳ 1 neue Anfrage wartet auf deine Antwort.' : `⏳ ${waiting} neue Anfragen warten auf deine Antwort.`;
+      const list = mine(role);
+      const shown = list.filter(matches).sort((a, b) => {
+        if (needsMe(a) !== needsMe(b)) return needsMe(a) ? -1 : 1;
+        return filter === 'offen' ? a.date_from.localeCompare(b.date_from) : b.created_at.localeCompare(a.created_at);
+      });
+      $('list').removeAttribute('aria-busy');
+      if (!list.length) {
+        return role === 'vermieter'
+          ? showState('Noch keine Anfragen', 'Sobald jemand eins deiner Inserate bucht, siehst du die Anfrage hier und kannst sie annehmen oder ablehnen.', 'Meine Inserate', 'inserate.html')
+          : showState('Noch nichts gebucht', 'Wähle im Inserat deinen Zeitraum und tippe auf „Anfrage senden“. Danach findest du die Buchung hier.', 'Angebote entdecken', 'search_results.html');
+      }
+      if (!shown.length) return showState(filter === 'offen' ? 'Gerade nichts offen' : 'Noch nichts erledigt', filter === 'offen' ? 'Erledigte und abgesagte Buchungen findest du unter „Erledigt“.' : 'Hier landen abgeschlossene, abgelehnte und stornierte Buchungen.');
+      $('list').innerHTML = shown.map(card).join('');
+      $('list').querySelectorAll('img[data-full]').forEach(i => i.addEventListener('error', () => { if (i.src !== i.dataset.full) i.src = i.dataset.full; else i.replaceWith('📦'); }));
+      $('live').textContent = `${shown.length} ${shown.length === 1 ? 'Buchung' : 'Buchungen'}`;
+    }
+
+    $('tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-role]'); if (!t) return; role = t.dataset.role; syncUrl(); render(); });
+    $('tabs').addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      role = role === 'mieter' ? 'vermieter' : 'mieter'; syncUrl(); render(); $('tab-' + role).focus();
+    });
+    $('chips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; filter = c.dataset.f; syncUrl(); render(); });
+    $('list').addEventListener('click', async (e) => {
+      const ic = e.target.closest('[data-ics]');
+      if (ic) {
+        const b = all.find(x => x.id === ic.dataset.ics);
+        if (b) bkIcs(b, listings.get(String(b.listing_id))?.title || b.listing_title, people.get(b.owner_id === me.id ? b.renter_id : b.owner_id)?.name);
+        return;
+      }
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const b = all.find(x => x.id === btn.dataset.bk);
+      if (b && await bkRun(b, btn.dataset.act, btn)) await load();
+    });
+
+    /* ---------- Daten ---------- */
+    async function load() {
+      const { data, error } = await sb.from('bookings').select('*')
+        .or(`owner_id.eq.${me.id},renter_id.eq.${me.id}`)
+        .order('created_at', { ascending: false }).limit(300);
+      if (error) {
+        console.error(error);
+        $('tabs').hidden = $('chips').hidden = true;
+        return bkMissing(error)
+          ? showState('Bald verfügbar', 'Buchungen werden gerade eingerichtet. Schau bitte später noch einmal vorbei.', 'Zur Startseite', 'index.html')
+          : showState('Das hat nicht geklappt', 'Deine Buchungen konnten nicht geladen werden. Bitte lade die Seite neu.', 'Neu laden', 'buchungen.html');
+      }
+      all = data || [];
+      const lids = [...new Set(all.map(b => b.listing_id).filter(v => v !== null && v !== undefined))];
+      const uids = [...new Set(all.flatMap(b => [b.owner_id, b.renter_id]).filter(v => v && v !== me.id))];
+      const [L, P] = await Promise.all([
+        lids.length ? sb.from('listings').select('id, title, image_urls').in('id', lids) : Promise.resolve({ data: [] }),
+        uids.length ? sb.from('profiles').select('id, name, avatar_url').in('id', uids) : Promise.resolve({ data: [] })
+      ]);
+      listings = new Map((L.data || []).map(l => [String(l.id), l]));
+      people = new Map((P.data || []).map(p => [p.id, p]));
+      if (!role) role = all.some(needsMe) || (!all.some(b => b.renter_id === me.id) && all.some(b => b.owner_id === me.id)) ? 'vermieter' : 'mieter';
+      $('tabs').hidden = $('chips').hidden = false;
+      render();
+    }
+
+    window.addEventListener('pageshow', (e) => { if (e.persisted && me) load(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) load(); });
+
+    async function init() {
+      try { const { data } = await sb.auth.getSession(); me = data?.session?.user || null; } catch (err) { console.error(err); }
+      renderNav();
+      if (!me) return showState('Bitte einloggen', 'Melde dich an, um deine Buchungen zu sehen.', 'Einloggen', 'login.html?redirect=' + encodeURIComponent('buchungen.html'));
+      await load();
+    }
+    init();
+  </script>
+</body>
+</html>

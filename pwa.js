@@ -1,5 +1,16 @@
 // Locorent als App: Service Worker anmelden und dezent anbieten, Locorent auf den Startbildschirm zu legen.
 (() => {
+  // Tablets: Bis 1000 px Breite passt das Menü nicht in eine Zeile, dann wie am Handy über ☰ öffnen
+  try {
+    const css = document.createElement('style');
+    css.textContent = '@media (min-width: 761px) and (max-width: 1000px) {'
+      + ' header.site .bar { flex-wrap: wrap; }'
+      + ' #nav-toggle { display: block !important; }'
+      + ' nav#nav-links { display: none !important; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }'
+      + ' nav#nav-links.show { display: flex !important; }'
+      + ' nav#nav-links a { padding: 0.75rem 1rem; } }';
+    document.head.appendChild(css);
+  } catch { /* egal */ }
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker:', e)));
   }

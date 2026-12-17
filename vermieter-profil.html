@@ -328,7 +328,7 @@
 
     function renderNav() {
       $('nav-links').innerHTML = me
-        ? '<a href="index.html">Start</a><a href="favoriten.html">Favoriten</a><a href="nachrichten-inbox.html">Nachrichten</a><a href="inserate.html">Meine Inserate</a><a href="profil.html">Profil</a><a href="#" id="logout-link">Logout</a>'
+        ? '<a href="index.html">Start</a><a href="favoriten.html">Favoriten</a><a href="nachrichten-inbox.html">Nachrichten</a><a href="buchungen.html">Buchungen</a><a href="inserate.html">Meine Inserate</a><a href="profil.html">Profil</a><a href="#" id="logout-link">Logout</a>'
         : `<a href="index.html">Start</a><a href="search_results.html">Angebote</a><a href="${esc(loginHref())}">Einloggen</a><a href="register.html" class="cta">Registrieren</a>`;
       const lo = $('logout-link');
       if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
@@ -584,6 +584,13 @@
 
       renderProfile({ ...pRes.data, ...(accRes && !accRes.error && accRes.data ? accRes.data : {}) }, active, rows);
       renderReviews(latest, rows, myRoles, contact);
+      // Abgeschlossene Mieten über Locorent (SQL „Buchungen“; fehlt es, einfach ohne)
+      sb.rpc('booking_stats', { p_user: userId }).then(({ data, error }) => {
+        const n = !error && data ? (Number(data.vermietet) || 0) + (Number(data.gemietet) || 0) : 0;
+        const box = document.querySelector('#profile .stats');
+        if (!n || !box) return;
+        box.insertAdjacentHTML('beforeend', `<span class="pill" title="${Number(data.vermietet) || 0}× vermietet, ${Number(data.gemietet) || 0}× gemietet">🤝 ${n} ${n === 1 ? 'abgeschlossene Miete' : 'abgeschlossene Mieten'}</span>`);
+      }, () => {});
       if (lRes.error) { console.error(lRes.error); $('listings').innerHTML = '<div class="empty">Die Inserate konnten nicht geladen werden.</div>'; }
       else renderListings(listings, isMe);
     }
