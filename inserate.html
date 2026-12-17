@@ -659,6 +659,7 @@
     $('year').textContent = new Date().getFullYear();
 
     const BUCKET = 'listing-images';
+    let defaultSeller = 'privat'; // aus dem Profil (privat/gewerblich)
     let fromGesuch = null;   // Gesuch, für das gerade ein Inserat angelegt wird
     const MAX_LISTINGS = 10, MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1600;
     const TITLE_MAX = 80, DESC_MAX = 500;
@@ -1388,6 +1389,7 @@
       FIELDS.forEach(f => setErr(f, ''));
       contactOk = false; $('w-contact').hidden = true;
       $('seller-help').hidden = true;
+      if (defaultSeller === 'gewerblich') { const r = document.querySelector('input[name=seller][value=gewerblich]'); if (r) r.checked = true; $('seller-help').hidden = false; }
       $('price-hint').hidden = true;
       extrasFill({}); $('f-extras').open = false;
       counters();
@@ -1743,6 +1745,12 @@
         const { data, error } = await sb.from('profiles').select('name').eq('id', user.id).maybeSingle();
         if (error) throw error;
         profileOk = !!(data && String(data.name || '').trim());
+        // Kontotyp aus dem Profil als Vorauswahl für „Anbieter“ (SQL „Kontotyp“; fehlt es, bleibt „Privat“)
+        const acc = await sb.from('profiles').select('account_type').eq('id', user.id).maybeSingle();
+        if (!acc.error && acc.data?.account_type === 'gewerblich') {
+          defaultSeller = 'gewerblich';
+          if (!store.get(draftKey())) { const r = document.querySelector('input[name=seller][value=gewerblich]'); if (r) { r.checked = true; $('seller-help').hidden = false; if (typeof xVisibility === 'function') xVisibility(); } }
+        }
       } catch (e) { console.error(e); profileOk = true; } // im Zweifel nicht blockieren
       $('profile-notice').hidden = profileOk;
     }

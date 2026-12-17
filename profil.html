@@ -111,6 +111,14 @@
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
     .panel h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 1rem; }
     .panel > p.lead { margin: -0.5rem 0 1rem; color: var(--muted); }
+    /* Kontotyp */
+    .acctseg { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .acctseg label { cursor: pointer; }
+    .acctseg input { position: absolute; opacity: 0; pointer-events: none; }
+    .acctseg span { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 700; }
+    .acctseg input:checked + span { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .acctseg input:focus-visible + span { outline: 3px solid var(--lime); outline-offset: 2px; }
+    #imprint { min-height: 120px; }
     /* Urlaubsmodus */
     .awayrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; max-width: 460px; }
     .awayrow label { display: block; font-weight: 700; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
@@ -270,6 +278,24 @@
         <h2 id="h-profile">Profil bearbeiten</h2>
         <form id="profile-form" novalidate>
           <div class="grid2">
+            <div class="field full acct-x" id="f-acct" hidden>
+              <div class="lab"><span class="lbl" id="acct-l">Ich bin</span></div>
+              <div class="acctseg" role="radiogroup" aria-labelledby="acct-l">
+                <label><input type="radio" name="acct" value="privat" checked /><span>👤 Privatperson</span></label>
+                <label><input type="radio" name="acct" value="gewerblich" /><span>🏢 Gewerblich / Firma</span></label>
+              </div>
+              <div class="help">Wird in deinem Profil und bei deinen Inseraten angezeigt.</div>
+            </div>
+            <div class="field full biz" id="f-company" hidden>
+              <div class="lab"><label for="company">Firmenname</label><span class="count" id="c-company">0 / 80</span></div>
+              <input type="text" id="company" maxlength="80" placeholder="z. B. Müller Eventverleih GmbH" autocomplete="organization" />
+            </div>
+            <div class="field full biz" id="f-imprint" hidden>
+              <div class="lab"><label for="imprint">Impressum / Anbieterangaben</label><span class="count" id="c-imprint">0 / 1500</span></div>
+              <textarea id="imprint" maxlength="1500" placeholder="Firmenname, Inhaber oder Geschäftsführer, Anschrift, E-Mail, Telefon, ggf. Handelsregister und USt-IdNr."></textarea>
+              <div class="help">Gewerbliche Anbieter müssen diese Angaben machen. Sie stehen öffentlich in deinem Profil. Hier sind Telefon und E-Mail ausdrücklich erlaubt.</div>
+              <div class="err" id="e-imprint"></div>
+            </div>
             <div class="field" id="f-name">
               <div class="lab"><label for="name">Name</label><span class="count" id="c-name">0 / 40</span></div>
               <input type="text" id="name" maxlength="40" placeholder="z. B. Anna M." autocomplete="name" />
@@ -661,6 +687,8 @@
     function counters() {
       $('c-name').textContent = `${$('name').value.length} / ${NAME_MAX}`;
       $('c-bio').textContent = `${$('bio').value.length} / ${BIO_MAX}`;
+      $('c-company').textContent = `${$('company').value.length} / 80`;
+      $('c-imprint').textContent = `${$('imprint').value.length} / 1500`;
     }
     function setDirty(v) {
       dirty = v;
@@ -672,6 +700,11 @@
       $('city').value = profile?.city || '';
       setCityOk(!!profile?.city?.trim()); // gespeicherter Ort gilt als bestätigt
       $('bio').value = profile?.bio || '';
+      if (hasAcct) {
+        const r = document.querySelector(`input[name=acct][value="${profile?.account_type === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
+        $('company').value = profile?.company_name || ''; $('imprint').value = profile?.imprint || '';
+        acctVisibility(); setErr('imprint', '');
+      }
       $('email').value = user.email || '';
       $('public-link').href = `vermieter-profil.html?id=${encodeURIComponent(user.id)}`;
       setErr('name', ''); setErr('city', '');
@@ -679,6 +712,20 @@
       setDirty(false);
     }
     ['name', 'bio'].forEach(id => $(id).addEventListener('input', () => { setDirty(true); counters(); if (id === 'name') setErr('name', ''); }));
+    /* ---------- Kontotyp (privat / gewerblich) ---------- */
+    let hasAcct = false;
+    const acctValue = () => (document.querySelector('input[name=acct]:checked') || {}).value || 'privat';
+    function acctVisibility() { document.querySelectorAll('.biz').forEach(el => { el.hidden = !hasAcct || acctValue() !== 'gewerblich'; }); }
+    document.querySelectorAll('input[name=acct]').forEach(r => r.addEventListener('change', () => { acctVisibility(); setDirty(true); }));
+    ['company', 'imprint'].forEach(id => $(id).addEventListener('input', () => { setDirty(true); counters(); if (id === 'imprint') setErr('imprint', ''); }));
+    async function loadAcct() {
+      const { data, error } = await sb.from('profiles').select('account_type, company_name, imprint').eq('id', user.id).maybeSingle();
+      if (error) return; // SQL „Kontotyp“ noch nicht ausgeführt
+      hasAcct = true;
+      profile = { ...(profile || {}), ...(data || {}) };
+      $('f-acct').hidden = false;
+      if (!dirty) fillForm(); else acctVisibility();
+    }
     $('reset-btn').addEventListener('click', async () => {
       if (!dirty || await openModal({ title: 'Änderungen verwerfen?', text: 'Deine ungespeicherten Änderungen gehen verloren.', ok: 'Verwerfen', danger: true })) fillForm();
     });
@@ -708,18 +755,28 @@
       else if (CONTACT_RE.test(name)) { setErr('name', 'Bitte keine Telefonnummer oder E-Mail im Namen.'); bad = bad || 'name'; }
       if (city.length < 2) { setErr('city', 'Bitte gib deinen Ort ein und wähle ihn aus der Liste.'); bad = bad || 'city'; }
       else if (!cityOk && !geoDown) { setErr('city', 'Bitte wähle deinen Ort aus der Vorschlagsliste.'); bad = bad || 'city'; searchCity(); }
+      const acct = hasAcct ? acctValue() : null, company = $('company').value.trim(), imprint = $('imprint').value.trim();
+      if (hasAcct && acct === 'gewerblich' && imprint.length < 20) { setErr('imprint', 'Bitte gib als gewerblicher Anbieter deine Anbieterangaben an (mindestens Name, Anschrift und Kontakt).'); bad = bad || 'imprint'; }
       if (bad) { $(bad).focus(); return; }
       if (CONTACT_RE.test(bio) && !await openModal({ title: 'Kontaktdaten im Profiltext?', text: 'Dein Text enthält offenbar eine Telefonnummer oder E-Mail-Adresse. Diese sind für alle sichtbar. Trotzdem speichern?', ok: 'Trotzdem speichern' })) { $('bio').focus(); return; }
 
       saving = true;
       $('save-btn').disabled = true;
       $('save-btn').textContent = 'Wird gespeichert …';
-      const { data, error } = await sb.from('profiles').upsert({ id: user.id, name, city, bio }).select('id, name, city, bio, avatar_url').maybeSingle();
+      const prevAcct = profile?.account_type || 'privat';
+      const row = { id: user.id, name, city, bio };
+      if (hasAcct) Object.assign(row, { account_type: acct, company_name: acct === 'gewerblich' ? company || null : null, imprint: acct === 'gewerblich' ? imprint || null : null });
+      const { data, error } = await sb.from('profiles').upsert(row).select(`id, name, city, bio, avatar_url${hasAcct ? ', account_type, company_name, imprint' : ''}`).maybeSingle();
       saving = false;
       $('save-btn').disabled = false;
       $('save-btn').textContent = 'Änderungen speichern';
       if (error) { console.error(error); toast('Das Profil konnte nicht gespeichert werden.'); return; }
-      profile = { ...(profile || {}), ...(data || { name, city, bio }) };
+      profile = { ...(profile || {}), ...(data || row) };
+      // Kontotyp geändert: alle eigenen Inserate passend kennzeichnen
+      if (hasAcct && acct !== prevAcct) {
+        const { data: upd } = await sb.from('listings').update({ seller_type: acct }).eq('user_id', user.id).select('id');
+        if (upd && upd.length) setTimeout(() => toast(`Deine ${upd.length === 1 ? 'Inserat ist' : upd.length + ' Inserate sind'} jetzt als ${acct === 'gewerblich' ? 'gewerblich' : 'privat'} gekennzeichnet.`), 1800);
+      }
       $('name').value = profile.name || name;
       setDirty(false);
       renderHero();
@@ -1223,6 +1280,7 @@
       updateRules();
       if (!profile?.name?.trim()) $('name').focus({ preventScroll: true });
       loadNotify();
+      loadAcct();
       loadAway();
     }
 

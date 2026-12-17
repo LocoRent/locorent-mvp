@@ -175,6 +175,11 @@
       .foot-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    .biz { margin: 0.2rem 0 0.3rem; font-size: 0.92rem; color: var(--forest-deep); }
+    .biz.priv { color: var(--muted); }
+    details.imprint { margin: 0.6rem 0 0.4rem; background: #f7faf5; border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.8rem; max-width: 560px; }
+    details.imprint summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--forest); }
+    details.imprint p { white-space: pre-line; margin: 0.5rem 0 0.2rem; font-size: 0.9rem; color: var(--ink); overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -352,8 +357,10 @@
         <div class="photo" aria-hidden="true">${avatar}</div>
         <div>
           <h1 class="pname">${esc(name)}</h1>
+          ${p.account_type === 'gewerblich' ? `<p class="biz">🏢 <b>Gewerblicher Anbieter</b>${p.company_name ? ' · ' + esc(p.company_name) : ''}</p>` : p.account_type === 'privat' ? '<p class="biz priv">👤 Privatperson</p>' : ''}
           <p class="pcity">${p.city ? '📍 ' + esc(p.city) : 'Ort nicht angegeben'}</p>
           ${bio ? `<p class="bio${bio.length > 220 ? ' clamp' : ''}" id="bio">${esc(bio)}</p>${bio.length > 220 ? '<button type="button" class="linkbtn" id="bio-toggle" aria-expanded="false">Mehr anzeigen</button>' : ''}` : ''}
+          ${p.account_type === 'gewerblich' && (p.imprint || '').trim() ? `<details class="imprint" id="impressum"><summary>Impressum / Anbieterangaben</summary><p>${esc(p.imprint.trim())}</p></details>` : ''}
           <div class="stats">
             <span class="pill">📦 ${activeCount} ${activeCount === 1 ? 'Inserat' : 'Inserate'}</span>
             ${ratingPills(rows)}
@@ -365,6 +372,7 @@
           ${isMe ? '' : `<a class="btn" href="kontakt.html?report=user&amp;user=${encodeURIComponent(userId)}">Melden</a>`}
         </div>`;
       $('profile').querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.parentElement.textContent = initials(name); }, { once: true }));
+      if (location.hash === '#impressum' && $('impressum')) { $('impressum').open = true; setTimeout(() => $('impressum').scrollIntoView({ block: 'center' }), 200); }
       document.title = `${name} – Vermieterprofil – Locorent`;
       seoTags(`https://www.locorent.de/vermieter-profil.html?id=${encodeURIComponent(userId)}`, true);
       const meta = document.querySelector('meta[name="description"]');
@@ -549,14 +557,16 @@
       }
       const isMe = !!me && me.id === userId;
 
-      const [pRes, lRes, rows, latest, myRoles, contact, favSet] = await Promise.all([
+      const [pRes, lRes, rows, latest, myRoles, contact, favSet, accRes] = await Promise.all([
         sb.from('profiles').select('name, city, bio, avatar_url').eq('id', userId).maybeSingle(),
         loadListings(isMe),
         loadRatings(),
         loadLatest(),
         loadMyRoles(),
         checkContact(),
-        loadFavs()
+        loadFavs(),
+        // Kontotyp, Firmenname, Impressum (SQL „Kontotyp“; fehlt es, einfach ohne)
+        sb.from('profiles').select('account_type, company_name, imprint').eq('id', userId).maybeSingle().then(r => r, () => ({ error: true }))
       ]);
 
       if (pRes.error || !pRes.data) {
@@ -572,7 +582,7 @@
       const active = listings.filter(l => l.is_available !== false).length;
       if (isMe && listings.length > active) $('list-h').textContent = `Deine Inserate (${active} aktiv, ${listings.length - active} pausiert)`;
 
-      renderProfile(pRes.data, active, rows);
+      renderProfile({ ...pRes.data, ...(accRes && !accRes.error && accRes.data ? accRes.data : {}) }, active, rows);
       renderReviews(latest, rows, myRoles, contact);
       if (lRes.error) { console.error(lRes.error); $('listings').innerHTML = '<div class="empty">Die Inserate konnten nicht geladen werden.</div>'; }
       else renderListings(listings, isMe);
