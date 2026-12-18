@@ -380,25 +380,18 @@
     }
 
     /* ---------- Bewertungen, die ich schon abgegeben habe ---------- */
-    let givenReviews = null; // Set aus "personId|rolle" (Rolle leer bei älteren Bewertungen)
-    async function loadGivenReviews() {
+    let reviewOpen = [];     // Buchungen, die ich gerade bewerten kann (SQL „Echte Bewertungen“)
+    async function loadReviewOpen() {
       try {
-        let res = await sb.from('reviews').select('to_user_id, role').eq('from_user_id', me.id).limit(1000);
-        if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
-          res = await sb.from('reviews').select('to_user_id').eq('from_user_id', me.id).limit(1000);
-        }
-        if (res.error) return null;
-        return new Set((res.data || []).map(r => `${r.to_user_id}|${r.role || ''}`));
-      } catch { return null; }
+        const { data, error } = await sb.rpc('review_open');
+        if (error) return [];
+        return (Array.isArray(data) ? data : []).filter(o => o.my_rating == null);
+      } catch { return []; }
     }
-    // Welche Rolle hatte die andere Person in diesem Chat? Mein Inserat → sie ist Mieter, sonst Vermieter.
-    const otherRole = (c) => (isMine(c) ? 'mieter' : 'vermieter');
-    // Bewerten geht erst, wenn beide geschrieben haben (wie has_contact) und noch keine Bewertung für diese Rolle existiert
-    function canRate(c) {
-      if (!givenReviews || !c.iWrote || !c.theyWrote || !c.profile) return false;
-      // Inserat gelöscht: Rolle unklar, dann nur anbieten, solange es noch gar keine Bewertung für die Person gibt
-      if (!c.listing) return ![...givenReviews].some(k => k.startsWith(c.otherId + '|'));
-      return !givenReviews.has(`${c.otherId}|${otherRole(c)}`) && !givenReviews.has(`${c.otherId}|`);
+    // Bewerten geht nach einer Buchung über Locorent: passende offene Buchung zu Person und Inserat
+    function rateFor(c) {
+      if (!c.profile) return null;
+      return reviewOpen.find(o => String(o.other_id) === String(c.otherId) && String(o.listing_id ?? '') === String(c.listingId ?? '')) || null;
     }
 
     /* ---------- Archiv (nur in diesem Browser) ---------- */
@@ -489,7 +482,7 @@
       const [profRes, listings, given] = await Promise.all([
         fetchIn('profiles', 'id,name,avatar_url', [...new Set(arr.map(g => g.otherId))]),
         fetchListings([...new Set(arr.map(g => g.listingId).filter(v => v != null))]),
-        loadGivenReviews()
+        loadReviewOpen()
       ]);
       if (token !== loadToken) return;
       if (profRes.error) console.error('Fehler beim Laden (profiles):', profRes.error);
@@ -499,7 +492,7 @@
       const prevUnread = chats.reduce((a, c) => a + c.unread, 0);
       const hadChats = lastLoad > 0;
       chats = arr.map(g => ({ ...g, profile: pMap.get(String(g.otherId)) || null, listing: lMap.get(String(g.listingId)) || null }));
-      givenReviews = given;
+      reviewOpen = given;
       lastLoad = Date.now();
 
       // Neue Nachricht im Hintergrund eingetroffen: kurz Bescheid geben
@@ -607,10 +600,9 @@
         const own = c.last.sender_id === me.id;
         const text = (c.last.content || '').slice(0, 160);
         const href = `nachrichten.html?listing_id=${encodeURIComponent(c.listingId ?? '')}&with=${encodeURIComponent(c.otherId)}`;
-        const rate = !canRate(c) ? ''
-          : c.listing
-            ? `<a class="rate" href="bewertung-schreiben.html?id=${encodeURIComponent(c.otherId)}&amp;role=${otherRole(c)}">⭐ Als ${otherRole(c) === 'mieter' ? 'Mieter' : 'Vermieter'} bewerten</a>`
-            : `<a class="rate" href="bewertung-schreiben.html?id=${encodeURIComponent(c.otherId)}">⭐ Bewerten</a>`;
+        const ro = rateFor(c);
+        const rate = !ro ? ''
+          : `<a class="rate" href="bewertung-schreiben.html?id=${encodeURIComponent(c.otherId)}&amp;buchung=${encodeURIComponent(ro.booking_id)}">⭐ Als ${ro.role === 'mieter' ? 'Mieter' : 'Vermieter'} bewerten</a>`;
         const arch = isArchived(c);
         const wms = waitingMs(c);
         const tags = [

@@ -575,12 +575,13 @@
 
     // Bewertungen mit Rolle laden; fehlt die Spalte noch, ohne Rolle
     async function loadReviews(uid) {
-      let res = await sb.from('reviews').select('rating, role').eq('to_user_id', uid).limit(500);
-      if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
-        res = await sb.from('reviews').select('rating').eq('to_user_id', uid).limit(500);
-      }
+      const colMissing = (e) => e && (e.code === '42703' || /column/i.test(e.message || ''));
+      let res = await sb.from('reviews').select('rating, role, visible_at').eq('to_user_id', uid).limit(500);
+      if (colMissing(res.error)) res = await sb.from('reviews').select('rating, role').eq('to_user_id', uid).limit(500);
+      if (colMissing(res.error)) res = await sb.from('reviews').select('rating').eq('to_user_id', uid).limit(500);
       if (res.error) { console.warn('Bewertungen nicht verfügbar:', res.error.message); return []; }
-      return res.data || [];
+      // Verdeckte Bewertungen (nur die eigenen sind lesbar) zählen erst, wenn sie sichtbar sind
+      return (res.data || []).filter(r => !r.visible_at || Date.parse(r.visible_at) <= Date.now());
     }
     // Für ein Inserat zählt die Erfahrung mit der Person als Vermieter.
     // Ältere Bewertungen ohne Rolle zählen mit; gibt es nur Mieter-Bewertungen, zeigen wir den Gesamtwert.

@@ -153,6 +153,17 @@
     .rmeta a { color: var(--muted); }
     .rmeta a:hover { color: var(--danger); }
     .rmeta a.edit:hover { color: var(--forest); }
+    .rmeta button.lnk { border: 0; background: none; padding: 0; font: inherit; color: var(--forest); font-weight: 700; cursor: pointer; text-decoration: underline; min-height: 32px; }
+    .reply { margin: 0.6rem 0 0.4rem; padding: 0.65rem 0.85rem; background: #f3f7f0; border-left: 3px solid var(--leaf, #3f8f5b); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: 0.93rem; }
+    .reply b { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.15rem; }
+    .reply p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .rform { margin: 0.6rem 0 0.4rem; display: grid; gap: 0.5rem; }
+    .rform textarea { width: 100%; min-height: 84px; padding: 0.7rem 0.85rem; border-radius: var(--r-md); border: 1px solid var(--line); font: inherit; resize: vertical; }
+    .rform .row2 { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .rform .row2 small { color: var(--muted); margin-left: auto; }
+    .rform .rerr { color: var(--danger); font-weight: 600; font-size: 0.88rem; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .hidden-note { background: #fff7dd; border: 1px solid #ecd98c; color: #5c4a00; font-size: 0.75rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 999px; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.6rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
@@ -316,11 +327,14 @@
     let starFilter = Math.min(5, Math.max(0, parseInt(params.get('stars'), 10) || 0));
     let query = (params.get('q') || '').slice(0, 40);
     let shown = PAGE;
-    let canReview = null;   // true/false aus der Kontaktprüfung, null = unbekannt
+    let openWith = [];      // meine Buchungen mit dieser Person, die ich gerade bewerten kann
+    let myHidden = [];      // meine Bewertungen dieser Person, die noch verdeckt sind
+    let replyOpen = -1;     // Bewertung, unter der gerade das Antwortfeld offen ist
     const ROLES = ['vermieter', 'mieter'];
     const ROLE_LABEL = { vermieter: 'als Vermieter', mieter: 'als Mieter' };
     let roleFilter = ROLES.includes(params.get('role')) ? params.get('role') : '';
     let hasRoleCol = true;  // false, solange die Spalte „role“ in der Datenbank fehlt
+    let hasReplyCol = true; // false, solange das SQL „Echte Bewertungen“ fehlt
     let qTimer;
 
     function esc(s) {
@@ -400,24 +414,30 @@
     }
 
     function ctaHtml(name) {
-      const mineList = user ? all.filter(r => r.from_user_id === user.id) : [];
-      const mineExists = mineList.length > 0;
+      const first = esc(String(name || '').split(' ')[0] || 'diese Person');
       const isSelf = user && user.id === targetId;
-      const writeHref = `bewertung-schreiben.html?id=${encodeURIComponent(targetId)}`;
-      if (isSelf) return '<p>So sehen andere Nutzer deine Bewertungen.</p>';
-      if (!user) return `<p>Du hast Erfahrungen mit ${esc(name)} gemacht?</p><a class="btn primary" href="login.html?redirect=${encodeURIComponent(writeHref)}">Einloggen und bewerten</a>`;
-      if (mineExists) {
-        const roles = new Set(mineList.map(r => r.role || ''));
-        if (!hasRoleCol || roles.has('')) return `<p>Du hast schon bewertet. Du kannst deine Bewertung ändern.</p><a class="btn primary" href="${esc(writeHref)}">Meine Bewertung ändern</a>`;
-        // Pro Rolle ist eine eigene Bewertung möglich
-        const done = ROLES.filter(rl => roles.has(rl));
-        const open = ROLES.filter(rl => !roles.has(rl));
-        return `<p>Du hast ${esc(name)} ${done.map(rl => ROLE_LABEL[rl]).join(' und ')} bewertet.</p>` +
-          done.map(rl => `<a class="btn primary" href="${esc(writeHref + '&role=' + rl)}">Bewertung ${ROLE_LABEL[rl]} ändern</a>`).join(' ') +
-          open.map(rl => ` <a class="btn" href="${esc(writeHref + '&role=' + rl)}">Auch ${ROLE_LABEL[rl]} bewerten</a>`).join('');
+      const base = `bewertung-schreiben.html?id=${encodeURIComponent(targetId)}`;
+      if (isSelf) return '<p>So sehen andere Nutzer deine Bewertungen. Auf jede Bewertung kannst du einmal öffentlich antworten.</p>';
+      if (!user) return `<p>Du hast bei ${esc(name)} gemietet oder an ${first} vermietet?</p><a class="btn primary" href="login.html?redirect=${encodeURIComponent(base)}">Einloggen und bewerten</a>`;
+      const parts = [];
+      if (myHidden.length) {
+        const h = myHidden[0];
+        parts.push(`<p class="info">Deine Bewertung ist noch verdeckt. Sie wird sichtbar, sobald ${first} auch bewertet hat, spätestens am ${esc(fmtDay(h.visible_at))}.</p><a class="btn" href="${esc(base + '&buchung=' + encodeURIComponent(h.booking_id))}">Bewertung ändern</a>`);
       }
-      if (canReview === false) return `<p class="info">Bewerten ist möglich, sobald ihr euch beide über den Locorent-Chat geschrieben habt, zum Beispiel zu einer Anfrage für ein Inserat.</p><a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(targetId)}">Inserate ansehen</a>`;
-      return `<p>Du hast Erfahrungen mit ${esc(name)} gemacht?</p><a class="btn primary" href="${esc(writeHref)}">Bewertung abgeben</a>`;
+      const fresh = openWith.filter(o => o.my_rating == null);
+      if (fresh.length) {
+        const o = fresh[0];
+        parts.push(`<p>Du kannst ${first} für „${esc(o.listing_title || 'eure Miete')}“ bewerten, noch bis ${esc(fmtDay(o.ends))}.</p><a class="btn primary" href="${esc(base + (fresh.length === 1 ? '&buchung=' + encodeURIComponent(o.booking_id) : ''))}">Bewertung abgeben</a>`);
+      }
+      if (parts.length) return parts.join('');
+      if (all.some(r => r.from_user_id === user.id)) return `<p>Du hast ${first} schon bewertet. Nach eurer nächsten Buchung kannst du wieder bewerten.</p>`;
+      return `<p class="info">Bewerten kann nur, wer über Locorent bei ${first} gemietet oder an ${first} vermietet hat, bis 14 Tage nach Mietende. So bleiben alle Bewertungen echt.</p><a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(targetId)}">Inserate ansehen</a>`;
+    }
+    // Datum (JJJJ-MM-TT oder Zeitstempel) als TT.MM.JJJJ
+    function fmtDay(v) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+      const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v);
+      return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
 
     // Umschalter Gesamt / als Vermieter / als Mieter mit eigenem Durchschnitt
@@ -512,15 +532,28 @@
       const q = query.trim();
       const kw = KEYWORDS.find(k => norm(k[0]) === norm(q));
       const text = kw ? esc(r.comment) : highlight(r.comment, q);
-      const action = mine
-        ? `<a class="edit" href="bewertung-schreiben.html?id=${encodeURIComponent(targetId)}${r.role ? '&amp;role=' + r.role : ''}">Bearbeiten</a>`
+      const isTarget = user && user.id === targetId;
+      const idx = all.indexOf(r);
+      const action = mine ? ''
         : `<a href="kontakt.html?report=review&user=${encodeURIComponent(r.from_user_id || '')}&about=${encodeURIComponent(targetId)}" rel="nofollow">Melden</a>`;
+      const replyBtn = isTarget && hasReplyCol && r.from_user_id && replyOpen !== idx
+        ? `<button type="button" class="lnk" data-reply="${idx}">${r.reply ? 'Antwort bearbeiten' : 'Antworten'}</button>` : '';
+      const isVer = !!r.booking_id || verified.has(r.from_user_id);
+      const replyHtml = replyOpen === idx
+        ? `<form class="rform" data-rform="${idx}">
+            <label class="sr" for="rtext-${idx}">Deine öffentliche Antwort</label>
+            <textarea id="rtext-${idx}" maxlength="300" placeholder="Deine öffentliche Antwort, sachlich und freundlich">${esc(r.reply || '')}</textarea>
+            <div class="row2"><button type="submit" class="btn primary">Antwort speichern</button><button type="button" class="btn" data-rcancel>Abbrechen</button><small>max. 300 Zeichen</small></div>
+            <div class="rerr" role="alert"></div>
+          </form>`
+        : r.reply ? `<div class="reply"><b>Antwort von ${esc(profile?.name || 'der bewerteten Person')}</b><p>${esc(r.reply)}</p></div>` : '';
       return `<article class="review${mine ? ' mine' : ''}">
         <img src="${esc(avatar)}" alt="" loading="lazy" data-img data-name="${esc(name)}" />
         <div class="rbody">
-          <div class="rhead">${nameEl}${mine ? '<span class="badge">Deine Bewertung</span>' : ''}${stars(r.rating)}${hasRoleCol && r.role ? `<span class="rtag">${esc(ROLE_LABEL[r.role])}</span>` : ''}${verified.has(r.from_user_id) ? '<span class="rtag ver" title="Die beiden haben über Locorent eine Miete abgeschlossen">✓ Verifizierte Miete</span>' : ''}</div>
+          <div class="rhead">${nameEl}${mine ? '<span class="badge">Deine Bewertung</span>' : ''}${stars(r.rating)}${hasRoleCol && r.role ? `<span class="rtag">${esc(ROLE_LABEL[r.role])}</span>` : ''}${isVer ? '<span class="rtag ver" title="Die Bewertung gehört zu einer Miete, die über Locorent gebucht wurde">✓ Verifizierte Miete</span>' : ''}</div>
           <p class="rtext">${text}</p>
-          <div class="rmeta"><time datetime="${esc(r.created_at || '')}" title="${esc(fullDate(r.created_at))}">${esc(ago(r.created_at))}</time>${action}</div>
+          ${replyHtml}
+          <div class="rmeta"><time datetime="${esc(r.created_at || '')}" title="${esc(fullDate(r.created_at))}">${esc(ago(r.created_at))}</time>${replyBtn}${action}</div>
         </div>
       </article>`;
     }
@@ -554,6 +587,34 @@
       if (query.trim()) p.set('q', query.trim());
       history.replaceState(null, '', location.pathname + '?' + p.toString());
     }
+
+    // Antworten der bewerteten Person
+    $('list').addEventListener('click', (e) => {
+      const rb = e.target.closest('[data-reply]');
+      if (rb) { replyOpen = Number(rb.dataset.reply); renderList(); const ta = document.getElementById('rtext-' + replyOpen); if (ta) ta.focus(); return; }
+      if (e.target.closest('[data-rcancel]')) { replyOpen = -1; renderList(); }
+    });
+    $('list').addEventListener('submit', async (e) => {
+      const f = e.target.closest('[data-rform]'); if (!f) return;
+      e.preventDefault();
+      const r = all[Number(f.dataset.rform)]; if (!r) return;
+      const txt = f.querySelector('textarea').value.trim();
+      const err = f.querySelector('.rerr');
+      if (window.lrSchutz && txt && !window.lrSchutz.textOk(txt)) { err.textContent = 'Bitte bleib sachlich: Beleidigungen und anstößige Wörter sind nicht erlaubt.'; return; }
+      if (/([\w.+-]+@[\w-]+\.[\w.]+)|(\+?\d[\d\s/().-]{6,}\d)|(https?:\/\/|www\.)/i.test(txt)) { err.textContent = 'Bitte keine Telefonnummern, E-Mail-Adressen oder Links.'; return; }
+      const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+      const { error } = await sb.rpc('review_reply', { p_from: r.from_user_id, p_booking: r.booking_id || null, p_role: r.role || null, p_text: txt });
+      btn.disabled = false;
+      if (error) {
+        console.error(error);
+        err.textContent = /LOCORENT_SPRACHE/.test(error.message || '') ? 'Bitte bleib sachlich: Beleidigungen und anstößige Wörter sind nicht erlaubt.'
+          : 'Die Antwort konnte nicht gespeichert werden. Bitte versuche es gleich noch einmal.';
+        return;
+      }
+      r.reply = txt || null;
+      replyOpen = -1;
+      renderList();
+    });
 
     function clearFilters() { starFilter = 0; query = ''; roleFilter = ''; shown = PAGE; renderTop(); renderList(); }
 
@@ -603,11 +664,16 @@
       $('back').textContent = '← Zum Profil';
       $('sort').value = sortBy;
 
+      const colMissing = (er) => er && (er.code === '42703' || /column/i.test(er.message || ''));
       let [pRes, rRes] = await Promise.all([
         sb.from('profiles').select('id, name, city, avatar_url').eq('id', targetId).maybeSingle(),
-        sb.from('reviews').select('from_user_id, rating, comment, created_at, role').eq('to_user_id', targetId).limit(FETCH_LIMIT)
+        sb.from('reviews').select('from_user_id, rating, comment, created_at, role, booking_id, visible_at, reply').eq('to_user_id', targetId).limit(FETCH_LIMIT)
       ]);
-      if (rRes.error && (rRes.error.code === '42703' || /column/i.test(rRes.error.message || ''))) {
+      if (colMissing(rRes.error)) {
+        hasReplyCol = false;
+        rRes = await sb.from('reviews').select('from_user_id, rating, comment, created_at, role').eq('to_user_id', targetId).limit(FETCH_LIMIT);
+      }
+      if (colMissing(rRes.error)) {
         // Spalte „role“ fehlt noch: ohne Rollen weitermachen
         hasRoleCol = false;
         roleFilter = '';
@@ -622,13 +688,21 @@
       profile = pRes.data;
       document.title = `Bewertungen von ${profile.name || 'Nutzer'} – Locorent`;
       $('h1').textContent = `Bewertungen von ${profile.name || 'Nutzer'}`;
-      all = (rRes.data || []).map(r => ({
+      const rows = (rRes.data || []).map(r => ({
         from_user_id: r.from_user_id,
         rating: Math.min(5, Math.max(1, Math.round(Number(r.rating) || 1))),
         comment: String(r.comment || ''),
         created_at: r.created_at,
-        role: ROLES.includes(r.role) ? r.role : null
+        role: ROLES.includes(r.role) ? r.role : null,
+        booking_id: r.booking_id || null,
+        visible_at: r.visible_at || null,
+        reply: r.reply || null
       }));
+      // Verdeckte Bewertungen (nur die eigenen sind lesbar) zählen noch nicht mit
+      const now = Date.now();
+      const isHidden = (r) => r.visible_at && Date.parse(r.visible_at) > now;
+      all = rows.filter(r => !isHidden(r));
+      myHidden = rows.filter(isHidden);
       if (roleFilter && !all.some(r => r.role === roleFilter)) roleFilter = '';
       if (starFilter && !base().some(r => r.rating === starFilter)) starFilter = 0;
 
@@ -638,12 +712,12 @@
         if (error) console.error(error);
         (data || []).forEach(p => { names[p.id] = p; });
       }));
-      // Kontaktprüfung nur, wenn man selbst noch nicht bewertet hat
-      if (user && user.id !== targetId && !all.some(r => r.from_user_id === user.id)) {
-        tasks.push(sb.rpc('has_contact', { p_a: user.id, p_b: targetId }).then(({ data, error }) => {
-          if (error) { console.warn('Kontaktprüfung nicht verfügbar:', error.message); canReview = null; }
-          else canReview = !!data;
-        }));
+      // Welche Mieten mit dieser Person kann ich gerade bewerten?
+      if (user && user.id !== targetId) {
+        tasks.push(sb.rpc('review_open').then(({ data, error }) => {
+          if (error) { console.warn('Bewertbare Mieten nicht verfügbar:', error.message); return; }
+          openWith = (Array.isArray(data) ? data : []).filter(o => String(o.other_id) === targetId);
+        }, () => {}));
       }
       // Bewertungen nach einer über Locorent abgeschlossenen Miete markieren (SQL „Buchungen“; fehlt es, ohne Markierung)
       if (ids.length) tasks.push(sb.rpc('booking_partners', { p_user: targetId }).then(({ data, error }) => {

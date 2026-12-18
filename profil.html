@@ -636,7 +636,7 @@
             <a class="pill" href="inserate.html">${esc(listingPill)}</a>
             ${ratingPills()}
             ${stats.unread ? `<a class="pill hot" href="nachrichten-inbox.html?f=unread">💬 ${stats.unread} ungelesen</a>` : ''}
-            ${stats.toRate ? `<a class="pill todo-rate" href="nachrichten-inbox.html" title="Chats, in denen ihr beide geschrieben habt und du noch nicht bewertet hast">⭐ ${stats.toRate} ${stats.toRate === 1 ? 'Person' : 'Personen'} noch bewerten</a>` : ''}
+            ${stats.toRate ? `<a class="pill todo-rate" href="buchungen.html" title="Abgeschlossene Mieten, die du noch bewerten kannst (bis 14 Tage nach Mietende)">⭐ ${stats.toRate} ${stats.toRate === 1 ? 'Miete' : 'Mieten'} noch bewerten</a>` : ''}
           </div>
           ${av ? '<button type="button" class="remove-av" id="remove-av">Profilbild entfernen</button>' : ''}
         </div>`;
@@ -1256,18 +1256,12 @@
       stats.byRole = { vermieter: { n: v.length, avg: avg(v) }, mieter: { n: m.length, avg: avg(m) }, other: rows.length - v.length - m.length };
     }
 
-    // Wie viele Chatpartner (beide haben geschrieben) habe ich noch gar nicht bewertet?
+    // Wie viele abgeschlossene Mieten kann ich noch bewerten? (SQL „Echte Bewertungen“; fehlt es, 0)
     async function countToRate() {
       try {
-        const [msg, given] = await Promise.all([
-          sb.from('messages').select('sender_id,receiver_id').or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order('created_at', { ascending: false }).limit(1000),
-          sb.from('reviews').select('to_user_id').eq('from_user_id', user.id).limit(1000)
-        ]);
-        if (msg.error || given.error) return 0;
-        const iWrote = new Set(), theyWrote = new Set();
-        (msg.data || []).forEach(m => { if (m.sender_id === user.id) iWrote.add(m.receiver_id); else theyWrote.add(m.sender_id); });
-        const rated = new Set((given.data || []).map(r => r.to_user_id));
-        return [...iWrote].filter(id => theyWrote.has(id) && !rated.has(id)).length;
+        const { data, error } = await sb.rpc('review_open');
+        if (error || !Array.isArray(data)) return 0;
+        return data.filter(o => o.my_rating == null).length;
       } catch { return 0; }
     }
 

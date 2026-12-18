@@ -249,7 +249,7 @@
     let me = null;
     let myProfile = null;
     let partner = { name: 'Locorent-Mitglied', avatar: '' };
-    let myReviews = null;     // Set der Rollen, in denen ich die Person schon bewertet habe ('' = ältere ohne Rolle)
+    let myReviews = null;     // offene Buchungen mit dieser Person, die ich bewerten kann
     let listing = null;
     let iAmOwner = false;
     let msgs = [];            // { id, tmp, sender_id, content, created_at, status }
@@ -381,30 +381,22 @@
     }
 
     /* ---------- Kopf: Bewertung nach echtem Austausch ---------- */
-    // Rolle der anderen Person: bei meinem Inserat ist sie Mieter, sonst Vermieter (ohne Inserat unklar)
-    const partnerRole = () => (!listing ? null : iAmOwner ? 'mieter' : 'vermieter');
     async function loadMyReviews() {
       try {
-        let res = await sb.from('reviews').select('role').eq('from_user_id', me.id).eq('to_user_id', chatWith);
-        if (res.error && (res.error.code === '42703' || /column/i.test(res.error.message || ''))) {
-          res = await sb.from('reviews').select('id').eq('from_user_id', me.id).eq('to_user_id', chatWith);
-        }
-        if (res.error) return null;
-        return new Set((res.data || []).map(r => r.role || ''));
+        const { data, error } = await sb.rpc('review_open');
+        if (error) return null;
+        return (Array.isArray(data) ? data : []).filter(o => String(o.other_id) === String(chatWith) && o.my_rating == null);
       } catch { return null; }
     }
     function updateHeadActions() {
-      const both = msgs.some(m => m.sender_id === me.id && !m.status) && msgs.some(m => m.sender_id === chatWith);
-      const role = partnerRole();
-      // schon bewertet? (in dieser Rolle, oder ältere Bewertung ohne Rolle, oder bei unklarer Rolle irgendeine)
-      const done = !!myReviews && (role ? (myReviews.has(role) || myReviews.has('')) : myReviews.size > 0);
-      const show = both && !done;
+      // Bewerten nach einer Buchung über Locorent: bevorzugt die Buchung zu diesem Inserat
+      const list = myReviews || [];
+      const ro = list.find(o => String(o.listing_id ?? '') === String(listingId ?? '')) || list[0];
       const box = $('head-actions');
-      box.hidden = !show;
+      box.hidden = !ro;
       const first = esc(partner.name.split(' ')[0]);
-      box.innerHTML = !show ? ''
-        : role ? `<a class="hbtn" href="bewertung-schreiben.html?id=${encodeURIComponent(chatWith)}&amp;role=${role}">⭐ ${first} als ${role === 'mieter' ? 'Mieter' : 'Vermieter'} bewerten</a>`
-        : `<a class="hbtn" href="bewertung-schreiben.html?id=${encodeURIComponent(chatWith)}">⭐ ${first} bewerten</a>`;
+      box.innerHTML = !ro ? ''
+        : `<a class="hbtn" href="bewertung-schreiben.html?id=${encodeURIComponent(chatWith)}&amp;buchung=${encodeURIComponent(ro.booking_id)}">⭐ ${first} als ${ro.role === 'mieter' ? 'Mieter' : 'Vermieter'} bewerten</a>`;
     }
 
     // Günstigster Gesamtpreis für einen Zeitraum mit Tages-, Wochenend- und Wochenpreis (beide Tage zählen mit)
@@ -642,7 +634,7 @@
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
       const b = bookings.find(x => x.id === btn.dataset.bk);
-      if (b && await bkRun(b, btn.dataset.act, btn)) { await loadBookings(); await loadMessages(); }
+      if (b && await bkRun(b, btn.dataset.act, btn)) { await loadBookings(); myReviews = await loadMyReviews(); await loadMessages(); }
     });
 
     /* Anfrage-Fenster */

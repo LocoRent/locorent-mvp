@@ -254,6 +254,7 @@
     let all = [];
     let listings = new Map();
     let people = new Map();
+    let reviewOpen = null;  // Buchungen, die ich gerade bewerten kann (null = SQL „Echte Bewertungen“ fehlt)
     let role = params.get('rolle') === 'vermieter' ? 'vermieter' : params.get('rolle') === 'mieter' ? 'mieter' : '';
     let filter = ['offen', 'erledigt', 'alle'].includes(params.get('f')) ? params.get('f') : 'offen';
     let toastTimer;
@@ -427,9 +428,12 @@
     }
     const mine = (r) => all.filter(b => r === 'vermieter' ? b.owner_id === me.id : b.renter_id === me.id);
     const needsMe = (b) => bkState(b) === 'angefragt' && b.owner_id === me.id;
+    // Abgeschlossene Mieten, die ich noch bewerten kann, bleiben unter „Aktuell“
+    const toRate = (b) => { const o = reviewOpen && reviewOpen.get(String(b.id)); return !!o && o.my_rating == null; };
     function matches(b) {
       if (filter === 'alle') return true;
-      return filter === 'offen' ? bkActive(b) : !bkActive(b);
+      const now = bkActive(b) || toRate(b);
+      return filter === 'offen' ? now : !now;
     }
     function syncUrl() {
       const p = new URLSearchParams();
@@ -455,7 +459,14 @@
         extra.push(`<button type="button" class="bk-btn" data-ics="${esc(b.id)}">📅 In Kalender</button>`);
         if (L && other) extra.push(`<a class="bk-btn" href="${esc('sicher-mieten.html?' + new URLSearchParams({ id: b.listing_id, with: other, from: b.date_from, to: b.date_to }).toString() + '#protokoll')}">📝 Protokoll</a>`);
       }
-      if (st === 'zurueckgegeben' && other) extra.push(`<a class="bk-btn" href="bewertung-schreiben.html?id=${encodeURIComponent(other)}&amp;role=${own ? 'mieter' : 'vermieter'}">⭐ ${esc(name.split(' ')[0])} bewerten</a>`);
+      // Bewerten: nach der Rückgabe bzw. dem letzten Miettag, bis 14 Tage danach
+      const ro = reviewOpen && reviewOpen.get(String(b.id));
+      const rHref = `bewertung-schreiben.html?id=${encodeURIComponent(other || '')}&buchung=${encodeURIComponent(b.id)}`;
+      const until = ro ? new Date(ro.ends + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '';
+      if (other && ro) extra.push(ro.my_rating == null
+        ? `<a class="bk-btn primary" href="${esc(rHref)}">⭐ ${esc(name.split(' ')[0])} bewerten <small>(bis ${esc(until)})</small></a>`
+        : `<a class="bk-btn" href="${esc(rHref)}">✏️ Bewertung ändern <small>(noch verdeckt)</small></a>`);
+      else if (other && reviewOpen === null && st === 'zurueckgegeben') extra.push(`<a class="bk-btn" href="${esc(rHref)}">⭐ ${esc(name.split(' ')[0])} bewerten</a>`);
       const money = bkMoney(b);
       return `<article class="bcard${needsMe(b) ? ' new' : ''}${bkActive(b) || st === 'zurueckgegeben' ? '' : ' off'}">
         ${href ? `<a class="bthumb" href="${href}" tabindex="-1" aria-hidden="true">` : '<span class="bthumb" aria-hidden="true">'}${img ? `<img src="${esc(thumbOf(img))}" data-full="${esc(img)}" alt="" loading="lazy" />` : '📦'}${href ? '</a>' : '</span>'}
@@ -474,7 +485,7 @@
       ['mieter', 'vermieter'].forEach(r => {
         const t = $('tab-' + r);
         t.setAttribute('aria-selected', String(role === r));
-        const n = r === 'vermieter' ? all.filter(needsMe).length : mine('mieter').filter(bkActive).length;
+        const n = r === 'vermieter' ? all.filter(needsMe).length + mine('vermieter').filter(toRate).length : mine('mieter').filter(b => bkActive(b) || toRate(b)).length;
         $('cnt-' + r).hidden = !n;
         $('cnt-' + r).textContent = n;
       });
@@ -533,10 +544,12 @@
       all = data || [];
       const lids = [...new Set(all.map(b => b.listing_id).filter(v => v !== null && v !== undefined))];
       const uids = [...new Set(all.flatMap(b => [b.owner_id, b.renter_id]).filter(v => v && v !== me.id))];
-      const [L, P] = await Promise.all([
+      const [L, P, R] = await Promise.all([
         lids.length ? sb.from('listings').select('id, title, image_urls').in('id', lids) : Promise.resolve({ data: [] }),
-        uids.length ? sb.from('profiles').select('id, name, avatar_url').in('id', uids) : Promise.resolve({ data: [] })
+        uids.length ? sb.from('profiles').select('id, name, avatar_url').in('id', uids) : Promise.resolve({ data: [] }),
+        sb.rpc('review_open').then(r => r, () => ({ error: true }))
       ]);
+      reviewOpen = R && !R.error && Array.isArray(R.data) ? new Map(R.data.map(o => [String(o.booking_id), o])) : null;
       listings = new Map((L.data || []).map(l => [String(l.id), l]));
       people = new Map((P.data || []).map(p => [p.id, p]));
       if (!role) role = all.some(needsMe) || (!all.some(b => b.renter_id === me.id) && all.some(b => b.owner_id === me.id)) ? 'vermieter' : 'mieter';

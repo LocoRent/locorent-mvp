@@ -112,6 +112,9 @@
     .rwho .ra img { width: 100%; height: 100%; object-fit: cover; }
     .review p { margin: 0.5rem 0 0; overflow-wrap: anywhere; white-space: pre-line; }
     .review time { color: var(--muted); font-size: 0.85rem; }
+    .review .reply { margin: 0.5rem 0 0.35rem; padding: 0.55rem 0.8rem; background: #f3f7f0; border-left: 3px solid #3f8f5b; border-radius: 0 10px 10px 0; font-size: 0.92rem; }
+    .review .reply b { display: block; font-size: 0.8rem; color: var(--muted); }
+    .review .reply p { margin: 0.1rem 0 0; }
     .rtag { display: inline-block; font-size: 0.75rem; font-weight: 700; background: #eef5ea; color: var(--forest-deep); border-radius: 999px; padding: 0.05rem 0.55rem; margin-left: 0.4rem; vertical-align: 1px; }
     .rnote { margin: -0.4rem 0 0.9rem; color: var(--muted); font-size: 0.9rem; }
 
@@ -212,7 +215,7 @@
             <a class="btn primary" id="review-btn" href="#" hidden>Bewertung abgeben</a>
           </div>
         </div>
-        <p class="rnote" id="rev-note" hidden>Bewerten kannst du, sobald ihr beide im Chat geschrieben habt.</p>
+        <p class="rnote" id="rev-note" hidden>Bewerten kannst du nach einer Miete über Locorent, bis 14 Tage nach Mietende.</p>
         <div id="reviews"><div class="sk" style="height:120px"></div></div>
       </section>
 
@@ -275,6 +278,7 @@
     const ROLE_LABEL = { vermieter: 'Vermieter', mieter: 'Mieter' };
 
     let me = null;
+    let ownerName = "";
     let favs = new Set();
     let toastTimer;
 
@@ -422,21 +426,17 @@
     }
 
     /* ---------- Bewertungen ---------- */
-    // myRoles: Rollen, in denen ich die Person schon bewertet habe ('' = ältere Bewertung ohne Rolle)
-    // contact: true/false aus has_contact, null wenn die Prüfung nicht verfügbar ist
-    function renderReviews(latest, rows, myRoles, contact) {
+    // openRows: meine bewertbaren Mieten mit dieser Person (review_open), given: habe ich sie schon einmal bewertet?
+    function renderReviews(latest, rows, openRows, given) {
       const total = rows.length;
       $('all-reviews').href = `bewertungen.html?id=${encodeURIComponent(userId)}`;
       $('all-reviews').hidden = total === 0;
 
       const isOther = me && me.id !== userId;
-      const already = myRoles.size > 0;
-      // Erste Bewertung: Rolle erkennt die Bewertungsseite selbst aus dem Chat.
-      // Für die zweite Rolle gibt es den Knopf direkt im Chat.
-      const canReview = isOther && !already && contact !== false;
-      $('review-btn').hidden = !canReview;
-      $('review-btn').href = `bewertung-schreiben.html?id=${encodeURIComponent(userId)}`;
-      $('rev-note').hidden = !(isOther && !already && contact === false);
+      const fresh = (openRows || []).filter(o => o.my_rating == null);
+      $('review-btn').hidden = !(isOther && fresh.length);
+      $('review-btn').href = `bewertung-schreiben.html?id=${encodeURIComponent(userId)}${fresh.length === 1 ? '&buchung=' + encodeURIComponent(fresh[0].booking_id) : ''}`;
+      $('rev-note').hidden = !(isOther && !fresh.length && !given && openRows !== null);
 
       if (!total) {
         $('reviews').innerHTML = '<div class="empty">Noch keine Bewertungen.</div>';
@@ -466,6 +466,7 @@
             <div>${stars(r.rating)} <span class="sr">${esc(r.rating)} von 5 Sternen</span></div>
           </div>
           ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
+          ${r.reply ? `<div class="reply"><b>Antwort von ${esc(ownerName)}</b><p>${esc(r.reply)}</p></div>` : ''}
           <time datetime="${isNaN(d) ? '' : d.toISOString()}">${isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' })}</time>
         </article>`;
       }).join('');
@@ -541,28 +542,32 @@
       if (colMissing(res.error)) res = await sb.from('listings').select(base).eq('user_id', userId).order('created_at', { ascending: false });
       return res;
     }
+    // Verdeckte Bewertungen (nur die eigenen sind lesbar) zählen erst, wenn sie sichtbar sind
+    const shown = (r) => !r.visible_at || Date.parse(r.visible_at) <= Date.now();
     async function loadRatings() {
-      let res = await sb.from('reviews').select('rating, role').eq('to_user_id', userId).limit(1000);
+      let res = await sb.from('reviews').select('rating, role, visible_at').eq('to_user_id', userId).limit(1000);
+      if (colMissing(res.error)) res = await sb.from('reviews').select('rating, role').eq('to_user_id', userId).limit(1000);
       if (colMissing(res.error)) res = await sb.from('reviews').select('rating').eq('to_user_id', userId).limit(1000);
-      return (res.data || []).filter(r => Number(r.rating) >= 1 && Number(r.rating) <= 5);
+      return (res.data || []).filter(r => shown(r) && Number(r.rating) >= 1 && Number(r.rating) <= 5);
     }
     async function loadLatest() {
-      let res = await sb.from('reviews').select('rating, role, comment, created_at, from_user:from_user_id(name, avatar_url)').eq('to_user_id', userId).order('created_at', { ascending: false }).limit(3);
+      let res = await sb.from('reviews').select('rating, role, comment, created_at, visible_at, reply, from_user:from_user_id(name, avatar_url)').eq('to_user_id', userId).order('created_at', { ascending: false }).limit(6);
+      if (colMissing(res.error)) res = await sb.from('reviews').select('rating, role, comment, created_at, from_user:from_user_id(name, avatar_url)').eq('to_user_id', userId).order('created_at', { ascending: false }).limit(3);
       if (colMissing(res.error)) res = await sb.from('reviews').select('rating, comment, created_at, from_user:from_user_id(name, avatar_url)').eq('to_user_id', userId).order('created_at', { ascending: false }).limit(3);
-      return res.data || [];
+      return (res.data || []).filter(shown).slice(0, 3);
     }
-    async function loadMyRoles() {
-      if (!me || me.id === userId) return new Set();
-      let res = await sb.from('reviews').select('role').eq('to_user_id', userId).eq('from_user_id', me.id);
-      if (colMissing(res.error)) res = await sb.from('reviews').select('id').eq('to_user_id', userId).eq('from_user_id', me.id);
-      return new Set((res.data || []).map(r => r.role || ''));
+    async function loadGiven() {
+      if (!me || me.id === userId) return false;
+      const res = await sb.from('reviews').select('to_user_id').eq('to_user_id', userId).eq('from_user_id', me.id).limit(1);
+      return !!(res.data && res.data.length);
     }
-    async function checkContact() {
-      if (!me || me.id === userId) return null;
+    // Bewertbare Mieten mit dieser Person (null = Abfrage nicht verfügbar)
+    async function loadOpen() {
+      if (!me || me.id === userId) return [];
       try {
-        const { data, error } = await sb.rpc('has_contact', { p_a: me.id, p_b: userId });
-        if (error) { console.warn('Kontaktprüfung nicht verfügbar:', error.message); return null; }
-        return !!data;
+        const { data, error } = await sb.rpc('review_open');
+        if (error) { console.warn('Bewertbare Mieten nicht verfügbar:', error.message); return null; }
+        return (Array.isArray(data) ? data : []).filter(o => String(o.other_id) === userId);
       } catch { return null; }
     }
     async function loadFavs() {
@@ -586,13 +591,13 @@
       }
       const isMe = !!me && me.id === userId;
 
-      const [pRes, lRes, rows, latest, myRoles, contact, favSet, accRes] = await Promise.all([
+      const [pRes, lRes, rows, latest, given, openRows, favSet, accRes] = await Promise.all([
         sb.from('profiles').select('name, city, bio, avatar_url').eq('id', userId).maybeSingle(),
         loadListings(isMe),
         loadRatings(),
         loadLatest(),
-        loadMyRoles(),
-        checkContact(),
+        loadGiven(),
+        loadOpen(),
         loadFavs(),
         // Kontotyp, Firmenname, Impressum (SQL „Kontotyp“; fehlt es, einfach ohne)
         sb.from('profiles').select('account_type, company_name, imprint').eq('id', userId).maybeSingle().then(r => r, () => ({ error: true }))
@@ -612,7 +617,8 @@
       if (isMe && listings.length > active) $('list-h').textContent = `Deine Inserate (${active} aktiv, ${listings.length - active} pausiert)`;
 
       renderProfile({ ...pRes.data, ...(accRes && !accRes.error && accRes.data ? accRes.data : {}) }, active, rows);
-      renderReviews(latest, rows, myRoles, contact);
+      ownerName = pRes.data.name || 'der bewerteten Person';
+      renderReviews(latest, rows, openRows, given);
       // Top-Vermieter, Antwortzeit und abgeschlossene Mieten (fehlt das SQL, einfach ohne)
       loadTrust(userId).then((t) => {
         const box = document.querySelector('#profile .stats');
@@ -628,8 +634,8 @@
       if (!e.persisted || !me || !userId) return;
       favs = await loadFavs();
       document.querySelectorAll('#listings .fav').forEach(b => b.setAttribute('aria-pressed', String(favs.has(b.dataset.id))));
-      const myRoles = await loadMyRoles();
-      if (myRoles.size) { $('review-btn').hidden = true; $('rev-note').hidden = true; }
+      const openRows = await loadOpen();
+      if (openRows && !openRows.some(o => o.my_rating == null)) $('review-btn').hidden = true;
     });
 
     init();
