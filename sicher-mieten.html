@@ -938,8 +938,38 @@
       });
     }
 
+    // Schriftzug „locorent“ mit Blatt als o für den PDF-Kopf (als Bild, weil das PDF nur Standardschriften kennt)
+    async function pdfLogo() {
+      try {
+        try { await document.fonts.load("800 60px 'Bricolage Grotesque'"); } catch { /* Ersatzschrift */ }
+        const S = 4, fs = 17 * S;
+        const c = document.createElement('canvas');
+        let x = c.getContext('2d');
+        const font = `800 ${fs}px 'Bricolage Grotesque', 'Figtree', Arial, sans-serif`;
+        const prep = () => { x.font = font; if ('letterSpacing' in x) x.letterSpacing = (-0.035 * fs) + 'px'; };
+        prep();
+        const wl = x.measureText('l').width, wc = x.measureText('corent').width;
+        const leaf = 0.7 * fs, ml = -0.015 * fs, mr = -0.035 * fs;
+        const W = Math.ceil(wl + ml + leaf + mr + wc + 2 * S), H = Math.ceil(fs * 1.25);
+        c.width = W; c.height = H;
+        x = c.getContext('2d'); prep();
+        x.fillStyle = '#1e5a3a'; x.fillRect(0, 0, W, H);
+        const base = Math.round(H * 0.8);
+        x.fillStyle = '#ffffff'; x.fillText('l', 0, base);
+        const lx = wl + ml, ly = base - leaf + 0.07 * fs;
+        x.save(); x.translate(lx, ly); x.scale(leaf / 100, leaf / 100);
+        x.fillStyle = '#c8ea6a'; x.fill(new Path2D('M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z'));
+        x.strokeStyle = '#1e5a3a'; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round';
+        x.stroke(new Path2D('M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56'));
+        x.restore();
+        x.fillStyle = '#ffffff'; x.fillText('corent', lx + leaf + mr, base);
+        return { src: c.toDataURL('image/jpeg', 0.92), w: W, h: H, pw: W / S, ph: H / S };
+      } catch { return null; }
+    }
+
     async function buildPdf() {
       const d = MiniPDF.create();
+      const logo = await pdfLogo();
       const r = P.mode === 'rueckgabe';
       const contract = !r && !!P.c.contract;
       const M = 42, CW = d.PW - 2 * M, BOTTOM = d.PH - 58;
@@ -951,8 +981,8 @@
       function header() {
         d.addPage();
         d.rect(0, 0, d.PW, 78, { fill: GREEN });
-        d.rect(M, 27, 11, 11, { fill: '#c8ea6a' });
-        d.text(M + 18, 38, 'Locorent', { size: 15, font: 'F2', color: '#ffffff' });
+        if (logo) d.image(logo.src, logo.w, logo.h, M, 38 - logo.ph * 0.8, logo.pw, logo.ph);
+        else d.text(M, 38, 'locorent', { size: 15, font: 'F2', color: '#ffffff' });
         d.text(M, 62, r ? 'Rückgabeprotokoll' : contract ? 'Übergabeprotokoll und Mietvereinbarung' : 'Übergabeprotokoll', { size: contract ? 17 : 19, font: 'F2', color: '#ffffff' });
         d.text(d.PW - M, 38, 'Protokoll-Nr. ' + P.ref, { size: 9, color: '#e3f0da', align: 'right' });
         d.text(d.PW - M, 52, 'Erstellt am ' + created, { size: 9, color: '#e3f0da', align: 'right' });
