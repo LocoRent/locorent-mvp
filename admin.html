@@ -73,6 +73,39 @@
     .toolbar input { flex: 1 1 200px; }
 
     .list { display: grid; gap: 0.9rem; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem 1.2rem 1.2rem; margin-bottom: 1.2rem; }
+    .phead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.9rem; }
+    .phead h2, h2.sec { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; margin: 0; }
+    h2.sec { margin: 1.8rem 0 0.8rem; }
+    .phead .hint { color: var(--muted); font-size: 0.9rem; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+    .kpi { background: var(--paper); border-radius: var(--r-md); padding: 0.7rem 0.8rem; }
+    .kpi b { display: block; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; }
+    .kpi span { color: var(--muted); font-size: 0.82rem; }
+    .chart { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding: 0 0 1.3rem; position: relative; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+    .chart .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; min-width: 0; }
+    .chart .col i { display: block; background: var(--leaf); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .chart .col:hover i { background: var(--forest); }
+    .chart .col small { position: absolute; bottom: -1.25rem; left: 50%; transform: translateX(-50%); font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+    .chart .col b { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.68rem; color: var(--ink); }
+    .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .cols2 h3 { font-size: 0.95rem; margin: 0 0 0.5rem; }
+    .rowbar { display: grid; grid-template-columns: minmax(0, 9rem) 1fr 2.6rem; gap: 0.5rem; align-items: center; font-size: 0.88rem; margin-bottom: 0.3rem; }
+    .rowbar span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rowbar .tr { height: 8px; background: #e3ece0; border-radius: 99px; overflow: hidden; }
+    .rowbar .tr i { display: block; height: 100%; background: var(--leaf); border-radius: 99px; }
+    .rowbar b { text-align: right; }
+    .note { color: var(--muted); margin: 0.2rem 0; font-size: 0.92rem; }
+    .self { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+    .self input { width: 18px; height: 18px; accent-color: var(--forest); }
+    .fresh { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem; }
+    .fl { border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.6rem; display: grid; gap: 0.45rem; }
+    .fl.off { opacity: 0.55; }
+    .fl .ph3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .fl .ph3 a, .fl .ph3 div { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #eef3ec; display: block; }
+    .fl .ph3 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fl .t { font-weight: 700; color: var(--forest); text-decoration: none; overflow-wrap: anywhere; }
+    .fl .m { color: var(--muted); font-size: 0.84rem; }
     .req { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem 1.2rem; display: grid; gap: 0.6rem; }
     .req.done { opacity: 0.72; }
     .req.report { border-left: 5px solid var(--danger); }
@@ -101,6 +134,11 @@
     #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    @media (max-width: 760px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpis .kpi:last-child { grid-column: 1 / -1; }
+      .cols2 { grid-template-columns: 1fr; }
+    }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
       .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
@@ -131,12 +169,31 @@
 
   <main id="main">
     <div class="wrap">
-      <h1>Anfragen &amp; Meldungen</h1>
-      <p class="sub">Alles, was über das Kontaktformular reinkommt. Nur für Admins sichtbar.</p>
+      <h1>Admin-Bereich</h1>
+      <p class="sub">Besucher, neue Inserate und alles, was über das Kontaktformular reinkommt. Nur für Admins sichtbar.</p>
 
       <div id="gate" hidden></div>
 
       <div id="app" hidden>
+        <section class="panel" aria-labelledby="v-h">
+          <div class="phead">
+            <h2 id="v-h">Besucher</h2>
+            <div class="tabs" role="group" aria-label="Zeitraum">
+              <button type="button" data-days="7" aria-pressed="true">7 Tage</button>
+              <button type="button" data-days="30" aria-pressed="false">30 Tage</button>
+              <button type="button" data-days="90" aria-pressed="false">90 Tage</button>
+            </div>
+          </div>
+          <div id="v-body"><div class="sk" style="height:120px"></div></div>
+          <label class="self"><input type="checkbox" id="v-self" /> Meine eigenen Besuche auf diesem Gerät nicht mitzählen</label>
+        </section>
+
+        <section class="panel" aria-labelledby="f-h">
+          <div class="phead"><h2 id="f-h">Neue Inserate der letzten 48 Stunden</h2><span class="hint">Fotos kurz prüfen</span></div>
+          <div id="f-body"><div class="sk" style="height:120px"></div></div>
+        </section>
+
+        <h2 class="sec">Anfragen &amp; Meldungen</h2>
         <div class="stats">
           <div class="stat" id="st-open-wrap"><b id="st-open">0</b><span>offen</span></div>
           <div class="stat" id="st-rep-wrap"><b id="st-rep">0</b><span>offene Meldungen</span></div>
@@ -325,8 +382,98 @@
     }));
     $('topic').addEventListener('change', render);
     $('q').addEventListener('input', render);
-    $('reload').addEventListener('click', load);
+    $('reload').addEventListener('click', () => { load(); loadVisits(); loadFresh(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted && user) load(); });
+
+    /* ---------- Besucher ---------- */
+    const SRC = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', whatsapp: 'WhatsApp', google: 'Google', 'andere-suche': 'Andere Suchmaschinen', email: 'E-Mail', qr: 'QR-Code', direkt: 'Direkt / unbekannt', andere: 'Andere Seiten' };
+    const PAGE = { 'index.html': 'Startseite', 'mietobjekt.html': 'Inserat ansehen', 'search_results.html': 'Suche', 'mieten.html': 'Stadtseiten', 'kategorien.html': 'Kategorien', 'inserate.html': 'Meine Inserate / neu', 'register.html': 'Registrieren', 'login.html': 'Login', 'vermieter-profil.html': 'Profil ansehen', 'gesuche.html': 'Gesuche', 'nachrichten.html': 'Chat', 'nachrichten-inbox.html': 'Nachrichten' };
+    let days = 7;
+    const nf = (n) => Number(n || 0).toLocaleString('de-DE');
+    function rowbars(list, key, label, total) {
+      if (!list.length) return '<p class="note">Noch keine Daten.</p>';
+      const max = Math.max(1, ...list.map(x => Number(x[key]) || 0));
+      return list.map(x => `<div class="rowbar"><span title="${esc(label(x))}">${esc(label(x))}</span><div class="tr"><i style="width:${Math.round((Number(x[key]) || 0) / max * 100)}%"></i></div><b>${nf(x[key])}</b></div>`).join('')
+        + (total ? `<p class="note">${esc(total)}</p>` : '');
+    }
+    async function loadVisits() {
+      $('v-body').innerHTML = '<div class="sk" style="height:120px"></div>';
+      const { data, error } = await sb.rpc('stats_summary', { p_days: days });
+      if (error || !data) {
+        console.error(error);
+        $('v-body').innerHTML = `<p class="note">Noch keine Besucherzahlen. Führe in Supabase die Datei <code>supabase-statistik.sql</code> aus.</p>`;
+        return;
+      }
+      const t = Array.isArray(data.tage) ? data.tage : [];
+      const sum = (k) => t.reduce((a, x) => a + (Number(x[k]) || 0), 0);
+      const max = Math.max(1, ...t.map(x => Number(x.entries) || 0));
+      const every = t.length > 40 ? 14 : t.length > 10 ? 5 : 1;
+      const dl = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', o);
+      const mob = Number(data.mobil) || 0, desk = Number(data.desktop) || 0, all = mob + desk;
+      $('v-body').innerHTML = `
+        <div class="kpis">
+          <div class="kpi"><b>${nf(sum('entries'))}</b><span>Besuche</span></div>
+          <div class="kpi"><b>${nf(sum('views'))}</b><span>Seitenaufrufe</span></div>
+          <div class="kpi"><b>${nf(data.mitglieder)}</b><span>neue Mitglieder</span></div>
+          <div class="kpi"><b>${nf(data.inserate)}</b><span>neue Inserate</span></div>
+          <div class="kpi"><b>${nf(data.buchungen)}</b><span>Buchungsanfragen</span></div>
+        </div>
+        <div class="chart" role="img" aria-label="Besuche pro Tag">
+          ${t.map((x, i) => `<div class="col" title="${esc(dl(x.day, { weekday: 'short', day: '2-digit', month: '2-digit' }))}: ${nf(x.entries)} Besuche, ${nf(x.views)} Seitenaufrufe">${t.length <= 10 && x.entries ? `<b style="bottom:calc(${Math.round(x.entries / max * 100)}% + 2px)">${nf(x.entries)}</b>` : ''}<i style="height:${Math.round((Number(x.entries) || 0) / max * 100)}%"></i>${(t.length - 1 - i) % every === 0 ? `<small>${esc(dl(x.day, t.length <= 10 ? { weekday: 'short' } : { day: '2-digit', month: '2-digit' }))}</small>` : ''}</div>`).join('')}
+        </div>
+        <div class="cols2">
+          <div><h3>Woher kommen die Besucher?</h3>${rowbars(data.quellen || [], 'entries', (x) => SRC[x.source] || x.source, all ? `📱 ${Math.round(mob / all * 100)} % Handy · 💻 ${Math.round(desk / all * 100)} % PC` : '')}</div>
+          <div><h3>Meistbesuchte Seiten</h3>${rowbars(data.seiten || [], 'views', (x) => PAGE[x.path] || String(x.path).replace(/\.html$/, ''))}</div>
+        </div>`;
+    }
+    document.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => {
+      days = Number(b.dataset.days);
+      document.querySelectorAll('[data-days]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      loadVisits();
+    }));
+    // Eigene Besuche nicht mitzählen (Schalter wird beim ersten Öffnen des Admin-Bereichs automatisch gesetzt)
+    try {
+      if (localStorage.getItem('locorent_no_stats') === null) localStorage.setItem('locorent_no_stats', '1');
+      $('v-self').checked = localStorage.getItem('locorent_no_stats') === '1';
+    } catch { /* egal */ }
+    $('v-self').addEventListener('change', (e) => {
+      try { localStorage.setItem('locorent_no_stats', e.target.checked ? '1' : '0'); } catch { /* egal */ }
+      toast(e.target.checked ? 'Deine Besuche auf diesem Gerät werden nicht mitgezählt.' : 'Deine Besuche werden wieder mitgezählt.');
+    });
+
+    /* ---------- Neue Inserate zum Prüfen ---------- */
+    let fresh = [];
+    async function loadFresh() {
+      const since = new Date(Date.now() - 48 * 3600e3).toISOString();
+      const { data, error } = await sb.from('listings').select('id, title, city, image_urls, is_available, created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(60);
+      if (error) { console.error(error); $('f-body').innerHTML = '<p class="note">Die neuen Inserate konnten nicht geladen werden.</p>'; return; }
+      fresh = data || [];
+      renderFresh();
+    }
+    function renderFresh() {
+      if (!fresh.length) { $('f-body').innerHTML = '<p class="note">In den letzten 48 Stunden sind keine neuen Inserate dazugekommen.</p>'; return; }
+      $('f-body').innerHTML = `<div class="fresh">${fresh.map(l => {
+        const imgs = (Array.isArray(l.image_urls) ? l.image_urls : []).map(safeImg).filter(Boolean).slice(0, 3);
+        const href = `mietobjekt.html?id=${encodeURIComponent(l.id)}`;
+        const off = l.is_available === false;
+        return `<article class="fl${off ? ' off' : ''}">
+          <div class="ph3">${[0, 1, 2].map(i => imgs[i] ? `<a href="${esc(imgs[i])}" target="_blank" rel="noopener" aria-label="Foto ${i + 1} groß öffnen"><img src="${esc(imgs[i])}" alt="" loading="lazy" /></a>` : '<div></div>').join('')}</div>
+          <a class="t" href="${esc(href)}" target="_blank" rel="noopener">${esc(l.title || 'Ohne Titel')}</a>
+          <span class="m">${esc([l.city, ago(l.created_at)].filter(Boolean).join(' · '))}${off ? ' · pausiert' : ''}</span>
+          <button type="button" class="btn${off ? '' : ' warn'}" data-fact="${off ? 'on' : 'off'}" data-ref="${esc(l.id)}">${off ? 'Wieder aktivieren' : 'Pausieren'}</button>
+        </article>`;
+      }).join('')}</div>`;
+    }
+    $('f-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-fact]'); if (!b) return;
+      b.disabled = true;
+      const on = b.dataset.fact === 'on';
+      if (await setAvailable(b.dataset.ref, on)) {
+        const l = fresh.find(x => String(x.id) === b.dataset.ref); if (l) l.is_available = on;
+        toast(on ? 'Inserat ist wieder sichtbar.' : 'Inserat pausiert. Es ist nicht mehr in der Suche.');
+      }
+      renderFresh();
+    });
 
     /* ---------- Start ---------- */
     (async () => {
@@ -343,6 +490,8 @@
       }
       $('app').hidden = false;
       load();
+      loadVisits();
+      loadFresh();
     })();
   </script>
 </body>

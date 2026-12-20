@@ -11,6 +11,41 @@
       + ' nav#nav-links a { padding: 0.75rem 1rem; } }';
     document.head.appendChild(css);
   } catch { /* egal */ }
+  // Anonyme Besucherzählung ohne Cookies: gezählt wird nur pro Tag, welche Seite, woher (z. B. Instagram)
+  // und ob Handy oder PC. Nichts wird auf dem Gerät gespeichert, keine IP, kein Profil.
+  try {
+    const ua = navigator.userAgent || '';
+    let off = false;
+    try { off = localStorage.getItem('locorent_no_stats') === '1'; } catch { /* egal */ } // nur im Admin-Bereich gesetzt
+    const live = location.protocol === 'https:' && /(^|\.)locorent\.de$/.test(location.hostname);
+    if (live && !off && !navigator.webdriver && !/bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp\//i.test(ua)) {
+      const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      const q = new URLSearchParams(location.search);
+      let ref = '';
+      try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch { /* egal */ }
+      const internal = /(^|\.)locorent\.de$/.test(ref);
+      const tag = (q.get('quelle') || q.get('utm_source') || '').toLowerCase();
+      let src;
+      if (tag) src = /insta|^ig$/.test(tag) ? 'instagram' : /face|^fb$/.test(tag) ? 'facebook' : /whats|^wa$/.test(tag) ? 'whatsapp'
+        : /tiktok/.test(tag) ? 'tiktok' : /qr|aushang|flyer/.test(tag) ? 'qr' : /mail|news/.test(tag) ? 'email' : 'andere';
+      else if (internal) src = 'intern';
+      else if (!ref) src = 'direkt';
+      else if (/instagram\.com$/.test(ref)) src = 'instagram';
+      else if (/(facebook\.com|fb\.com|fb\.me)$/.test(ref)) src = 'facebook';
+      else if (/whatsapp\.(com|net)$/.test(ref)) src = 'whatsapp';
+      else if (/tiktok\.com$/.test(ref)) src = 'tiktok';
+      else if (/(^|\.)google\.[a-z.]+$/.test(ref)) src = 'google';
+      else if (/(bing\.com|duckduckgo\.com|ecosia\.org|yahoo\.com|startpage\.com|qwant\.com|web\.de|gmx\.net|t-online\.de)$/.test(ref)) src = 'andere-suche';
+      else src = 'andere';
+      const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q';
+      fetch('https://flnjalgqtkqycsaymmbd.supabase.co/rest/v1/rpc/track', {
+        method: 'POST', keepalive: true,
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_path: page, p_source: src, p_device: /mobi|android|iphone|ipad/i.test(ua) ? 'mobil' : 'desktop', p_entry: !internal })
+      }).catch(() => {});
+    }
+  } catch { /* Zählung ist nie wichtiger als die Seite */ }
+
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker:', e)));
   }
