@@ -23,15 +23,15 @@
     return true;
   }
   const TEXT_MSG = 'Bitte bleib freundlich: Beleidigungen und anstößige Wörter sind auf Locorent nicht erlaubt.';
-  // Freundliche Texte für Sperren, Notbremse und Startbremse (SQL „Kontrolle“)
+  // Freundliche Texte für Sperren, Notbremse und Tempo-Bremse (SQL „Kontrolle“)
   function errMsg(e) {
     const m = String(e?.message || e || ''), h = String(e?.hint || '');
     if (/LOCORENT_SPRACHE/.test(m)) return TEXT_MSG;
     if (/LOCORENT_GESPERRT/.test(m)) return 'Dein Konto ist gesperrt. Bei Fragen schreib uns an info@locorent.de.';
     if (/LOCORENT_STOPP/.test(m)) return 'Das geht gerade vorübergehend nicht. Bitte versuch es später noch einmal.';
-    if (/LOCORENT_NEU_LIMIT/.test(m)) return /chats/.test(h)
-      ? 'Neue Konten können in den ersten 3 Tagen höchstens 10 neue Chats pro Tag beginnen. Morgen geht es weiter.'
-      : 'Neue Konten können in den ersten 3 Tagen höchstens 3 Inserate einstellen. Danach entfällt diese Grenze.';
+    if (/LOCORENT_TEMPO/.test(m)) return /chats/.test(h)
+      ? 'Du hast in der letzten Stunde sehr viele neue Chats begonnen. Bitte warte etwas, dann geht es weiter.'
+      : 'Du hast gerade viele Inserate eingestellt. In einer Stunde geht es weiter.';
     return null;
   }
   const isLangError = (e) => !!errMsg(e);
