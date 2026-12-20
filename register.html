@@ -513,6 +513,15 @@
 
       const btn = $('submit');
       btn.disabled = true; btn.textContent = 'Konto wird erstellt …';
+      // Notbremse aus dem Admin-Bereich: Registrierungen vorübergehend gestoppt?
+      try {
+        const { data: st } = await sb.from('site_settings').select('value').eq('key', 'stopp').maybeSingle();
+        if (st && st.value && st.value.registrierung) {
+          btn.disabled = false; btn.textContent = 'Kostenloses Konto erstellen';
+          notice('error', 'Neue Registrierungen sind gerade vorübergehend pausiert. Bitte versuch es in ein paar Stunden noch einmal.');
+          return;
+        }
+      } catch { /* egal */ }
       let res;
       try {
         res = await sb.auth.signUp({

@@ -430,6 +430,16 @@
         return;
       }
       fails = 0;
+      // Gesperrte Konten (SQL „Kontrolle“): gleich wieder abmelden und den Grund nennen
+      try {
+        const { data: st } = await supa.rpc('my_account_status');
+        if (st && st.gesperrt) {
+          await supa.auth.signOut();
+          busy(false);
+          notice('error', 'Dein Konto ist gesperrt.' + (st.grund ? ' Grund: ' + esc(st.grund) + '.' : '') + ' Wenn du meinst, dass das ein Fehler ist, schreib uns an <a href="mailto:info@locorent.de">info@locorent.de</a>.');
+          return;
+        }
+      } catch { /* Prüfung nicht verfügbar: normal weiter */ }
       notice('ok', 'Login erfolgreich. Du wirst weitergeleitet …');
       location.href = DEST;
     });

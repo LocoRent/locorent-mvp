@@ -374,7 +374,7 @@
     $('log').addEventListener('scroll', () => { const j = $('jump'); if (j && nearBottom()) j.hidden = true; });
 
     /* ---------- Warnung bei typischen Betrugsmustern ---------- */
-    const SCAM = /vorkasse|vorab (?:zahl|überweis|bezahl)|western ?union|moneygram|paypal[^.\n]{0,20}freunde|freunde und familie|\biban\b|gutschein-?code|paysafe|bitcoin|krypto|whats ?app|telegram|https?:\/\/|www\./i;
+    const SCAM = /vorkasse|anzahlung|im voraus|vorab[^.\n]{0,30}(?:zahl|überweis|bezahl|kaution|geld|schick)|western ?union|moneygram|paypal[^.\n]{0,25}(?:freunde|friends|familie)|freunde und familie|\biban\b|gutschein-?code|paysafe|(?:steam|apple|google ?play|amazon)[- ]?(?:karte|guthaben|gutschein)|bitcoin|krypto|whats ?app|telegram|https?:\/\/|www\./i;
     function checkScam() {
       const hit = msgs.some(m => m.sender_id !== me.id && SCAM.test(m.content || ''));
       $('scam-warn').hidden = !hit;
@@ -473,6 +473,9 @@
       LOCORENT_VORBEI: 'Der Zeitraum ist schon vorbei.',
       LOCORENT_KEINE_BUCHUNG: 'Diese Buchung wurde nicht gefunden.',
       LOCORENT_NICHT_ERLAUBT: 'Das geht bei dieser Buchung gerade nicht mehr. Lade die Seite neu.',
+      LOCORENT_GESPERRT: 'Dein Konto ist gesperrt. Bei Fragen schreib uns an info@locorent.de.',
+      LOCORENT_STOPP: 'Das geht gerade vorübergehend nicht. Bitte versuch es später noch einmal.',
+      LOCORENT_NEU_LIMIT: 'Neue Konten haben in den ersten 3 Tagen eine Grenze für neue Chats. Morgen geht es weiter.',
       LOCORENT_SPRACHE: 'Bitte bleib freundlich: Beleidigungen und anstößige Wörter sind nicht erlaubt.'
     };
     function bkErr(e) {
@@ -934,6 +937,8 @@
       if (error || !data) {
         console.error(error);
         m.status = 'failed';
+        const em = window.lrSchutz && window.lrSchutz.errMsg(error);
+        if (em) toast(em);
       } else {
         // Realtime kann die Nachricht schon eingetragen haben
         const dup = msgs.find(x => x !== m && x.id === data.id);

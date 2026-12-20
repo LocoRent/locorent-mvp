@@ -46,6 +46,42 @@
     }
   } catch { /* Zählung ist nie wichtiger als die Seite */ }
 
+  // Hinweis-Banner aus dem Admin-Bereich (wird höchstens alle 10 Minuten neu geladen)
+  (async () => {
+    try {
+      const SB = 'https://flnjalgqtkqycsaymmbd.supabase.co';
+      const AK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q';
+      let b = null;
+      try { const c = JSON.parse(sessionStorage.getItem('lr_banner') || 'null'); if (c && Date.now() - c.t < 600000) b = c.v; } catch { /* egal */ }
+      if (!b) {
+        const r = await fetch(SB + '/rest/v1/site_settings?key=eq.banner&select=value', { headers: { apikey: AK, Authorization: 'Bearer ' + AK } });
+        if (!r.ok) return;
+        const j = await r.json();
+        b = (j[0] && j[0].value) || { an: false };
+        try { sessionStorage.setItem('lr_banner', JSON.stringify({ t: Date.now(), v: b })); } catch { /* egal */ }
+      }
+      if (!b.an || !b.text) return;
+      try { if (sessionStorage.getItem('lr_banner_x') === b.text) return; } catch { /* egal */ }
+      const show = () => {
+        if (document.getElementById('lr-banner')) return;
+        const st = document.createElement('style');
+        st.textContent = '#lr-banner{display:flex;align-items:center;justify-content:center;gap:.6rem;background:#c8ea6a;color:#12392a;font:600 .93rem/1.35 Figtree,system-ui,sans-serif;padding:.55rem 2.8rem .55rem 1rem;text-align:center;position:relative}'
+          + '#lr-banner a{color:#12392a;font-weight:800}#lr-banner button{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);border:0;background:none;font-size:1.1rem;width:40px;height:40px;cursor:pointer;color:#12392a}';
+        document.head.appendChild(st);
+        const d = document.createElement('div');
+        d.id = 'lr-banner'; d.setAttribute('role', 'note');
+        const txt = document.createElement('span');
+        const okLink = /^(https:\/\/|[a-z0-9_-]+\.html)/i.test(b.link || '');
+        if (okLink) { const a = document.createElement('a'); a.href = b.link; a.textContent = b.text; txt.appendChild(a); } else txt.textContent = b.text;
+        const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Hinweis schließen'); x.textContent = '✕';
+        x.addEventListener('click', () => { d.remove(); try { sessionStorage.setItem('lr_banner_x', b.text); } catch { /* egal */ } });
+        d.append(txt, x);
+        document.body.prepend(d);
+      };
+      if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+    } catch { /* Banner ist nie wichtiger als die Seite */ }
+  })();
+
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker:', e)));
   }
