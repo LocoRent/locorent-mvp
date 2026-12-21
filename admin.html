@@ -106,6 +106,17 @@
     .fl .ph3 img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fl .t { font-weight: 700; color: var(--forest); text-decoration: none; overflow-wrap: anywhere; }
     .fl .m { color: var(--muted); font-size: 0.84rem; }
+    .fl .acts, .nrow .acts { gap: 0.35rem; }
+    .fl .acts .btn, .nrow .acts .btn { padding: 0.45rem 0.7rem; font-size: 0.85rem; min-height: 38px; }
+    .fl .d { font-size: 0.86rem; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .nlist { display: grid; gap: 0.6rem; }
+    .nrow { display: grid; gap: 0.4rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.85rem; background: #fff; }
+    .nrow .top { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: baseline; }
+    .nrow .top b { font-size: 0.98rem; }
+    .nrow .m { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+    .st { display: inline-block; border-radius: 999px; padding: 0.1rem 0.55rem; font-size: 0.76rem; font-weight: 700; background: #eef1ee; color: var(--ink); }
+    .st.angefragt { background: #fff1c2; } .st.bestaetigt, .st.uebergeben { background: #dff0d8; } .st.zurueckgegeben { background: #e3ecf7; } .st.abgelehnt, .st.storniert { background: #f6e1df; }
+    .allok { margin-top: 0.8rem; }
     .req { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem 1.2rem; display: grid; gap: 0.6rem; }
     .req.done { opacity: 0.72; }
     .req.report { border-left: 5px solid var(--danger); }
@@ -226,7 +237,7 @@
 
       <div id="app" hidden>
         <div class="views" role="tablist" aria-label="Bereiche">
-          <button type="button" role="tab" data-view="start" aria-selected="true">📊 Übersicht</button>
+          <button type="button" role="tab" data-view="start" aria-selected="true">📊 Übersicht<span class="badge" id="b-start" hidden></span></button>
           <button type="button" role="tab" data-view="meld" aria-selected="false">🚩 Meldungen<span class="badge" id="b-meld" hidden></span></button>
           <button type="button" role="tab" data-view="nutzer" aria-selected="false">👤 Nutzer</button>
           <button type="button" role="tab" data-view="einst" aria-selected="false">⚙️ Einstellungen<span class="badge" id="b-einst" hidden>!</span></button>
@@ -247,8 +258,18 @@
         </section>
 
         <section class="panel" aria-labelledby="f-h">
-          <div class="phead"><h2 id="f-h">Neue Inserate der letzten 48 Stunden</h2><span class="hint">Fotos kurz prüfen</span></div>
+          <div class="phead"><h2 id="f-h">🆕 Neue Inserate, noch nicht geprüft</h2><span class="hint">Fotos und Text kurz ansehen, dann abhaken</span></div>
           <div id="f-body"><div class="sk" style="height:120px"></div></div>
+        </section>
+
+        <section class="panel" aria-labelledby="nu-h">
+          <div class="phead"><h2 id="nu-h">👋 Neue Mitglieder, noch nicht geprüft</h2><span class="hint">Registrierungen der letzten 30 Tage</span></div>
+          <div id="nu-body"><div class="sk" style="height:90px"></div></div>
+        </section>
+
+        <section class="panel" aria-labelledby="nb-h">
+          <div class="phead"><h2 id="nb-h">📅 Buchungsanfragen der letzten 7 Tage</h2></div>
+          <div id="nb-body"><div class="sk" style="height:90px"></div></div>
         </section>
         </div>
 
@@ -536,7 +557,7 @@
     }));
     $('topic').addEventListener('change', render);
     $('q').addEventListener('input', render);
-    $('reload').addEventListener('click', () => { load(); loadVisits(); loadFresh(); loadAlerts(); });
+    $('reload').addEventListener('click', () => { load(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted && user) load(); });
 
     /* ---------- Besucher ---------- */
@@ -595,39 +616,135 @@
       toast(e.target.checked ? 'Deine Besuche auf diesem Gerät werden nicht mitgezählt.' : 'Deine Besuche werden wieder mitgezählt.');
     });
 
-    /* ---------- Neue Inserate zum Prüfen ---------- */
-    let fresh = [];
+    /* ---------- Neue Inserate zum Prüfen (bis zum Abhaken, höchstens 30 Tage zurück) ---------- */
+    let fresh = [], freshNames = {}, checkedOk = true;
+    async function markChecked(kind, refs) {
+      const rows = refs.map(ref => ({ kind, ref: String(ref) }));
+      const { error } = await sb.from('admin_checked').upsert(rows, { onConflict: 'kind,ref', ignoreDuplicates: true });
+      if (error) { console.error(error); toast(missingFn(error) ? 'Bitte zuerst supabase-admin-neu.sql ausführen.' : 'Abhaken hat nicht geklappt.'); return false; }
+      return true;
+    }
     async function loadFresh() {
-      const since = new Date(Date.now() - 48 * 3600e3).toISOString();
-      const { data, error } = await sb.from('listings').select('id, title, city, image_urls, is_available, created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(60);
+      const since = new Date(Date.now() - 30 * 86400e3).toISOString();
+      const { data, error } = await sb.from('listings').select('id, title, city, description, image_urls, is_available, created_at, user_id').gte('created_at', since).order('created_at', { ascending: false }).limit(100);
       if (error) { console.error(error); $('f-body').innerHTML = '<p class="note">Die neuen Inserate konnten nicht geladen werden.</p>'; return; }
-      fresh = data || [];
+      let list = data || [];
+      if (list.length) {
+        const c = await sb.from('admin_checked').select('ref').eq('kind', 'inserat').in('ref', list.map(l => String(l.id)));
+        checkedOk = !c.error;
+        if (c.error) list = list.filter(l => Date.now() - new Date(l.created_at) < 48 * 3600e3); // ohne SQL: wie bisher 48 Stunden
+        else { const done = new Set((c.data || []).map(x => x.ref)); list = list.filter(l => !done.has(String(l.id))); }
+        const ids = [...new Set(list.map(l => l.user_id).filter(Boolean))];
+        if (ids.length) { const r = await sb.from('profiles').select('id, name').in('id', ids); (r.data || []).forEach(p => { freshNames[p.id] = p.name; }); }
+      }
+      fresh = list;
       renderFresh();
     }
     function renderFresh() {
-      if (!fresh.length) { $('f-body').innerHTML = '<p class="note">In den letzten 48 Stunden sind keine neuen Inserate dazugekommen.</p>'; return; }
-      $('f-body').innerHTML = `<div class="fresh">${fresh.map(l => {
+      updateStartBadge();
+      if (!fresh.length) { $('f-body').innerHTML = '<p class="note">Alles geprüft. Keine neuen Inserate offen. 👍</p>'; return; }
+      $('f-body').innerHTML = `${checkedOk ? '' : '<p class="note">Zum Abhaken bitte <code>supabase-admin-neu.sql</code> ausführen. Bis dahin siehst du die Inserate der letzten 48 Stunden.</p>'}<div class="fresh">${fresh.map(l => {
         const imgs = (Array.isArray(l.image_urls) ? l.image_urls : []).map(safeImg).filter(Boolean).slice(0, 3);
         const href = `mietobjekt.html?id=${encodeURIComponent(l.id)}`;
         const off = l.is_available === false;
+        const who = freshNames[l.user_id] || 'Ohne Namen';
         return `<article class="fl${off ? ' off' : ''}">
           <div class="ph3">${[0, 1, 2].map(i => imgs[i] ? `<a href="${esc(imgs[i])}" target="_blank" rel="noopener" aria-label="Foto ${i + 1} groß öffnen"><img src="${esc(imgs[i])}" alt="" loading="lazy" /></a>` : '<div></div>').join('')}</div>
           <a class="t" href="${esc(href)}" target="_blank" rel="noopener">${esc(l.title || 'Ohne Titel')}</a>
-          <span class="m">${esc([l.city, ago(l.created_at)].filter(Boolean).join(' · '))}${off ? ' · pausiert' : ''}</span>
-          <button type="button" class="btn${off ? '' : ' warn'}" data-fact="${off ? 'on' : 'off'}" data-ref="${esc(l.id)}">${off ? 'Wieder aktivieren' : 'Pausieren'}</button>
+          ${l.description ? `<span class="d">${esc(l.description)}</span>` : ''}
+          <span class="m">von <a href="vermieter-profil.html?id=${encodeURIComponent(l.user_id || '')}" target="_blank" rel="noopener">${esc(who)}</a> · ${esc([l.city, ago(l.created_at)].filter(Boolean).join(' · '))}${off ? ' · ⏸ pausiert' : ''}</span>
+          <div class="acts">
+            ${checkedOk ? `<button type="button" class="btn primary" data-fact="ok" data-ref="${esc(l.id)}">✓ Geprüft</button>` : ''}
+            <button type="button" class="btn" data-fact="user" data-user="${esc(l.user_id || '')}">👤 Anbieter</button>
+            <button type="button" class="btn" data-fact="${off ? 'on' : 'off'}" data-ref="${esc(l.id)}">${off ? '▶ Aktivieren' : '⏸ Pausieren'}</button>
+            <button type="button" class="btn warn" data-fact="del" data-ref="${esc(l.id)}">🗑 Löschen</button>
+          </div>
         </article>`;
-      }).join('')}</div>`;
+      }).join('')}</div>
+      ${checkedOk && fresh.length > 1 ? `<div class="acts allok"><button type="button" class="btn" data-fact="allok">✓ Alle ${fresh.length} als geprüft markieren</button></div>` : ''}`;
     }
     $('f-body').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-fact]'); if (!b) return;
+      const act = b.dataset.fact;
+      if (act === 'user') { openUser(b.dataset.user); return; }
+      if (act === 'ok' || act === 'allok') {
+        if (act === 'allok' && !armed(b, 'Wirklich alle abhaken?')) return;
+        const refs = act === 'ok' ? [b.dataset.ref] : fresh.map(l => l.id);
+        b.disabled = true;
+        if (await markChecked('inserat', refs)) { fresh = fresh.filter(l => !refs.map(String).includes(String(l.id))); renderFresh(); }
+        else b.disabled = false;
+        return;
+      }
+      if (act === 'del') {
+        if (!armed(b, 'Endgültig löschen?')) return;
+        b.disabled = true;
+        const { error } = await sb.rpc('admin_delete_listing', { p_id: String(b.dataset.ref) });
+        if (error) { console.error(error); toast(missingFn(error) ? 'Bitte zuerst supabase-kontrolle.sql ausführen.' : 'Löschen hat nicht geklappt.'); b.disabled = false; return; }
+        fresh = fresh.filter(x => String(x.id) !== b.dataset.ref); renderFresh(); toast('Inserat gelöscht. Die Fotos werden heute Nacht entfernt.');
+        return;
+      }
       b.disabled = true;
-      const on = b.dataset.fact === 'on';
+      const on = act === 'on';
       if (await setAvailable(b.dataset.ref, on)) {
         const l = fresh.find(x => String(x.id) === b.dataset.ref); if (l) l.is_available = on;
         toast(on ? 'Inserat ist wieder sichtbar.' : 'Inserat pausiert. Es ist nicht mehr in der Suche.');
       }
       renderFresh();
     });
+
+    /* ---------- Neue Mitglieder ---------- */
+    let newUsers = [], newUsersOk = true;
+    async function loadNewUsers() {
+      const { data, error } = await sb.rpc('admin_new_users', { p_days: 30 });
+      if (error) { newUsersOk = false; newUsers = []; $('nu-body').innerHTML = `<p class="note">${missingFn(error) ? 'Noch nicht eingerichtet: Führe in Supabase <code>supabase-admin-neu.sql</code> aus.' : 'Konnte nicht geladen werden.'}</p>`; updateStartBadge(); return; }
+      newUsersOk = true; newUsers = Array.isArray(data) ? data : [];
+      renderNewUsers();
+    }
+    function renderNewUsers() {
+      updateStartBadge();
+      if (!newUsers.length) { $('nu-body').innerHTML = '<p class="note">Alle neuen Mitglieder sind geprüft. 👍</p>'; return; }
+      $('nu-body').innerHTML = `<div class="nlist">${newUsers.map(u => `<div class="nrow">
+          <div class="top"><b>${esc(u.name || 'Noch ohne Namen')}</b>${u.gesperrt ? '<span class="chip red">🚫 Gesperrt</span>' : ''}<span class="m">${esc(u.email || '')}${u.city ? ' · ' + esc(u.city) : ''}</span></div>
+          <span class="m">Registriert ${esc(ago(u.created_at))} · ${u.bestaetigt ? 'E-Mail bestätigt' : '⚠️ E-Mail noch nicht bestätigt'} · ${esc(u.inserate)} ${Number(u.inserate) === 1 ? 'Inserat' : 'Inserate'}</span>
+          <div class="acts">
+            <button type="button" class="btn primary" data-nu="ok" data-id="${esc(u.id)}">✓ Geprüft</button>
+            <a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(u.id)}" target="_blank" rel="noopener">Profil</a>
+            <button type="button" class="btn" data-nu="user" data-id="${esc(u.id)}">👤 Prüfen &amp; Maßnahmen</button>
+          </div>
+        </div>`).join('')}</div>
+        ${newUsers.length > 1 ? `<div class="acts allok"><button type="button" class="btn" data-nu="allok">✓ Alle ${newUsers.length} als geprüft markieren</button></div>` : ''}`;
+    }
+    $('nu-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-nu]'); if (!b) return;
+      if (b.dataset.nu === 'user') { openUser(b.dataset.id); return; }
+      if (b.dataset.nu === 'allok' && !armed(b, 'Wirklich alle abhaken?')) return;
+      const refs = b.dataset.nu === 'ok' ? [b.dataset.id] : newUsers.map(u => u.id);
+      b.disabled = true;
+      if (await markChecked('mitglied', refs)) { newUsers = newUsers.filter(u => !refs.includes(u.id)); renderNewUsers(); }
+      else b.disabled = false;
+    });
+
+    /* ---------- Neue Buchungsanfragen ---------- */
+    const BST = { angefragt: 'Angefragt', bestaetigt: 'Bestätigt', abgelehnt: 'Abgelehnt', storniert: 'Storniert', uebergeben: 'Übergeben', zurueckgegeben: 'Zurückgegeben' };
+    async function loadNewBookings() {
+      const { data, error } = await sb.rpc('admin_new_bookings', { p_days: 7 });
+      if (error) { $('nb-body').innerHTML = `<p class="note">${missingFn(error) ? 'Noch nicht eingerichtet: Führe in Supabase <code>supabase-admin-neu.sql</code> aus.' : 'Konnte nicht geladen werden.'}</p>`; return; }
+      const list = Array.isArray(data) ? data : [];
+      const d = (x) => x ? new Date(x + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '';
+      const pl = (id, n) => id ? `<a href="vermieter-profil.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(n || 'Ohne Namen')}</a>` : 'Gelöschtes Konto';
+      $('nb-body').innerHTML = list.length ? `<div class="nlist">${list.map(k => `<div class="nrow">
+          <div class="top"><b>${k.listing_id ? `<a href="mietobjekt.html?id=${encodeURIComponent(k.listing_id)}" target="_blank" rel="noopener">${esc(k.listing_title || 'Inserat')}</a>` : esc(k.listing_title || 'Inserat (gelöscht)')}</b><span class="st ${esc(k.status)}">${esc(BST[k.status] || k.status)}</span></div>
+          <span class="m">${pl(k.renter_id, k.mieter)} möchte bei ${pl(k.owner_id, k.vermieter)} mieten · ${esc(d(k.date_from))} – ${esc(d(k.date_to))} · angefragt ${esc(ago(k.created_at))}</span>
+          <div class="acts">${k.renter_id ? `<button type="button" class="btn" data-nbu="${esc(k.renter_id)}">👤 Mieter prüfen</button>` : ''}${k.owner_id ? `<button type="button" class="btn" data-nbu="${esc(k.owner_id)}">👤 Vermieter prüfen</button>` : ''}</div>
+        </div>`).join('')}</div>` : '<p class="note">In den letzten 7 Tagen gab es keine Buchungsanfragen.</p>';
+    }
+    $('nb-body').addEventListener('click', (e) => { const b = e.target.closest('[data-nbu]'); if (b) openUser(b.dataset.nbu); });
+
+    function updateStartBadge() {
+      const n = fresh.length + (newUsersOk ? newUsers.length : 0);
+      const b = $('b-start'); if (!b) return;
+      b.hidden = !n; b.textContent = n;
+    }
 
     /* ---------- Hilfen ---------- */
     const missingFn = (e) => e && (e.code === 'PGRST202' || e.code === '42883' || e.code === '42P01' || /does not exist|could not find/i.test(e.message || ''));
@@ -898,6 +1015,8 @@
       load();
       loadVisits();
       loadFresh();
+      loadNewUsers();
+      loadNewBookings();
       loadAlerts();
       sb.from('site_settings').select('value').eq('key', 'stopp').maybeSingle().then(({ data }) => { $('b-einst').hidden = !(data && Object.values(data.value || {}).some(Boolean)); });
     })();
