@@ -163,6 +163,14 @@
     .okloc { color: var(--forest); font-weight: 700; font-size: 0.85rem; }
     .phtake { border: 1px solid var(--forest); background: #fff; color: var(--forest); border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.2rem 0.7rem; margin-left: 0.3rem; cursor: pointer; min-height: 32px; }
     .pricehint { font-size: 0.86rem; background: #f1f7ee; border-radius: 10px; padding: 0.5rem 0.7rem; color: var(--muted); }
+    .pricehint + .pricehint { margin-top: 0.4rem; }
+    .tplrow { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.45rem; }
+    .tplrow .phtake { margin-left: 0; }
+    .accsug { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+    .accsug button { border: 1px dashed var(--leaf); background: #fff; color: var(--forest); border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.2rem 0.7rem; cursor: pointer; min-height: 32px; }
+    .accsug button:hover { background: #eef5ea; }
+    .camrow { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+    .camrow .btn { flex: 1; }
     .pricehint b { color: var(--ink); }
     .pricehint .hi { color: #8a5a00; font-weight: 700; }
 
@@ -329,6 +337,7 @@
                 <div class="lab"><label for="price">Preis pro Tag (€)</label></div>
                 <input type="text" inputmode="decimal" id="price" placeholder="z. B. 15 oder 7,50" autocomplete="off" />
                 <div class="pricehint" id="price-hint" hidden aria-live="polite"></div>
+                <div class="pricehint" id="staffel-hint" hidden aria-live="polite"></div>
                 <div class="err" id="e-price"></div>
               </div>
 
@@ -343,7 +352,7 @@
               <div class="field full" id="f-description">
                 <div class="lab"><label for="description">Beschreibung</label><span class="count" id="c-description">0 / 500</span></div>
                 <textarea id="description" maxlength="500"></textarea>
-                <div class="help">Tipp: Unsere <a href="vermieter-tipps.html#vorlage" target="_blank" rel="noopener">Vorlage für Beschreibungen</a> hilft dir.</div>
+                <div class="tplrow"><button type="button" class="phtake" id="tpl-btn" hidden>📝 Vorlage einfügen</button><span class="help" id="tpl-help">Tipp: Unsere <a href="vermieter-tipps.html#vorlage" target="_blank" rel="noopener">Vorlage für Beschreibungen</a> hilft dir.</span></div>
                 <div class="cwarn" id="w-contact" hidden>☝️ Telefonnummer oder E-Mail-Adresse erkannt. Inserate sind öffentlich. Tauscht Kontaktdaten besser erst im Chat aus.</div>
                 <div class="err" id="e-description"></div>
               </div>
@@ -367,6 +376,7 @@
               <div class="field" id="f-deposit">
                 <div class="lab"><label for="deposit">Kaution (€) <span class="opt">(optional)</span></label></div>
                 <input type="text" inputmode="decimal" id="deposit" placeholder="Leer lassen = keine Kaution" autocomplete="off" />
+                <div class="pricehint" id="dep-hint" hidden aria-live="polite"></div>
                 <div class="err" id="e-deposit"></div>
               </div>
 
@@ -427,6 +437,7 @@
                     <div class="lab"><label for="x-acc" id="l-x-acc">Was ist dabei?</label><span class="count" id="c-x-acc">0 / 15</span></div>
                     <div class="accrow"><input type="text" id="x-acc" maxlength="40" placeholder="z. B. 2 Akkus, Ladegerät" autocomplete="off" /><button type="button" class="btn small" id="x-acc-add">Hinzufügen</button></div>
                     <ul class="acclist" id="x-acclist"></ul>
+                    <div class="accsug" id="x-accsug" aria-label="Vorschläge zum Antippen"></div>
                     <div class="help">Landet automatisch im Übergabeprotokoll zum Abhaken.</div>
                   </div>
 
@@ -518,6 +529,7 @@
                 <span>Bis zu 3 Bilder. Ziehen oder tippen. Das erste Bild ist das Titelbild. Mit den Pfeilen änderst du die Reihenfolge.</span>
                 <input type="file" id="images" accept="image/*" multiple class="sr" tabindex="-1" />
               </div>
+              <div class="camrow" id="camrow" hidden><button type="button" class="btn" id="cam-btn">📷 Foto aufnehmen</button><button type="button" class="btn" id="gal-btn">🖼 Aus Galerie</button><input type="file" id="cam" accept="image/*" capture="environment" class="sr" tabindex="-1" /></div>
               <div class="thumbs" id="thumbs"></div>
               <div class="err" id="e-images"></div>
             </div>
@@ -662,6 +674,26 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
     }
     // ganze Beträge ohne, sonst mit zwei Nachkommastellen (7,50 statt 7,5)
+    // Vorlagen je Kategorie: Text mit [Platzhaltern] und Zubehör-Vorschläge zum Antippen
+    const TEMPLATES = {
+      'werkzeuge-maschinen': { t: '[Gerät, Marke und Modell] in [gutem] Zustand. Ideal für [z. B. Dübeln, Schleifen, Renovieren]. Dabei: [Zubehör]. Kurze Einweisung bei der Übergabe. Bitte sauber zurückgeben.', acc: ['Koffer', 'Akku', 'Ladegerät', 'Bohrer-Set', 'Schutzbrille', 'Verlängerungskabel'] },
+      'garten-aussenbereich': { t: '[Gerät, Marke und Modell], perfekt für [Rasen, Hecke, Terrasse]. Dabei: [Zubehör]. Funktioniert einwandfrei, kurze Einweisung bei der Übergabe. Bitte gereinigt zurückgeben.', acc: ['Fangkorb', 'Ersatzmesser', 'Verlängerungskabel', 'Schlauch', 'Handschuhe'] },
+      'event-partyausstattung': { t: '[Was genau, Größe oder Anzahl] für Geburtstag, Gartenparty oder Feier. Aufbau [zu zweit in ca. … Minuten], Anleitung liegt bei. Dabei: [Zubehör]. Passt in [Kombi / Anhänger].', acc: ['Aufbauanleitung', 'Transporttasche', 'Heringe', 'Spannseile', 'Verlängerungskabel'] },
+      'camping-wandern': { t: '[Was genau, Marke und Modell] für [Anzahl] Personen. Ideal für [Festival, Wochenende, Urlaub]. Sauber und vollständig, Dabei: [Zubehör]. Bitte trocken zurückgeben.', acc: ['Packsack', 'Heringe', 'Zeltunterlage', 'Kompressionssack', 'Gaskartusche'] },
+      'fahrrad-ebike': { t: '[Fahrrad, Marke und Modell], Rahmengröße [M], passend für ca. [1,65–1,85 m]. Ideal für [Ausflüge, Arbeitsweg, Urlaub]. Dabei: [Zubehör]. Sattel stelle ich bei der Übergabe ein.', acc: ['Schloss', 'Helm', 'Ladegerät', 'Akku', 'Licht', 'Fahrradtasche'] },
+      'gaming-unterhaltung': { t: '[Konsole oder Gerät, Modell] mit [Anzahl] Controllern. Perfekt für [Zockerabend, Wochenende, zum Testen vor dem Kauf]. Dabei: [Zubehör]. Eigene Konten bitte selbst mitbringen.', acc: ['Controller', 'HDMI-Kabel', 'Stromkabel', 'Ladekabel', 'Spiele'] },
+      'audio-dj-equipment': { t: '[Gerät, Marke und Modell] für [Party, Hochzeit, Garten]. Einfach per [Bluetooth / Kabel] anschließen. Dabei: [Zubehör]. Kurze Einweisung bei der Übergabe.', acc: ['Ladekabel', 'Stromkabel', 'Klinkenkabel', 'Mikrofon', 'Stativ'] },
+      'foto-film-kameraequipment': { t: '[Kamera oder Gerät, Marke und Modell] mit [Objektiv]. Ideal für [Urlaub, Event, Projekt]. Dabei: [Zubehör]. Sensor und Linsen sind sauber, bitte pfleglich behandeln.', acc: ['Akku', 'Ladegerät', 'Speicherkarte', 'Tasche', 'Stativ', 'Objektivdeckel'] },
+      'praesentation-workshop': { t: '[Beamer oder Gerät, Modell] für [Filmabend, Präsentation, Fußball]. [Full HD / Helligkeit]. Dabei: [Zubehör]. Einfach per HDMI an Laptop oder Streaming-Stick anschließen.', acc: ['Leinwand', 'HDMI-Kabel', 'Fernbedienung', 'Stromkabel', 'Tasche'] },
+      'transport-umzug': { t: '[Was genau, Modell und Größe] für [Umzug, Urlaub, Gartenabfall]. [Maße / Gewicht / Ladevolumen]. Dabei: [Zubehör]. Montage oder Ankuppeln zeige ich bei der Übergabe.', acc: ['Spanngurte', 'Schlüssel', 'Adapter', 'Plane', 'Montagematerial'] },
+      'haushalt-kueche': { t: '[Gerät, Marke und Modell] für [Anlass oder Zweck]. Sauber und voll funktionsfähig. Dabei: [Zubehör]. Bitte gereinigt zurückgeben.', acc: ['Bedienungsanleitung', 'Zubehör-Set', 'Netzteil', 'Aufsätze'] },
+      'baby-kind': { t: '[Was genau, Marke und Modell], geeignet für [Alter / Größe]. Sauber und gepflegt, [rauchfreier Haushalt]. Dabei: [Zubehör]. Ideal für [Urlaub, Besuch bei Großeltern].', acc: ['Regenverdeck', 'Insektenschutz', 'Adapter', 'Bezug', 'Anleitung'] },
+      'spiele-buecher-filme': { t: '[Was genau: Spiele, Bücher oder Filme, Titel]. Vollständig und gut erhalten. Ideal für [Spieleabend, Urlaub, Ausprobieren vor dem Kauf].', acc: ['Anleitung', 'Spielfiguren', 'Box'] },
+      'sport': { t: '[Sportgerät, Marke und Modell], Größe [ ]. Ideal für [Anfänger, Urlaub, Ausprobieren]. Dabei: [Zubehör]. Bitte sauber zurückgeben.', acc: ['Tasche', 'Pumpe', 'Schutzausrüstung', 'Ersatzteile'] },
+      '_': { t: '[Was genau, Marke und Modell] in [gutem] Zustand. Ideal für [Zweck]. Dabei: [Zubehör]. Abholung [wann]. Bei Fragen schreib mir gern im Chat.', acc: ['Bedienungsanleitung', 'Tasche', 'Ladekabel'] }
+    };
+    const tplFor = (cat) => TEMPLATES[cat] || TEMPLATES._;
+    const PLACEHOLDER_RE = /\[[^\]\n]{1,60}\]/;
     const money = (v) => { const n = Number(v); const whole = Math.abs(n - Math.round(n)) < 0.005; return n.toLocaleString('de-DE', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }); };
     function showState(title, text, withLink = true) {
       $('editor').hidden = true;
@@ -710,6 +742,7 @@
       if (parseMoney($('price').value) === null) fail('price', 'Bitte gib einen Preis größer 0 ein, z. B. 15 oder 7,50 (max. 99999,99).');
       if (!$('location').value.trim()) fail('location', 'Bitte gib einen Ort ein.');
       if ($('description').value.trim().length < 20) fail('description', 'Bitte beschreibe dein Inserat in mindestens 20 Zeichen.');
+      else if (PLACEHOLDER_RE.test($('description').value)) fail('description', 'Bitte ersetze noch die Stellen in [eckigen Klammern] durch deine Angaben.');
       if (hasNewCols && !depositValue().ok) fail('deposit', 'Bitte gib die Kaution als Zahl ein, z. B. 50 (max. 100000), oder lass das Feld leer.');
       if (window.lrSchutz && !window.lrSchutz.textOk($('title').value)) fail('title', window.lrSchutz.TEXT_MSG);
       else if (window.lrSchutz && !window.lrSchutz.textOk($('description').value)) fail('description', window.lrSchutz.TEXT_MSG);
@@ -945,6 +978,11 @@
     ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
     drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
     $('images').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+    // Auf dem Handy: Kamera direkt öffnen
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('camrow').hidden = false;
+    $('cam-btn').addEventListener('click', () => $('cam').click());
+    $('gal-btn').addEventListener('click', () => $('images').click());
+    $('cam').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
 
     function addFiles(fileList) {
       let skipped = 0, over = 0;
@@ -990,7 +1028,10 @@
     });
 
     async function compress(file) {
-      const bmp = await createImageBitmap(file);
+      // Handyfotos gerade drehen (EXIF-Ausrichtung), ältere Browser kennen die Option nicht
+      let bmp;
+      try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch { bmp = await createImageBitmap(file); }
       const scale = Math.min(1, MAX_PX / Math.max(bmp.width, bmp.height));
       const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
       const cv = document.createElement('canvas');
@@ -1068,6 +1109,7 @@
       $('l-x-acc').textContent = $('x-bundle').checked ? 'Was ist im Paket?' : 'Was ist dabei?';
     }
     function xRenderAcc() {
+      if (typeof renderAccSug === 'function') setTimeout(renderAccSug, 0);
       $('x-acclist').innerHTML = xAcc.map((a, i) => `<li>${esc(a)}<button type="button" data-xdel="${i}" aria-label="${esc(a)} entfernen">✕</button></li>`).join('');
       $('c-x-acc').textContent = `${xAcc.length} / 15`;
     }
@@ -1171,6 +1213,7 @@
       $('price').value = data.price_per_day != null ? String(data.price_per_day).replace('.', ',') : '';
       $('location').value = data.location || '';
       $('description').value = data.description || '';
+      setTimeout(() => { updateTpl(); updateStaffel(); updateDepHint(); }, 0);
       if (hasNewCols) {
         $('condition').value = data.condition || '';
         $('deposit').value = toInput(data.deposit);
@@ -1207,6 +1250,74 @@
     });
 
     /* ---------- Laden ---------- */
+    /* ---------- Vorlage, Zubehör-Vorschläge und Preisvorschläge ---------- */
+    function updateTpl() {
+      const cat = $('category').value;
+      $('tpl-btn').hidden = !cat;
+      renderAccSug();
+    }
+    $('tpl-btn').addEventListener('click', () => {
+      const t = tplFor($('category').value).t;
+      const put = () => {
+        $('description').value = t.slice(0, 500);
+        $('description').dispatchEvent(new Event('input', { bubbles: true }));
+        $('description').focus();
+        const i = t.indexOf('[');
+        if (i >= 0) $('description').setSelectionRange(i, t.indexOf(']', i) + 1);
+      };
+      if ($('description').value.trim().length > 10) openModal({ title: 'Beschreibung ersetzen?', text: 'Die Vorlage ersetzt deinen bisherigen Text. Lücken in [eckigen Klammern] füllst du danach aus.', ok: 'Ja, Vorlage einfügen', from: $('tpl-btn'), onOk: () => { closeModal(); put(); } });
+      else put();
+    });
+    function renderAccSug() {
+      const box = $('x-accsug'); if (!box) return;
+      const cat = $('category').value;
+      const have = new Set(xAcc.map(a => a.toLowerCase()));
+      const sug = cat ? tplFor(cat).acc.filter(a => !have.has(a.toLowerCase())) : [];
+      box.innerHTML = sug.map(a => `<button type="button" data-sug="${esc(a)}">＋ ${esc(a)}</button>`).join('');
+    }
+    $('x-accsug').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sug]'); if (!b) return;
+      if (xAcc.length >= 15) { toast('Höchstens 15 Teile.'); return; }
+      xAcc.push(b.dataset.sug); xRenderAcc(); renderAccSug(); xChanged();
+    });
+    $('category').addEventListener('change', updateTpl);
+
+    const niceEuro = (n) => n < 10 ? Math.round(n * 2) / 2 : n < 100 ? Math.round(n) : Math.round(n / 5) * 5;
+    function updateStaffel() {
+      const box = $('staffel-hint');
+      const day = parseMoney($('price').value);
+      if (!hasExtras || day === null || ($('x-weekend').value.trim() && $('x-week').value.trim())) { box.hidden = true; return; }
+      const we = niceEuro(day * 1.5), wk = niceEuro(day * 4);
+      box.hidden = false;
+      box.innerHTML = `Mehr Buchungen mit Staffelpreisen: Wochenende <b>${money(we)} €</b>, Woche <b>${money(wk)} €</b>. <button type="button" class="phtake" data-staffel="${we}|${wk}">Übernehmen</button>`;
+    }
+    $('staffel-hint').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-staffel]'); if (!b) return;
+      const [we, wk] = b.dataset.staffel.split('|').map(Number);
+      if (!$('x-weekend').value.trim()) $('x-weekend').value = money(we);
+      if (!$('x-week').value.trim()) $('x-week').value = money(wk);
+      $('staffel-hint').hidden = true; xChanged();
+      toast('Staffelpreise eingetragen. Du findest sie unter „Mehr Details“.');
+    });
+    function updateDepHint() {
+      const box = $('dep-hint');
+      const np = parseMoney($('x-newprice').value);
+      if (!hasNewCols || np === null || np < 50 || $('deposit').value.trim()) { box.hidden = true; return; }
+      const dep = Math.max(20, Math.round(np * 0.25 / 10) * 10);
+      box.hidden = false;
+      box.innerHTML = `Vorschlag nach Neupreis: etwa <b>${money(dep)} €</b> Kaution (rund ein Viertel). <button type="button" class="phtake" data-dep="${dep}">Übernehmen</button>`;
+    }
+    $('dep-hint').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dep]'); if (!b) return;
+      $('deposit').value = money(Number(b.dataset.dep));
+      $('deposit').dispatchEvent(new Event('input', { bubbles: true }));
+      $('dep-hint').hidden = true;
+    });
+    $('price').addEventListener('input', () => { clearTimeout(updateStaffel.t); updateStaffel.t = setTimeout(updateStaffel, 400); });
+    ['x-weekend', 'x-week'].forEach(id => $(id).addEventListener('input', updateStaffel));
+    $('x-newprice').addEventListener('input', () => { clearTimeout(updateDepHint.t); updateDepHint.t = setTimeout(updateDepHint, 400); });
+    $('deposit').addEventListener('input', updateDepHint);
+
     async function load() {
       if (!listingId) { showState('Kein Inserat angegeben', 'Der Link ist unvollständig.'); return; }
       const { data: { session } } = await sb.auth.getSession();
