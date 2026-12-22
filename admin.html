@@ -171,6 +171,26 @@
     .words span { display: inline-flex; align-items: center; gap: 0.3rem; background: #eef1ee; border-radius: 999px; padding: 0.25rem 0.35rem 0.25rem 0.75rem; font-size: 0.9rem; }
     .words button { border: 0; background: #fff; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; color: var(--danger); font-weight: 800; }
     .logl { margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
+    /* Inserate-Import */
+    .imp-steps { display: grid; gap: 0.9rem; }
+    .imp-steps > * { min-width: 0; }
+    .imp-steps .field { grid-template-columns: minmax(0, 1fr); }
+    .imp-steps .srow input { width: 0; }
+    .imp-steps .srow { display: flex; gap: 0.5rem; flex-wrap: nowrap; }
+    .imp-steps .srow input { flex: 1 1 0; min-width: 0; }
+    .imp-steps .srow .btn { flex: none; }
+    .imp-steps h4 { margin: 0 0 0.3rem; font-size: 0.98rem; }
+    .imp-places { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+    .imp-places button[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .imp-ok { color: var(--forest); font-weight: 700; }
+    .imp-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .imp-table th, .imp-table td { text-align: left; padding: 0.35rem 0.45rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .imp-table th { font-size: 0.78rem; color: var(--muted); }
+    .imp-table td.st { white-space: nowrap; }
+    .imp-table tr.bad td { color: var(--danger); }
+    .imp-table tr.warn td.st { color: #a8710b; }
+    .imp-wrap { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+    .imp-file { display: block; width: 100%; padding: 0.6rem; border: 1px dashed var(--line); border-radius: var(--r-md); background: #fafcf8; }
     .logl li { padding: 0.4rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
     .logl li:first-child { border-top: 0; }
     .pv { border-radius: var(--r-md); background: #c8ea6a; color: #12392a; font-weight: 700; padding: 0.6rem 1rem; text-align: center; font-size: 0.92rem; }
@@ -874,6 +894,7 @@
         <div class="acts">
           <a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(u.id)}" target="_blank" rel="noopener">Profil</a>
           ${Number(u.inserate) ? `<button type="button" class="btn" data-uact="lst" data-i="${i}">📦 Inserate</button>` : ''}
+          ${u.gesperrt ? '' : `<button type="button" class="btn" data-uact="imp" data-i="${i}">📥 Inserate importieren</button>`}
           ${u.gesperrt ? `<button type="button" class="btn" data-uact="unblock" data-i="${i}">↺ Entsperren</button>` : `<button type="button" class="btn warn" data-uact="block" data-i="${i}">🚫 Sperren</button>`}
         </div>
         <div class="ulst" id="ulst-${i}"></div>
@@ -900,6 +921,7 @@
       const b = e.target.closest('[data-uact]'); if (!b) return;
       const u = users[Number(b.dataset.i)]; if (!u) return;
       if (b.dataset.uact === 'block') { blockUser(u); return; }
+      if (b.dataset.uact === 'imp') { openImport(u); return; }
       if (b.dataset.uact === 'unblock') {
         if (!armed(b, 'Wirklich entsperren?')) return;
         const { error } = await sb.rpc('admin_unblock_user', { p_user: u.id });
@@ -932,6 +954,255 @@
       }
       b.disabled = false;
     });
+    /* ---------- Inserate-Import (Liste eines Verleihers) ---------- */
+    const IMP_CATS = [
+      ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'], ['baby-kind', 'Baby & Kind'],
+      ['basteln-diy', 'Basteln & DIY'], ['beauty-wellness', 'Beauty & Wellness'], ['boote-wassersport', 'Boote & Wassersport'],
+      ['camping-wandern', 'Camping & Wandern'], ['computer-laptops', 'Computer & Laptops'], ['drohnen-modellbau', 'Drohnen & Modellbau'],
+      ['event-partyausstattung', 'Event- & Partyausstattung'], ['fahrrad-ebike', 'Fahrrad & E-Bike'], ['fitnessgeraete', 'Fitnessgeräte'],
+      ['foto-film-kameraequipment', 'Foto-, Film- & Kameraequipment'], ['gaming-unterhaltung', 'Gaming & Unterhaltung'], ['garten-aussenbereich', 'Garten & Außenbereich'],
+      ['haushalt-kueche', 'Haushalt & Küche'], ['mode-accessoires', 'Mode & Accessoires'], ['motorrad-roller', 'Motorrad & Roller'],
+      ['musikinstrumente', 'Musikinstrumente'], ['praesentation-workshop', 'Präsentation & Workshop'], ['raeume-flaechen', 'Räume & Flächen'],
+      ['reise-urlaub', 'Reise & Urlaub'], ['smartphones-tablets', 'Smartphones & Tablets'], ['sonstiges', 'Sonstiges'],
+      ['spiele-buecher-filme', 'Spiele, Bücher & Filme'], ['sport', 'Sport'], ['tierbedarf', 'Tierbedarf'],
+      ['transport-umzug', 'Transport & Umzug'], ['werkzeuge-maschinen', 'Werkzeuge & Maschinen'], ['wintersport', 'Wintersport'],
+      ['wohnmobil-camper', 'Wohnmobil & Camper']
+    ];
+    const impNorm = (v) => String(v ?? '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+    // Spaltennamen, die wir erkennen (auch die aus der Tabelle „Start-Inserate“)
+    const IMP_COLS = {
+      title: ['titel', 'title', 'name', 'artikel', 'bezeichnung', 'gegenstand'],
+      category: ['kategorie', 'category', 'rubrik'],
+      price_per_day: ['preisprotag', 'protag', 'tagespreis', 'preis', 'tag', 'eurprotag', 'preistag'],
+      price_weekend: ['wochenende', 'preiswochenende', 'wochenendpreis', 'prowochenende'],
+      price_week: ['woche', 'preiswoche', 'wochenpreis', 'prowoche'],
+      deposit: ['kaution', 'kautioneur', 'pfand'],
+      new_price: ['neupreis', 'neuwert', 'kaufpreis'],
+      condition: ['zustand'],
+      description: ['beschreibung', 'text', 'description'],
+      accessories: ['zubehoer', 'lieferumfang', 'wasistdabei', 'dabei'],
+      brand_model: ['markemodell', 'marke', 'modell', 'markeundmodell'],
+      payment_methods: ['zahlung', 'zahlungsarten', 'bezahlung'],
+      pickup_times: ['abholung', 'abholzeiten', 'abholzeit'],
+      status: ['status']
+    };
+    function impParseCSV(text) {
+      text = text.replace(/^\uFEFF/, '');
+      const first = text.split(/\r?\n/, 1)[0] || '';
+      const delim = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : (first.includes('\t') ? '\t' : ',');
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) {
+          if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+          else if (c === '"') q = false;
+          else cell += c;
+        } else if (c === '"') q = true;
+        else if (c === delim) { row.push(cell); cell = ''; }
+        else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+        else cell += c;
+      }
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      return rows.filter(r => r.some(x => String(x).trim() !== ''));
+    }
+    let xlsxLoading = null;
+    function loadXLSX() {
+      if (window.XLSX) return Promise.resolve();
+      if (!xlsxLoading) xlsxLoading = new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        sc.onload = res; sc.onerror = () => { xlsxLoading = null; rej(new Error('Excel-Leser konnte nicht geladen werden.')); };
+        document.head.appendChild(sc);
+      });
+      return xlsxLoading;
+    }
+    async function impReadFile(file) {
+      if (/\.(xlsx|xls|ods)$/i.test(file.name)) {
+        await loadXLSX();
+        const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        return window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }).filter(r => r.some(x => String(x).trim() !== ''));
+      }
+      return impParseCSV(await file.text());
+    }
+    const impMoney = (v) => { const s = String(v ?? '').replace(/€|eur/gi, '').replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN; };
+    function impCategory(v) {
+      const n = impNorm(v);
+      if (!n) return { slug: 'sonstiges', warn: 'Keine Kategorie, „Sonstiges“ gewählt' };
+      const hit = IMP_CATS.find(([slug, label]) => impNorm(slug) === n || impNorm(label) === n);
+      if (hit) return { slug: hit[0] };
+      const part = IMP_CATS.find(([slug, label]) => impNorm(label).includes(n) || n.includes(impNorm(label.split(/[ ,&-]/)[0])));
+      if (part) return { slug: part[0], warn: `Kategorie „${v}“ als „${part[1]}“ übernommen` };
+      return { slug: 'sonstiges', warn: `Kategorie „${v}“ unbekannt, „Sonstiges“ gewählt` };
+    }
+    function impCondition(v) {
+      const n = impNorm(v);
+      return { neu: 'neu', sehrgut: 'sehr_gut', gut: 'gut', gebraucht: 'gebraucht', okay: 'gebraucht', ok: 'gebraucht' }[n] || null;
+    }
+    function impPay(v) {
+      const n = impNorm(v), out = [];
+      if (/bar/.test(n)) out.push('bar');
+      if (/paypal/.test(n)) out.push('paypal');
+      if (/ueberweisung|uberweisung|bank/.test(n)) out.push('ueberweisung');
+      if (/karte|ec|kredit|giro/.test(n)) out.push('karte');
+      return out;
+    }
+    function impPick(v) {
+      const n = impNorm(v);
+      if (/jederzeit|immer|flexibel|nachabsprache/.test(n)) return ['werktags_tag', 'werktags_abend', 'wochenende'];
+      const out = [];
+      if (/tagsueber|werktags(?!abend)|vormittag|nachmittag/.test(n)) out.push('werktags_tag');
+      if (/abend/.test(n)) out.push('werktags_abend');
+      if (/wochenende|samstag|sonntag/.test(n)) out.push('wochenende');
+      return out;
+    }
+    function impBuild(table) {
+      // Kopfzeile = erste Zeile mit einer Titel-Spalte
+      const hi = table.findIndex(r => r.some(c => IMP_COLS.title.includes(impNorm(c))));
+      if (hi < 0) return { error: 'Keine Spalte „Titel“ gefunden. Nutze am besten die Vorlage.' };
+      const head = table[hi].map(impNorm), col = {};
+      for (const [key, names] of Object.entries(IMP_COLS)) {
+        const idx = head.findIndex(h => names.includes(h));
+        if (idx >= 0) col[key] = idx;
+      }
+      if (col.price_per_day === undefined) return { error: 'Keine Spalte „Preis pro Tag“ gefunden.' };
+      const rows = [];
+      table.slice(hi + 1).forEach((r, k) => {
+        const get = (key) => col[key] === undefined ? '' : String(r[col[key]] ?? '').trim();
+        if (!get('title') && !get('price_per_day')) return;
+        if (/habeichnicht|nichtvorhanden|nein/.test(impNorm(get('status')))) return;
+        const warns = [], errs = [];
+        const title = get('title').slice(0, 80);
+        const price = impMoney(get('price_per_day'));
+        const desc = get('description').slice(0, 500);
+        const cat = impCategory(get('category')); if (cat.warn) warns.push(cat.warn);
+        if (title.length < 5) errs.push('Titel zu kurz');
+        if (!(price > 0)) errs.push('Preis fehlt');
+        if (desc.length < 20) errs.push('Beschreibung zu kurz (mind. 20 Zeichen)');
+        const num = (key) => { const v = impMoney(get(key)); if (Number.isNaN(v)) { warns.push(`${key === 'deposit' ? 'Kaution' : 'Preisangabe'} ignoriert`); return null; } return v || null; };
+        const row = {
+          title, category: cat.slug, price_per_day: price > 0 ? price : null, description: desc,
+          price_weekend: num('price_weekend'), price_week: num('price_week'), deposit: num('deposit'), new_price: num('new_price'),
+          condition: impCondition(get('condition')),
+          brand_model: get('brand_model').slice(0, 60) || null,
+          accessories: get('accessories').split(/[;|,\n]/).map(x => x.trim().slice(0, 40)).filter(Boolean).slice(0, 15),
+          payment_methods: impPay(get('payment_methods')),
+          pickup_times: impPick(get('pickup_times'))
+        };
+        rows.push({ line: hi + k + 2, row, warns, errs });
+      });
+      return { rows };
+    }
+    function impTemplate() {
+      const lines = [
+        ['Titel', 'Kategorie', 'Preis pro Tag', 'Wochenende', 'Woche', 'Kaution', 'Neupreis', 'Zustand', 'Beschreibung', 'Zubehör', 'Marke/Modell', 'Zahlung', 'Abholung'],
+        ['Rüttelplatte 90 kg', 'Werkzeuge & Maschinen', '45', '70', '180', '200', '1200', 'gut', 'Benzin-Rüttelplatte für Pflaster, Schotter und Sand. Inklusive Gummimatte für Pflastersteine.', 'Gummimatte; Kanister', 'Weber CR 2', 'bar, Karte', 'werktags tagsüber'],
+        ['Partyzelt 4 x 8 m', 'Event- & Partyausstattung', '60', '90', '', '100', '', 'sehr gut', 'Großes Partyzelt mit Seitenwänden, für bis zu 40 Personen. Aufbau auf Wunsch gegen Aufpreis.', 'Seitenwände; Heringe', '', 'bar, Überweisung', 'jederzeit']
+      ];
+      const csv = '\uFEFF' + lines.map(r => r.map(c => /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(';')).join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'locorent-import-vorlage.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    async function impPhoton(q) {
+      const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=de&bbox=5.8,47.2,15.1,55.1`);
+      if (!res.ok) throw new Error('Ortssuche nicht erreichbar');
+      const json = await res.json(), seen = new Set(), out = [];
+      for (const f of (json.features || [])) {
+        const p = f.properties || {}, c = f.geometry?.coordinates;
+        if (!c || p.countrycode !== 'DE' || (p.osm_key !== 'place' && p.osm_key !== 'boundary')) continue;
+        const name = p.name || p.city; if (!name) continue;
+        const town = p.city && p.city !== name ? `${name} (${p.city})` : name;
+        const state = p.state && p.state !== name && p.state !== p.city ? p.state : '';
+        const label = [town, state, 'Deutschland'].filter(Boolean).join(', ').slice(0, 80);
+        if (!seen.has(label)) { seen.add(label); out.push({ label, lat: c[1], lon: c[0] }); }
+      }
+      return out.slice(0, 5);
+    }
+    function openImport(u) {
+      const free = Math.max(0, 10 - Number(u.inserate || 0));
+      let impPlace = null, parsed = [];
+      modal(`Inserate importieren für ${u.name || 'Nutzer'}`, `
+        <div class="imp-steps">
+          <p class="note">Spiel die Liste eines Verleihers mit einem Klick ein. Die Inserate landen im Konto von <b>${esc(u.name || u.email || 'diesem Nutzer')}</b>. Dort fehlen danach nur noch die Fotos. Noch frei: <b>${free} von 10</b> Plätzen.</p>
+          <div><h4>1. Liste vorbereiten</h4><p class="note">Excel- oder CSV-Datei mit den Spalten Titel, Kategorie, Preis pro Tag und Beschreibung, optional Wochenende, Woche, Kaution, Neupreis, Zustand, Zubehör, Marke/Modell, Zahlung, Abholung. Deine Tabelle „Start-Inserate“ funktioniert auch.</p>
+            <button type="button" class="btn" id="imp-tpl">⬇ Vorlage herunterladen</button></div>
+          <div class="field"><h4>2. Ort der Übergabe</h4>
+            <div class="srow"><input id="imp-loc" maxlength="80" placeholder="z. B. Neuss" value="${esc(u.city || '')}" /><button type="button" class="btn" id="imp-locgo">Suchen</button></div>
+            <div class="imp-places" id="imp-places"></div></div>
+          <div class="field"><h4>3. Datei auswählen</h4><input type="file" class="imp-file" id="imp-file" accept=".csv,.txt,.xlsx,.xls,.ods" /></div>
+          <div id="imp-prev"></div>
+          <label class="sw green"><input type="checkbox" id="imp-active" /> <span>Sofort sichtbar schalten <span class="note">(ohne Fotos lieber pausiert lassen)</span></span></label>
+          <div class="acts"><button type="button" class="btn primary" id="imp-go" disabled>Importieren</button></div>
+          <div id="imp-res"></div>
+        </div>`);
+      $('imp-tpl').addEventListener('click', impTemplate);
+      const refresh = () => {
+        const ok = parsed.filter(p => !p.errs.length);
+        const n = Math.min(ok.length, free);
+        $('imp-go').disabled = !impPlace || !n;
+        $('imp-go').textContent = !impPlace && parsed.length ? 'Erst den Ort auswählen' : n ? `${n} ${n === 1 ? 'Inserat' : 'Inserate'} importieren` : 'Importieren';
+      };
+      const showPlaces = async () => {
+        const q = $('imp-loc').value.trim();
+        if (q.length < 2) return;
+        $('imp-places').innerHTML = '<span class="note">Suche …</span>';
+        try {
+          const items = await impPhoton(q);
+          $('imp-places').innerHTML = items.length ? items.map((p, i) => `<button type="button" class="btn" data-pl="${i}" aria-pressed="false">📍 ${esc(p.label.replace(/,\s*Deutschland$/, ''))}</button>`).join('') : '<span class="note">Kein Ort gefunden.</span>';
+          $('imp-places').onclick = (e) => {
+            const b = e.target.closest('[data-pl]'); if (!b) return;
+            impPlace = items[+b.dataset.pl];
+            $('imp-places').querySelectorAll('[data-pl]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            refresh();
+          };
+          if (items.length === 1) $('imp-places').querySelector('[data-pl]').click();
+        } catch (err) { $('imp-places').innerHTML = `<span class="note">${esc(err.message)}</span>`; }
+      };
+      $('imp-locgo').addEventListener('click', showPlaces);
+      $('imp-loc').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); showPlaces(); } });
+      if (u.city) showPlaces();
+      $('imp-file').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        $('imp-prev').innerHTML = '<p class="note">Datei wird gelesen …</p>';
+        try {
+          const res = impBuild(await impReadFile(f));
+          if (res.error) { parsed = []; $('imp-prev').innerHTML = `<p class="note" style="color:var(--danger)">${esc(res.error)}</p>`; refresh(); return; }
+          parsed = res.rows;
+          const ok = parsed.filter(p => !p.errs.length).length;
+          $('imp-prev').innerHTML = `<h4>Vorschau: ${parsed.length} Zeilen, <span class="imp-ok">${ok} bereit</span>${ok > free ? ` · <span style="color:var(--danger)">nur ${free} passen ins Konto</span>` : ''}</h4>
+            <div class="imp-wrap"><table class="imp-table"><thead><tr><th></th><th>Titel</th><th>€/Tag</th><th>Kategorie</th></tr></thead><tbody>
+            ${parsed.map(p => `<tr class="${p.errs.length ? 'bad' : p.warns.length ? 'warn' : ''}"><td class="st" title="${esc([...p.errs, ...p.warns].join(' · '))}">${p.errs.length ? '✕' : p.warns.length ? '⚠' : '✓'}</td>
+              <td>${esc(p.row.title || '–')}${p.errs.length || p.warns.length ? `<br><span class="note">Zeile ${p.line}: ${esc([...p.errs, ...p.warns].join(' · '))}</span>` : ''}</td>
+              <td>${p.row.price_per_day ? esc(String(p.row.price_per_day).replace('.', ',')) : '–'}</td>
+              <td>${esc((IMP_CATS.find(c => c[0] === p.row.category) || [, ''])[1])}</td></tr>`).join('')}
+            </tbody></table></div>`;
+        } catch (err) { console.error(err); parsed = []; $('imp-prev').innerHTML = `<p class="note" style="color:var(--danger)">${esc(err.message || 'Datei konnte nicht gelesen werden.')}</p>`; }
+        refresh();
+      });
+      $('imp-go').addEventListener('click', async () => {
+        const rows = parsed.filter(p => !p.errs.length).slice(0, Math.min(free, 50)).map(p => p.row);
+        if (!rows.length || !impPlace) return;
+        $('imp-go').disabled = true; $('imp-go').textContent = 'Wird importiert …';
+        const { data, error } = await sb.rpc('admin_import_listings', { p_user: u.id, p_location: impPlace.label, p_lat: impPlace.lat, p_lon: impPlace.lon, p_rows: rows, p_active: $('imp-active').checked });
+        if (error) {
+          console.error(error);
+          $('imp-res').innerHTML = `<p class="note" style="color:var(--danger)">${missingFn(error) ? 'Bitte zuerst <code>supabase-import.sql</code> ausführen.' : esc(error.message || 'Import hat nicht geklappt.')}</p>`;
+          refresh(); return;
+        }
+        const f = (data && data.fehler) || [];
+        $('imp-res').innerHTML = `<p class="imp-ok">✓ ${esc(data.importiert)} ${data.importiert === 1 ? 'Inserat' : 'Inserate'} importiert.</p>
+          ${f.length ? `<ul class="logl">${f.map(x => `<li>✕ ${esc((rows[x.zeile - 1] || {}).title || 'Zeile ' + x.zeile)}: ${esc(x.grund)}</li>`).join('')}</ul>` : ''}
+          <p class="note">Jetzt fehlen nur noch die Fotos. Die kann der Verleiher selbst unter „Meine Inserate“ → „Bearbeiten“ hochladen.</p>`;
+        $('imp-go').textContent = 'Fertig';
+        u.inserate = Number(u.inserate || 0) + Number(data.importiert || 0);
+        renderUsers();
+        toast(`${data.importiert} Inserate importiert.`);
+      });
+    }
+
     async function loadBlocked() {
       const { data, error } = await sb.from('blocked_users').select('user_id, reason, created_at').order('created_at', { ascending: false }).limit(50);
       if (error) { $('bl-body').innerHTML = `<p class="note">${missingFn(error) ? 'Bitte zuerst <code>supabase-kontrolle.sql</code> ausführen.' : 'Konnte nicht geladen werden.'}</p>`; return; }
