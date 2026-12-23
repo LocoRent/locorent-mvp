@@ -206,6 +206,15 @@
     }
     @media (max-width: 340px) { .list { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    /* ---------- Umschalter und Suchleiste (Dezember 2026) ---------- */
+    .modeswitch { display: inline-flex; gap: 0.25rem; background: #fff; padding: 0.25rem; border-radius: 999px; margin: 0 0 0.9rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 4px 14px rgba(18, 57, 42, 0.08); }
+    .modeswitch a { text-decoration: none; font-weight: 700; font-size: 0.9rem; padding: 0.5rem 1.1rem; border-radius: 999px; color: var(--muted); white-space: nowrap; }
+    .modeswitch a:hover { color: var(--ink); background: #f1f6ee; }
+    .modeswitch a[aria-current="page"] { background: #1f7a3a; color: #fff; }
+    .tools { background: #fff; border-radius: 18px; padding: 0.7rem; margin: 1.25rem 0 0.4rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 8px 24px rgba(18, 57, 42, 0.08); scroll-margin-top: 90px; }
+    .tools input, .tools select { border: 0 !important; background: #f4f7f2 !important; border-radius: 999px !important; min-height: 46px; }
+    .list-h { font-family: var(--font-display); font-size: 1.3rem; margin: 2rem 0 0; }
+    .list-h + .tools { margin-top: 0.7rem; }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -235,7 +244,10 @@
     <div class="wrap">
       <section class="hero">
         <div>
-          <span class="eyebrow">Gesuche</span>
+          <div class="modeswitch" role="navigation" aria-label="Was möchtest du durchsuchen?">
+            <a href="search_results.html" id="to-offers">🔍 Angebote</a>
+            <a href="gesuche.html" aria-current="page">🙋 Gesuche</a>
+          </div>
           <h1>Wer sucht gerade was?</h1>
           <p class="lead">Hier stehen Dinge, die Leute in deiner Nähe gerade suchen. Hast du so etwas im Keller? Dann biete es an und verdiene etwas dazu. Findest du selbst nichts Passendes, gib einfach ein Gesuch auf.</p>
           <div class="hero-actions">
@@ -252,6 +264,7 @@
           </ol>
         </aside>
       </section>
+
 
       <!-- Gesuch aufgeben -->
       <section class="panel" id="neu" aria-labelledby="h-form" hidden>
@@ -312,9 +325,10 @@
         <div class="mine-list" id="mine"></div>
       </section>
 
-      <!-- Liste -->
-      <div class="tools" role="search">
-        <div class="q"><label class="sr" for="q">Gesuche durchsuchen</label><input id="q" type="search" placeholder="Gesuche durchsuchen …" /></div>
+      <h2 id="h-list" class="list-h">Aktuelle Gesuche</h2>
+      <!-- Suche in den Gesuchen -->
+      <div class="tools" role="search" id="liste">
+        <div class="q"><label class="sr" for="q">Gesuche durchsuchen</label><input id="q" type="search" placeholder="Was wird gesucht? z. B. Anhänger, Beamer …" /></div>
         <label class="sr" for="f-cat">Kategorie</label>
         <select id="f-cat"><option value="">Alle Kategorien</option></select>
         <button type="button" class="toggle" id="near" aria-pressed="false" hidden>📍 <span id="near-label">In meiner Nähe</span></button>
@@ -737,6 +751,13 @@
       if (params.get('q')) $('g-title').value = params.get('q').slice(0, 80);
       if (CAT[params.get('category')]) $('g-cat').value = params.get('category');
       if (params.get('neu') === '1' || location.hash === '#neu') openForm();
+      if (params.get('suche')) { $('q').value = params.get('suche').slice(0, 80); filter.q = $('q').value.trim(); }
+      if (CAT[params.get('kat')]) { $('f-cat').value = params.get('kat'); filter.cat = params.get('kat'); }
+      // Zurück zu den Angeboten mit demselben Suchbegriff
+      const syncOffers = () => { const p = new URLSearchParams(); if (filter.q) p.set('title', filter.q); if (filter.cat) p.set('category', filter.cat); $('to-offers').href = 'search_results.html' + (p.toString() ? '?' + p : ''); };
+      syncOffers();
+      $('q').addEventListener('input', () => setTimeout(syncOffers, 250));
+      $('f-cat').addEventListener('change', syncOffers);
       await load();
     }
     init();

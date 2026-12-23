@@ -412,6 +412,10 @@
       .minibar { top: 64px; }
       .alts button { padding: 0.7rem 0.85rem; font-size: 0.9rem; }
     }
+    .modeswitch { display: inline-flex; gap: 0.25rem; background: #fff; padding: 0.25rem; border-radius: 999px; margin: 0 0 0.9rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 4px 14px rgba(18, 57, 42, 0.08); }
+    .modeswitch a { text-decoration: none; font-weight: 700; font-size: 0.9rem; padding: 0.5rem 1.1rem; border-radius: 999px; color: var(--muted); white-space: nowrap; }
+    .modeswitch a:hover { color: var(--ink); background: #f1f6ee; }
+    .modeswitch a[aria-current="page"] { background: #1f7a3a; color: #fff; }
     @keyframes lrSheet { from { transform: translateY(40px); opacity: 0.6; } to { transform: none; opacity: 1; } }
   </style>
   <link rel="stylesheet" href="site.css" />
@@ -440,6 +444,10 @@
 
   <section class="top" aria-label="Suche und Filter">
     <div class="wrap">
+      <div class="modeswitch" role="navigation" aria-label="Was möchtest du durchsuchen?">
+        <a href="search_results.html" aria-current="page">🔍 Angebote</a>
+        <a href="gesuche.html" id="to-wanted">🙋 Gesuche</a>
+      </div>
       <h1>Suchergebnisse</h1>
 
       <form id="filters" role="search" aria-label="Mietobjekte suchen">
@@ -1472,6 +1480,7 @@
       }
 
       lastPlace = place; lastRadius = useRadius ? radius : null;
+      syncWantedLink();
       lastItems = isMap ? [] : items;
       renderDiscover();
       if (isMap) { syncSplit(); renderMap(items, total, place, useRadius ? radius : null); }
@@ -1853,6 +1862,13 @@
       box.querySelectorAll('[data-alt]').forEach(b => b.addEventListener('click', () => { out[Number(b.dataset.alt)].apply(); commit(); }));
     }
 
+    /* ---------- Umschalter zu den Gesuchen: Suchbegriff und Kategorie mitnehmen ---------- */
+    function syncWantedLink() {
+      const p = new URLSearchParams();
+      if (state.title) p.set('suche', state.title);
+      if (state.categories.length === 1) p.set('kat', state.categories[0]);
+      $('to-wanted').href = 'gesuche.html' + (p.toString() ? '?' + p.toString() + '#liste' : '#liste');
+    }
     /* ---------- Kompakte Suchleiste beim Scrollen (Handy) ---------- */
     function miniText() {
       const parts = [state.title || (state.categories.length === 1 ? labelFor(state.categories[0]) : state.categories.length ? state.categories.length + ' Kategorien' : 'Alle Angebote')];

@@ -28,6 +28,7 @@
          <a href="favoriten.html">Favoriten ${HEART}</a>
          <a href="inserate.html">Inserate <span class="lr-plus" aria-hidden="true">+</span></a>
          <a href="buchungen.html">Buchungen</a>
+         <a href="gesuche.html" class="lr-m">Gesuche</a>
          <a href="kategorien.html" class="lr-m">Kategorien</a>
          <a href="#" class="lr-m" id="lr-logout">Logout</a>`
       : `<a href="index.html">Start</a>

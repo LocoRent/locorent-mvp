@@ -152,6 +152,7 @@
     .next-list .nd { flex: none; width: 58px; text-align: center; border-radius: 12px; background: #eef6ea; color: #1f7a3a; padding: 0.35rem 0.2rem; font-weight: 800; font-size: 0.78rem; line-height: 1.2; }
     .next-list .nd.late { background: #fdecea; color: #b3261e; }
     .next-list .nd.ask { background: #fff4d6; color: #8a5a00; }
+    .next-list .nd.off { background: #eef1ec; color: var(--muted); }
     .next-list .nt { flex: 1; min-width: 0; font-size: 0.92rem; }
     .next-list .nt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .next-list .nt small { color: var(--muted); }
@@ -390,6 +391,11 @@
       <section class="xcard" id="next" aria-labelledby="h-next" hidden>
         <div class="x-head"><h2 id="h-next">📅 Als Nächstes</h2><a href="buchungen.html">Alle Buchungen →</a></div>
         <ul class="next-list" id="next-list"></ul>
+      </section>
+
+      <section class="xcard" id="wanted" aria-labelledby="h-wanted" hidden>
+        <div class="x-head"><h2 id="h-wanted">🙋 Meine Gesuche</h2><a href="gesuche.html#mine-box">Verwalten →</a></div>
+        <ul class="next-list" id="wanted-list"></ul>
       </section>
 
       <section class="xcard" id="tipps" aria-labelledby="h-tipps" hidden>
@@ -1610,12 +1616,13 @@
         uid = session.user.id;
       } catch { return; }
       const safe = (p) => p.then(r => r, () => ({ error: true }));
-      const [bk, ls, ms, tr, pr] = await Promise.all([
+      const [bk, ls, ms, tr, pr, wq] = await Promise.all([
         safe(sb.from('bookings').select('id,listing_id,listing_title,owner_id,renter_id,total_price,status,date_from,date_to').order('date_from', { ascending: false }).limit(500)),
         safe(sb.from('listings').select('id,title,views,created_at,is_available,image_urls').eq('user_id', uid)),
         safe(sb.from('messages').select('listing_id').eq('receiver_id', uid).limit(2000)),
         safe(sb.rpc('trust_info', { p_user: uid })),
-        safe(sb.from('profiles').select('name,city,bio,avatar_url').eq('id', uid).maybeSingle())
+        safe(sb.from('profiles').select('name,city,bio,avatar_url').eq('id', uid).maybeSingle()),
+        safe(sb.from('wanted_requests').select('id,title,city,status,expires_at,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(10))
       ]);
       const bookings = !bk.error && Array.isArray(bk.data) ? bk.data : [];
       const listings = !ls.error && Array.isArray(ls.data) ? ls.data : [];
@@ -1670,6 +1677,20 @@
               <span class="nt"><b>${escx(i.title || 'Inserat')}</b><small>${escx(i.text)} ${escx(names[i.other] || (i.kind === 'ask' ? '' : 'deinem Partner'))}${i.sub ? ' · ' + escx(i.sub) : ''}</small></span>
               <a class="ngo" href="buchungen.html">Öffnen</a></li>`).join('');
           $x('next').hidden = false;
+        }
+      } catch { /* egal */ }
+
+      /* Meine Gesuche: offene zuerst, höchstens 4 */
+      try {
+        const wl = !wq.error && Array.isArray(wq.data) ? wq.data : [];
+        if (wl.length) {
+          const st = (g) => { const left = Math.ceil((Date.parse(g.expires_at) - Date.now()) / 86400000); return g.status === 'offen' && left > 0 ? { open: true, txt: `noch ${left} ${left === 1 ? 'Tag' : 'Tage'} online` } : { open: false, txt: g.status === 'erledigt' ? 'Erledigt' : 'Abgelaufen' }; };
+          const sorted = wl.map(g => ({ g, s: st(g) })).sort((a, b) => Number(b.s.open) - Number(a.s.open)).slice(0, 4);
+          $x('wanted-list').innerHTML = sorted.map(({ g, s }) => `<li>
+              <span class="nd${s.open ? '' : ' off'}">${s.open ? 'Online' : s.txt === 'Erledigt' ? '✓' : 'Aus'}</span>
+              <span class="nt"><b>${escx(g.title)}</b><small>${escx(s.txt)}${g.city ? ' · 📍 ' + escx(String(g.city).split(',')[0]) : ''}</small></span>
+              <a class="ngo" href="gesuche.html${s.open ? "#g-" + encodeURIComponent(g.id) : "#mine-box"}">${s.open ? "Ansehen" : "Verwalten"}</a></li>`).join("");
+          $x('wanted').hidden = false;
         }
       } catch { /* egal */ }
 
