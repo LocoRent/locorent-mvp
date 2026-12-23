@@ -298,6 +298,28 @@
       .sel select { font-size: 0.84rem; padding: 0.45rem 1.7rem 0.45rem 2rem; min-height: 42px; background-position: right 0.6rem center; }
       .sel svg { left: 0.7rem; width: 15px; height: 15px; }
     }
+    /* ---------- Symbole und gleich hohe Karten ---------- */
+    .ci { width: 18px; height: 18px; fill: none; stroke: #1f7a3a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .sum { display: inline-flex; align-items: center; gap: 0.45rem; }
+    .sum .ci { width: 17px; height: 17px; }
+    .sum.hot .ci { stroke: #7a4100; }
+    .chips.quick .chip { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .chips.quick .chip .ci { width: 16px; height: 16px; }
+    .chips.quick .chip[aria-pressed="true"]::before { content: none; }
+    .chips.quick .chip[aria-pressed="true"] .ci { stroke: #12392a; }
+    .catsel select { box-shadow: inset 0 0 0 1.5px rgba(63, 143, 91, 0.45); background-color: #eef6ea; }
+    .loc { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .loc .pin { width: 15px; height: 15px; fill: #e0445d; flex: none; }
+    .badge { max-width: calc(100% - 4.2rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Gleich hohe Karten: Titel max. 2 Zeilen, Preis und Knopf immer unten */
+    .grid { align-items: stretch; }
+    .card { display: flex; flex-direction: column; height: 100%; }
+    .card .body { flex: 1; display: flex; flex-direction: column; }
+    .body h3 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+    .pb { margin-top: auto; padding-top: 0.4rem; }
+    .pb .dep { display: block; min-height: 1.3em; }
+    .meta { margin-top: 0.5rem; }
+    .card.gone .meta, .card.paused .meta { margin-top: auto; }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -370,10 +392,10 @@
         </div>
       </div>
       <div class="chips quick" id="quick" role="group" aria-label="Schnellfilter" hidden>
-        <button type="button" class="chip" data-quick="avail" aria-pressed="false">Nur verfügbare</button>
-        <button type="button" class="chip xf" data-quick="delivery" aria-pressed="false">🚚 Lieferung</button>
-        <button type="button" class="chip xf" data-quick="nodeposit" aria-pressed="false">Ohne Kaution</button>
-        <button type="button" class="chip" data-quick="asked" aria-pressed="false" hidden>✉️ Schon angefragt</button>
+        <button type="button" class="chip" data-quick="avail" aria-pressed="false"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Nur verfügbare</button>
+        <button type="button" class="chip xf" data-quick="delivery" aria-pressed="false"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/></svg>Lieferung</button>
+        <button type="button" class="chip xf" data-quick="nodeposit" aria-pressed="false"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>Ohne Kaution</button>
+        <button type="button" class="chip" data-quick="asked" aria-pressed="false" hidden><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Schon angefragt</button>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Kategorie filtern" hidden></div>
       </div>
@@ -701,6 +723,7 @@
       return t.length ? `<div class="tags">${t.join('')}</div>` : '';
     }
 
+    const CAT_SHORT = { 'audio-dj-equipment': 'Audio & DJ', 'auto-suv': 'Auto', 'baby-kind': 'Baby & Kind', 'basteln-diy': 'Basteln', 'beauty-wellness': 'Beauty', 'boote-wassersport': 'Wassersport', 'camping-wandern': 'Camping', 'computer-laptops': 'Computer', 'drohnen-modellbau': 'Drohnen', 'event-partyausstattung': 'Party & Event', 'fahrrad-ebike': 'Fahrrad', 'fitnessgeraete': 'Fitness', 'foto-film-kameraequipment': 'Foto & Film', 'gaming-unterhaltung': 'Gaming', 'garten-aussenbereich': 'Garten', 'haushalt-kueche': 'Haushalt', 'mode-accessoires': 'Mode', 'motorrad-roller': 'Motorrad', 'musikinstrumente': 'Musik', 'praesentation-workshop': 'Beamer & Co.', 'raeume-flaechen': 'Räume', 'reise-urlaub': 'Reise', 'smartphones-tablets': 'Smartphones', 'sonstiges': 'Sonstiges', 'spiele-buecher-filme': 'Spiele & Bücher', 'sport': 'Sport', 'tierbedarf': 'Tierbedarf', 'transport-umzug': 'Transport', 'werkzeuge-maschinen': 'Werkzeug', 'wintersport': 'Wintersport', 'wohnmobil-camper': 'Wohnmobil' };
     function cardHtml(it) {
       const l = it.listing;
       if (!l) {
@@ -727,15 +750,17 @@
       const dep = hasNewCols ? (depositOf(l) ? `<span class="dep">+ ${esc(fmtPrice(depositOf(l)))} Kaution</span>` : '<span class="dep">Ohne Kaution</span>') : '';
       return `<article class="card${paused ? ' paused' : ''}" data-id="${esc(l.id)}">
         <div class="thumb">${img}</div>
-        ${paused ? '<span class="badge warn">Pausiert</span>' : (l.category ? `<span class="badge">${esc(catLabel(l.category))}</span>` : '')}
+        ${paused ? '<span class="badge warn">Pausiert</span>' : (l.category ? `<span class="badge" title="${esc(catLabel(l.category))}">${esc(CAT_SHORT[l.category] || catLabel(l.category))}</span>` : '')}
         <button type="button" class="heart" data-remove="${esc(l.id)}" aria-label="${esc(l.title || 'Inserat')} aus Favoriten entfernen">${HEART}</button>
         <div class="body">
           ${paused && l.category ? `<span class="cat">${esc(catLabel(l.category))}</span>` : ''}
           <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
-          ${place ? `<span class="loc">📍 ${esc(place)}</span>` : ''}
+          ${place ? `<span class="loc"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7.5-6.6-7.5-12.2A7.5 7.5 0 0 1 19.5 9.8C19.5 15.4 12 22 12 22z"/><circle cx="12" cy="9.8" r="2.6" fill="#fff"/></svg>${esc(place)}</span>` : ''}
           ${tagsHtml(l, it)}
+          <div class="pb">
           <div class="price">${priceDropped(l, it) ? `<s class="was">${esc(fmtPrice(it.saved_price))}</s> ` : ''}${esc(fmtPrice(l.price_per_day))} <small>/ Tag</small></div>
           ${dep}
+          </div>
           ${paused ? `<div class="pause-note">Der Vermieter hat das Inserat gerade pausiert. Es bleibt in deinen Favoriten, bis du es entfernst.</div>
           <div class="gone-actions"><a class="btn" href="${esc(similar)}">Ähnliches suchen</a></div>` : ''}
           <div class="meta"><span class="saved">${esc(ago(it.created_at))}</span>${actionHtml(l, it, paused)}</div>
@@ -759,10 +784,10 @@
       if (!live.length) { el.hidden = true; return; }
       el.hidden = false;
       el.innerHTML = `
-        <span class="sum"><b>${live.length}</b> ${live.length === 1 ? 'verfügbar' : 'verfügbar'}</span>
-        <span class="sum"><b>${cats.size}</b> ${cats.size === 1 ? 'Kategorie' : 'Kategorien'}</span>
-        ${prices.length ? `<span class="sum">ab <b>${esc(fmtPrice(Math.min(...prices)))}</b> / Tag</span>` : ''}
-        ${items.filter(it => it.listing && priceDropped(it.listing, it)).length ? `<span class="sum hot">📉 <b>${items.filter(it => it.listing && priceDropped(it.listing, it)).length}</b> günstiger geworden</span>` : ''}`;
+        <span class="sum"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><b>${live.length}</b> verfügbar</span>
+        <span class="sum"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><b>${cats.size}</b> ${cats.size === 1 ? 'Kategorie' : 'Kategorien'}</span>
+        ${prices.length ? `<span class="sum"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>ab <b>${esc(fmtPrice(Math.min(...prices)))}</b> / Tag</span>` : ''}
+        ${items.filter(it => it.listing && priceDropped(it.listing, it)).length ? `<span class="sum hot"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg><b>${items.filter(it => it.listing && priceDropped(it.listing, it)).length}</b> günstiger geworden</span>` : ''}`;
     }
 
     function renderNotice() {
