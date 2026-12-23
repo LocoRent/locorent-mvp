@@ -430,6 +430,47 @@
     @media (max-width: 720px) {
       .card-tags .ctag.cat { display: inline-block !important; }
     }
+    /* ---------- Handy: kompakte Suche mit Pillen ---------- */
+    .mchips, .g-loc, .g-sort, .q-clear { display: none; }
+    @media (max-width: 720px) {
+      .top h1 { display: none; }
+      .modeswitch { margin-bottom: 0.7rem; }
+      .searchbar { display: flex; padding: 0; border-radius: 999px; background: #fff; gap: 0; }
+      .searchbar .field:first-child { flex: 1; background: #fff; border-radius: 999px; padding: 0.7rem 2.8rem 0.7rem 2.7rem; }
+      .searchbar .field:first-child label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .searchbar .field:first-child input { font-size: 1rem; font-weight: 600; }
+      .searchbar .filter-toggle, .searchbar button.go { display: none !important; }
+      .q-clear { display: grid; place-items: center; position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f1f5ef; color: var(--muted); font-weight: 800; cursor: pointer; }
+      .q-clear[hidden] { display: none; }
+      .mchips { display: flex; gap: 0.4rem; margin: 0.7rem 0 0; }
+      .mchip:not(.main):not(.ico) { padding: 0.6rem 0.6rem !important; gap: 0.25rem !important; font-size: 0.85rem !important; }
+      .mchip { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; border: 0; background: #fff; border-radius: 999px; padding: 0.6rem 0.75rem; font: inherit; font-weight: 700; font-size: 0.88rem; color: var(--ink); box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 3px 10px rgba(18, 57, 42, 0.08); cursor: pointer; white-space: nowrap; }
+      .mchip .mt { overflow: hidden; text-overflow: ellipsis; }
+      .mchip svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
+      .mchip .cv { font-size: 0.68rem; opacity: 0.65; }
+      .mchip.main { flex: none; background: #1f7a3a; color: #fff; }
+      .mchip.main .n { background: #c8ea6a; color: #12392a; border-radius: 999px; font-size: 0.72rem; font-weight: 800; padding: 0 0.42rem; line-height: 1.5; }
+      .mchip.ico { flex: none; padding: 0.6rem 0.75rem; color: #1f7a3a; }
+      .mchip.on { background: #e3f2d9; color: #12392a; box-shadow: inset 0 0 0 1.5px rgba(31, 122, 58, 0.35); }
+      .mchip.ico.on { background: #1f7a3a; color: #fff; box-shadow: none; }
+      .g-loc, .g-sort { display: block; }
+      .loc-slot { display: grid; gap: 0.5rem; }
+      .loc-slot .field { background: #fff; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(20, 40, 28, 0.12); }
+      .loc-slot .field::before { display: none; }
+      .g-sort { display: none; }
+      .panel.only-sort .g-sort { display: block; }
+      .sort-row .chipbtn { flex: 1 1 calc(50% - 0.4rem); justify-content: center; }
+      /* Ein Bereich allein: nur Preis, nur Kategorie oder nur Sortieren */
+      .panel.only-price .panel-body > .group:not(.g-price),
+      .panel.only-cat .panel-body > .group:not(.g-cat),
+      .panel.only-sort .panel-body > .group:not(.g-sort) { display: none; }
+      .panel.only-price .group legend, .panel.only-cat .group legend, .panel.only-sort .group legend { display: none; }
+      .panel.only-sort .panel-foot { display: none; }
+      .panel.only-cat .morecats { display: none; }
+      .rh-tools .sort { display: none; }
+      .results-head { margin-top: 0.9rem; }
+      .active-row:empty { display: none; }
+    }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -468,16 +509,17 @@
           <div class="field">
             <svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
             <label for="search-input">Was suchst du?</label>
-            <input type="text" id="search-input" placeholder="z. B. Akkuschrauber" autocomplete="off" />
+            <input type="text" id="search-input" placeholder="z. B. Akkuschrauber" autocomplete="off" enterkeyhint="search" />
+            <button type="button" class="q-clear" id="q-clear" aria-label="Suchbegriff löschen" hidden>✕</button>
           </div>
-          <div class="field">
+          <div class="field" id="fld-loc">
             <svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
             <label for="location-input">Ort</label>
             <input type="text" id="location-input" placeholder="Stadt oder PLZ" autocomplete="off"
                    role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" />
             <div id="suggestions" role="listbox" aria-label="Ortsvorschläge"></div>
           </div>
-          <div class="field">
+          <div class="field" id="fld-rad">
             <svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>
             <label for="radius-select">Umkreis</label>
             <select id="radius-select">
@@ -498,12 +540,27 @@
           <button type="submit" class="go" id="submit-btn">Suchen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
 
+        <div class="mchips" id="mchips" role="group" aria-label="Filter">
+          <button type="button" class="mchip main" data-open="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Filter <span class="n" id="mc-n" hidden></span></button>
+          <button type="button" class="mchip" data-open="price" id="mc-price"><span class="mt">Preis</span> <span class="cv" aria-hidden="true">▾</span></button>
+          <button type="button" class="mchip" data-open="cat" id="mc-cat"><span class="mt">Kategorie</span> <span class="cv" aria-hidden="true">▾</span></button>
+          <button type="button" class="mchip ico" data-open="sort" id="mc-sort" aria-label="Sortieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></button>
+        </div>
+
         <div class="panel" id="filter-panel" role="region" aria-label="Weitere Filter">
           <div class="panel-head">
-            <strong>Filter</strong>
+            <strong id="panel-title">Filter</strong>
             <button type="button" id="panel-close" aria-label="Filter schließen">✕</button>
           </div>
           <div class="panel-body">
+            <fieldset class="group wide g-loc" id="g-loc">
+              <legend>Ort &amp; Umkreis</legend>
+              <div class="loc-slot" id="loc-slot"></div>
+            </fieldset>
+            <fieldset class="group wide g-sort" id="g-sort">
+              <legend>Sortieren nach</legend>
+              <div class="chip-row sort-row" id="sort-row"></div>
+            </fieldset>
             <fieldset class="group wide">
               <legend>Verfügbar im Zeitraum <small>(belegte Angebote werden ausgeblendet)</small></legend>
               <div class="price-row">
@@ -520,12 +577,12 @@
               </div>
             </fieldset>
 
-            <fieldset class="group wide">
+            <fieldset class="group wide g-cat" id="g-cat">
               <legend>Kategorie <small>(Mehrfachauswahl möglich)</small></legend>
               <div class="chip-row" id="cat-chips"></div>
             </fieldset>
 
-            <fieldset class="group">
+            <fieldset class="group g-price" id="g-price">
               <legend>Preis pro Tag</legend>
               <div class="price-row">
                 <label class="sr" for="min-price">Mindestpreis</label>
@@ -572,7 +629,7 @@
           </div>
           <div class="panel-foot">
             <button type="button" class="link" id="reset-btn">Alles zurücksetzen</button>
-            <button type="submit" class="go">Ergebnisse anzeigen</button>
+            <button type="submit" class="go" id="apply-btn">Ergebnisse anzeigen</button>
           </div>
         </div>
       </form>
@@ -1002,6 +1059,7 @@
 
     /* ---------- Panel ein-/ausklappen ---------- */
     function setPanel(open) {
+      if (!open) { $('filter-panel').classList.remove('only-price', 'only-cat', 'only-sort'); $('panel-title').textContent = 'Filter'; }
       $('filter-panel').classList.toggle('open', open);
       $('filter-toggle').setAttribute('aria-expanded', String(open));
       document.body.classList.toggle('lock', open && isMobile());
@@ -1494,6 +1552,7 @@
 
       lastPlace = place; lastRadius = useRadius ? radius : null;
       syncWantedLink();
+      if (window.syncMChips) window.syncMChips();
       lastItems = isMap ? [] : items;
       renderDiscover();
       if (isMap) { syncSplit(); renderMap(items, total, place, useRadius ? radius : null); }
@@ -1881,6 +1940,71 @@
     }
 
     const CAT_SHORT = { 'audio-dj-equipment': 'Audio & DJ', 'auto-suv': 'Auto', 'baby-kind': 'Baby & Kind', 'basteln-diy': 'Basteln', 'beauty-wellness': 'Beauty', 'boote-wassersport': 'Wassersport', 'camping-wandern': 'Camping', 'computer-laptops': 'Computer', 'drohnen-modellbau': 'Drohnen', 'event-partyausstattung': 'Party & Event', 'fahrrad-ebike': 'Fahrrad', 'fitnessgeraete': 'Fitness', 'foto-film-kameraequipment': 'Foto & Film', 'gaming-unterhaltung': 'Gaming', 'garten-aussenbereich': 'Garten', 'haushalt-kueche': 'Haushalt', 'mode-accessoires': 'Mode', 'motorrad-roller': 'Motorrad', 'musikinstrumente': 'Musik', 'praesentation-workshop': 'Beamer & Co.', 'raeume-flaechen': 'Räume', 'reise-urlaub': 'Reise', 'smartphones-tablets': 'Smartphones', 'sonstiges': 'Sonstiges', 'spiele-buecher-filme': 'Spiele & Bücher', 'sport': 'Sport', 'tierbedarf': 'Tierbedarf', 'transport-umzug': 'Transport', 'werkzeuge-maschinen': 'Werkzeug', 'wintersport': 'Wintersport', 'wohnmobil-camper': 'Wohnmobil' };
+
+    /* ---------- Handy: kompakte Suche mit Pillen (Filter · Preis · Kategorie · Sortieren) ---------- */
+    (() => {
+      const mq = window.matchMedia('(max-width: 720px)');
+      const bar = document.querySelector('.searchbar');
+      const panel = $('filter-panel');
+      // Ort und Umkreis stecken am Handy im Filter-Kasten, am PC in der Suchleiste
+      function placeFields() {
+        const slot = $('loc-slot');
+        if (mq.matches) { if (!slot.contains($('fld-loc'))) slot.append($('fld-loc'), $('fld-rad')); }
+        else if (slot.contains($('fld-loc'))) { const first = bar.querySelector('.field'); first.after($('fld-loc'), $('fld-rad')); }
+      }
+      placeFields();
+      mq.addEventListener ? mq.addEventListener('change', placeFields) : mq.addListener(placeFields);
+
+      // Sortier-Auswahl als Knöpfe
+      function buildSort() {
+        const sel = $('sort-select');
+        $('sort-row').innerHTML = [...sel.options].map(o => `<button type="button" class="chipbtn" data-sort="${esc(o.value)}" aria-pressed="${o.value === sel.value}"${o.disabled ? ' disabled' : ''}>${esc(o.textContent)}</button>`).join('');
+      }
+      $('sort-row').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-sort]'); if (!b || b.disabled) return;
+        $('sort-select').value = b.dataset.sort;
+        $('sort-select').dispatchEvent(new Event('change', { bubbles: true }));
+        setPanel(false);
+      });
+
+      const TITLES = { price: 'Preis pro Tag', cat: 'Kategorie', sort: 'Sortieren' };
+      $('mchips').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-open]'); if (!b) return;
+        const m = b.dataset.open;
+        panel.classList.remove('only-price', 'only-cat', 'only-sort');
+        if (m !== 'all') panel.classList.add('only-' + m);
+        $('panel-title').textContent = TITLES[m] || 'Filter';
+        if (m === 'sort') buildSort();
+        if (m === 'cat') { const row = $('cat-chips'); row.classList.remove('collapsed'); }
+        setPanel(true);
+        panel.scrollTop = 0;
+        const body = panel.querySelector('.panel-body'); if (body) body.scrollTop = 0;
+      });
+
+      // Suchbegriff mit ✕ löschen
+      const q = $('search-input'), clr = $('q-clear');
+      const syncClr = () => { clr.hidden = !q.value; };
+      q.addEventListener('input', syncClr);
+      clr.addEventListener('click', () => { q.value = ''; syncClr(); state.title = ''; state.page = 1; commit(); q.focus(); });
+
+      // Beschriftungen der Pillen nach dem aktuellen Stand
+      window.syncMChips = function () {
+        syncClr();
+        const n = countPanelFilters() + (state.location ? 1 : 0);
+        $('mc-n').hidden = !n; $('mc-n').textContent = n;
+        const mn = state.minPrice, mx = state.maxPrice;
+        const pTxt = mn && mx ? `${mn}–${mx} €` : mx ? `bis ${mx} €` : mn ? `ab ${mn} €` : 'Preis';
+        $('mc-price').querySelector('.mt').textContent = pTxt;
+        $('mc-price').classList.toggle('on', !!(mn || mx));
+        const c = state.categories;
+        $('mc-cat').querySelector('.mt').textContent = c.length === 1 ? (CAT_SHORT[c[0]] || labelFor(c[0])) : c.length ? `${c.length} Kategorien` : 'Kategorie';
+        $('mc-cat').classList.toggle('on', c.length > 0);
+        $('mc-sort').classList.toggle('on', state.sort && state.sort !== 'newest');
+        const so = $('sort-select').selectedOptions[0];
+        $('mc-sort').setAttribute('aria-label', 'Sortieren: ' + (so ? so.textContent : ''));
+      };
+    })();
+
     /* ---------- Umschalter zu den Gesuchen: Suchbegriff und Kategorie mitnehmen ---------- */
     function syncWantedLink() {
       const p = new URLSearchParams();
