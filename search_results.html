@@ -466,6 +466,9 @@
       .panel.only-sort .panel-body > .group:not(.g-sort) { display: none; }
       .panel.only-price .group legend, .panel.only-cat .group legend, .panel.only-sort .group legend { display: none; }
       .panel.only-sort .panel-foot { display: none; }
+      /* Preis und Kategorie haben eigene Pillen – im großen Filter nicht doppelt zeigen */
+      .panel:not(.only-price):not(.only-cat) .panel-body > .g-price,
+      .panel:not(.only-price):not(.only-cat) .panel-body > .g-cat { display: none; }
       .panel.only-cat .morecats { display: none; }
       .rh-tools .sort { display: none; }
       .results-head { margin-top: 0.9rem; }
@@ -1990,7 +1993,7 @@
       // Beschriftungen der Pillen nach dem aktuellen Stand
       window.syncMChips = function () {
         syncClr();
-        const n = countPanelFilters() + (state.location ? 1 : 0);
+        const n = countPanelFilters() + (state.location ? 1 : 0) - (state.categories.length ? 1 : 0) - (state.minPrice || state.maxPrice ? 1 : 0);
         $('mc-n').hidden = !n; $('mc-n').textContent = n;
         const mn = state.minPrice, mx = state.maxPrice;
         const pTxt = mn && mx ? `${mn}–${mx} €` : mx ? `bis ${mx} €` : mn ? `ab ${mn} €` : 'Preis';
