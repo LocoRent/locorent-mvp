@@ -860,6 +860,15 @@
       document.body.classList.toggle('has-mbar', !isOwner && !isPaused);
       $('page').removeAttribute('aria-busy');
       document.title = `${L.title || 'Mietobjekt'} – Locorent`;
+      // „Zuletzt angesehen“ für die Suche merken (nur in diesem Browser, nicht für eigene oder pausierte Inserate)
+      try {
+        if (!isOwner && L.is_available !== false) {
+          const img0 = safeImg(Array.isArray(L.image_urls) ? L.image_urls[0] : '');
+          const entry = { id: String(L.id), t: String(L.title || '').slice(0, 80), p: Number(L.price_per_day) || null, c: String(L.city || L.location || '').split(',')[0].trim().slice(0, 40), i: img0 ? thumbOf(img0) : '', at: Date.now() };
+          const old = JSON.parse(localStorage.getItem('locorent_recent') || '[]').filter(x => x && String(x.id) !== entry.id);
+          localStorage.setItem('locorent_recent', JSON.stringify([entry, ...old].slice(0, 8)));
+        }
+      } catch { /* egal */ }
       seoTags(`https://www.locorent.de/mietobjekt.html?id=${encodeURIComponent(L.id)}`, L.is_available !== false);
       const meta = document.querySelector('meta[name="description"]');
       if (meta) meta.setAttribute('content', `${L.title || 'Mietobjekt'} mieten${loc ? ' in ' + loc : ''} ab ${priceText}${hasPrice ? ' pro Tag' : ''} bei Locorent.`);
