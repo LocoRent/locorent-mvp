@@ -263,6 +263,45 @@
       .chat { grid-template-columns: auto minmax(0, 1fr) auto; }
       .side { grid-column: auto; grid-auto-flow: row; border-top: 0; padding-top: 0; justify-items: end; }
     }
+    /* ---------- Karten-Design (Dezember 2026, Version 2) ---------- */
+    #inbox { gap: 0.6rem; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+    .chat { border: 0 !important; border-radius: 18px; padding: 0.75rem 0.8rem 0.75rem 0.85rem; gap: 0.8rem; background: #fff; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 6px 18px rgba(18, 57, 42, 0.07); transition: box-shadow 0.15s ease, transform 0.15s ease; }
+    .chat:hover { background: #fff; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 12px 28px rgba(18, 57, 42, 0.12); }
+    .chat:active { transform: scale(0.99); }
+    a.ctitle::after { border-radius: 18px; }
+    .chat.unread { background: #fff; box-shadow: inset 0 0 0 1.5px rgba(31, 122, 58, 0.35), 0 6px 18px rgba(18, 57, 42, 0.08); }
+    .chat.unread::before { top: 16px; bottom: 16px; }
+    /* Inserat groß, Person klein unten rechts */
+    .thumbwrap { width: 58px; height: 58px; }
+    .thumb { position: static; inset: auto; width: 100%; height: 100%; border: 0; border-radius: 14px; box-shadow: none; font-size: 1.4rem; }
+    .avatar { inset: auto; right: -5px; bottom: -5px; width: 26px; height: 26px; border: 2px solid #fff; font-size: 0.72rem; z-index: 1; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+    .chat.unread .name { font-weight: 800; }
+    .chat.unread .preview { font-weight: 700; }
+    .chat:not(.unread) .preview { font-weight: 500; }
+    .side { align-content: space-between; gap: 0.3rem; }
+    .ubadge { min-width: 22px; }
+    .more { position: relative; z-index: 2; width: 34px; height: 30px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; margin-right: -0.25rem; }
+    .more:hover, .more[aria-expanded="true"] { background: #eef6ea; color: #1f7a3a; }
+    .more svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+    .cmenu { position: absolute; z-index: 500; min-width: 230px; background: #fff; border-radius: 16px; padding: 0.35rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 18px 44px rgba(18, 57, 42, 0.22); animation: cmIn 0.12s ease; }
+    @keyframes cmIn { from { opacity: 0; transform: translateY(-4px); } }
+    .cmenu button { display: flex; align-items: center; gap: 0.6rem; width: 100%; border: 0; background: none; text-align: left; padding: 0.7rem 0.8rem; border-radius: 11px; font-weight: 600; font-size: 0.93rem; color: var(--ink); cursor: pointer; min-height: 44px; }
+    .cmenu button:hover, .cmenu button:focus-visible { background: #f1f6ee; outline: none; box-shadow: none; }
+    .cmenu button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; color: var(--muted); }
+    .cmenu button.danger { color: var(--danger); }
+    .cmenu button.danger svg { color: var(--danger); }
+    .infobox { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.1rem 0 0; background: #eef6ea; border-radius: 16px; padding: 0.8rem 0.95rem; color: #2f4a38; }
+    .infobox svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #1f7a3a; stroke-width: 2; stroke-linecap: round; margin-top: 0.05rem; }
+    .infobox p { margin: 0; font-size: 0.86rem; font-weight: 600; line-height: 1.45; }
+    .infobox small { display: block; margin-top: 0.3rem; font-weight: 500; color: var(--muted); font-size: 0.8rem; }
+    .infobox a { color: #1f7a3a; font-weight: 700; }
+    @media (max-width: 720px) {
+      .chat { padding: 0.7rem 0.7rem 0.7rem 0.75rem; gap: 0.7rem; }
+      .thumbwrap { width: 52px; height: 52px; }
+      .thumb { width: 100%; height: 100%; border-radius: 13px; }
+      .avatar { width: 24px; height: 24px; right: -5px; bottom: -5px; font-size: 0.68rem; }
+      .infobox { margin-bottom: 0.5rem; }
+    }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -321,7 +360,7 @@
           <button type="button" class="chipbtn" data-f="all" aria-pressed="true">Alle</button>
           <button type="button" class="chipbtn" data-f="unread" aria-pressed="false">Ungelesen</button>
           <button type="button" class="chipbtn" data-f="waiting" aria-pressed="false">Antwort offen</button>
-          <button type="button" class="chipbtn" data-f="mine" aria-pressed="false">Zu meinen Inseraten</button>
+          <button type="button" class="chipbtn" data-f="mine" aria-pressed="false" title="Anfragen zu deinen Inseraten">Meine Inserate</button>
           <button type="button" class="chipbtn" data-f="sent" aria-pressed="false">Meine Anfragen</button>
           <button type="button" class="chipbtn" data-f="archived" aria-pressed="false">Archiv</button>
         </div>
@@ -329,8 +368,11 @@
 
       <div id="inbox" aria-live="polite" aria-busy="true"></div>
       <nav id="pagination" class="pagination" aria-label="Seiten"></nav>
-      <p class="tip" id="autodelete">🕓 Unterhaltungen werden 3 Monate nach der letzten Nachricht automatisch gelöscht. Chats mit laufender Buchung bleiben, bis sie abgeschlossen ist.</p>
-      <p class="tip">Tipp: Archivierte Chats kommen automatisch zurück, sobald eine neue Nachricht eintrifft. <a href="hilfe-faq.html#sicher-mieten">Sicher mieten</a></p>
+      <div class="infobox" id="autodelete">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <p>Unterhaltungen werden 3 Monate nach der letzten Nachricht automatisch gelöscht. Chats mit laufender Buchung bleiben, bis sie abgeschlossen ist.<small>Archivierte Chats kommen zurück, sobald eine neue Nachricht eintrifft. · <a href="hilfe-faq.html#sicher-mieten">Sicher mieten</a></small></p>
+      </div>
+      <div class="cmenu" id="cmenu" role="menu" hidden></div>
     </div>
   </main>
 
@@ -642,6 +684,8 @@
 
     const ICON_ARCHIVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>';
     const ICON_UNARCHIVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M12 17v-6M9 14l3-3 3 3"/></svg>';
+    const ICON_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+    const ICON_READ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>';
     const ICON_DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 
     function render() {
@@ -704,10 +748,7 @@
             <div class="side">
               <time datetime="${esc(c.last.created_at)}">${esc(formatTime(c.last.created_at))}</time>
               ${c.unread ? `<span class="ubadge" aria-label="${c.unread} ungelesene Nachrichten">${c.unread}</span>` : '<span></span>'}
-              <div class="tools">
-                <button type="button" class="tool arch" aria-label="${arch ? 'Chat mit ' + esc(name) + ' zurückholen' : 'Chat mit ' + esc(name) + ' archivieren'}" title="${arch ? 'Zurückholen' : 'Archivieren'}">${arch ? ICON_UNARCHIVE : ICON_ARCHIVE}</button>
-                <button type="button" class="tool del" aria-label="Chat mit ${esc(name)} löschen" title="Löschen">${ICON_DEL}</button>
-              </div>
+              <button type="button" class="more" aria-haspopup="menu" aria-expanded="false" aria-label="Mehr zum Chat mit ${esc(name)}" title="Mehr">${ICON_MORE}</button>
             </div>
           </article>`;
       }).join('');
@@ -723,12 +764,63 @@
           if (chat.unread) await Promise.race([markRead([chat]), new Promise(r => setTimeout(r, 800))]);
           window.location.href = link.href;
         });
-        el.querySelector('.arch').addEventListener('click', () => (isArchived(chat) ? unarchive(chat) : archive(chat)));
-        el.querySelector('.del').addEventListener('click', () => askDelete(chat));
+        const more = el.querySelector('.more');
+        more.addEventListener('click', (e) => { e.stopPropagation(); openMenu(chat, more); });
+        // Langes Drücken (Handy) bzw. Rechtsklick öffnet dasselbe Menü
+        el.addEventListener('contextmenu', (e) => { e.preventDefault(); openMenu(chat, more); });
       });
 
       renderPagination(totalPages);
     }
+
+    /* ---------- Menü „⋯“ pro Chat ---------- */
+    let menuFor = null, menuBtn = null;
+    function closeMenu() {
+      const m = $('cmenu'); if (m.hidden) return;
+      m.hidden = true; m.innerHTML = '';
+      if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); }
+      menuFor = null;
+    }
+    function openMenu(chat, btn) {
+      if (menuFor === chat && !$('cmenu').hidden) { closeMenu(); return; }
+      closeMenu();
+      menuFor = chat; menuBtn = btn;
+      const arch = isArchived(chat);
+      const m = $('cmenu');
+      m.innerHTML = [
+        chat.unread ? `<button type="button" role="menuitem" data-a="read">${ICON_READ}Als gelesen markieren</button>` : '',
+        `<button type="button" role="menuitem" data-a="arch">${arch ? ICON_UNARCHIVE + 'Zurück in den Posteingang' : ICON_ARCHIVE + 'Archivieren'}</button>`,
+        `<button type="button" role="menuitem" data-a="del" class="danger">${ICON_DEL}Chat löschen …</button>`
+      ].join('');
+      m.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      const r = btn.getBoundingClientRect();
+      const w = m.offsetWidth, h = m.offsetHeight;
+      let top = r.bottom + 6 + window.scrollY;
+      if (r.bottom + h + 12 > window.innerHeight - 70) top = r.top - h - 6 + window.scrollY; // über der Tab-Leiste bleiben
+      m.style.top = Math.max(window.scrollY + 8, top) + 'px';
+      m.style.left = Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8)) + 'px';
+      m.querySelector('button').focus();
+    }
+    $('cmenu').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-a]'); if (!b || !menuFor) return;
+      const c = menuFor; const a = b.dataset.a;
+      closeMenu();
+      if (a === 'read') { if (await markRead([c])) { c.unread = 0; render(); toast('Als gelesen markiert.'); } else toast('Das hat nicht geklappt.'); }
+      if (a === 'arch') (isArchived(c) ? unarchive(c) : archive(c));
+      if (a === 'del') askDelete(c);
+    });
+    document.addEventListener('click', (e) => { if (!e.target.closest('#cmenu') && !e.target.closest('.more')) closeMenu(); });
+    document.addEventListener('keydown', (e) => {
+      if ($('cmenu').hidden) return;
+      if (e.key === 'Escape') { const b = menuBtn; closeMenu(); if (b) b.focus(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const items = [...$('cmenu').querySelectorAll('button')]; const i = items.indexOf(document.activeElement);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      }
+    });
+    window.addEventListener('resize', closeMenu);
 
     function renderPagination(totalPages) {
       const nav = $('pagination');
