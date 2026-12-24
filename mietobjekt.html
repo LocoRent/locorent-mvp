@@ -438,6 +438,7 @@
       .mvt small { color: var(--muted); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .mvc { width: 18px; height: 18px; fill: none; stroke: #6b7d70; stroke-width: 2.2; stroke-linecap: round; flex: none; }
       .area-head .keyfacts { margin-top: 0.9rem; }
+      #vendor-slot-m .vendor-card { margin: 1rem 0; }
       .area-aside { margin-top: 0.9rem; }
       .mbar #mbar-price strong { font-size: 1.2rem; }
     }
@@ -708,8 +709,7 @@
         const bits = trustBits(t);
         const mb = $('m-badges');
         if (mb && bits.some(b => b[0] === 'top')) mb.insertAdjacentHTML('afterbegin', '<span class="mb top">🏅 Top-Vermieter</span>');
-        const fast = bits.find(b => b[0] === 'fast'), vt = $('m-vtrust');
-        if (fast && vt) vt.textContent = fast[1].replace(/^⚡ /, '⚡ ');
+
       });
       loadBlocked();
       countView();
@@ -810,7 +810,6 @@
       const ageDays = (Date.now() - Date.parse(L.created_at)) / 86400000;
       const mBadges = [
         ageDays >= 0 && ageDays <= 7 ? '<span class="mb new">Neu</span>' : '',
-        L.delivery ? '<span class="mb">🚚 Lieferung möglich</span>' : '',
         L.is_bundle ? '<span class="mb">📦 Paket</span>' : ''
       ].join('');
 
@@ -829,10 +828,10 @@
       // Eckdaten-Kacheln unter dem Titel
       const kf = [];
       if (L.condition && CONDITION_LABELS[L.condition]) kf.push(['✨', CONDITION_LABELS[L.condition], 'Zustand']);
-      if ('deposit' in L) kf.push(['🔒', dep ? eur.format(dep) : 'Keine', 'Kaution']);
-      if ('delivery' in L) kf.push([L.delivery ? '🚚' : '🤝', L.delivery ? 'Lieferung möglich' : 'Nur Abholung', 'Übergabe']);
+      if ('deposit' in L) kf.push(['🔒', dep ? eur.format(dep) : 'Keine', 'Kaution', 'kf-dep']);
+      if ('delivery' in L) kf.push([L.delivery ? '🚚' : '🤝', L.delivery ? 'Lieferung möglich' : 'Nur Abholung', 'Übergabe', L.delivery ? 'kf-del' : '']);
       if ('seller_type' in L) kf.push([isBiz ? '🏢' : '👤', isBiz ? 'Gewerblich' : 'Privat', 'Anbieter']);
-      const keyfacts = kf.length ? `<div class="keyfacts">${kf.map(([i, b, s]) => `<div class="kf"><span class="ic" aria-hidden="true">${i}</span><div><b>${esc(b)}</b><small>${esc(s)}</small></div></div>`).join('')}</div>` : '';
+      const keyfacts = kf.length ? `<div class="keyfacts">${kf.map(([i, b, s, c]) => `<div class="kf${c ? ' ' + c : ''}"><span class="ic" aria-hidden="true">${i}</span><div><b>${esc(b)}</b><small>${esc(s)}</small></div></div>`).join('')}</div>` : '';
 
       const banner = isPaused ? (isOwner
         ? `<div class="banner paused" role="status"><div>⏸ Dein Inserat ist pausiert<small>Es erscheint nicht in der Suche und kann nicht angefragt werden.</small></div><button type="button" class="bbtn" id="btn-activate">Jetzt aktivieren</button></div>`
@@ -879,7 +878,7 @@
 
       const stars = rating ? '★'.repeat(Math.round(rating.avg)) + '☆'.repeat(5 - Math.round(rating.avg)) : '';
       const vendorCard = `
-        <div class="card">
+        <div class="card vendor-card" id="vendor-card">
           <div class="vendor-head">
             <div class="avatar" aria-hidden="true">${avatarImg ? `<img class="noph" src="${esc(avatarImg)}" alt="" onerror="this.remove()" />` : ''}${avatarImg ? '' : esc(name.charAt(0).toUpperCase())}</div>
             <div>
@@ -958,13 +957,7 @@
               ${rating ? `<a class="mstars" href="${esc(rating.href)}"><span class="st" aria-hidden="true">★</span> <b>${esc(rating.avg.toFixed(1).replace('.', ','))}</b> (${rating.count} ${rating.count === 1 ? 'Bewertung' : 'Bewertungen'}${rating.asLandlord ? ' als Vermieter' : ''})</a>` : ''}
               ${locShort || mDist ? `<p class="mloc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(locShort).split(',')[0])}${mDist ? ' · ' + esc(mDist) : ''}</p>` : ''}
               <p class="mprice"><strong>${esc(priceText)}</strong>${hasPrice ? ' <span>/ Tag</span>' : ''}</p>
-              ${'deposit' in L ? `<p class="mdep">${dep ? '+ ' + esc(eur.format(dep)) + ' Kaution' : 'Keine Kaution'}</p>` : ''}
               <div class="mbadges" id="m-badges">${mBadges}</div>
-              <a class="mvendor" href="vermieter-profil.html?id=${encodeURIComponent(L.user_id)}">
-                <span class="mva" aria-hidden="true">${avatarImg ? `<img src="${esc(avatarImg)}" alt="" onerror="this.remove()" />` : esc(name.charAt(0).toUpperCase())}</span>
-                <span class="mvt"><b>${esc(name)}${isBiz ? ' <small class="biz">Gewerblich</small>' : ''}</b><small id="m-vtrust">${rating ? `★ ${esc(rating.avg.toFixed(1).replace('.', ','))} · ` : ''}Vermieter${profile?.city ? ' aus ' + esc(String(profile.city).split(',')[0]) : ''}</small></span>
-                <svg class="mvc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-              </a>
             </div>
             <p class="sub">Online seit ${esc(formatDate(L.created_at))}${viewsText}</p>
             ${keyfacts}
@@ -1001,6 +994,7 @@
               <p style="margin:0 0 .75rem">${esc(loc || 'Kein Ort angegeben')}</p>
               ${mapBlock}
             </section>
+            <div id="vendor-slot-m"></div>
 
             <details class="block safety">
               <summary><h2>🛡️ Sicher mieten</h2><span>3 kurze Tipps</span></summary>
@@ -1028,6 +1022,15 @@
         </div>`);
 
       document.body.classList.toggle('has-mbar', !isOwner && !isPaused);
+      // Vermieter-Karte: am PC in der Seitenspalte, am Handy unter „Lage“
+      (() => {
+        const card = $('vendor-card'), slot = $('vendor-slot-m'), aside = document.querySelector('.area-aside');
+        if (!card || !slot || !aside) return;
+        const mq = window.matchMedia('(max-width: 900px)');
+        const place = () => { if (mq.matches) { if (card.parentElement !== slot) slot.appendChild(card); } else if (card.parentElement !== aside) aside.appendChild(card); };
+        place();
+        mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
+      })();
       (() => {
         const fav = $('btn-fav'), ofav = $('ovl-fav');
         if (ofav && fav) {
