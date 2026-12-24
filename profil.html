@@ -395,6 +395,12 @@
     @media (max-width: 899px) {
       .phub .pane { order: 20; }
     }
+    .hstats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); background: linear-gradient(135deg, #1f7a3a, #17602d); border-radius: 20px; padding: 0.95rem 0.4rem; box-shadow: 0 10px 26px rgba(23, 96, 45, 0.25); margin-top: 0.4rem; }
+    .hs { display: grid; justify-items: center; gap: 0.1rem; text-decoration: none; color: #fff; padding: 0.1rem 0.3rem; position: relative; border-radius: 12px; }
+    .hs + .hs::before { content: ''; position: absolute; left: 0; top: 12%; bottom: 12%; width: 1px; background: rgba(255, 255, 255, 0.22); }
+    .hs b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+    .hs span { font-size: 0.78rem; color: rgba(255, 255, 255, 0.85); text-align: center; line-height: 1.2; }
+    .hs:hover { background: rgba(255, 255, 255, 0.08); }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -751,6 +757,7 @@
 
     let user = null;
     let profile = null;
+    let hsRent = null;   // abgeschlossene Vermietungen (alle Jahre), kommt mit den Extras
     let stats = { listings: 0, active: 0, paused: 0, reviews: 0, avg: null, byRole: null, favs: 0, unread: 0, toRate: 0 };
     let dirty = false, saving = false;
     let toastTimer, geoTimer, geoToken = 0, geoCtl = null;
@@ -857,6 +864,11 @@
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           <span class="sr">Profil bearbeiten</span>
         </a>
+        <div class="hstats" role="list" aria-label="Deine Zahlen">
+          <a class="hs" role="listitem" href="inserate.html"><b>${stats.active}</b><span>${stats.active === 1 ? 'Inserat aktiv' : 'Inserate aktiv'}</span></a>
+          <a class="hs" role="listitem" href="#statistik" data-view="statistik"><b id="hs-rent">${hsRent == null ? '–' : hsRent}</b><span>${hsRent === 1 ? 'Vermietung' : 'Vermietungen'}</span></a>
+          <a class="hs" role="listitem" href="#statistik" data-view="statistik"><b>${stats.reviews ? '★ ' + esc(String(stats.avg).replace('.', ',')) : '–'}</b><span>${stats.reviews ? `${stats.reviews} ${stats.reviews === 1 ? 'Bewertung' : 'Bewertungen'}` : 'Noch keine Bewertung'}</span></a>
+        </div>
         ${stats.toRate ? `<a class="hrate" href="buchungen.html">⭐ ${stats.toRate} ${stats.toRate === 1 ? 'Miete' : 'Mieten'} noch bewerten</a>` : ''}`;
       $('avatar-btn').addEventListener('click', () => $('avatar-input').click());
       $('avrow').innerHTML = `<span class="avmini" aria-hidden="true">${avatar}</span><span><b>Profilbild</b><small>${av ? 'Ein Foto schafft Vertrauen.' : 'Noch kein Foto – mit Foto bekommst du mehr Anfragen.'}</small></span><button type="button" class="btn small" id="av-change">${av ? 'Ändern' : 'Hinzufügen'}</button>${av ? '<button type="button" class="btn small" id="remove-av">Entfernen</button>' : ''}`;
@@ -1730,6 +1742,7 @@
         safe(sb.from('wanted_requests').select('id,title,city,status,expires_at,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(10))
       ]);
       const bookings = !bk.error && Array.isArray(bk.data) ? bk.data : [];
+      if (!bk.error) { hsRent = bookings.filter(b => b.owner_id === uid && b.status === 'zurueckgegeben').length; const hr = $x('hs-rent'); if (hr) { hr.textContent = hsRent; hr.nextElementSibling.textContent = hsRent === 1 ? 'Vermietung' : 'Vermietungen'; } }
       try { const asks = bookings.filter(b => b.owner_id === uid && b.status === 'angefragt' && (!b.date_to || new Date(b.date_to + 'T23:59:59') >= new Date())).length; const mb = $x('m-bookings'); if (mb && asks) { mb.textContent = `${asks} ${asks === 1 ? 'Anfrage' : 'Anfragen'}`; mb.className = 'mv hot'; } } catch { /* egal */ }
       const listings = !ls.error && Array.isArray(ls.data) ? ls.data : [];
       const trust = !tr.error && tr.data ? tr.data : null;
