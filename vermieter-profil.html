@@ -196,7 +196,7 @@
   <script src="abzeichen.js"></script>
   <script src="site.js" defer></script>
 </head>
-<body>
+<body class="lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -402,7 +402,7 @@
         <div>
           <h1 class="pname">${esc(name)}</h1>
           ${p.account_type === 'gewerblich' ? `<p class="biz">🏢 <b>Gewerblicher Anbieter</b>${p.company_name ? ' · ' + esc(p.company_name) : ''}</p>` : p.account_type === 'privat' ? '<p class="biz priv">👤 Privatperson</p>' : ''}
-          <p class="pcity">${p.city ? '📍 ' + esc(p.city) : 'Ort nicht angegeben'}</p>
+          <p class="pcity">${p.city ? '📍 ' + esc(String(p.city).split(',')[0]) : 'Ort nicht angegeben'}</p>
           ${bio ? `<p class="bio${bio.length > 220 ? ' clamp' : ''}" id="bio">${esc(bio)}</p>${bio.length > 220 ? '<button type="button" class="linkbtn" id="bio-toggle" aria-expanded="false">Mehr anzeigen</button>' : ''}` : ''}
           ${p.account_type === 'gewerblich' && (p.imprint || '').trim() ? `<details class="imprint" id="impressum"><summary>Impressum / Anbieterangaben</summary><p>${esc(p.imprint.trim())}</p></details>` : ''}
           <div class="stats">
@@ -500,7 +500,7 @@
       box.innerHTML = list.map(l => {
         const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
         const isFav = favs.has(l.id);
-        const place = l.city || l.location || '';
+        const place = String(l.city || l.location || '').split(',')[0].trim();
         const paused = l.is_available === false;
         const tags = [paused ? '<span class="off">⏸ Pausiert</span>' : '', isNew(l.created_at) ? '<span class="new">Neu</span>' : '', l.delivery === true ? '<span>🚚 Lieferung</span>' : ''].filter(Boolean).slice(0, 2).join('');
         const price = hasPrice(l.price_per_day) ? `${esc(money(l.price_per_day))} <small>/ Tag</small>` : '<small>Preis auf Anfrage</small>';
