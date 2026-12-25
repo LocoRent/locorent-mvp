@@ -1465,6 +1465,28 @@
       return clientSide ? query.range(0, MAP_LIMIT - 1) : query.range(from, to);
     }
 
+    // Suchbegriff mitzählen (nur Begriff, Ort, Kategorie und Trefferzahl – keine Daten zur Person).
+    // Hilft zu sehen, wonach gesucht wird, das es noch nicht gibt.
+    let slTimer = null, slLast = '';
+    function logSearch(total) {
+      try { if (localStorage.getItem('locorent_no_stats') === '1') return; } catch { /* egal */ }
+      const q = String(state.title || '').trim().slice(0, 60);
+      const cat = state.categories.length === 1 ? state.categories[0] : '';
+      if ((!q || q.length < 2) && !cat) return;
+      if (state.page !== 1) return;
+      const key = [q.toLowerCase(), cat, String(state.location || '').toLowerCase()].join('|');
+      if (key === slLast) return;
+      clearTimeout(slTimer);
+      slTimer = setTimeout(() => {
+        let seen = [];
+        try { seen = JSON.parse(sessionStorage.getItem('lr_sl') || '[]'); } catch { /* egal */ }
+        if (seen.includes(key)) { slLast = key; return; }
+        slLast = key;
+        try { sessionStorage.setItem('lr_sl', JSON.stringify(seen.concat(key).slice(-50))); } catch { /* egal */ }
+        sb.rpc('log_search', { p_q: q || null, p_city: state.location || null, p_cat: cat || null, p_results: Math.max(0, Number(total) || 0) }).then(() => {}, () => {});
+      }, 1500);
+    }
+
     async function loadListings() {
       const token = ++loadToken;
       const page = state.page;
@@ -1560,6 +1582,7 @@
         prefix = 'ca. '; // bei großen Mengen schätzt die Datenbank die Anzahl
       }
 
+      logSearch(total);
       lastPlace = place; lastRadius = useRadius ? radius : null;
       syncWantedLink();
       if (window.syncMChips) window.syncMChips();
