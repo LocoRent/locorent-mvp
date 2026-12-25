@@ -443,6 +443,9 @@
     .pv-pill.warn { background: #fff4d6; color: #6b4a00; }
     .pv-pill.off { background: #f3f3f3; color: #777; }
     .pv-foot { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid rgba(20, 40, 28, 0.07); }
+    .pushmsg { margin: 0.7rem 0 0; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+    .pushmsg.warn { color: #8a4b00; }
+    #push-test { margin-top: 0.7rem; }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -657,6 +660,15 @@
 
       <div class="pane" id="pane-einstellungen" role="region" aria-labelledby="vt-einstellungen" data-pane="einstellungen" hidden>
         <div class="vback"><button type="button" class="vb" data-back aria-label="Zurück zur Übersicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h1 class="vtitle" id="vt-einstellungen">Einstellungen</h1></div>
+      <section class="panel" id="push-panel" aria-labelledby="h-push">
+        <h2 id="h-push">Mitteilungen aufs Handy</h2>
+        <label class="notify" for="push-on">
+          <span><b>Push-Mitteilungen auf diesem Gerät</b><small>Dein Handy meldet sich bei neuen Nachrichten und Buchungsanfragen, auch wenn Locorent gerade geschlossen ist. So verpasst du keine Anfrage.</small></span>
+          <span class="switch"><input type="checkbox" id="push-on" role="switch" /><i></i></span>
+        </label>
+        <p class="pushmsg" id="push-msg" role="status" aria-live="polite" hidden></p>
+        <button type="button" class="btn small" id="push-test" hidden>Test-Mitteilung senden</button>
+      </section>
       <section class="panel" id="benachrichtigungen" aria-labelledby="h-notify" hidden>
         <h2 id="h-notify">Benachrichtigungen</h2>
         <label class="notify" for="notify">
@@ -1828,6 +1840,42 @@
           else { history.replaceState(null, '', location.pathname + location.search); show(''); }
         }
       });
+      // Push-Mitteilungen
+      (async () => {
+        const sw = document.getElementById('push-on'), msg = document.getElementById('push-msg'), tb = document.getElementById('push-test');
+        const say = (t, warn) => { msg.hidden = !t; msg.textContent = t || ''; msg.classList.toggle('warn', !!warn); };
+        for (let i = 0; i < 30 && !window.lrPush; i++) await new Promise(r => setTimeout(r, 100));
+        if (!window.lrPush) { document.getElementById('push-panel').hidden = true; return; }
+        const P = window.lrPush;
+        async function paint() {
+          const st = await P.state();
+          sw.checked = st === 'on';
+          sw.disabled = st === 'unsupported' || st === 'ios-install' || st === 'denied';
+          tb.hidden = st !== 'on';
+          if (st === 'ios-install') say('Auf dem iPhone geht das nur mit der Locorent-App auf dem Home-Bildschirm: In Safari auf „Teilen“ tippen → „Zum Home-Bildschirm“. Dann Locorent über das neue Symbol öffnen und hier einschalten.');
+          else if (st === 'unsupported') say('Dieser Browser unterstützt leider keine Push-Mitteilungen. Probier es mit Chrome, Edge, Firefox oder Safari.');
+          else if (st === 'denied') say('Du hast Mitteilungen für Locorent blockiert. Erlaube sie in den Einstellungen deines Browsers (Schloss-Symbol neben der Adresse), dann kannst du sie hier einschalten.', true);
+          else say(st === 'on' ? 'Eingeschaltet für dieses Gerät. Auf anderen Geräten schaltest du es dort separat ein.' : '');
+        }
+        sw.addEventListener('change', async () => {
+          sw.disabled = true;
+          try {
+            if (sw.checked) { await P.enable(); toast('Push-Mitteilungen sind an. 🔔'); }
+            else { await P.disable(); toast('Push-Mitteilungen sind aus.'); }
+          } catch (e) {
+            const m = String(e && e.message || '');
+            toast(m === 'denied' ? 'Du hast die Mitteilungen nicht erlaubt.' : m === 'setup' ? 'Push ist auf Locorent noch nicht ganz eingerichtet. Versuch es später noch einmal.' : 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
+          }
+          await paint();
+        });
+        tb.addEventListener('click', async () => {
+          tb.disabled = true;
+          try { const r = await P.test(); toast(r.gesendet ? 'Test gesendet. Gleich sollte sich dein Gerät melden.' : 'Kein angemeldetes Gerät gefunden. Schalte die Mitteilungen einmal aus und wieder an.'); }
+          catch { toast('Der Test hat nicht geklappt.'); }
+          tb.disabled = false;
+        });
+        paint();
+      })();
       // „Einstellungen“ ist leer, solange keiner seiner Bereiche freigeschaltet ist
       const einst = document.getElementById('pane-einstellungen');
       const check = () => {

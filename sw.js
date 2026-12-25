@@ -1,6 +1,6 @@
 // Locorent Service Worker: macht die Seite installierbar und zeigt offline eine freundliche Meldung.
 // Seiten kommen immer frisch aus dem Netz (nur ohne Netz aus dem Speicher). Daten von Supabase werden nie gespeichert.
-const VERSION = 'locorent-v46';
+const VERSION = 'locorent-v47';
 const CORE = ['./', 'index.html', 'manifest.json', 'pwa.js', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -71,4 +71,43 @@ self.addEventListener('fetch', (e) => {
       return hit || (await net) || new Response('', { status: 504 });
     })());
   }
+});
+
+// ---------- Push-Mitteilungen ----------
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'Locorent', body: e.data ? e.data.text() : '' }; }
+  const url = d.url || '/nachrichten-inbox.html';
+  e.waitUntil((async () => {
+    // Ist genau dieser Chat gerade offen und sichtbar? Dann keine Mitteilung (nicht auf Apple-Geräten, die verlangen immer eine)
+    const apple = /iPhone|iPad|Macintosh/.test(self.navigator.userAgent || '');
+    if (!apple) {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const target = new URL(url, self.location.origin);
+      const open = wins.some((w) => { try { const u = new URL(w.url); return w.visibilityState === 'visible' && w.focused && u.pathname === target.pathname && u.search.includes(target.searchParams.get('with') || '§'); } catch { return false; } });
+      if (open) return;
+    }
+    await self.registration.showNotification(d.title || 'Locorent', {
+      body: d.body || '',
+      icon: 'icon-192.png',
+      badge: 'favicon-32.png',
+      tag: d.tag || undefined,
+      renotify: !!d.tag,
+      data: { url },
+      lang: 'de'
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/nachrichten-inbox.html', self.location.origin).href;
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const same = wins.find((w) => w.url === url);
+    if (same) return same.focus();
+    const any = wins.find((w) => new URL(w.url).origin === self.location.origin);
+    if (any && 'navigate' in any) { try { await any.navigate(url); return any.focus(); } catch { /* weiter */ } }
+    return self.clients.openWindow(url);
+  })());
 });

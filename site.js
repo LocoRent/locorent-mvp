@@ -318,6 +318,9 @@
     });
   }
 
+  /* ---------- Push-Mitteilungen: Helfer laden (für Einstellungen und zum Abmelden fremder Geräte) ---------- */
+  if (!document.querySelector('script[src^="push.js"]')) { const ps = document.createElement('script'); ps.src = 'push.js'; ps.defer = true; document.head.appendChild(ps); }
+
   /* ---------- Untere Leiste ---------- */
   const tabs = document.querySelector('.lr-tabbar');
   if (tabs) {
