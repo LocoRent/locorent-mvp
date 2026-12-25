@@ -94,6 +94,7 @@
     beach: '<path d="M3 20.5h18M12 20.5L9 9M4 9.5a8.5 8.5 0 0 1 14-3z"/><path d="M9 9l-5 .5M9 9l9-2.5"/>',
     spa: '<path d="M12 20.5c-4.5 0-8.5-3-8.5-8 3.5 0 6.5 1.5 8.5 4.5 2-3 5-4.5 8.5-4.5 0 5-4 8-8.5 8z"/><path d="M12 17c-2-3.5-2-7.5 0-11.5 2 4 2 8 0 11.5z"/>',
     drop: '<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>',
+    logout: '<path d="M14.5 4h3.5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5M9.5 16l4-4-4-4M13.5 12H4"/>',
     heli: '<path d="M3 4.5h18M12 4.5v3"/><path d="M5 12.5a4.5 4.5 0 0 1 4.5-5h4.5a5 5 0 0 1 5 5v1.5H9.5A4.5 4.5 0 0 1 5 12.5z"/><path d="M18.5 12.5h3M7 18.5h10M10 14v4.5M15 14v4.5"/>'
   };
   // Emoji → Icon. Emojis ohne Eintrag bleiben stehen; Einträge mit '' werden still entfernt.

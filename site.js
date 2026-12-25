@@ -18,18 +18,21 @@
 
   const HEART = '<svg class="lr-i lr-hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg>';
 
+  // Seiten mit eigener Suchleiste brauchen die Lupe oben nicht
+  if (page === 'index.html' || page === '' || page === 'search_results.html') document.body.classList.add('lr-own-search');
+
   /* ---------- Menü ---------- */
   const nav = $('lr-nav');
   if (nav) {
     nav.innerHTML = loggedIn
       ? `<a href="index.html">Start</a>
-         <a href="profil.html">Profil</a>
+         <a href="profil.html" class="lr-m">Profil</a>
          <a href="nachrichten-inbox.html">Nachrichten</a>
          <a href="favoriten.html">Favoriten ${HEART}</a>
-         <a href="inserate.html">Inserate <span class="lr-plus" aria-hidden="true">+</span></a>
-         <a href="buchungen.html">Buchungen</a>
-         <a href="gesuche.html" class="lr-m">Gesuche</a>
-         <a href="kategorien.html" class="lr-m">Kategorien</a>
+         <a href="inserate.html" class="lr-m">Inserate <span class="lr-plus" aria-hidden="true">+</span></a>
+         <a href="buchungen.html" class="lr-m">Buchungen</a>
+         <a href="gesuche.html">Gesuche</a>
+         <a href="kategorien.html">Kategorien</a>
          <a href="#" class="lr-m" id="lr-logout">Logout</a>`
       : `<a href="index.html">Start</a>
          <a href="kategorien.html">Kategorien</a>
@@ -83,12 +86,67 @@
     if (tProf) tProf.href = av.href;
   }
 
+  /* ---------- Profil-Menü am PC: Klick aufs Profilbild öffnet alle Profil-Punkte ---------- */
+  const wide = window.matchMedia('(min-width: 1025px)');
+  let pmenu = null;
+  const ic = (n) => (window.lrIcon ? window.lrIcon(n) : '');
+  function buildPmenu() {
+    pmenu = document.createElement('div');
+    pmenu.className = 'lr-pmenu'; pmenu.id = 'lr-pmenu'; pmenu.setAttribute('role', 'menu'); pmenu.hidden = true;
+    let name = '';
+    try { name = sessionStorage.getItem('lr_name_' + userId) || ''; } catch { /* egal */ }
+    const item = (href, icon, label, extra = '') => `<a role="menuitem" href="${href}"${extra}>${ic(icon)}<span>${label}</span></a>`;
+    pmenu.innerHTML = `
+      <a class="lr-pm-head" role="menuitem" href="profil.html"><span class="lr-pm-av" aria-hidden="true">${av.innerHTML}</span><span><b id="lr-pm-name">${name ? name.replace(/[<>&"]/g, '') : 'Mein Profil'}</b><small>Profil ansehen &amp; bearbeiten</small></span></a>
+      <div class="lr-pm-sep"></div>
+      ${item('inserate.html', 'package', 'Meine Inserate')}
+      ${item('buchungen.html', 'calendar', 'Meine Buchungen')}
+      ${item('nachrichten-inbox.html', 'chat', 'Nachrichten')}
+      ${item('favoriten.html', 'heart', 'Favoriten')}
+      ${item('profil.html#gesuche', 'search', 'Meine Gesuche')}
+      ${item('profil.html#statistik', 'award', 'Statistik &amp; Abzeichen')}
+      <div class="lr-pm-sep"></div>
+      ${item('profil.html#einstellungen', 'settings', 'Einstellungen')}
+      ${item('profil.html#konto', 'lock', 'Konto &amp; Daten')}
+      ${item('hilfe-faq.html', 'info', 'Hilfe &amp; Support')}
+      <div class="lr-pm-sep"></div>
+      <a role="menuitem" href="#" class="lr-pm-out" id="lr-pm-out">${ic('logout')}<span>Abmelden</span></a>`;
+    av.parentElement.appendChild(pmenu);
+    pmenu.querySelectorAll('a[href]').forEach(a => {
+      const h = a.getAttribute('href').split('#')[0].toLowerCase();
+      if (h === page && !a.getAttribute('href').includes('#') && !a.classList.contains('lr-pm-head')) a.setAttribute('aria-current', 'page');
+    });
+    pmenu.querySelector('#lr-pm-out').addEventListener('click', (e) => { e.preventDefault(); closePm(); const o = $('lr-logout'); if (o) o.click(); });
+    pmenu.addEventListener('click', (e) => { if (e.target.closest('a[href]:not(#lr-pm-out)')) closePm(); });
+  }
+  function openPm() { if (!pmenu) buildPmenu(); pmenu.hidden = false; av.setAttribute('aria-expanded', 'true'); const f = pmenu.querySelector('a'); if (f) f.focus(); }
+  function closePm() { if (pmenu && !pmenu.hidden) { pmenu.hidden = true; av.setAttribute('aria-expanded', 'false'); } }
+  if (loggedIn && av) {
+    av.setAttribute('aria-haspopup', 'menu'); av.setAttribute('aria-expanded', 'false');
+    av.addEventListener('click', (e) => {
+      if (!wide.matches) return;                     // Handy: einfach zum Profil
+      e.preventDefault();
+      if (pmenu && !pmenu.hidden) closePm(); else openPm();
+    });
+    document.addEventListener('click', (e) => { if (pmenu && !pmenu.hidden && !pmenu.contains(e.target) && !av.contains(e.target)) closePm(); });
+    document.addEventListener('keydown', (e) => {
+      if (!pmenu || pmenu.hidden) return;
+      if (e.key === 'Escape') { closePm(); av.focus(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const items = [...pmenu.querySelectorAll('a')]; const i = items.indexOf(document.activeElement);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      }
+    });
+    wide.addEventListener ? wide.addEventListener('change', closePm) : wide.addListener(closePm);
+  }
+
   // Profilbild oben rechts: einmal pro Sitzung laden, dann aus dem Zwischenspeicher
   function showAvatar(url) {
     if (!av || !/^https:\/\//.test(url || '')) return;
     const img = new Image();
     img.alt = ''; img.src = url;
-    img.addEventListener('load', () => { av.innerHTML = ''; av.appendChild(img); }, { once: true });
+    img.addEventListener('load', () => { av.innerHTML = ''; av.appendChild(img); const pa = document.querySelector('.lr-pm-av'); if (pa) pa.innerHTML = img.outerHTML; }, { once: true });
   }
   if (loggedIn && av && userId) {
     let cached = null;
@@ -97,9 +155,10 @@
     else window.addEventListener('load', async () => {
       try {
         if (typeof sb === 'undefined' || !sb || !sb.from) return;
-        const { data } = await sb.from('profiles').select('avatar_url').eq('id', userId).maybeSingle();
+        const { data } = await sb.from('profiles').select('avatar_url, name').eq('id', userId).maybeSingle();
         const u = (data && data.avatar_url) || '';
-        try { sessionStorage.setItem('lr_avatar_' + userId, u); } catch { /* egal */ }
+        try { sessionStorage.setItem('lr_avatar_' + userId, u); if (data && data.name) sessionStorage.setItem('lr_name_' + userId, String(data.name).split(' ')[0]); } catch { /* egal */ }
+        const pn = $('lr-pm-name'); if (pn && data && data.name) pn.textContent = String(data.name).split(' ')[0];
         showAvatar(u);
       } catch { /* nur Optik */ }
     });
