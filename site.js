@@ -38,17 +38,17 @@
   const nav = $('lr-nav');
   if (nav) {
     nav.innerHTML = loggedIn
-      ? `<a href="index.html">Start</a>
-         <a href="profil.html" class="lr-m">Profil</a>
-         <a href="nachrichten-inbox.html">Nachrichten</a>
-         <a href="favoriten.html">Favoriten</a>
-         <a href="inserate.html" class="lr-m">Inserate <span class="lr-plus" aria-hidden="true">+</span></a>
-         <a href="buchungen.html" class="lr-m">Buchungen</a>
+      ? `<a href="index.html" class="lr-tb">Start</a>
+         <a href="profil.html" class="lr-m lr-tb">Profil</a>
+         <a href="nachrichten-inbox.html" class="lr-tb">Nachrichten</a>
+         <a href="favoriten.html" class="lr-tb">Favoriten</a>
+         <a href="inserate.html" class="lr-m lr-tb">Inserate <span class="lr-plus" aria-hidden="true">+</span></a>
+         <a href="buchungen.html" class="lr-m">Meine Buchungen</a>
          <a href="gesuche.html">Gesuche</a>
          <a href="kategorien.html">Kategorien</a>
          <a href="hilfe-faq.html">Hilfe</a>
          <a href="#" class="lr-m" id="lr-logout">Logout</a>`
-      : `<a href="index.html">Start</a>
+      : `<a href="index.html" class="lr-tb">Start</a>
          <a href="kategorien.html">Kategorien</a>
          <a href="hilfe-faq.html">Hilfe</a>
          <a href="so-funktionierts.html">So funktioniert's</a>
