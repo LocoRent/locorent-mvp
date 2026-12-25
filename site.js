@@ -18,6 +18,19 @@
 
   const HEART = '<svg class="lr-i lr-hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg>';
 
+  // Breite der Bildlaufleiste (für Kopfbereiche über die volle Breite ohne seitliches Scrollen)
+  const sbw = () => document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
+  sbw(); window.addEventListener('resize', sbw); window.addEventListener('load', sbw);
+  // Grüner Kopfbereich am PC: Blätter am Seitenrand (wie auf der Startseite)
+  if (document.querySelector('.lr-band') && !document.querySelector('.deko-wrap')) {
+    const d = document.createElement('div');
+    d.className = 'lr-deko'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<img src="deko-blatt-links.svg" alt="" class="l" /><img src="deko-blatt-rechts.svg" alt="" class="r" />';
+    document.body.appendChild(d);
+    document.body.classList.add('lr-has-band');
+  }
+  // Listen-Seiten: am PC volle Breite
+  if (['favoriten.html', 'kategorien.html', 'search_results.html', 'gesuche.html', 'inserate.html', 'angebote_neueste.html', 'angebote_beliebte.html', 'mieten.html', 'vermieter-profil.html'].includes(page)) document.body.classList.add('lr-wide');
   // Seiten mit eigener Suchleiste brauchen die Lupe oben nicht
   if (page === 'index.html' || page === '' || page === 'search_results.html') document.body.classList.add('lr-own-search');
 
