@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    // In der Nachrichten-Übersicht am PC rechts eingebettet: eigener Kopf aus, Links öffnen im ganzen Fenster
+    if (/[?&]embed=1(&|$)/.test(location.search) && window.parent !== window) { document.documentElement.classList.add('embed'); document.write('<base target="_top" />'); }
+  </script>
   <title>Chat – Locorent</title>
   <meta name="robots" content="noindex" />
   <!-- Vorschau beim Teilen (WhatsApp, Facebook, Instagram, X …) -->
@@ -257,6 +261,12 @@
       .composer { padding-left: 0.7rem; padding-right: 0.7rem; }
       .plusmenu { left: 0.7rem; }
     }
+    /* ---------- Eingebettet in die Nachrichten-Übersicht (PC) ---------- */
+    .embed body { background: #fff; }
+    .embed header.site { position: static; border-radius: 0; box-shadow: 0 1px 0 rgba(20, 40, 28, 0.08); background: #fff; }
+    .embed header.site .back, .embed header.site .logo { display: none !important; }
+    .embed header.site .bar { padding-top: 0.6rem; }
+    .embed .chat-head { padding-top: 0.6rem; }
   </style>
   <script src="icons.js" defer></script>
 </head>
@@ -1030,8 +1040,11 @@
       }
       if (error) console.error('Fehler beim Markieren als gelesen:', error);
       else if (window.lrRefreshUnread) window.lrRefreshUnread(); // Zahl im Menü und am App-Symbol aktualisieren
+      tellParent();
     }
     function markRead() { clearTimeout(readTimer); readTimer = setTimeout(markReadNow, 300); }
+    // Eingebettet: der Übersicht Bescheid geben, damit sie Ungelesen/Antwort offen aktualisiert
+    function tellParent() { try { if (window.parent !== window) window.parent.postMessage({ type: 'lr-chat-changed' }, location.origin); } catch { /* egal */ } }
 
     /* ---------- Senden ---------- */
     function onInput() {

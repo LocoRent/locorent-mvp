@@ -302,6 +302,29 @@
       .avatar { width: 24px; height: 24px; right: -5px; bottom: -5px; font-size: 0.68rem; }
       .infobox { margin-bottom: 0.5rem; }
     }
+    /* ---------- PC: Liste links, Chat rechts ---------- */
+    .split-chat { display: none; }
+    @media (min-width: 1100px) {
+      main .wrap { max-width: none; padding-left: clamp(1.5rem, 3vw, 3.5rem); padding-right: clamp(1.5rem, 3vw, 3.5rem); }
+      .split { display: grid; grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+      .split-list { min-width: 0; }
+      .split-chat { display: block; position: sticky; top: 96px; height: calc(100vh - 200px); min-height: 480px; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 10px 30px rgba(18, 57, 42, 0.09); }
+      .split-chat iframe { width: 100%; height: 100%; border: 0; display: block; }
+      .split-chat iframe[hidden] { display: none; }
+      .split-empty { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; gap: 0.5rem; padding: 2rem; color: var(--muted); }
+      .split-empty[hidden] { display: none; }
+      .split-empty .se-ic { width: 76px; height: 76px; border-radius: 22px; background: #eef6ea; display: grid; place-items: center; margin-bottom: 0.4rem; }
+      .split-empty .se-ic svg { width: 38px; height: 38px; fill: none; stroke: #1f7a3a; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      .split-empty strong { color: var(--ink); font-size: 1.15rem; }
+      .split-empty p { margin: 0; max-width: 320px; }
+      /* Liste etwas kompakter */
+      .split-list .chat { padding: 0.65rem 0.7rem; }
+      .split-list .chat .ctitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+      .split-list .chat .preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .split-list .chat.active { box-shadow: inset 0 0 0 2px #1f7a3a, 0 6px 18px rgba(18, 57, 42, 0.1); background: #f6fbf2; }
+      .split-list .toolbar .chips { flex-wrap: wrap; overflow: visible; }
+      .split-list .infobox { font-size: 0.82rem; }
+    }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -338,7 +361,7 @@
 
   <main id="main">
     <div class="wrap">
-      <div class="page-head">
+      <div class="lr-band page-head">
         <div>
           <h1 class="title"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>Nachrichten</h1>
           <p class="subtitle" id="subtitle">Deine Unterhaltungen auf einen Blick.</p>
@@ -346,6 +369,8 @@
         <button type="button" class="ghost" id="mark-all" disabled>✓ Alle gelesen</button>
       </div>
 
+      <div class="split" id="split">
+      <section class="split-list" aria-label="Unterhaltungen">
       <div class="notice" id="wait-notice" hidden>
         <span id="wait-text"></span>
         <button type="button" id="wait-show">Anzeigen</button>
@@ -372,6 +397,16 @@
       <div class="infobox" id="autodelete">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <p>Unterhaltungen werden 3 Monate nach der letzten Nachricht automatisch gelöscht. Chats mit laufender Buchung bleiben, bis sie abgeschlossen ist.<small>Archivierte Chats kommen zurück, sobald eine neue Nachricht eintrifft. · <a href="hilfe-faq.html#sicher-mieten">Sicher mieten</a></small></p>
+      </div>
+      </section>
+      <aside class="split-chat" id="split-chat" aria-label="Geöffnete Unterhaltung">
+        <div class="split-empty" id="split-empty">
+          <span class="se-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+          <strong>Wähle links eine Unterhaltung</strong>
+          <p>Der Chat öffnet sich hier – so kannst du schnell von Anfrage zu Anfrage springen.</p>
+        </div>
+        <iframe id="split-frame" title="Chat" hidden></iframe>
+      </aside>
       </div>
       <div class="cmenu" id="cmenu" role="menu" hidden></div>
     </div>
@@ -762,6 +797,8 @@
         link.addEventListener('click', async (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
           e.preventDefault();
+          // PC: Chat rechts öffnen statt Seitenwechsel
+          if (window.matchMedia('(min-width: 1100px)').matches) { openChat(link.getAttribute('href'), chat.key); if (chat.unread) { markRead([chat]).then(() => { chat.unread = 0; render(); }); } return; }
           if (chat.unread) await Promise.race([markRead([chat]), new Promise(r => setTimeout(r, 800))]);
           window.location.href = link.href;
         });
@@ -850,6 +887,33 @@
     }
     document.querySelectorAll('#filters .chipbtn').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.f)));
     $('wait-show').addEventListener('click', () => setFilter('waiting'));
+
+    /* ---------- PC: Liste links, Chat rechts (wie WhatsApp Web) ---------- */
+    const desk = window.matchMedia('(min-width: 1100px)');
+    let openKey = '';
+    try { openKey = sessionStorage.getItem('lr_inbox_open') || ''; } catch { /* egal */ }
+    function markActive() { document.querySelectorAll('#inbox .chat').forEach(el => el.classList.toggle('active', !!openKey && el.dataset.key === openKey)); }
+    function openChat(href, key) {
+      const f = $('split-frame');
+      openKey = key;
+      try { sessionStorage.setItem('lr_inbox_open', key); sessionStorage.setItem('lr_inbox_href', href); } catch { /* egal */ }
+      f.hidden = false; $('split-empty').hidden = true;
+      f.src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      markActive();
+    }
+    $('split-frame').addEventListener('load', () => { setTimeout(() => { if (typeof loadInbox === 'function') loadInbox({ silent: true }); }, 1500); });
+    window.addEventListener('message', (e) => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'lr-chat-changed') return;
+      clearTimeout(window.__lrInboxT); window.__lrInboxT = setTimeout(() => loadInbox({ silent: true }), 400);
+    });
+    // Nach jedem Neuzeichnen der Liste die aktive Karte markieren; beim ersten Mal den zuletzt offenen Chat wieder öffnen
+    new MutationObserver(markActive).observe($('inbox'), { childList: true });
+    (function restore() {
+      let href = ''; try { href = sessionStorage.getItem('lr_inbox_href') || ''; } catch { /* egal */ }
+      if (desk.matches && openKey && href) openChat(href, openKey);
+    })();
+    // Zurück auf Handy-Breite: rechte Spalte leeren
+    (desk.addEventListener ? desk.addEventListener.bind(desk, 'change') : desk.addListener.bind(desk))(() => { if (!desk.matches) { $('split-frame').removeAttribute('src'); $('split-frame').hidden = true; $('split-empty').hidden = false; } });
     $('q').addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => { query = $('q').value; page = 1; render(); }, 150);

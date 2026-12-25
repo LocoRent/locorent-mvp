@@ -201,7 +201,7 @@
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     function paint(items, profileTodo) {
-      const n = items.length;
+      const n = items.reduce((a, it) => a + (it.n || 1), 0);
       let b = bell.querySelector('.lr-bell-n');
       if (n) { if (!b) { b = document.createElement('span'); b.className = 'lr-bell-n'; bell.appendChild(b); } b.textContent = n > 9 ? '9+' : n; }
       else if (b) b.remove();
@@ -226,11 +226,21 @@
       const T = iso(today), M = iso(tom);
       const items = [], todo = [];
       try {
-        const [bk, ro, pr] = await Promise.all([
+        const [bk, ro, pr, ms] = await Promise.all([
           sb.from('bookings').select('id, listing_title, owner_id, renter_id, status, date_from, date_to').or(`owner_id.eq.${userId},renter_id.eq.${userId}`).in('status', ['angefragt', 'bestaetigt', 'uebergeben']).limit(100),
           sb.rpc('review_open').then(r => r, () => ({ data: [] })),
-          sb.from('profiles').select('name, city, avatar_url').eq('id', userId).maybeSingle()
+          sb.from('profiles').select('name, city, avatar_url').eq('id', userId).maybeSingle(),
+          sb.from('messages').select('listing_id, sender_id, receiver_id, created_at').or(`sender_id.eq.${userId},receiver_id.eq.${userId}`).order('created_at', { ascending: false }).limit(400)
         ]);
+        // Unterhaltungen, in denen die letzte Nachricht vom Gegenüber kommt (archivierte nicht mitzählen)
+        let arch = {}; try { arch = JSON.parse(localStorage.getItem('locorent_archived_' + userId) || '{}') || {}; } catch { /* egal */ }
+        const seen = new Set(); let waiting = 0;
+        (ms && !ms.error && Array.isArray(ms.data) ? ms.data : []).forEach(m => {
+          const other = m.sender_id === userId ? m.receiver_id : m.sender_id, key = `${m.listing_id}_${other}`;
+          if (seen.has(key)) return; seen.add(key);
+          if (m.sender_id !== userId && !(arch[key] !== undefined && arch[key] >= new Date(m.created_at).getTime())) waiting++;
+        });
+        window.__lrWaiting = waiting;
         (bk && !bk.error && Array.isArray(bk.data) ? bk.data : []).forEach(b => {
           const title = b.listing_title || 'Miete', own = b.owner_id === userId;
           const from = String(b.date_from || '').slice(0, 10), to = String(b.date_to || '').slice(0, 10);
@@ -246,8 +256,10 @@
         else if (p && !p.avatar_url) todo.push({ icon: 'camera', t: 'Profilbild hinzufügen', s: 'Mit Foto bekommst du mehr Anfragen', href: 'profil.html#profil' });
       } catch { /* nur Hinweise */ }
       const unread = document.querySelector('.lr-head .lr-badge');
-      const un = unread ? parseInt(unread.dataset.n, 10) : 0;
-      if (un > 0) items.unshift({ icon: 'chat', t: un === 1 ? '1 ungelesene Nachricht' : un + ' ungelesene Nachrichten', s: 'Antworte schnell, das bringt mehr Vermietungen', href: 'nachrichten-inbox.html' });
+      const un = unread ? parseInt(unread.dataset.n, 10) || 0 : 0;
+      const wt = window.__lrWaiting || 0;
+      if (wt > 0) items.unshift({ n: wt, hot: true, icon: 'chat', t: wt === 1 ? '1 Unterhaltung wartet auf deine Antwort' : wt + ' Unterhaltungen warten auf deine Antwort', s: (un ? (un === 1 ? '1 davon ungelesen · ' : un + ' Nachrichten ungelesen · ') : '') + 'Schnelle Antworten bringen mehr Vermietungen', href: 'nachrichten-inbox.html' });
+      else if (un > 0) items.unshift({ n: un, icon: 'chat', t: un === 1 ? '1 ungelesene Nachricht' : un + ' ungelesene Nachrichten', s: 'Antworte schnell, das bringt mehr Vermietungen', href: 'nachrichten-inbox.html' });
       paint(items, todo);
     });
   }
