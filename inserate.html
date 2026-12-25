@@ -461,7 +461,7 @@
       <div class="notice exp" id="exp-notice" hidden><span id="exp-text"></span> <button type="button" class="btn small primary" id="exp-all">Alle verlängern</button></div>
 
       <div class="stats" id="stats" hidden>
-        <div class="stat"><b id="st-count">0</b><span id="st-count-l">von 10 Inseraten</span></div>
+        <div class="stat"><b id="st-count">0</b><span id="st-count-l">von 20 Inseraten</span></div>
         <div class="stat"><b id="st-active">0</b><span>aktiv</span></div>
         <div class="stat"><b id="st-views">0</b><span>Aufrufe gesamt</span></div>
         <div class="stat" id="st-4"><b id="st-4v">–</b><span id="st-4l">Ø Preis / Tag</span></div>
@@ -469,7 +469,7 @@
 
       <section class="panel" id="form-panel" hidden aria-labelledby="form-h">
         <h2 id="form-h">Inserieren</h2>
-        <div class="notice" id="limit-notice" hidden>Du hast das Limit von 10 Inseraten erreicht. Lösche ein Inserat, um ein neues anzulegen. Tipp: Pausierte Inserate zählen mit.</div>
+        <div class="notice" id="limit-notice" hidden><span id="limit-t">Du hast das Limit von 20 Inseraten erreicht.</span> Lösche ein Inserat, um ein neues anzulegen. Tipp: Pausierte Inserate zählen mit.<span id="limit-biz"> Du vermietest gewerblich? Stell dein Konto im <a href="profil.html#profil">Profil</a> auf „Gewerblich“ um und gib deine Anbieterangaben an, dann kannst du bis zu 50 Inserate anlegen. Für noch mehr schreib uns über das <a href="kontakt.html">Kontaktformular</a>.</span></div>
         <div class="notice ok habit" id="habit-notice" hidden><span>✨ <span id="habit-text"></span></span> <button type="button" class="linkbtn" id="habit-clear">Felder leeren</button></div>
         <div class="notice ok" id="draft-notice" hidden>Dein letzter Entwurf wurde wiederhergestellt. <button type="button" class="linkbtn" id="draft-discard">Verwerfen</button></div>
         <ol class="wsteps" id="wsteps" aria-label="Schritte">
@@ -819,7 +819,8 @@
     let defaultSeller = 'privat'; // aus dem Profil (privat/gewerblich)
     let fromGesuch = null;   // Gesuch, für das gerade ein Inserat angelegt wird
     let profileCity = '';    // Ort aus dem Profil (Vorschlag für neue Inserate)
-    const MAX_LISTINGS = 10, MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1280;  // 1280 px reicht fürs Handy und spart Speicher und Datenverkehr
+    let MAX_LISTINGS = 20; // wird beim Start aus der Datenbank geholt (privat 20, gewerblich 50, Admin kann erhöhen)
+    const MAX_IMAGES = 3, MAX_BYTES = 15 * 1024 * 1024, MAX_PX = 1280;  // 1280 px reicht fürs Handy und spart Speicher und Datenverkehr
     const TITLE_MAX = 80, DESC_MAX = 500;
     const CATEGORIES = [
       ['audio-dj-equipment', 'Audio & DJ-Equipment'], ['auto-suv', 'Auto & SUV'], ['baby-kind', 'Baby & Kind'],
@@ -1963,6 +1964,9 @@
       const n = listings.length, active = listings.filter(isActive).length;
       $('stats').hidden = !n;
       $('st-count').textContent = n;
+      $('st-count-l').textContent = `von ${MAX_LISTINGS} Inseraten`;
+      $('limit-t').textContent = `Du hast das Limit von ${MAX_LISTINGS} Inseraten erreicht.`;
+      $('limit-biz').hidden = MAX_LISTINGS >= 50;
       $('st-active').textContent = active;
       $('st-views').textContent = listings.reduce((s, l) => s + (Number(l.views) || 0), 0).toLocaleString('de-DE');
       if (requests) {
@@ -2292,6 +2296,11 @@
       if (!session?.user) { location.href = 'login.html?redirect=' + encodeURIComponent('inserate.html'); return; }
       user = session.user;
       await probeExtras();
+      try {
+        const { data, error } = await sb.rpc('locorent_listing_limit', { p_user: user.id });
+        if (!error && Number(data) > 0) MAX_LISTINGS = Number(data);
+        else if (error) MAX_LISTINGS = 10; // SQL noch nicht ausgeführt: altes Limit
+      } catch { MAX_LISTINGS = 10; }
       await Promise.all([loadListings(), checkProfile()]);
 
       const draft = store.get(draftKey());

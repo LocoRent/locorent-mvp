@@ -890,11 +890,12 @@
       return `<div class="ucard${u.gesperrt ? ' blocked' : ''}">
         <div class="top"><b>${esc(u.name || 'Ohne Namen')}</b> ${u.gesperrt ? '<span class="chip red">🚫 Gesperrt</span>' : ''} <span class="meta">${esc(u.email || '')}${u.city ? ' · ' + esc(u.city) : ''}</span></div>
         ${u.gesperrt && u.grund ? `<span class="meta">Grund: ${esc(u.grund)}</span>` : ''}
-        <div class="nums"><span>Dabei seit <b>${esc(since)}</b></span><span><b>${esc(u.inserate)}</b> Inserate</span><span><b>${esc(u.bewertungen)}</b> Bewertungen${u.schnitt ? ` (Ø ${esc(String(u.schnitt).replace('.', ','))} ★)` : ''}</span><span class="${u.meldungen ? 'hot' : ''}"><b>${esc(u.meldungen)}</b> Meldungen</span><span><b>${esc(u.warnungen)}</b> Warnungen</span></div>
+        <div class="nums"><span>Dabei seit <b>${esc(since)}</b></span><span><b>${esc(u.inserate)}</b>${u.limit_max ? ` von ${esc(u.limit_max)}` : ''} Inserate${u.limit_eigen ? ' <span class="chip">eigenes Limit</span>' : u.kontoart === 'gewerblich' ? ' <span class="chip">gewerblich</span>' : ''}</span><span><b>${esc(u.bewertungen)}</b> Bewertungen${u.schnitt ? ` (Ø ${esc(String(u.schnitt).replace('.', ','))} ★)` : ''}</span><span class="${u.meldungen ? 'hot' : ''}"><b>${esc(u.meldungen)}</b> Meldungen</span><span><b>${esc(u.warnungen)}</b> Warnungen</span></div>
         <div class="acts">
           <a class="btn" href="vermieter-profil.html?id=${encodeURIComponent(u.id)}" target="_blank" rel="noopener">Profil</a>
           ${Number(u.inserate) ? `<button type="button" class="btn" data-uact="lst" data-i="${i}">📦 Inserate</button>` : ''}
           ${u.gesperrt ? '' : `<button type="button" class="btn" data-uact="imp" data-i="${i}">📥 Inserate importieren</button>`}
+          ${u.limit_max ? `<button type="button" class="btn" data-uact="limit" data-i="${i}">🔢 Limit ändern</button>` : ''}
           ${u.gesperrt ? `<button type="button" class="btn" data-uact="unblock" data-i="${i}">↺ Entsperren</button>` : `<button type="button" class="btn warn" data-uact="block" data-i="${i}">🚫 Sperren</button>`}
         </div>
         <div class="ulst" id="ulst-${i}"></div>
@@ -922,6 +923,7 @@
       const u = users[Number(b.dataset.i)]; if (!u) return;
       if (b.dataset.uact === 'block') { blockUser(u); return; }
       if (b.dataset.uact === 'imp') { openImport(u); return; }
+      if (b.dataset.uact === 'limit') { openLimit(u); return; }
       if (b.dataset.uact === 'unblock') {
         if (!armed(b, 'Wirklich entsperren?')) return;
         const { error } = await sb.rpc('admin_unblock_user', { p_user: u.id });
@@ -1121,12 +1123,30 @@
       }
       return out.slice(0, 5);
     }
+    function openLimit(u) {
+      const std = u.kontoart === 'gewerblich' ? 50 : 20;
+      modal(`Inserate-Limit für ${u.name || 'Nutzer'}`, `
+        <p class="note">Standard: <b>20</b> für private Konten, <b>50</b> für gewerbliche mit Anbieterangaben. Gerade gilt <b>${esc(u.limit_max)}</b>, angelegt sind <b>${esc(u.inserate)}</b>.</p>
+        <div class="field"><label for="lim-n">Eigenes Limit (leer lassen = Standard)</label><input id="lim-n" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="z. B. 150" value="${u.limit_eigen ? esc(u.limit_eigen) : ''}" /></div>
+        <div class="acts"><button type="button" class="btn" id="lim-std">Zurück auf Standard (${std})</button><button type="button" class="btn primary" id="lim-go">Speichern</button></div>`);
+      const save = async (val) => {
+        if (val !== null && !(Number.isInteger(val) && val >= 1 && val <= 5000)) { toast('Bitte eine Zahl zwischen 1 und 5000 eingeben.'); return; }
+        $('lim-go').disabled = $('lim-std').disabled = true;
+        const { data, error } = await sb.rpc('admin_set_listing_limit', { p_user: u.id, p_limit: val });
+        if (error) { console.error(error); toast(missingFn(error) ? 'Bitte zuerst supabase-limit-kontoart.sql ausführen.' : 'Speichern hat nicht geklappt.'); $('lim-go').disabled = $('lim-std').disabled = false; return; }
+        u.limit_eigen = val; u.limit_max = data; closeModal(); renderUsers();
+        toast(`Gespeichert: ${data} Inserate erlaubt.`);
+      };
+      $('lim-go').addEventListener('click', () => { const v = $('lim-n').value.trim(); save(v === '' ? null : Number(v)); });
+      $('lim-std').addEventListener('click', () => save(null));
+    }
     function openImport(u) {
-      const free = Math.max(0, 10 - Number(u.inserate || 0));
+      const max = Number(u.limit_max) || 10;
+      const free = Math.max(0, max - Number(u.inserate || 0));
       let impPlace = null, parsed = [];
       modal(`Inserate importieren für ${u.name || 'Nutzer'}`, `
         <div class="imp-steps">
-          <p class="note">Spiel die Liste eines Verleihers mit einem Klick ein. Die Inserate landen im Konto von <b>${esc(u.name || u.email || 'diesem Nutzer')}</b>. Dort fehlen danach nur noch die Fotos. Noch frei: <b>${free} von 10</b> Plätzen.</p>
+          <p class="note">Spiel die Liste eines Verleihers mit einem Klick ein. Die Inserate landen im Konto von <b>${esc(u.name || u.email || 'diesem Nutzer')}</b>. Dort fehlen danach nur noch die Fotos. Noch frei: <b>${free} von ${max}</b> Plätzen. Zu wenig? Über „🔢 Limit ändern“ kannst du erhöhen.</p>
           <div><h4>1. Liste vorbereiten</h4><p class="note">Excel- oder CSV-Datei mit den Spalten Titel, Kategorie, Preis pro Tag und Beschreibung, optional Wochenende, Woche, Kaution, Neupreis, Zustand, Zubehör, Marke/Modell, Zahlung, Abholung. Deine Tabelle „Start-Inserate“ funktioniert auch.</p>
             <button type="button" class="btn" id="imp-tpl">⬇ Vorlage herunterladen</button></div>
           <div class="field"><h4>2. Ort der Übergabe</h4>
