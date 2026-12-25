@@ -28,7 +28,7 @@
       ? `<a href="index.html">Start</a>
          <a href="profil.html" class="lr-m">Profil</a>
          <a href="nachrichten-inbox.html">Nachrichten</a>
-         <a href="favoriten.html">Favoriten ${HEART}</a>
+         <a href="favoriten.html">Favoriten</a>
          <a href="inserate.html" class="lr-m">Inserate <span class="lr-plus" aria-hidden="true">+</span></a>
          <a href="buchungen.html" class="lr-m">Buchungen</a>
          <a href="gesuche.html">Gesuche</a>
