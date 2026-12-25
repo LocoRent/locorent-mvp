@@ -83,6 +83,8 @@
     if (av) { av.href = 'profil.html'; av.setAttribute('aria-label', 'Mein Profil'); }
   } else if (av) {
     av.href = 'login.html?redirect=' + here;
+    av.classList.add('lr-login');
+    av.insertAdjacentHTML('beforeend', '<span class="lr-login-t">Einloggen</span>');
     if (tProf) tProf.href = av.href;
   }
 
@@ -141,6 +143,115 @@
     wide.addEventListener ? wide.addEventListener('change', closePm) : wide.addListener(closePm);
   }
 
+
+  /* ---------- Kategorien-Menü am PC (Maus über „Kategorien“) ---------- */
+  const CATS = [['audio-dj-equipment', 'Audio & DJ-Equipment', 'headphones'], ['auto-suv', 'Auto & SUV', 'car'], ['baby-kind', 'Baby & Kind', 'baby'],
+    ['basteln-diy', 'Basteln & DIY', 'scissors'], ['beauty-wellness', 'Beauty & Wellness', 'spa'], ['boote-wassersport', 'Boote & Wassersport', 'wave'],
+    ['camping-wandern', 'Camping & Wandern', 'tent'], ['computer-laptops', 'Computer & Laptops', 'laptop'], ['drohnen-modellbau', 'Drohnen & Modellbau', 'drone'],
+    ['event-partyausstattung', 'Event- & Partyausstattung', 'party'], ['fahrrad-ebike', 'Fahrrad & E-Bike', 'bike'], ['fitnessgeraete', 'Fitnessgeräte', 'dumbbell'],
+    ['foto-film-kameraequipment', 'Foto, Film & Kamera', 'camera'], ['gaming-unterhaltung', 'Gaming & Unterhaltung', 'game'], ['garten-aussenbereich', 'Garten & Außenbereich', 'leaf'],
+    ['haushalt-kueche', 'Haushalt & Küche', 'pan'], ['mode-accessoires', 'Mode & Accessoires', 'shirt'], ['motorrad-roller', 'Motorrad & Roller', 'bikeMotor'],
+    ['musikinstrumente', 'Musikinstrumente', 'guitar'], ['praesentation-workshop', 'Präsentation & Workshop', 'projector'], ['raeume-flaechen', 'Räume & Flächen', 'building'],
+    ['reise-urlaub', 'Reise & Urlaub', 'suitcase'], ['smartphones-tablets', 'Smartphones & Tablets', 'phone'], ['spiele-buecher-filme', 'Spiele, Bücher & Filme', 'dice'],
+    ['sport', 'Sport', 'ball'], ['tierbedarf', 'Tierbedarf', 'paw'], ['transport-umzug', 'Transport & Umzug', 'van'], ['werkzeuge-maschinen', 'Werkzeuge & Maschinen', 'wrench'],
+    ['wintersport', 'Wintersport', 'ski'], ['wohnmobil-camper', 'Wohnmobil & Camper', 'van'], ['sonstiges', 'Sonstiges', 'package']];
+  const katLink = nav && nav.querySelector('a[href="kategorien.html"]');
+  const bar = document.querySelector('.lr-bar');
+  if (katLink && bar) {
+    let mega = null, tOpen = 0, tClose = 0;
+    const build = () => {
+      mega = document.createElement('div');
+      mega.className = 'lr-mega'; mega.id = 'lr-mega'; mega.hidden = true;
+      mega.innerHTML = `<div class="lr-mega-grid">${CATS.map(([k, l, i]) => `<a href="search_results.html?category=${k}">${window.lrIcon ? window.lrIcon(i) : ''}<span>${l.replace(/&/g, '&amp;')}</span></a>`).join('')}</div>
+        <div class="lr-mega-foot"><a href="kategorien.html">Alle Kategorien mit Fotos ansehen →</a><a href="gesuche.html">Nichts dabei? Gesuch aufgeben →</a></div>`;
+      bar.appendChild(mega);
+      mega.addEventListener('mouseenter', () => clearTimeout(tClose));
+      mega.addEventListener('mouseleave', () => { tClose = setTimeout(close, 220); });
+    };
+    const open = () => { if (!wideNav.matches) return; if (!mega) build(); clearTimeout(tClose); mega.hidden = false; katLink.setAttribute('aria-expanded', 'true'); };
+    const close = () => { if (mega && !mega.hidden) { mega.hidden = true; katLink.setAttribute('aria-expanded', 'false'); } };
+    const wideNav = window.matchMedia('(min-width: 1025px)');
+    katLink.setAttribute('aria-haspopup', 'true'); katLink.setAttribute('aria-expanded', 'false'); katLink.setAttribute('aria-controls', 'lr-mega');
+    katLink.addEventListener('mouseenter', () => { clearTimeout(tClose); tOpen = setTimeout(open, 120); });
+    katLink.addEventListener('mouseleave', () => { clearTimeout(tOpen); tClose = setTimeout(close, 260); });
+    katLink.addEventListener('click', (e) => { if (!wideNav.matches) return; e.preventDefault(); (mega && !mega.hidden) ? close() : open(); });
+    document.addEventListener('click', (e) => { if (mega && !mega.hidden && !mega.contains(e.target) && !katLink.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mega && !mega.hidden) { close(); katLink.focus(); } });
+    wideNav.addEventListener ? wideNav.addEventListener('change', close) : wideNav.addListener(close);
+  }
+
+  /* ---------- Glocke: was gerade zu tun ist + roter Punkt am Profilbild ---------- */
+  const bell = document.createElement('button');
+  if (loggedIn && av) {
+    bell.type = 'button'; bell.className = 'lr-icon lr-bell'; bell.id = 'lr-bell';
+    bell.setAttribute('aria-label', 'Hinweise'); bell.setAttribute('aria-haspopup', 'true'); bell.setAttribute('aria-expanded', 'false');
+    bell.innerHTML = '<svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+    const cta2 = $('lr-cta');
+    (cta2 || av).parentElement.insertBefore(bell, cta2 || av);
+    const box = document.createElement('div');
+    box.className = 'lr-bellbox'; box.id = 'lr-bellbox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Hinweise');
+    box.innerHTML = '<p class="lr-bb-h">Hinweise</p><div class="lr-bb-list"><p class="lr-bb-empty">Wird geladen …</p></div>';
+    bell.parentElement.appendChild(box);
+    const setOpen = (o) => { box.hidden = !o; bell.setAttribute('aria-expanded', String(o)); if (o) { closePm(); const f = box.querySelector('a'); if (f) f.focus(); } };
+    bell.addEventListener('click', (e) => { e.stopPropagation(); setOpen(box.hidden); });
+    document.addEventListener('click', (e) => { if (!box.hidden && !box.contains(e.target) && !bell.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { setOpen(false); bell.focus(); } });
+    av.addEventListener('click', () => setOpen(false));
+
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function paint(items, profileTodo) {
+      const n = items.length;
+      let b = bell.querySelector('.lr-bell-n');
+      if (n) { if (!b) { b = document.createElement('span'); b.className = 'lr-bell-n'; bell.appendChild(b); } b.textContent = n > 9 ? '9+' : n; }
+      else if (b) b.remove();
+      bell.setAttribute('aria-label', n ? `Hinweise: ${n} offen` : 'Hinweise: nichts offen');
+      const all = items.concat(profileTodo);
+      box.querySelector('.lr-bb-list').innerHTML = all.length
+        ? all.map(it => `<a href="${esc(it.href)}" class="lr-bb-it${it.hot ? ' hot' : ''}">${window.lrIcon ? window.lrIcon(it.icon) : ''}<span><b>${esc(it.t)}</b><small>${esc(it.s || '')}</small></span></a>`).join('')
+        : '<p class="lr-bb-empty">Alles erledigt – gerade ist nichts zu tun.</p>';
+      // Roter Punkt am Profilbild und am Profil-Symbol unten: Anfrage wartet oder Profil unvollständig
+      const dot = items.some(i => i.kind === 'anfrage') || profileTodo.length > 0;
+      [av, $('lr-tab-profile')].forEach(el => {
+        if (!el) return;
+        let d = el.querySelector('.lr-pdot');
+        if (dot && !d) { d = document.createElement('span'); d.className = 'lr-pdot'; d.setAttribute('aria-hidden', 'true'); el.appendChild(d); }
+        if (!dot && d) d.remove();
+      });
+    }
+    window.addEventListener('load', async () => {
+      if (typeof sb === 'undefined' || !sb || !sb.from) { paint([], []); return; }
+      const today = new Date(); today.setHours(12, 0, 0, 0);
+      const tom = new Date(today); tom.setDate(today.getDate() + 1);
+      const T = iso(today), M = iso(tom);
+      const items = [], todo = [];
+      try {
+        const [bk, ro, pr] = await Promise.all([
+          sb.from('bookings').select('id, listing_title, owner_id, renter_id, status, date_from, date_to').or(`owner_id.eq.${userId},renter_id.eq.${userId}`).in('status', ['angefragt', 'bestaetigt', 'uebergeben']).limit(100),
+          sb.rpc('review_open').then(r => r, () => ({ data: [] })),
+          sb.from('profiles').select('name, city, avatar_url').eq('id', userId).maybeSingle()
+        ]);
+        (bk && !bk.error && Array.isArray(bk.data) ? bk.data : []).forEach(b => {
+          const title = b.listing_title || 'Miete', own = b.owner_id === userId;
+          const from = String(b.date_from || '').slice(0, 10), to = String(b.date_to || '').slice(0, 10);
+          if (b.status === 'angefragt' && own && (!to || to >= T)) items.push({ kind: 'anfrage', hot: true, icon: 'calendar', t: 'Neue Anfrage: ' + title, s: 'Bitte zusagen oder ablehnen', href: 'buchungen.html' });
+          if (b.status === 'bestaetigt' && from === T) items.push({ icon: 'handshake', t: 'Übergabe heute: ' + title, s: own ? 'Du gibst heute ab' : 'Du holst heute ab', href: 'buchungen.html' });
+          if (b.status === 'bestaetigt' && from === M) items.push({ icon: 'handshake', t: 'Übergabe morgen: ' + title, s: 'Denk ans Übergabeprotokoll', href: 'buchungen.html' });
+          if (b.status === 'uebergeben' && to && to < T) items.push({ hot: true, icon: 'alert', t: 'Rückgabe überfällig: ' + title, s: own ? 'Frag nach, wann es zurückkommt' : 'Bitte zurückgeben', href: 'buchungen.html' });
+          if (b.status === 'uebergeben' && to === T) items.push({ icon: 'repeat', t: 'Rückgabe heute: ' + title, s: own ? 'Du bekommst es heute zurück' : 'Bitte heute zurückgeben', href: 'buchungen.html' });
+        });
+        (ro && Array.isArray(ro.data) ? ro.data : []).filter(o => o.my_rating == null).forEach(o => items.push({ icon: 'star', t: 'Bewerte deine Miete: ' + (o.listing_title || 'Miete'), s: o.ends ? 'Noch bis ' + new Date(o.ends + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '', href: 'buchungen.html' }));
+        const p = pr && pr.data;
+        if (p && (!p.name || !p.city)) todo.push({ icon: 'user', t: 'Profil vervollständigen', s: 'Name und Ort fehlen noch – sonst kannst du keine Nachrichten schreiben', href: 'profil.html#profil' });
+        else if (p && !p.avatar_url) todo.push({ icon: 'camera', t: 'Profilbild hinzufügen', s: 'Mit Foto bekommst du mehr Anfragen', href: 'profil.html#profil' });
+      } catch { /* nur Hinweise */ }
+      const unread = document.querySelector('.lr-head .lr-badge');
+      const un = unread ? parseInt(unread.dataset.n, 10) : 0;
+      if (un > 0) items.unshift({ icon: 'chat', t: un === 1 ? '1 ungelesene Nachricht' : un + ' ungelesene Nachrichten', s: 'Antworte schnell, das bringt mehr Vermietungen', href: 'nachrichten-inbox.html' });
+      paint(items, todo);
+    });
+  }
+
   // Profilbild oben rechts: einmal pro Sitzung laden, dann aus dem Zwischenspeicher
   function showAvatar(url) {
     if (!av || !/^https:\/\//.test(url || '')) return;
@@ -155,7 +266,8 @@
     else window.addEventListener('load', async () => {
       try {
         if (typeof sb === 'undefined' || !sb || !sb.from) return;
-        const { data } = await sb.from('profiles').select('avatar_url, name').eq('id', userId).maybeSingle();
+        const { data } = await sb.from('profiles').select('avatar_url, name, city').eq('id', userId).maybeSingle();
+        try { sessionStorage.setItem('lr_pc_' + userId, data && data.name && data.city ? '1' : '0'); } catch { /* egal */ }
         const u = (data && data.avatar_url) || '';
         try { sessionStorage.setItem('lr_avatar_' + userId, u); if (data && data.name) sessionStorage.setItem('lr_name_' + userId, String(data.name).split(' ')[0]); } catch { /* egal */ }
         const pn = $('lr-pm-name'); if (pn && data && data.name) pn.textContent = String(data.name).split(' ')[0];
