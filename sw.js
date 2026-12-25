@@ -1,6 +1,6 @@
 // Locorent Service Worker: macht die Seite installierbar und zeigt offline eine freundliche Meldung.
 // Seiten kommen immer frisch aus dem Netz (nur ohne Netz aus dem Speicher). Daten von Supabase werden nie gespeichert.
-const VERSION = 'locorent-v25';
+const VERSION = 'locorent-v26';
 const CORE = ['./', 'index.html', 'manifest.json', 'pwa.js', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -45,8 +45,23 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Icons, Manifest, Skripte: aus dem Speicher und im Hintergrund auffrischen
-  if (/\.(png|svg|ico|json|js|webp|jpg)$/i.test(url.pathname)) {
+  // Skripte und Stile: immer zuerst frisch aus dem Netz (damit Änderungen sofort ankommen), offline aus dem Speicher
+  if (/\.(js|css)$/i.test(url.pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res.ok) cache.put(req, res.clone());
+        return res;
+      } catch {
+        return (await cache.match(req)) || new Response('', { status: 504 });
+      }
+    })());
+    return;
+  }
+
+  // Bilder, Icons, Manifest: aus dem Speicher und im Hintergrund auffrischen
+  if (/\.(png|svg|ico|json|webp|jpg)$/i.test(url.pathname)) {
     e.respondWith((async () => {
       const cache = await caches.open(VERSION);
       const hit = await cache.match(req);
