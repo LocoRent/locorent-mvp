@@ -103,6 +103,12 @@
     .row:not(.me) .bubble { background: #eceee9; border-bottom-left-radius: 6px; }
     .row.me .bubble { background: var(--forest); color: #fff; border-bottom-right-radius: 6px; }
     .row.pending .bubble { opacity: 0.6; }
+    .bk-inline { white-space: normal; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid rgba(20, 40, 28, 0.1); display: grid; gap: 0.5rem; }
+    .row.me .bk-inline { border-top-color: rgba(255, 255, 255, 0.25); }
+    .bki-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .bki-acts .bk-btn { min-height: 36px; padding: 0.35rem 0.9rem; font-size: 0.86rem; }
+    .row.me .bki-acts .bk-btn:not(.primary) { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .row.me .bki-acts .bk-btn.danger-text { color: #ffd9d2; }
     .row.failed .bubble { background: #fbe9e7; color: var(--danger); border: 1px solid var(--danger); }
     .stamp { display: block; font-size: 0.7rem; margin-top: 0.15rem; opacity: 0.75; text-align: right; }
     .retry { border: 0; background: none; color: var(--danger); font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
@@ -434,7 +440,7 @@
         const stamp = m.status === 'failed'
           ? `Nicht gesendet · <button type="button" class="retry" data-tmp="${esc(m.tmp)}">Erneut versuchen</button>`
           : m.status === 'pending' ? 'Wird gesendet …' : esc(fmtTime(m.created_at));
-        html += `<div class="${cls}">${mine ? '' : `<img class="av" src="${esc(partner.avatar)}" alt="" />`}<div class="bubble">${esc(m.content)}<span class="stamp">${stamp}</span></div></div>`;
+        html += `<div class="${cls}">${mine ? '' : `<img class="av" src="${esc(partner.avatar)}" alt="" />`}<div class="bubble">${esc(m.content)}${/^📅 Buchungsanfrage/.test(m.content || '') && !m.tmp ? `<div class="bk-inline" data-bkmsg="${i}" hidden></div>` : ''}<span class="stamp">${stamp}</span></div></div>`;
       });
       html += '<button type="button" id="jump" hidden>Neue Nachricht ↓</button>';
       log.innerHTML = html;
@@ -443,6 +449,27 @@
       checkScam();
       updateQuick();
       updateHeadActions();
+      paintInlineBk();
+    }
+
+    // Buchungsanfrage direkt in der Nachricht: Status und Knöpfe (Annehmen / Ablehnen / Zurückziehen)
+    function bkForMsg(m) {
+      const t = String(m.content || '').match(/Zeitraum:\s*(\d{2})\.(\d{2})\.(\d{4})(?:\s*bis\s*(\d{2})\.(\d{2})\.(\d{4}))?/);
+      if (!t) return null;
+      const from = `${t[3]}-${t[2]}-${t[1]}`, to = t[4] ? `${t[6]}-${t[5]}-${t[4]}` : from;
+      const at = new Date(m.created_at).getTime();
+      return (bookings || []).filter(b => b.date_from === from && b.date_to === to && b.renter_id === m.sender_id)
+        .sort((a, b) => Math.abs(new Date(a.created_at) - at) - Math.abs(new Date(b.created_at) - at))[0] || null;
+    }
+    function paintInlineBk() {
+      document.querySelectorAll('#log .bk-inline[data-bkmsg]').forEach(el => {
+        const m = msgs[+el.dataset.bkmsg];
+        const b = m && bkForMsg(m);
+        if (!b) { el.hidden = true; el.innerHTML = ''; return; }
+        const btns = bkButtons(b, me.id);
+        el.innerHTML = `<div class="bki-st">${bkPill(b)}</div>${btns ? `<div class="bki-acts">${btns}</div>` : ''}`;
+        el.hidden = false;
+      });
     }
 
     function renderEmpty() {
@@ -518,9 +545,14 @@
     document.addEventListener('click', (e) => { if (plusOpen && !e.target.closest('#plusmenu') && !e.target.closest('#plus-btn')) setPlusOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && plusOpen) { setPlusOpen(false); $('plus-btn').focus(); } });
 
-    $('log').addEventListener('click', (e) => {
+    $('log').addEventListener('click', async (e) => {
       const r = e.target.closest('.retry');
       if (r) retry(r.dataset.tmp);
+      const btn = e.target.closest('.bk-inline [data-act]');
+      if (btn) {
+        const b = bookings.find(x => x.id === btn.dataset.bk);
+        if (b && await bkRun(b, btn.dataset.act, btn)) { await loadBookings(); myReviews = await loadMyReviews(); await loadMessages(); }
+      }
     });
     $('log').addEventListener('scroll', () => { const j = $('jump'); if (j && nearBottom()) j.hidden = true; });
 
@@ -757,6 +789,7 @@
         console.warn('Buchungen nicht verfügbar:', error.message || error);
       } else bookings = data || [];
       renderBookings();
+      paintInlineBk();
     }
     function loadBookingsSoon() { clearTimeout(bkTimer); bkTimer = setTimeout(loadBookings, 400); }
     const myOpenRequest = () => bookings.find(b => b.renter_id === me.id && bkState(b) === 'angefragt');
