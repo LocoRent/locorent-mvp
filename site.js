@@ -115,6 +115,7 @@
     const item = (href, icon, label, extra = '') => `<a role="menuitem" href="${href}"${extra}>${ic(icon)}<span>${label}</span></a>`;
     pmenu.innerHTML = `
       <a class="lr-pm-head" role="menuitem" href="profil.html"><span class="lr-pm-av" aria-hidden="true">${av.innerHTML}</span><span><b id="lr-pm-name">${name ? name.replace(/[<>&"]/g, '') : 'Mein Profil'}</b><small>Profil ansehen &amp; bearbeiten</small></span></a>
+      <div class="lr-pm-hint" id="lr-pm-hint" hidden></div>
       <div class="lr-pm-sep"></div>
       ${item('inserate.html', 'package', 'Meine Inserate')}
       ${item('buchungen.html', 'calendar', 'Meine Buchungen')}
@@ -129,6 +130,7 @@
       <div class="lr-pm-sep"></div>
       <a role="menuitem" href="#" class="lr-pm-out" id="lr-pm-out">${ic('logout')}<span>Abmelden</span></a>`;
     av.parentElement.appendChild(pmenu);
+    if (window.lrPaintDotHint) window.lrPaintDotHint();
     pmenu.querySelectorAll('a[href]').forEach(a => {
       const h = a.getAttribute('href').split('#')[0].toLowerCase();
       if (h === page && !a.getAttribute('href').includes('#') && !a.classList.contains('lr-pm-head')) a.setAttribute('aria-current', 'page');
@@ -226,14 +228,26 @@
         ? all.map(it => `<a href="${esc(it.href)}" class="lr-bb-it${it.hot ? ' hot' : ''}">${window.lrIcon ? window.lrIcon(it.icon) : ''}<span><b>${esc(it.t)}</b><small>${esc(it.s || '')}</small></span></a>`).join('')
         : '<p class="lr-bb-empty">Alles erledigt – gerade ist nichts zu tun.</p>';
       // Roter Punkt am Profilbild und am Profil-Symbol unten: Anfrage wartet oder Profil unvollständig
-      const dot = items.some(i => i.kind === 'anfrage') || profileTodo.length > 0;
+      const req = items.filter(i => i.kind === 'anfrage');
+      const why = (req.length ? [{ t: req.length === 1 ? '1 Buchungsanfrage wartet' : req.length + ' Buchungsanfragen warten', s: 'Bitte zusagen oder ablehnen', href: 'buchungen.html' }] : []).concat(profileTodo.map(t => ({ t: t.t, s: t.s, href: t.href })));
+      const dot = why.length > 0;
+      window.__lrDotWhy = why;
       [av, $('lr-tab-profile')].forEach(el => {
         if (!el) return;
         let d = el.querySelector('.lr-pdot');
         if (dot && !d) { d = document.createElement('span'); d.className = 'lr-pdot'; d.setAttribute('aria-hidden', 'true'); el.appendChild(d); }
         if (!dot && d) d.remove();
+        if (el === av) { if (dot) el.title = 'Mein Profil – ' + why.map(w => w.t).join(', '); else el.removeAttribute('title'); }
+        if (el.id === 'lr-tab-profile') el.setAttribute('aria-label', dot ? 'Profil, Hinweis: ' + why.map(w => w.t).join(', ') : 'Profil');
       });
+      window.lrPaintDotHint();
     }
+    window.lrPaintDotHint = () => {
+      const h = $('lr-pm-hint'); if (!h) return;
+      const why = window.__lrDotWhy || [];
+      h.hidden = !why.length;
+      h.innerHTML = why.map(w => `<a role="menuitem" href="${esc(w.href)}"><i class="lr-pm-rd" aria-hidden="true"></i><span><b>${esc(w.t)}</b><small>${esc(w.s || '')}</small></span></a>`).join('');
+    };
     window.addEventListener('load', async () => {
       if (typeof sb === 'undefined' || !sb || !sb.from) { paint([], []); return; }
       const today = new Date(); today.setHours(12, 0, 0, 0);
@@ -267,7 +281,8 @@
         });
         (ro && Array.isArray(ro.data) ? ro.data : []).filter(o => o.my_rating == null).forEach(o => items.push({ icon: 'star', t: 'Bewerte deine Miete: ' + (o.listing_title || 'Miete'), s: o.ends ? 'Noch bis ' + new Date(o.ends + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '', href: 'buchungen.html' }));
         const p = pr && pr.data;
-        if (p && (!p.name || !p.city)) todo.push({ icon: 'user', t: 'Profil vervollständigen', s: 'Name und Ort fehlen noch – sonst kannst du keine Nachrichten schreiben', href: 'profil.html#profil' });
+        const miss = p ? [!(p.name || '').trim() && 'Name', !(p.city || '').trim() && 'Ort'].filter(Boolean) : [];
+        if (miss.length) todo.push({ icon: 'user', t: 'Profil vervollständigen', s: miss.join(' und ') + (miss.length > 1 ? ' fehlen' : ' fehlt') + ' noch – sonst kannst du keine Nachrichten schreiben', href: 'profil.html#profil' });
         else if (p && !p.avatar_url) todo.push({ icon: 'camera', t: 'Profilbild hinzufügen', s: 'Mit Foto bekommst du mehr Anfragen', href: 'profil.html#profil' });
       } catch { /* nur Hinweise */ }
       const unread = document.querySelector('.lr-head .lr-badge');

@@ -346,6 +346,15 @@
     .hname { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hsub { color: var(--muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hsub2 { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+    .hedit { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: #1f6b3a; background: #eaf5e4; border: 1px solid #cfe5c4; border-radius: 999px; padding: 0.3rem 0.7rem; transition: background 0.15s; }
+    .hedit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .hgo:hover .hedit { background: #dcefd2; }
+    .notice .nrd { width: 10px; height: 10px; border-radius: 50%; background: #e0412b; flex: none; box-shadow: 0 0 0 3px rgba(224, 65, 43, 0.15); }
+    .notice { justify-content: flex-start; }
+    .notice.soft { background: #fff5f3; color: #6b2a20; border-color: #f6d5cf; }
+    .notice.soft .btn { margin-left: auto; }
+    .notice > span:not(.nrd) { flex: 1 1 200px; min-width: 0; }
+    .notice .nrd { align-self: flex-start; margin-top: 0.4rem; }
     .chev { width: 20px; height: 20px; flex: none; fill: none; stroke: #6b7d70; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .hrate { grid-column: 1 / -1; justify-self: start; text-decoration: none; background: #fff4d6; color: #6b4a00; font-weight: 700; font-size: 0.85rem; padding: 0.45rem 0.85rem; border-radius: 999px; }
     .mgroup { background: #fff; border-radius: 20px; padding: 0.25rem 0.9rem; margin: 0 0 0.8rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 8px 24px rgba(18, 57, 42, 0.07); }
@@ -471,7 +480,8 @@
   <main id="main">
     <div class="wrap">
 
-      <div class="notice" id="incomplete" hidden><span>Bitte ergänze Name und Ort. Ohne diese Angaben kannst du keine Nachrichten schreiben.</span><a class="btn primary small" href="#profil" data-view="profil">Jetzt ergänzen</a></div>
+      <div class="notice" id="incomplete" hidden><span class="nrd" aria-hidden="true"></span><span id="incomplete-t">Bitte ergänze Name und Ort. Ohne diese Angaben kannst du keine Nachrichten schreiben.</span><a class="btn primary small" href="#profil" data-view="profil">Jetzt ergänzen</a></div>
+      <div class="notice soft" id="no-photo" hidden><span class="nrd" aria-hidden="true"></span><span>Füge noch ein Profilbild hinzu. Mit Foto bekommst du deutlich mehr Anfragen.</span><button type="button" class="btn primary small" id="no-photo-btn">Foto hinzufügen</button></div>
       <div class="notice ok" id="back-chat" hidden><span>✓ Profil vollständig. Du kannst jetzt schreiben.</span><a class="btn primary" id="back-chat-link" href="nachrichten-inbox.html">Zurück zum Chat</a></div>
 
 
@@ -931,7 +941,7 @@
             <span class="hsub">${esc(user.email || '')}</span>
             <span class="hsub2">${profile?.city ? '📍 ' + esc(String(profile.city).split(',')[0]) : 'Ort fehlt noch'}</span>
           </span>
-          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="hedit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Bearbeiten</span>
           <span class="sr">Profil bearbeiten</span>
         </a>
         <div class="hstats" role="list" aria-label="Deine Zahlen">
@@ -941,6 +951,7 @@
         </div>
         ${stats.toRate ? `<a class="hrate" href="buchungen.html">⭐ ${stats.toRate} ${stats.toRate === 1 ? 'Miete' : 'Mieten'} noch bewerten</a>` : ''}`;
       $('avatar-btn').addEventListener('click', () => $('avatar-input').click());
+      $('no-photo-btn').onclick = () => $('avatar-input').click();
       $('avrow').innerHTML = `<span class="avmini" aria-hidden="true">${avatar}</span><span><b>Profilbild</b><small>${av ? 'Ein Foto schafft Vertrauen.' : 'Noch kein Foto – mit Foto bekommst du mehr Anfragen.'}</small></span><button type="button" class="btn small" id="av-change">${av ? 'Ändern' : 'Hinzufügen'}</button>${av ? '<button type="button" class="btn small" id="remove-av">Entfernen</button>' : ''}`;
       $('av-change').addEventListener('click', () => $('avatar-input').click());
       const rm = $('remove-av');
@@ -954,6 +965,8 @@
 
       const complete = !!(profile?.name?.trim() && profile?.city?.trim());
       $('incomplete').hidden = complete;
+      if (!complete) { const miss = [!profile?.name?.trim() && 'deinen Namen', !profile?.city?.trim() && 'deinen Ort'].filter(Boolean); $('incomplete-t').textContent = `Bitte ergänze noch ${miss.join(' und ')}. Ohne diese Angabe${miss.length > 1 ? 'n' : ''} kannst du keine Nachrichten schreiben.`; }
+      $('no-photo').hidden = !complete || !!safeImg(profile?.avatar_url || '');
       $('back-chat').hidden = !(complete && chatReturn);
       if (chatReturn) $('back-chat-link').href = chatReturn;
       mv('m-set', '');
@@ -1256,6 +1269,7 @@
         const { error } = await sb.from('profiles').upsert({ id: user.id, avatar_url: url });
         if (error) throw error;
         await dropOldAvatar(profile?.avatar_url);
+        { const np = document.getElementById('no-photo'); if (np) np.hidden = true; try { sessionStorage.removeItem('lr_avatar_' + user.id); } catch { /* egal */ } }
         profile = { ...(profile || {}), avatar_url: url };
         renderHero();
         toast('Profilbild aktualisiert.');
