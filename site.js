@@ -30,7 +30,7 @@
     document.body.classList.add('lr-has-band');
   }
   // Listen-Seiten: am PC volle Breite
-  if (['favoriten.html', 'kategorien.html', 'search_results.html', 'gesuche.html', 'inserate.html', 'angebote_neueste.html', 'angebote_beliebte.html', 'mieten.html', 'vermieter-profil.html'].includes(page)) document.body.classList.add('lr-wide');
+  if (['favoriten.html', 'kategorien.html', 'search_results.html', 'gesuche.html', 'inserate.html', 'angebote_neueste.html', 'angebote_beliebte.html', 'mieten.html', 'vermieter-profil.html', 'agb.html', 'datenschutz.html', 'kontakt.html', 'hilfe-faq.html', 'mission.html', 'sicher-mieten.html', 'so-funktionierts.html', 'social-media.html', 'vermieter-tipps.html', 'vermieter-werden.html', 'gewinnspiel.html', 'buchungen.html', 'bewertungen.html', 'bewertung-schreiben.html', 'bearbeiten.html', '404.html'].includes(page)) document.body.classList.add('lr-wide');
   // Seiten mit eigener Suchleiste brauchen die Lupe oben nicht
   if (page === 'index.html' || page === '' || page === 'search_results.html') document.body.classList.add('lr-own-search');
 
@@ -46,9 +46,11 @@
          <a href="buchungen.html" class="lr-m">Buchungen</a>
          <a href="gesuche.html">Gesuche</a>
          <a href="kategorien.html">Kategorien</a>
+         <a href="hilfe-faq.html">Hilfe</a>
          <a href="#" class="lr-m" id="lr-logout">Logout</a>`
       : `<a href="index.html">Start</a>
          <a href="kategorien.html">Kategorien</a>
+         <a href="hilfe-faq.html">Hilfe</a>
          <a href="so-funktionierts.html">So funktioniert's</a>
          <a href="gesuche.html">Gesuche</a>
          <a href="login.html?redirect=${here}" class="lr-m">Einloggen</a>
