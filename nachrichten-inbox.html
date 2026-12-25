@@ -325,6 +325,39 @@
       .split-list .toolbar .chips { flex-wrap: wrap; overflow: visible; }
       .split-list .infobox { font-size: 0.82rem; }
     }
+    /* ---------- PC: drei Spalten wie bei eBay ---------- */
+    .mside, .bulkbar, .chat .sel { display: none; }
+    @media (min-width: 1100px) {
+      .split { grid-template-columns: 250px minmax(380px, 470px) minmax(0, 1fr); gap: 0 1.2rem; }
+      .mside { display: block; position: sticky; top: 96px; align-self: start; padding: 0.4rem 0.2rem 1rem 0; border-right: 1px solid rgba(20, 40, 28, 0.08); min-height: calc(100vh - 200px); }
+      .mside .page-head { display: block; margin: 0 0 0.8rem; padding: 0; }
+      .mside .page-head .title { font-size: 1.35rem; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+      .mside .page-head .h-ic { width: 34px; height: 34px; }
+      .mside .page-head .subtitle { font-size: 0.82rem; margin: 0.25rem 0 0.7rem; }
+      .mside .page-head #mark-all { width: 100%; justify-content: center; }
+      .mside #filters { display: flex; flex-direction: column; gap: 0.15rem; overflow: visible; padding: 0; margin: 0 0 1rem; }
+      .mside #filters .chipbtn { width: 100%; text-align: left; justify-content: flex-start; border: 0; background: transparent; box-shadow: none; border-radius: 12px; padding: 0.7rem 0.9rem; font-weight: 600; font-size: 0.95rem; color: var(--ink); min-height: 44px; }
+      .mside #filters .chipbtn:hover { background: rgba(31, 122, 58, 0.07); }
+      .mside #filters .chipbtn[aria-pressed="true"] { background: #e3f1db; color: #12392a; font-weight: 800; }
+      .mside .infobox { margin-top: 0.4rem; font-size: 0.8rem; padding: 0.7rem 0.8rem; }
+      .split-list .toolbar { padding: 0.6rem; margin-bottom: 0.6rem; }
+      .bulkbar { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.6rem 0.6rem 0.75rem; }
+      .bulkbar .ball input, .chat .sel input { width: 19px; height: 19px; accent-color: #1f7a3a; cursor: pointer; margin: 0; }
+      .bulkbar .bcount { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-right: auto; }
+      .bacts { display: flex; gap: 0.35rem; }
+      .bbtn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.1); display: grid; place-items: center; cursor: pointer; color: #1f5c32; }
+      .bbtn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .bbtn:hover:not(:disabled) { background: #eaf5e3; }
+      .bbtn:disabled { opacity: 0.4; cursor: default; }
+      .bbtn.danger { color: #b42318; }
+      .chat .sel { display: grid; place-items: center; align-self: center; position: relative; z-index: 3; padding: 0.3rem; margin: -0.3rem 0 -0.3rem -0.2rem; cursor: pointer; }
+      .split-list .chat { gap: 0.6rem; grid-template-columns: auto auto minmax(0, 1fr) auto; }
+      .mside .page-head { display: flex !important; flex-direction: column; align-items: stretch !important; text-align: left; }
+      .mside .page-head > div { text-align: left; }
+      .mside #filters { align-items: stretch; }
+      .mside #filters .chipbtn { flex: none; }
+      .split-list .chat.picked { background: #f3f9ee; }
+    }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -370,6 +403,7 @@
       </div>
 
       <div class="split" id="split">
+      <nav class="mside" id="side" aria-label="Ordner"></nav>
       <section class="split-list" aria-label="Unterhaltungen">
       <div class="notice" id="wait-notice" hidden>
         <span id="wait-text"></span>
@@ -392,6 +426,15 @@
         </div>
       </div>
 
+      <div class="bulkbar" id="bulkbar">
+        <label class="ball"><input type="checkbox" id="sel-all" /><span class="sr">Alle auf dieser Seite auswählen</span></label>
+        <span class="bcount" id="bcount">Auswählen</span>
+        <span class="bacts">
+          <button type="button" class="bbtn" id="b-read" disabled title="Als gelesen markieren" aria-label="Als gelesen markieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9 6 9-6"/><path d="M3 9v10h18V9L12 3z"/></svg></button>
+          <button type="button" class="bbtn" id="b-arch" disabled title="Archivieren" aria-label="Archivieren"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg></button>
+          <button type="button" class="bbtn danger" id="b-del" disabled title="Löschen" aria-label="Löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+        </span>
+      </div>
       <div id="inbox" aria-live="polite" aria-busy="true"></div>
       <nav id="pagination" class="pagination" aria-label="Seiten"></nav>
       <div class="infobox" id="autodelete">
@@ -465,6 +508,7 @@
     const pageSize = 20;
     const WAIT_MS = 24 * 3600 * 1000; // ab wann eine unbeantwortete Nachricht als „wartet“ gilt
     const FILTERS = ['all', 'unread', 'waiting', 'mine', 'sent', 'archived'];
+    const selected = new Set();   // Mehrfachauswahl am PC
     $('year').textContent = new Date().getFullYear();
 
     let me = null;
@@ -771,6 +815,7 @@
         ].join('');
         return `
           <article class="chat${c.unread ? ' unread' : ''}${gone || paused ? ' gone' : ''}" data-key="${esc(c.key)}">
+            <label class="sel"><input type="checkbox" class="selbox" data-key="${esc(c.key)}"${selected.has(c.key) ? ' checked' : ''} /><span class="sr">Chat mit ${esc(name)} auswählen</span></label>
             <div class="thumbwrap">
               <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}</div>
               <div class="avatar" aria-hidden="true">${avatar ? `<img src="${esc(avatar)}" alt="" />` : esc(name.charAt(0).toUpperCase())}</div>
@@ -888,6 +933,53 @@
     document.querySelectorAll('#filters .chipbtn').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.f)));
     $('wait-show').addEventListener('click', () => setFilter('waiting'));
 
+    /* ---------- Mehrfachauswahl (PC) ---------- */
+    function selChats() { return chats.filter(c => selected.has(c.key)); }
+    function syncBulk() {
+      const n = selected.size;
+      $('bcount').textContent = n ? `${n} ausgewählt` : 'Auswählen';
+      ['b-read', 'b-arch', 'b-del'].forEach(id => { $(id).disabled = !n; });
+      const boxes = [...document.querySelectorAll('#inbox .selbox')];
+      $('sel-all').checked = !!boxes.length && boxes.every(b => b.checked);
+      $('sel-all').indeterminate = boxes.some(b => b.checked) && !$('sel-all').checked;
+      document.querySelectorAll('#inbox .chat').forEach(el => el.classList.toggle('picked', selected.has(el.dataset.key)));
+    }
+    $('inbox').addEventListener('change', (e) => {
+      const b = e.target.closest('.selbox'); if (!b) return;
+      b.checked ? selected.add(b.dataset.key) : selected.delete(b.dataset.key);
+      syncBulk();
+    });
+    $('sel-all').addEventListener('change', () => {
+      document.querySelectorAll('#inbox .selbox').forEach(b => { b.checked = $('sel-all').checked; b.checked ? selected.add(b.dataset.key) : selected.delete(b.dataset.key); });
+      syncBulk();
+    });
+    function archiveMany(list) {
+      list.forEach(c => { archived[c.key] = new Date(c.last.created_at).getTime(); });
+      saveArchive(); selected.clear(); render();
+      toast(`${list.length} ${list.length === 1 ? 'Unterhaltung' : 'Unterhaltungen'} archiviert.`, 'Rückgängig', () => { list.forEach(c => delete archived[c.key]); saveArchive(); render(); });
+    }
+    $('b-read').addEventListener('click', async () => {
+      const list = selChats().filter(c => c.unread); selected.clear();
+      if (list.length && await markRead(list)) { list.forEach(c => { c.unread = 0; }); toast('Als gelesen markiert.'); }
+      render();
+    });
+    $('b-arch').addEventListener('click', () => { const list = selChats(); if (list.length) archiveMany(list); });
+    $('b-del').addEventListener('click', () => askDeleteMany(selChats()));
+    new MutationObserver(syncBulk).observe($('inbox'), { childList: true });
+
+    /* ---------- PC: Ordner links, Liste in der Mitte, Chat rechts (wie bei eBay) ---------- */
+    (() => {
+      const mq = window.matchMedia('(min-width: 1100px)');
+      const parts = [document.querySelector('.page-head'), $('filters'), $('autodelete')];
+      const marks = parts.map(el => { const m = document.createComment('platz'); el.parentNode.insertBefore(m, el); return m; });
+      const place = () => {
+        if (mq.matches) parts.forEach(el => $('side').appendChild(el));
+        else parts.forEach((el, i) => marks[i].parentNode.insertBefore(el, marks[i].nextSibling));
+      };
+      place();
+      mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
+    })();
+
     /* ---------- PC: Liste links, Chat rechts (wie WhatsApp Web) ---------- */
     const desk = window.matchMedia('(min-width: 1100px)');
     let openKey = '';
@@ -951,6 +1043,17 @@
     let pendingDelete = null;
     let lastFocus = null;
 
+    function askDeleteMany(list) {
+      if (!list.length) return;
+      if (list.length === 1) return askDelete(list[0]);
+      pendingDelete = list;
+      lastFocus = document.activeElement;
+      $('m-text').textContent = `${list.length} Unterhaltungen werden komplett gelöscht, auch für die anderen Personen. Das lässt sich nicht rückgängig machen. Willst du sie nur aus deiner Liste haben, archiviere sie stattdessen.`;
+      $('m-archive').hidden = false;
+      $('modal').hidden = false;
+      document.body.classList.add('lock');
+      $('m-cancel').focus();
+    }
     function askDelete(chat) {
       pendingDelete = chat;
       lastFocus = document.activeElement;
@@ -968,7 +1071,7 @@
       if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
     }
     $('m-cancel').addEventListener('click', closeModal);
-    $('m-archive').addEventListener('click', () => { const c = pendingDelete; closeModal(); if (c) archive(c); });
+    $('m-archive').addEventListener('click', () => { const c = pendingDelete; closeModal(); if (Array.isArray(c)) archiveMany(c); else if (c) archive(c); });
     $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
     document.addEventListener('keydown', (e) => {
       if ($('modal').hidden) return;
@@ -984,6 +1087,22 @@
     $('m-ok').addEventListener('click', async () => {
       const c = pendingDelete;
       if (!c) return;
+      if (Array.isArray(c)) {
+        $('m-ok').disabled = true;
+        let ok = 0;
+        for (const x of c) {
+          const lidx = x.listingId == null ? 'listing_id.is.null' : `listing_id.eq.${x.listingId}`;
+          const r = await sb.from('messages').delete()
+            .or(`and(sender_id.eq.${me.id},receiver_id.eq.${x.otherId},${lidx}),and(sender_id.eq.${x.otherId},receiver_id.eq.${me.id},${lidx})`).select('listing_id');
+          if (!r.error && r.data && r.data.length) ok++;
+        }
+        $('m-ok').disabled = false;
+        closeModal();
+        selected.clear();
+        toast(ok === c.length ? `${ok} Unterhaltungen gelöscht.` : `${ok} von ${c.length} Unterhaltungen gelöscht.`);
+        await loadInbox({ silent: true });
+        return;
+      }
       $('m-ok').disabled = true;
       // Chats zu gelöschten Inseraten können listing_id = null haben
       const lid = c.listingId == null ? 'listing_id.is.null' : `listing_id.eq.${c.listingId}`;
