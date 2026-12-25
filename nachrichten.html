@@ -174,6 +174,11 @@
     .bkinfo small { display: block; color: var(--muted); }
     .bkinfo small.bkhint { color: var(--ink); font-weight: 600; }
     .bkacts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .bkgo { display: none !important; }
+    .bkitem.inl .bkacts .bk-btn[data-act] { display: none; }
+    .bkitem.inl .bkacts .bkgo { display: inline-flex !important; background: none; border-color: transparent; color: var(--forest); text-decoration: underline; padding-left: 0.4rem; padding-right: 0.4rem; }
+    @keyframes bkflash { 0%, 100% { box-shadow: 0 1px 2px rgba(18, 57, 42, 0.08); } 30% { box-shadow: 0 0 0 4px rgba(124, 193, 66, 0.55); } }
+    .bubble.flash { animation: bkflash 1.4s ease 2; }
     .bkacts .bk-btn { min-height: 38px; padding: 0.35rem 0.85rem; font-size: 0.86rem; }
     .bkall { font-size: 0.82rem; font-weight: 700; color: var(--forest); justify-self: end; }
     .bks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.4rem; }
@@ -467,8 +472,13 @@
         const b = m && bkForMsg(m);
         if (!b) { el.hidden = true; el.innerHTML = ''; return; }
         const btns = bkButtons(b, me.id);
+        el.dataset.bid = b.id;
         el.innerHTML = `<div class="bki-st">${bkPill(b)}</div>${btns ? `<div class="bki-acts">${btns}</div>` : ''}`;
         el.hidden = false;
+      });
+      // Oben nur den Stand zeigen, wenn die Knöpfe schon in der Anfrage im Chat stehen (nichts doppelt)
+      document.querySelectorAll('#bk .bkitem[data-id]').forEach(it => {
+        it.classList.toggle('inl', !!document.querySelector(`#log .bk-inline[data-bid="${CSS.escape(it.dataset.id)}"]:not([hidden])`));
       });
     }
 
@@ -801,13 +811,13 @@
       box.hidden = !recent.length;
       box.innerHTML = recent.slice(0, 3).map(b => {
         const st = bkState(b), own = b.owner_id === me.id;
-        const hint = st === 'angefragt' ? (own ? 'Neue Anfrage. Bitte annehmen oder ablehnen.' : `Warte auf Antwort von ${partner.name}.`)
+        const hint = st === 'angefragt' ? (own ? 'Neue Anfrage. Bitte annehmen oder ablehnen.' : `Warte auf Antwort von ${partner.name.replace(/\.$/, "")}.`)
           : st === 'bestaetigt' ? 'Sprecht Übergabe und Kaution im Chat ab.'
           : st === 'uebergeben' ? (own ? 'Bestätige die Rückgabe, sobald alles zurück ist.' : `Rückgabe am ${bkDate(b.date_to).toLocaleDateString('de-DE')}.`)
           : st === 'zurueckgegeben' ? 'Abgeschlossen. Bewertet euch gern gegenseitig.' : '';
         const money = bkMoney(b);
         const ics = st === 'bestaetigt' || st === 'uebergeben' ? `<button type="button" class="bk-btn" data-ics="${esc(b.id)}">📅 In Kalender</button>` : '';
-        return `<div class="bkitem"><div class="bkinfo">${bkPill(b)} <b>${esc(bkRange(b))}</b>${b.qty > 1 ? ` · ${b.qty} Stück` : ''}${money ? `<small>${esc(money)}</small>` : ''}${hint ? `<small class="bkhint">${esc(hint)}</small>` : ''}</div><div class="bkacts">${bkButtons(b, me.id)}${ics}</div></div>`;
+        return `<div class="bkitem" data-id="${esc(b.id)}"><div class="bkinfo">${bkPill(b)} <b>${esc(bkRange(b))}</b>${b.qty > 1 ? ` · ${b.qty} Stück` : ''}${money ? `<small>${esc(money)}</small>` : ''}${hint ? `<small class="bkhint">${esc(hint)}</small>` : ''}</div><div class="bkacts">${bkButtons(b, me.id)}${ics}<button type="button" class="bk-btn bkgo" data-go="${esc(b.id)}">Zur Anfrage ↓</button></div></div>`;
       }).join('') + (recent.length ? '<a class="bkall" href="buchungen.html">Alle Buchungen →</a>' : '');
       // Übergabeprotokoll mit den Daten der bestätigten Buchung vorausfüllen
       const conf = recent.find(b => ['bestaetigt', 'uebergeben', 'zurueckgegeben'].includes(bkState(b)));
@@ -816,6 +826,13 @@
     }
 
     $('bk').addEventListener('click', async (e) => {
+      const go = e.target.closest('[data-go]');
+      if (go) {
+        const el = document.querySelector(`#log .bk-inline[data-bid="${CSS.escape(go.dataset.go)}"]`);
+        const bub = el && el.closest('.bubble');
+        if (bub) { bub.scrollIntoView({ behavior: 'smooth', block: 'center' }); bub.classList.remove('flash'); void bub.offsetWidth; bub.classList.add('flash'); }
+        return;
+      }
       const ic = e.target.closest('[data-ics]');
       if (ic) { const b = bookings.find(x => x.id === ic.dataset.ics); if (b) bkIcs(b, listing?.title || b.listing_title, partner.name); return; }
       const btn = e.target.closest('[data-act]');

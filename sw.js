@@ -1,6 +1,6 @@
 // Locorent Service Worker: macht die Seite installierbar und zeigt offline eine freundliche Meldung.
 // Seiten kommen immer frisch aus dem Netz (nur ohne Netz aus dem Speicher). Daten von Supabase werden nie gespeichert.
-const VERSION = 'locorent-v38';
+const VERSION = 'locorent-v40';
 const CORE = ['./', 'index.html', 'manifest.json', 'pwa.js', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -31,7 +31,9 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       try {
-        const res = await fetch(req);
+        // immer frisch vom Server holen (nicht aus dem Browser-Zwischenspeicher), damit neue Versionen sofort da sind
+        let res = await fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' });
+        if (res.redirected) res = await fetch(req);
         if (res.ok && res.type === 'basic') {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put(url.pathname, copy)).catch(() => {});
