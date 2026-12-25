@@ -454,6 +454,32 @@
       .kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .kpis.k3 .kpi:last-child { grid-column: auto; }
     }
+    /* Tagesdetails */
+    #v-body .chart .col[data-day] { cursor: pointer; }
+    #v-body .chart .col[data-day]:focus-visible { outline: none; }
+    #v-body .chart .col[data-day]:focus-visible i { box-shadow: 0 0 0 3px var(--lime), 0 0 0 5px var(--forest-deep); }
+    #v-body .chart .col.sel i { background: linear-gradient(180deg, #c8ea6a 0%, #1f6b40 100%); box-shadow: 0 0 0 3px rgba(200, 234, 106, 0.45); }
+    #v-body .chart .col.sel small { color: var(--forest-deep); font-weight: 800; }
+    .chart-hint { font-size: 0.8rem; margin: -0.4rem 0 0.8rem; }
+    .vday { border: 1px solid #cfe5c4; background: linear-gradient(180deg, #f5fbf1, #fff); border-radius: 18px; padding: 1rem 1.1rem 1.1rem; margin-bottom: 1.1rem; animation: vdIn 0.25s ease; }
+    @keyframes vdIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .vd-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
+    .vd-head b { font-family: var(--font-display); font-size: 1.15rem; }
+    .btn.ib.sm { width: 36px; height: 36px; min-height: 36px; font-size: 0.9rem; }
+    .vd-k { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.9rem; }
+    .vd-k div { background: #fff; border: 1px solid rgba(20, 40, 28, 0.07); border-radius: 14px; padding: 0.6rem 0.75rem; }
+    .vd-k b { display: block; font-family: var(--font-display); font-size: 1.35rem; color: var(--forest-deep); line-height: 1.15; }
+    .vd-k span { color: var(--muted); font-size: 0.8rem; }
+    .vd-c { margin-top: 0.6rem; }
+    .vd-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .vd-tags span { background: #eef5ea; border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.86rem; }
+    .vd-tags span.none { background: #fff1ef; color: #8a2a1c; }
+    .vd-tags b { margin-left: 0.2rem; }
+    .vd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+    .vd-list li { display: grid; font-size: 0.9rem; }
+    .vd-list a { color: var(--forest); font-weight: 700; }
+    .vd-list small { color: var(--muted); font-size: 0.78rem; }
+    @media (max-width: 760px) { .vd-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
 <body class="adm">
@@ -899,13 +925,55 @@
           <div class="kpi"><b>${nf(data.buchungen)}</b><span>Buchungsanfragen</span></div>
         </div>
         <div class="chart" role="img" aria-label="Besuche pro Tag">
-          ${t.map((x, i) => `<div class="col" title="${esc(dl(x.day, { weekday: 'short', day: '2-digit', month: '2-digit' }))}: ${nf(x.entries)} Besuche, ${nf(x.views)} Seitenaufrufe">${t.length <= 10 && x.entries ? `<b style="bottom:calc(${Math.round(x.entries / max * 100)}% + 2px)">${nf(x.entries)}</b>` : ''}<i style="height:${Math.round((Number(x.entries) || 0) / max * 100)}%"></i>${(t.length - 1 - i) % every === 0 ? `<small>${esc(dl(x.day, t.length <= 10 ? { weekday: 'short' } : { day: '2-digit', month: '2-digit' }))}</small>` : ''}</div>`).join('')}
+          ${t.map((x, i) => `<div class="col" role="button" tabindex="0" data-day="${esc(x.day)}" title="${esc(dl(x.day, { weekday: 'short', day: '2-digit', month: '2-digit' }))}: ${nf(x.entries)} Besuche, ${nf(x.views)} Seitenaufrufe">${t.length <= 10 && x.entries ? `<b style="bottom:calc(${Math.round(x.entries / max * 100)}% + 2px)">${nf(x.entries)}</b>` : ''}<i style="height:${Math.round((Number(x.entries) || 0) / max * 100)}%"></i>${(t.length - 1 - i) % every === 0 ? `<small>${esc(dl(x.day, t.length <= 10 ? { weekday: 'short' } : { day: '2-digit', month: '2-digit' }))}</small>` : ''}</div>`).join('')}
         </div>
+        <p class="note chart-hint">Tipp: Klick auf einen Balken zeigt dir alle Zahlen für diesen Tag.</p>
+        <div class="vday" id="v-day" hidden></div>
         <div class="cols2">
           <div><h3>Woher kommen die Besucher?</h3>${rowbars(data.quellen || [], 'entries', (x) => SRC[x.source] || x.source, all ? `📱 ${Math.round(mob / all * 100)} % Handy · 💻 ${Math.round(desk / all * 100)} % PC` : '')}</div>
           <div><h3>Meistbesuchte Seiten</h3>${rowbars(data.seiten || [], 'views', (x) => PAGE[x.path] || String(x.path).replace(/\.html$/, ''))}</div>
         </div>`;
     }
+
+    /* ---------- Tagesdetails (Klick auf einen Balken) ---------- */
+    async function showDay(day) {
+      const box = $('v-day'); if (!box) return;
+      document.querySelectorAll('#v-body .chart .col').forEach(c => c.classList.toggle('sel', c.dataset.day === day));
+      box.hidden = false;
+      box.innerHTML = '<div class="sk" style="height:140px"></div>';
+      const { data: d, error } = await sb.rpc('admin_stats_day', { p_day: day });
+      if (error || !d) { console.error(error); box.innerHTML = `<div class="vd-head"><b>${esc(new Date(day + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</b><button type="button" class="btn ib sm" data-vdx aria-label="Schließen">✕</button></div><p class="note">${missingFn(error) ? 'Noch nicht eingerichtet: Führe in Supabase <code>supabase-admin-tag.sql</code> aus.' : 'Konnte nicht geladen werden.'}</p>`; return; }
+      const all = (Number(d.mobil) || 0) + (Number(d.desktop) || 0);
+      const su = d.suchen || {}, ins = d.inserate || [];
+      box.innerHTML = `
+        <div class="vd-head"><b>${esc(new Date(day + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</b><button type="button" class="btn ib sm" data-vdx aria-label="Schließen">✕</button></div>
+        <div class="vd-k">
+          <div><b>${nf(d.entries)}</b><span>Besuche</span></div>
+          <div><b>${nf(d.views)}</b><span>Seitenaufrufe</span></div>
+          <div><b>${all ? Math.round(d.mobil / all * 100) + ' %' : '–'}</b><span>vom Handy</span></div>
+          <div><b>${nf(d.mitglieder)}</b><span>neue Mitglieder</span></div>
+          <div><b>${nf(d.inserate_n)}</b><span>neue Inserate</span></div>
+          <div><b>${nf(d.buchungen)}</b><span>Buchungsanfragen</span></div>
+          <div><b>${nf(d.nachrichten)}</b><span>Nachrichten</span></div>
+          <div><b>${nf(su.summe)}</b><span>Suchen${su.ohne ? ` · ${nf(su.ohne)} ohne Treffer` : ''}</span></div>
+        </div>
+        <div class="cols2 vd-c">
+          <div><h3>Woher kamen die Besucher?</h3>${rowbars(d.quellen || [], 'entries', (x) => SRC[x.source] || x.source)}</div>
+          <div><h3>Meistbesuchte Seiten</h3>${rowbars(d.seiten || [], 'views', (x) => PAGE[x.path] || String(x.path).replace(/\.html$/, ''))}</div>
+        </div>
+        ${(su.top || []).length || ins.length ? `<div class="cols2 vd-c">
+          <div><h3>Gesucht</h3>${(su.top || []).length ? `<div class="vd-tags">${su.top.map(x => `<span class="${x.ohne ? 'none' : ''}" title="${x.ohne ? x.ohne + '× ohne Treffer' : ''}">${esc(x.q)} <b>${nf(x.n)}</b></span>`).join('')}</div>` : '<p class="note">Keine Suchen gezählt.</p>'}</div>
+          <div><h3>Neue Inserate</h3>${ins.length ? `<ul class="vd-list">${ins.map(l => `<li><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">${esc(l.title || 'Ohne Titel')}</a><small>${esc(l.anbieter || '')} · ${esc(new Date(l.created_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))} Uhr</small></li>`).join('')}</ul>${d.inserate_n > ins.length ? `<p class="note">… und ${nf(d.inserate_n - ins.length)} weitere</p>` : ''}` : '<p class="note">Keine neuen Inserate.</p>'}</div>
+        </div>` : ''}`;
+    }
+    $('v-body').addEventListener('click', (e) => {
+      if (e.target.closest('[data-vdx]')) { $('v-day').hidden = true; document.querySelectorAll('#v-body .chart .col.sel').forEach(c => c.classList.remove('sel')); return; }
+      const c = e.target.closest('.chart .col[data-day]'); if (c) showDay(c.dataset.day);
+    });
+    $('v-body').addEventListener('keydown', (e) => {
+      const c = e.target.closest('.chart .col[data-day]');
+      if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showDay(c.dataset.day); }
+    });
     document.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => {
       days = Number(b.dataset.days);
       document.querySelectorAll('[data-days]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
