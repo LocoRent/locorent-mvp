@@ -480,6 +480,27 @@
     .vd-list a { color: var(--forest); font-weight: 700; }
     .vd-list small { color: var(--muted); font-size: 0.78rem; }
     @media (max-width: 760px) { .vd-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Reiter innerhalb eines Bereichs */
+    .subtabs { display: inline-flex; gap: 0.25rem; background: #fff; border: 1px solid rgba(20, 40, 28, 0.07); border-radius: 999px; padding: 0.3rem; margin-bottom: 1.1rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.04); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .subtabs::-webkit-scrollbar { display: none; }
+    .subtabs button { flex: none; border: 0; background: none; border-radius: 999px; padding: 0.55rem 1.1rem; font-weight: 700; font-size: 0.92rem; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+    .subtabs button:hover { color: var(--ink); }
+    .subtabs button[aria-selected="true"] { background: var(--forest); color: #fff; }
+    .sbadge { background: var(--danger); color: #fff; border-radius: 999px; font-size: 0.72rem; font-weight: 800; padding: 0 0.42rem; min-width: 1.4em; text-align: center; line-height: 1.5; }
+    .subtabs button[aria-selected="true"] .sbadge { background: var(--lime); color: var(--forest-deep); }
+    /* Fünfte Kachel */
+    .td-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .td.alarm { background: rgba(255, 110, 90, 0.2); border-color: rgba(255, 150, 130, 0.45); }
+    .td.alarm .td-ic { background: #ff8a73; color: #4a0f06; }
+    @media (max-width: 1200px) and (min-width: 1025px) { .td-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1024px) { .td-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .td-grid .td:last-child { grid-column: 1 / -1; } }
+    /* Herkunft & Seiten einklappbar */
+    .vmore { border-top: 1px solid rgba(20, 40, 28, 0.07); padding-top: 0.6rem; }
+    .vmore summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; color: var(--forest); list-style: none; display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0; }
+    .vmore summary::-webkit-details-marker { display: none; }
+    .vmore summary::before { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; margin-right: 0.2rem; }
+    .vmore[open] summary::before { transform: rotate(45deg); }
+    .vmore .cols2 { margin-top: 0.7rem; }
   </style>
 </head>
 <body class="adm">
@@ -527,8 +548,9 @@
           <div class="td-grid">
             <button type="button" class="td" data-go="f-body"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><b id="td-f">–</b><span>Inserate prüfen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <button type="button" class="td" data-go="nu-body"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><b id="td-u">–</b><span>Neue Mitglieder</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-            <button type="button" class="td" data-go="meld"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></span><b id="td-m">–</b><span>Offene Meldungen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-            <button type="button" class="td" data-go="meld"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></span><b id="td-a">–</b><span>Offene Anfragen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button type="button" class="td" data-go="meld-warn"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></span><b id="td-m">–</b><span>Offene Meldungen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button type="button" class="td" data-go="meld-kontakt"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></span><b id="td-a">–</b><span>Offene Anfragen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button type="button" class="td" data-go="qualitaet"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="td-o">–</b><span>Anfragen &gt; 48 Std. offen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </section>
         <section class="panel" aria-labelledby="v-h">
@@ -564,12 +586,16 @@
         </div>
 
         <div data-pane="meld" hidden>
-        <section class="panel" aria-labelledby="w-h">
+        <div class="subtabs" role="tablist" aria-label="Meldungen">
+          <button type="button" role="tab" data-ms="warn" aria-selected="true">Meldungen &amp; Warnungen<span class="sbadge" id="ms-w" hidden></span></button>
+          <button type="button" role="tab" data-ms="kontakt" aria-selected="false">Kontaktanfragen<span class="sbadge" id="ms-k" hidden></span></button>
+        </div>
+        <section class="panel" aria-labelledby="w-h" data-msec="warn">
           <div class="phead"><h2 id="w-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span>Warnungen</h2><span class="hint">Automatisch erkannt: Betrugssätze, Massennachrichten, sehr viele neue Chats, neue Konten mit vielen Inseraten</span></div>
           <div id="w-body"><div class="sk" style="height:90px"></div></div>
         </section>
 
-        <h2 class="sec"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></span>Anfragen &amp; Meldungen</h2>
+        <h2 class="sec"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></span><span id="ms-title">Gemeldete Inserate &amp; Nutzer</span></h2>
         <div class="stats">
           <div class="stat" id="st-open-wrap"><b id="st-open">0</b><span>offen</span></div>
           <div class="stat" id="st-rep-wrap"><b id="st-rep">0</b><span>offene Meldungen</span></div>
@@ -620,21 +646,26 @@
         </div>
 
         <div data-pane="wachstum" hidden>
-        <section class="panel" aria-labelledby="gr-h">
+        <div class="subtabs" role="tablist" aria-label="Wachstum">
+          <button type="button" role="tab" data-ws="wachstum" aria-selected="true">Wachstum</button>
+          <button type="button" role="tab" data-ws="nachfrage" aria-selected="false">Nachfrage</button>
+          <button type="button" role="tab" data-ws="qualitaet" aria-selected="false">Qualität<span class="sbadge" id="ws-q" hidden></span></button>
+        </div>
+        <section class="panel" aria-labelledby="gr-h" data-wsec="wachstum">
           <div class="phead"><h2 id="gr-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Wachstum</h2>
             <div class="tabs" role="group" aria-label="Zeitraum"><button type="button" data-gw="12" aria-pressed="true">12 Wochen</button><button type="button" data-gw="26" aria-pressed="false">6 Monate</button><button type="button" data-gw="52" aria-pressed="false">1 Jahr</button></div></div>
           <div id="gr-body"><div class="sk" style="height:220px"></div></div>
         </section>
-        <section class="panel" aria-labelledby="fu-h">
+        <section class="panel" aria-labelledby="fu-h" data-wsec="wachstum">
           <div class="phead"><h2 id="fu-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-6 8v7l-6 2v-9z"/></svg></span>Weg der neuen Mitglieder</h2><span class="hint">Letzte 30 Tage: Wo springen Leute ab?</span></div>
           <div id="fu-body"><div class="sk" style="height:160px"></div></div>
         </section>
-        <section class="panel" aria-labelledby="sg-h">
+        <section class="panel" aria-labelledby="sg-h" data-wsec="nachfrage" hidden>
           <div class="phead"><h2 id="sg-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>Angebot &amp; Nachfrage</h2>
             <div class="tabs" role="group" aria-label="Zeitraum"><button type="button" data-sgd="7" aria-pressed="false">7 Tage</button><button type="button" data-sgd="30" aria-pressed="true">30 Tage</button><button type="button" data-sgd="90" aria-pressed="false">90 Tage</button></div></div>
           <div id="sg-body"><div class="sk" style="height:200px"></div></div>
         </section>
-        <section class="panel" aria-labelledby="he-h">
+        <section class="panel" aria-labelledby="he-h" data-wsec="qualitaet" hidden>
           <div class="phead"><h2 id="he-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>Plattform-Gesundheit</h2><span class="hint">Letzte 30 Tage: Antworten die Vermieter?</span></div>
           <div id="he-body"><div class="sk" style="height:200px"></div></div>
         </section>
@@ -821,6 +852,7 @@
       const today = new Date().toDateString();
       $('st-open').textContent = open.length;
       setTimeout(updateToday, 0);
+      setTimeout(msBadges, 0);
       $('st-rep').textContent = open.filter(r => r.topic === 'melden').length;
       $('st-rep-wrap').classList.toggle('hot', open.some(r => r.topic === 'melden'));
       $('st-paused').textContent = Object.values(listings).filter(l => l.is_available === false).length;
@@ -829,7 +861,7 @@
 
       const t = $('topic').value, q = $('q').value.trim().toLowerCase();
       const vis = rows.filter(r => (state === 'alle' || (r.status || 'offen') === state)
-        && (!t || r.topic === t)
+        && (msTab === 'warn' ? r.topic === 'melden' : r.topic !== 'melden' && (!t || r.topic === t))
         && (!q || [r.name, r.email, r.message, r.context, r.reference].join(' ').toLowerCase().includes(q)));
       $('list').innerHTML = vis.length ? vis.map(card).join('')
         : `<div class="empty"><strong>${state === 'offen' ? 'Alles erledigt 🎉' : 'Nichts gefunden'}</strong>${state === 'offen' ? 'Gerade gibt es keine offenen Anfragen.' : 'Ändere die Filter oder die Suche.'}</div>`;
@@ -887,6 +919,26 @@
       render();
     }));
     $('topic').addEventListener('change', render);
+    // Reiter bei Meldungen
+    let msTab = 'warn';
+    function setMs(v) {
+      msTab = v;
+      document.querySelectorAll('[data-ms]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ms === v)));
+      document.querySelectorAll('[data-msec]').forEach(x => { x.hidden = x.dataset.msec !== v; });
+      $('topic').hidden = v === 'warn';
+      const mo = $('topic').querySelector('option[value="melden"]'); if (mo) mo.hidden = true;
+      if ($('topic').value === 'melden') $('topic').value = '';
+      $('ms-title').textContent = v === 'warn' ? 'Gemeldete Inserate & Nutzer' : 'Kontaktanfragen';
+      render();
+    }
+    document.querySelectorAll('[data-ms]').forEach(b => b.addEventListener('click', () => setMs(b.dataset.ms)));
+    $('topic').hidden = true; { const mo = $('topic').querySelector('option[value="melden"]'); if (mo) mo.hidden = true; }
+    // Reiter bei Wachstum
+    function setWs(v) {
+      document.querySelectorAll('[data-ws]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ws === v)));
+      document.querySelectorAll('[data-wsec]').forEach(x => { x.hidden = x.dataset.wsec !== v; });
+    }
+    document.querySelectorAll('[data-ws]').forEach(b => b.addEventListener('click', () => setWs(b.dataset.ws)));
     $('q').addEventListener('input', render);
     $('reload').addEventListener('click', () => { load(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted && user) load(); });
@@ -929,10 +981,10 @@
         </div>
         <p class="note chart-hint">Tipp: Klick auf einen Balken zeigt dir alle Zahlen für diesen Tag.</p>
         <div class="vday" id="v-day" hidden></div>
-        <div class="cols2">
+        <details class="vmore"><summary>Herkunft der Besucher &amp; meistbesuchte Seiten</summary><div class="cols2">
           <div><h3>Woher kommen die Besucher?</h3>${rowbars(data.quellen || [], 'entries', (x) => SRC[x.source] || x.source, all ? `📱 ${Math.round(mob / all * 100)} % Handy · 💻 ${Math.round(desk / all * 100)} % PC` : '')}</div>
           <div><h3>Meistbesuchte Seiten</h3>${rowbars(data.seiten || [], 'views', (x) => PAGE[x.path] || String(x.path).replace(/\.html$/, ''))}</div>
-        </div>`;
+        </div></details>`;
     }
 
     /* ---------- Tagesdetails (Klick auf einen Balken) ---------- */
@@ -1120,18 +1172,28 @@
       updateToday();
     }
     // Karte „Heute zu tun“
+    let healthOpen48 = null;
+    function msBadges() {
+      const open = rows.filter(r => (r.status || 'offen') === 'offen');
+      const w = open.filter(r => r.topic === 'melden').length + (alerts || []).filter(a => a.status === 'offen').length;
+      const k = open.filter(r => r.topic !== 'melden').length;
+      [['ms-w', w], ['ms-k', k], ['ws-q', healthOpen48 || 0]].forEach(([id, n]) => { const el = $(id); if (el) { el.hidden = !n; el.textContent = n; } });
+    }
     function updateToday() {
       if (!$('td-f')) return;
       const openRows = rows.filter(r => (r.status || 'offen') === 'offen');
       const rep = openRows.filter(r => r.topic === 'melden').length + (alerts || []).filter(a => a.status === 'offen').length;
       const vals = { 'td-f': fresh.length, 'td-u': newUsersOk ? newUsers.length : 0, 'td-m': rep, 'td-a': openRows.filter(r => r.topic !== 'melden').length };
-      Object.entries(vals).forEach(([id, n]) => { $(id).textContent = n; $(id).closest('.td').classList.toggle('zero', !n); });
+      Object.entries(vals).forEach(([id, n]) => { if (id === 'td-o') return; $(id).textContent = n; $(id).closest('.td').classList.toggle('zero', !n); });
+      if (healthOpen48 != null) { vals['td-o'] = healthOpen48; }
       const total = Object.values(vals).reduce((a, b) => a + b, 0);
+      const to = $('td-o'); if (to) { to.textContent = healthOpen48 == null ? '–' : healthOpen48; to.closest('.td').classList.toggle('zero', !healthOpen48); to.closest('.td').classList.toggle('alarm', !!healthOpen48); }
       $('td-sub').textContent = total ? `${total} ${total === 1 ? 'Sache wartet' : 'Sachen warten'} auf dich.` : 'Alles erledigt – nichts offen. 🎉';
     }
     document.querySelector('.today').addEventListener('click', (e) => {
       const t = e.target.closest('[data-go]'); if (!t) return;
-      if (t.dataset.go === 'meld') { showPane('meld'); return; }
+      if (t.dataset.go === 'meld-warn' || t.dataset.go === 'meld-kontakt') { setMs(t.dataset.go === 'meld-warn' ? 'warn' : 'kontakt'); showPane('meld'); return; }
+      if (t.dataset.go === 'qualitaet') { setWs('qualitaet'); showPane('wachstum'); return; }
       const el = $(t.dataset.go); if (el) el.closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('qs-form').addEventListener('submit', (e) => { e.preventDefault(); const q = $('qs').value.trim(); if (q.length < 2) { toast('Mindestens 2 Zeichen eingeben.'); return; } openUser(q); });
@@ -1232,6 +1294,7 @@
     }
     function renderAlerts() {
       setTimeout(updateToday, 0);
+      setTimeout(msBadges, 0);
       const open = alerts.filter(a => a.status === 'offen');
       const b = $('b-meld'); const n = open.length + rows.filter(r => r.topic === 'melden' && (r.status || 'offen') === 'offen').length;
       b.hidden = !n; b.textContent = n;
@@ -1820,6 +1883,7 @@
       $('he-body').innerHTML = '<div class="sk" style="height:200px"></div>';
       const { data: h, error } = await sb.rpc('admin_health', { p_days: 30 });
       if (error || !h) { console.error(error); $('he-body').innerHTML = `<p class="note">${missingFn(error) ? 'Noch nicht eingerichtet: Führe in Supabase <code>supabase-admin-wachstum.sql</code> aus.' : 'Konnte nicht geladen werden.'}</p>`; return; }
+      healthOpen48 = Number(h.offen48) || 0; updateToday(); msBadges();
       const q1 = pct(h.beantwortet, h.anfragen), q2 = pct(h.chats24, h.chats);
       const tone = (q) => q >= 80 ? 'good' : q >= 50 ? 'mid' : 'bad';
       const med = h.median_std == null ? '–' : Number(h.median_std) < 1 ? '< 1 Std.' : Number(h.median_std) < 48 ? `${String(h.median_std).replace('.', ',')} Std.` : `${Math.round(h.median_std / 24)} Tage`;
@@ -1865,6 +1929,7 @@
       loadNewUsers();
       loadNewBookings();
       loadAlerts();
+      loadHealth();
       sb.from('site_settings').select('value').eq('key', 'stopp').maybeSingle().then(({ data }) => { $('b-einst').hidden = !(data && Object.values(data.value || {}).some(Boolean)); });
     })();
   </script>
