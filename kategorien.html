@@ -187,6 +187,33 @@
       .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    /* ---------- Neues Design (Dezember 2026) ---------- */
+    .ki { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .seg button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1.05rem; }
+    .seg button .ki { width: 18px; height: 18px; }
+    .seg button[aria-pressed="true"] .ki { fill: currentColor; stroke-width: 1.4; }
+    .seg button[data-sort="az"][aria-pressed="true"] .ki { fill: none; stroke-width: 2.2; }
+    .summary { margin: 1rem 0 0; }
+    .kstats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: rgba(255, 255, 255, 0.75); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+    .kstats > div { display: grid; justify-items: center; align-content: start; text-align: center; gap: 0.1rem; padding: 0.8rem 0.4rem; }
+    .kstats > div + div { border-left: 1px solid var(--line); }
+    .kstats .kic { color: var(--leaf, #3f8f5b); margin-bottom: 0.15rem; }
+    .kstats .kic .ki { width: 24px; height: 24px; }
+    .kstats b { font-family: var(--font-display); font-size: 1.35rem; color: var(--forest-deep); line-height: 1.1; }
+    .kstats span:not(.kic) { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
+    .bigcta { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 1rem; min-height: 56px; border-radius: 999px; background: linear-gradient(135deg, #2a8a4a, #1e5a3a); color: #fff; text-decoration: none; font-weight: 800; font-size: 1.05rem; box-shadow: 0 10px 24px rgba(30, 90, 58, 0.28); transition: transform 0.15s, box-shadow 0.15s; }
+    .bigcta:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(30, 90, 58, 0.32); }
+    .bigcta .spark { width: 24px; height: 24px; color: var(--lime); fill: var(--lime); stroke-width: 1.2; }
+    .bigcta .chev { width: 20px; height: 20px; stroke-width: 2.4; }
+    .minilinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem; margin: 0.75rem 0 0; font-size: 0.9rem; }
+    .minilinks a { color: var(--forest); font-weight: 700; }
+    h2.sec { align-items: center; }
+    h2.sec .star { width: 26px; height: 26px; color: var(--leaf, #3f8f5b); fill: currentColor; stroke-width: 1.2; }
+    .cat h3 a { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+    .cat h3 a .chev { width: 18px; height: 18px; color: var(--muted); stroke-width: 2.2; transition: transform 0.15s; }
+    .cat:hover h3 a .chev { transform: translateX(2px); color: var(--forest); }
+    @media (min-width: 761px) { .bigcta { display: inline-flex; padding: 0 1.8rem; } .minilinks { justify-content: flex-start; } .kstats { max-width: 720px; } }
+    @media (max-width: 760px) { .kstats b { font-size: 1.2rem; } .kstats span:not(.kic) { font-size: 0.76rem; } }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -231,18 +258,14 @@
             <button type="button" class="clear" id="clear" aria-label="Suche leeren" hidden>×</button>
           </div>
           <div class="seg" role="group" aria-label="Sortierung">
-            <button type="button" data-sort="popular" aria-pressed="true">Beliebteste</button>
-            <button type="button" data-sort="az" aria-pressed="false">A–Z</button>
+            <button type="button" data-sort="popular" aria-pressed="true"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>Beliebteste</button>
+            <button type="button" data-sort="az" aria-pressed="false"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>A–Z</button>
           </div>
           <button type="button" class="nearbtn" id="near-toggle" aria-pressed="false" hidden>📍 In der Nähe</button>
         </div>
-        <p class="summary" id="summary" aria-live="polite"></p>
-        <div class="quick" aria-label="Schnell finden">
-          <a href="angebote_neueste.html" class="hl">✨ Neueste Angebote</a>
-          <a href="angebote_beliebte.html">🔥 Beliebte Angebote</a>
-          <a href="search_results.html?delivery=1">🚚 Mit Lieferung</a>
-          <a href="search_results.html?nodeposit=1">🔓 Ohne Kaution</a>
-        </div>
+        <div class="summary" id="summary" aria-live="polite"></div>
+        <a class="bigcta" href="angebote_neueste.html"><svg class="ki spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>Neueste Angebote anzeigen</span><svg class="ki chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        <p class="minilinks" aria-label="Schnell finden"><a href="angebote_beliebte.html">Beliebte Angebote</a><a href="search_results.html?delivery=1">Mit Lieferung</a><a href="search_results.html?nodeposit=1">Ohne Kaution</a></p>
       </section>
 
       <div id="content"></div>
@@ -438,7 +461,7 @@
           ${rank && s.n ? `<span class="rank" aria-hidden="true">#${rank}</span>` : ''}
         </div>
         <div class="cb">
-          <h3><a href="${esc(catLink(c))}" aria-label="${esc(c.label)} mieten${cur() ? ', ' + esc(countText(c)) : ''}">${mark(c.label, words)}</a></h3>
+          <h3><a href="${esc(catLink(c))}" aria-label="${esc(c.label)} mieten${cur() ? ', ' + esc(countText(c)) : ''}"><span>${mark(c.label, words)}</span><svg class="ki chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></h3>
           <p>${esc(c.desc)}</p>
           <div class="foot">
             <span class="count${empty ? ' zero' : ''}">${esc(countText(c))}</span>
@@ -473,9 +496,15 @@
       const fresh = S ? Object.values(S).reduce((a, b) => a + b.fresh, 0) : 0;
       const withOffers = S ? CATS.filter(c => n(c) > 0).length : 0;
       const where = nearMode ? ` bis ${NEAR_KM} km um ${esc(placeShort)}` : '';
+      const KI = (d) => `<svg class="ki" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+      $('summary').classList.toggle('as-text', !!words.length);
       $('summary').innerHTML = words.length
         ? `${list.length} von ${CATS.length} Kategorien passen zu „${esc(raw)}“`
-        : `${CATS.length} Kategorien${S ? ` · <b>${total.toLocaleString('de-DE')}</b> Angebote${where} in ${withOffers} Kategorien${fresh ? ` · ${fresh} neu in den letzten ${NEW_DAYS} Tagen` : ''}` : ''}`;
+        : `<div class="kstats">
+            <div><span class="kic">${KI('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>')}</span><b>${CATS.length}</b><span>Kategorien</span></div>
+            ${S ? `<div><span class="kic">${KI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>')}</span><b>${total.toLocaleString('de-DE')}</b><span>Angebote${esc(where)} in ${withOffers} ${withOffers === 1 ? 'Kategorie' : 'Kategorien'}</span></div>
+            <div><span class="kic">${KI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}</span><b>${fresh}</b><span>neu in den letzten ${NEW_DAYS} Tagen</span></div>` : ''}
+          </div>`;
       $('near-toggle').hidden = !nearStats;
       $('near-toggle').setAttribute('aria-pressed', String(nearMode));
       $('clear').hidden = !query;
@@ -498,7 +527,7 @@
         const ranked = [...list].sort((a, b) => (n(b) - n(a)) || (a.order - b.order));
         const top = ranked.slice(0, POPULAR_COUNT);
         const rest = ranked.slice(POPULAR_COUNT).sort((a, b) => a.label.localeCompare(b.label, 'de'));
-        html = `<h2 class="sec">${nearMode ? `Beliebt in der Nähe von ${esc(placeShort)}` : 'Beliebteste Kategorien'}${S ? ' <small>nach Anzahl der Angebote</small>' : ''}</h2><div class="grid">${top.map((c, i) => cardHtml(c, S ? i + 1 : 0, [])).join('')}</div>` +
+        html = `<h2 class="sec">${S && !nearMode ? '<svg class="ki star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>' : ''}${nearMode ? `Beliebt in der Nähe von ${esc(placeShort)}` : 'Beliebteste Kategorien'}${S ? ' <small>nach Anzahl der Angebote</small>' : ''}</h2><div class="grid">${top.map((c, i) => cardHtml(c, S ? i + 1 : 0, [])).join('')}</div>` +
           (rest.length ? `<h2 class="sec">Weitere Kategorien</h2><div class="minis">${rest.map(miniHtml).join('')}</div>` : '');
       }
       $('content').innerHTML = html;
