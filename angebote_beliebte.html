@@ -192,6 +192,36 @@
     }
     @media (max-width: 380px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    /* ---------- Neues Design (Dezember 2026) ---------- */
+    .lr-band.hero { padding-bottom: 0.2rem; }
+    .lead { font-size: 0.98rem; margin-top: 0.4rem; }
+    .fi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .fbar { display: flex; gap: 0.5rem; align-items: center; margin: 1.1rem 0 0.6rem; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 4px; }
+    .fbar::-webkit-scrollbar { display: none; }
+    .fbar .chip, .fsel { flex: none; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); background: #fff; border-radius: 999px; font-weight: 700; font-size: 0.92rem; color: var(--ink); text-decoration: none; cursor: pointer; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.05); }
+    .fbar .chip .fi, .fsel .fi { color: var(--forest); }
+    .fbar .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .fbar .chip[aria-pressed="true"] .fi { color: var(--lime); }
+    .fbar .chip:hover, .fsel:hover { background: #f1f7ee; }
+    .fbar .chip[aria-pressed="true"]:hover { background: var(--forest); }
+    .fsel { position: relative; padding-right: 0.8rem; }
+    .fsel select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-weight: 700; color: inherit; padding: 0 1.4rem 0 0; margin: 0; min-height: 42px; cursor: pointer; max-width: 210px; text-overflow: ellipsis; }
+    .fsel select { width: auto !important; flex: 0 1 auto; min-width: 0; box-shadow: none !important; outline-offset: 2px; }
+    .fsel .dn { position: absolute; right: 0.8rem; pointer-events: none; color: var(--muted); }
+    .fbar .chip.more { color: var(--forest); margin: 0 !important; align-self: center; line-height: 1; }
+    .day, h2.sec2 { align-items: center !important; }
+    .day .fi, h2.sec2 .fi { width: 22px; height: 22px; color: var(--leaf, #3f8f5b); }
+    h2.sec2 .fi.star { fill: currentColor; stroke-width: 1.2; }
+    .day small::before, h2.sec2 small::before { content: "· "; }
+    h2.sec2 small:empty { display: none; }
+    h2.sec2 { display: flex; gap: 0.55rem; flex-wrap: wrap; font-family: var(--font-display); font-size: 1.25rem; margin: 1rem 0 0.8rem; }
+    h2.sec2 small { font-family: var(--font-body); font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+    .card-body h3 a { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.35rem; }
+    .card-body h3 a .ch { width: 17px; height: 17px; margin-top: 0.15em; color: var(--muted); stroke-width: 2.2; transition: transform 0.15s; }
+    .card:hover .card-body h3 a .ch { transform: translateX(2px); color: var(--forest); }
+    .card .loc { display: flex; align-items: center; gap: 0.25rem; }
+    .card-body h3 a span { overflow-wrap: normal; word-break: normal; hyphens: auto; -webkit-hyphens: auto; min-width: 0; }
+    .card .loc .fi { width: 15px; height: 15px; color: var(--muted); }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -225,29 +255,24 @@
   <main id="main">
     <div class="wrap">
       <div class="lr-band hero">
-        <a class="crumb" href="index.html">← Zur Startseite</a>
         <h1>Beliebteste Angebote</h1>
-        <p class="lead">Die am häufigsten angesehenen Inserate auf Locorent. Mit „30 Tage“ oder „7 Tage“ siehst du nur Angebote, die in dieser Zeit neu dazugekommen und trotzdem schon gefragt sind.</p>
+        <p class="lead">Die meistgesehenen Inserate auf Locorent. Mit „30 Tage“ oder „7 Tage“ siehst du, was gerade neu und gefragt ist.</p>
       </div>
 
       <div class="toolbar">
-        <p class="count" id="count" aria-live="polite"></p>
         <div class="tools">
           <div class="seg" role="group" aria-label="Zeitraum">
             <button type="button" data-period="" aria-pressed="true">Allzeit</button>
             <button type="button" data-period="30" aria-pressed="false">30 Tage</button>
             <button type="button" data-period="7" aria-pressed="false">7 Tage</button>
           </div>
-          <label class="sr-only" for="cat">Kategorie</label>
-          <select id="cat"><option value="">Alle Kategorien</option></select>
         </div>
       </div>
 
-      <div class="chips" id="chips" role="group" aria-label="Schnellfilter">
-        <button type="button" class="chip xf" data-flag="delivery" aria-pressed="false">🚚 Lieferung möglich</button>
-        <button type="button" class="chip xf" data-flag="nodeposit" aria-pressed="false">Ohne Kaution</button>
-        <a class="chip link" id="search-link" href="search_results.html">Alle Angebote durchsuchen →</a>
+      <div class="fbar chips" id="chips" role="group" aria-label="Filter">
+        <label class="fsel"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="sr-only">Kategorie</span><select id="cat"><option value="">Alle Kategorien</option></select><svg class="fi dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label><button type="button" class="chip xf" data-flag="delivery" aria-pressed="false"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Lieferung</button><button type="button" class="chip xf" data-flag="nodeposit" aria-pressed="false"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Ohne Kaution</button><a class="chip more" id="search-link" href="search_results.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Mehr Filter</a>
       </div>
+      <h2 class="sec2"><svg class="fi star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>Beliebt <small id="count" aria-live="polite"></small></h2>
 
       <div class="note" id="note" hidden><span aria-hidden="true">💡</span><span>Hier gibt es noch kaum Aufrufe. Deshalb sind die Angebote vorerst nach Neuheit sortiert.</span></div>
 
@@ -419,7 +444,7 @@
       if (flags.delivery) sp.set('delivery', '1');
       if (flags.nodeposit) sp.set('nodeposit', '1');
       $('search-link').href = 'search_results.html' + (sp.toString() ? '?' + sp : '');
-      $('search-link').textContent = category ? `Alle in „${catLabel(category)}“ durchsuchen →` : 'Alle Angebote durchsuchen →';
+
     }
     function writeFilters() {
       const p = new URLSearchParams();
@@ -538,7 +563,7 @@
 
       const tags = [];
       if (isNew(it)) tags.push('<span class="ctag new">Neu</span>');
-      if (hasNewCols && it.delivery) tags.push('<span class="ctag">🚚 Lieferung</span>');
+      if (hasNewCols && it.delivery) tags.push('<span class="ctag">Lieferung</span>');
       if (hasNewCols && it.condition === 'neu') tags.push('<span class="ctag">Neuzustand</span>');
       if (hasNewCols && it.seller_type === 'gewerblich') tags.push('<span class="ctag">Gewerblich</span>');
 
@@ -563,8 +588,8 @@
         ${rankBadge}
         ${favBtn}
         <div class="card-body">
-          <h3><a href="mietobjekt.html?id=${encodeURIComponent(it.id)}">${esc(it.title || 'Ohne Titel')}</a></h3>
-          <div class="loc">📍 ${esc(place)}</div>
+          <h3><a href="mietobjekt.html?id=${encodeURIComponent(it.id)}"><span>${esc(it.title || 'Ohne Titel')}</span><svg class="fi ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></h3>
+          <div class="loc"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(place)}</div>
           ${!category && it.category ? `<div class="cat">${esc(catLabel(it.category))}</div>` : ''}
           <div class="meta">${formatPrice(it.price_per_day)}${v > 0 ? `<span class="views">👁 ${v.toLocaleString('de-DE')} ${v === 1 ? 'Aufruf' : 'Aufrufe'}</span>` : ''}</div>
           ${heat}
