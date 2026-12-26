@@ -194,6 +194,53 @@
     .pbadge { display: inline-flex; align-items: center; gap: 0.3rem; background: linear-gradient(160deg, #eaf6e2, #d5edc6); color: #12392a; border-radius: 999px; padding: 0.3rem 0.75rem; cursor: help; font-weight: 700; font-size: 0.82rem; box-shadow: inset 0 0 0 1px rgba(31, 122, 58, 0.2); }
     /* Kartenfotos: alle gleich groß, mittig zugeschnitten */
     .lcard .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    /* ---------- Neues Profil-Design ---------- */
+    .profile { position: relative; overflow: hidden; padding-top: 0 !important; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.05), 0 14px 34px rgba(18, 57, 42, 0.07); }
+    .cover { grid-column: 1 / -1; justify-self: stretch; align-self: start; height: 150px; margin: 0 -1.75rem; position: relative; background: linear-gradient(180deg, rgba(30, 90, 58, 0.25), rgba(30, 90, 58, 0.55)), url(hero-mobil.jpg) center 35% / cover, #2a7048; }
+    .cover::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); background: rgba(200, 234, 106, 0.08); }
+    .cover svg { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 46px; fill: var(--card, #fff); }
+    .photo { position: relative; z-index: 1; margin-top: -78px; width: 140px; height: 140px; border: 5px solid #fff; box-shadow: 0 0 0 3px #dfeed6, 0 10px 24px rgba(18, 57, 42, 0.18); }
+    .pi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .ptags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.55rem 0 0.35rem; }
+    .ptag { display: inline-flex; align-items: center; gap: 0.4rem; background: #eaf3e4; color: var(--forest-deep); border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 700; font-size: 0.9rem; }
+    .ptag.top { background: var(--lime); }
+    .pcity { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink); font-weight: 600; margin: 0.2rem 0 0; }
+    .pcity .pi { color: var(--muted); }
+    .bio { color: #2b3b31; }
+    .kcard { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: 1.1rem; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 4px 16px rgba(18, 57, 42, 0.06); overflow: hidden; }
+    .kc { display: grid; justify-items: center; align-content: start; gap: 0.15rem; padding: 0.85rem 0.5rem 0.8rem; text-align: center; color: var(--ink); text-decoration: none; min-width: 0; }
+    .kc + .kc { border-left: 1px solid var(--line); }
+    a.kc:hover { background: #f6faf3; }
+    .kic { color: var(--leaf, #3f8f5b); display: grid; place-items: center; margin-bottom: 0.15rem; }
+    .kic .pi { width: 24px; height: 24px; }
+    .kc b { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.05; color: var(--forest-deep); }
+    .kc b.sm { font-size: 1.05rem; padding: 0.2rem 0; }
+    .kc > span:not(.kic), .kc .kt { font-size: 0.82rem; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
+    .kc .kt { color: var(--ink); font-size: 0.86rem; padding-top: 0.15rem; }
+    .actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 50px; }
+    .actions .btn.ghostline { background: transparent; border: 1.5px solid #2c5a42; color: var(--forest-deep); }
+    .actions .btn.ghostline:hover { background: #f3f8f0; }
+    .pbadge { gap: 0.35rem; }
+    .pbadge .pi { width: 15px; height: 15px; }
+    @media (min-width: 761px) {
+      .profile { grid-template-columns: auto minmax(0, 1fr) minmax(220px, auto); align-items: start; row-gap: 0; }
+      .cover { height: 170px; }
+      .photo { margin-top: -70px; margin-left: 0.5rem; }
+      .pmain { padding-top: 1.1rem; }
+      .actions { padding-top: 1.3rem; }
+      .kcard { max-width: 640px; }
+      .pbadges { justify-content: flex-start; }
+      .pblab { text-align: left; }
+    }
+    @media (max-width: 760px) {
+      .cover { margin: 0 -1.25rem; height: 140px; }
+      .photo { margin-top: -84px; }
+      .ptags { justify-content: center; }
+      .pmain { width: 100%; }
+      .bio { text-align: left; }
+      .kc { padding: 0.75rem 0.3rem; }
+      .kc b { font-size: 1.3rem; }
+    }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="abzeichen.js"></script>
@@ -394,6 +441,29 @@
         + (other ? `<a class="pill" href="${base}">★ ${fmtAvg(avgOf(rows))} <small>gesamt (${rows.length})</small></a>` : '');
     }
 
+    const PI = (() => {
+      const i = (d) => `<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+      return {
+        pkg: i('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'),
+        star: i('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>'),
+        bolt: i('<path d="M13 3L5 13.5h6l-1 7.5 8-10.5h-6z"/>'),
+        hands: i('<path d="M7 11l3-3 3 2 3-3 4 4-6 6-2-1-2 2-4-4z"/><path d="M3 10l4 4M21 10l-2 2"/>'),
+        user: i('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/>'),
+        biz: i('<path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2M2 21h20"/>'),
+        pin: i('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+        share: i('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>'),
+        flag: i('<path d="M5 21V4h11l-1.5 4L16 12H5"/>'),
+        edit: i('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+        award: i('<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/>')
+      };
+    })();
+    function ratingCol(rows) {
+      const base = `bewertungen.html?id=${encodeURIComponent(userId)}`;
+      if (!rows.length) return `<div class="kc"><span class="kic">${PI.star}</span><span class="kt">Noch keine Bewertungen</span></div>`;
+      const v = rows.filter(r => r.role === 'vermieter');
+      const sub = v.length && v.length < rows.length ? ` · ${fmtAvg(avgOf(v))} als Vermieter` : '';
+      return `<a class="kc" href="${base}"><span class="kic">${PI.star}</span><b>${fmtAvg(avgOf(rows))}</b><span>${rows.length} ${rows.length === 1 ? 'Bewertung' : 'Bewertungen'}${sub}</span></a>`;
+    }
     function renderProfile(p, activeCount, rows) {
       const name = p.name || 'Locorent-Mitglied';
       const isMe = me && me.id === userId;
@@ -402,25 +472,27 @@
       const bio = (p.bio || '').trim();
       $('profile').removeAttribute('aria-busy');
       $('profile').innerHTML = `
+        <div class="cover" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34 C 90 70, 170 6, 270 28 S 370 52, 400 20 L400 60 L0 60 Z"/></svg></div>
         <div class="photo" aria-hidden="true">${avatar}</div>
-        <div>
+        <div class="pmain">
           <h1 class="pname">${esc(name)}</h1>
-          ${p.account_type === 'gewerblich' ? `<p class="biz">🏢 <b>Gewerblicher Anbieter</b>${p.company_name ? ' · ' + esc(p.company_name) : ''}</p>` : p.account_type === 'privat' ? '<p class="biz priv">👤 Privatperson</p>' : ''}
-          <p class="pcity">${p.city ? '📍 ' + esc(String(p.city).split(',')[0]) : 'Ort nicht angegeben'}</p>
+          <div class="ptags" id="ptags">${p.account_type === 'gewerblich' ? `<span class="ptag">${PI.biz}Gewerblich${p.company_name ? ' · ' + esc(p.company_name) : ''}</span>` : p.account_type === 'privat' ? `<span class="ptag">${PI.user}Privatperson</span>` : ''}</div>
+          <p class="pcity">${PI.pin}${p.city ? esc(String(p.city).split(',')[0]) : 'Ort nicht angegeben'}</p>
           ${bio ? `<p class="bio${bio.length > 220 ? ' clamp' : ''}" id="bio">${esc(bio)}</p>${bio.length > 220 ? '<button type="button" class="linkbtn" id="bio-toggle" aria-expanded="false">Mehr anzeigen</button>' : ''}` : ''}
           ${p.account_type === 'gewerblich' && (p.imprint || '').trim() ? `<details class="imprint" id="impressum"><summary>Impressum / Anbieterangaben</summary><p>${esc(p.imprint.trim())}</p></details>` : ''}
-          <div class="stats">
-            <span class="pill">📦 ${activeCount} ${activeCount === 1 ? 'Inserat' : 'Inserate'}</span>
-            ${ratingPills(rows)}
+          <div class="kcard stats" id="kcard">
+            <a class="kc" href="#list-h"><span class="kic">${PI.pkg}</span><b>${activeCount}</b><span>${activeCount === 1 ? 'Inserat' : 'Inserate'}</span></a>
+            ${ratingCol(rows)}
           </div>
         </div>
         <div class="actions">
-          ${isMe ? '<a class="btn primary" href="profil.html">Profil bearbeiten</a>' : ''}
-          <button type="button" class="btn" id="share">Profil teilen</button>
-          ${isMe ? '' : `<a class="btn" href="kontakt.html?report=user&amp;user=${encodeURIComponent(userId)}">Melden</a>`}
+          ${isMe ? `<a class="btn primary" href="profil.html">${PI.edit}Profil bearbeiten</a>` : ''}
+          <button type="button" class="btn ${isMe ? '' : 'primary'}" id="share">${PI.share}Profil teilen</button>
+          ${isMe ? '' : `<a class="btn ghostline" href="kontakt.html?report=user&amp;user=${encodeURIComponent(userId)}">${PI.flag}Melden</a>`}
         </div>`;
       $('profile').querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.parentElement.textContent = initials(name); }, { once: true }));
       if (location.hash === '#impressum' && $('impressum')) { $('impressum').open = true; setTimeout(() => $('impressum').scrollIntoView({ block: 'center' }), 200); }
+      if (!isMe && $('list-h')) $('list-h').textContent = `Inserate von ${name}`;
       document.title = `${name} – Vermieterprofil – Locorent`;
       seoTags(`https://www.locorent.de/vermieter-profil.html?id=${encodeURIComponent(userId)}`, true);
       const meta = document.querySelector('meta[name="description"]');
@@ -639,11 +711,20 @@
       loadTrust(userId).then((t) => {
         const box = document.querySelector('#profile .stats');
         if (!t || !box) return;
-        box.insertAdjacentHTML('beforeend', trustBits(t).map(([k, label, tip]) => `<span class="pill${k === 'top' ? ' top' : ''}" title="${esc(tip)}">${esc(label)}</span>`).join(''));
+        trustBits(t).forEach(([k, label, tip]) => {
+          if (k === 'top') { const pt = $('ptags'); if (pt) pt.insertAdjacentHTML('beforeend', `<span class="ptag top" title="${esc(tip)}">${PI.award}Top-Vermieter</span>`); return; }
+          if (k === 'fast') {
+            const m = Number(t.antwort_min);
+            const short = m <= 60 ? '< 1 Std.' : m <= 180 ? '< 3 Std.' : m <= 1440 ? '< 1 Tag' : '1–3 Tage';
+            box.insertAdjacentHTML('beforeend', `<div class="kc" title="${esc(tip)}"><span class="kic">${PI.bolt}</span><b class="sm">${esc(short)}</b><span>Antwortzeit</span></div>`);
+            return;
+          }
+          if (k === 'deals') { const n = (Number(t.vermietet) || 0) + (Number(t.gemietet) || 0); box.insertAdjacentHTML('beforeend', `<div class="kc" title="${esc(tip)}"><span class="kic">${PI.hands}</span><b>${n}</b><span>${n === 1 ? 'Miete' : 'Mieten'}</span></div>`); }
+        });
         // Erreichte Abzeichen (die Antwortzeit steht schon oben)
         if (window.lrBadges) {
           const got = window.lrBadges(t, { listings: active, profile: pRes.data }).filter(b => b.earned && b.key !== 'schnell');
-          if (got.length) box.insertAdjacentHTML('afterend', `<div class="pbadges" aria-label="Abzeichen"><span class="pblab">Abzeichen</span>${got.map(b => `<span class="pbadge" title="${esc(b.hint)}"><span aria-hidden="true">${b.icon}</span> ${esc(b.title)}</span>`).join('')}</div>`);
+          if (got.length) box.insertAdjacentHTML('afterend', `<div class="pbadges" aria-label="Abzeichen"><span class="pblab">Abzeichen</span>${got.map(b => `<span class="pbadge" title="${esc(b.hint)}">${PI.award}${esc(b.title)}</span>`).join('')}</div>`);
         }
       });
       if (lRes.error) { console.error(lRes.error); $('listings').innerHTML = '<div class="empty">Die Inserate konnten nicht geladen werden.</div>'; }
