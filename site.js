@@ -37,30 +37,23 @@
   /* ---------- Menü ---------- */
   const nav = $('lr-nav');
   if (nav) {
-    nav.innerHTML = loggedIn
-      ? `<a href="index.html" class="lr-tb">Start</a>
-         <a href="profil.html" class="lr-m lr-tb">Profil</a>
-         <a href="nachrichten-inbox.html" class="lr-tb">Nachrichten</a>
-         <a href="favoriten.html" class="lr-tb">Favoriten</a>
-         <a href="inserate.html" class="lr-m lr-tb">Inserate <span class="lr-plus" aria-hidden="true">+</span></a>
-         <a href="buchungen.html" class="lr-m">Meine Buchungen</a>
-         <a href="gesuche.html">Gesuche</a>
-         <a href="kategorien.html">Kategorien</a>
-         <a href="hilfe-faq.html">Hilfe</a>
-         <a href="#" class="lr-m" id="lr-logout">Logout</a>`
-      : `<a href="index.html" class="lr-tb">Start</a>
-         <a href="kategorien.html">Kategorien</a>
-         <a href="hilfe-faq.html">Hilfe</a>
-         <a href="so-funktionierts.html">So funktioniert's</a>
-         <a href="gesuche.html">Gesuche</a>
-         <a href="login.html?redirect=${here}" class="lr-m">Einloggen</a>
-         <a href="register.html" class="lr-m">Registrieren</a>`;
+    // PC: nur wenige Punkte in der Leiste. Handy/Tablet: aufgeräumtes Menü-Blatt (wird beim ersten Öffnen gebaut)
+    nav.innerHTML = (loggedIn
+      ? `<a href="kategorien.html" class="lr-dk lr-kat">Kategorien<svg class="lr-car" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+         <a href="gesuche.html" class="lr-dk">Gesuche</a>
+         <a href="hilfe-faq.html" class="lr-dk">Hilfe</a>`
+      : `<a href="kategorien.html" class="lr-dk lr-kat">Kategorien<svg class="lr-car" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+         <a href="gesuche.html" class="lr-dk">Gesuche</a>
+         <a href="so-funktionierts.html" class="lr-dk">So funktioniert's</a>
+         <a href="hilfe-faq.html" class="lr-dk">Hilfe</a>`)
+      + '<div class="lr-sheet" id="lr-sheet"></div>';
     nav.querySelectorAll('a').forEach(a => {
       const h = (a.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
       if (h && h === page) a.setAttribute('aria-current', 'page');
     });
-    const out = $('lr-logout');
-    if (out) out.addEventListener('click', async (e) => {
+    nav.addEventListener('click', async (e) => {
+      const out = e.target.closest('#lr-logout');
+      if (!out) return;
       e.preventDefault();
       const old = $('logout-link');                 // Abmelden der Seite selbst, falls vorhanden
       if (old) { old.click(); return; }
@@ -70,20 +63,59 @@
     });
   }
 
+  let sheetBuilt = false;
+  function buildSheet() {
+    const box = $('lr-sheet'); if (!box || sheetBuilt) return;
+    sheetBuilt = true;
+    const I = (n) => (window.lrIcon ? window.lrIcon(n) : '');
+    const chev = '<svg class="lr-sh-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    const row = (href, icon, t, cls = '') => `<a href="${href}" class="${cls}"><span class="lr-sh-ic">${I(icon)}</span><span class="lr-sh-t">${t}</span>${chev}</a>`;
+    const uid = (() => { try { const t = JSON.parse(localStorage.getItem('sb-flnjalgqtkqycsaymmbd-auth-token') || 'null'); return t && t.user && t.user.id; } catch { return null; } })();
+    let name = ''; try { name = sessionStorage.getItem('lr_name_' + uid) || ''; } catch { /* egal */ }
+    const avImg = av && av.querySelector('img') ? `<img src="${av.querySelector('img').src}" alt="" />` : '';
+    const ini = (name || 'Ich').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+    const head = loggedIn
+      ? `<a class="lr-sh-me" href="profil.html"><span class="lr-sh-av">${avImg || ini.replace(/[<>&"]/g, '')}</span><span><b>${(name || 'Mein Profil').replace(/[<>&"]/g, '')}</b><small>Mein Profil ansehen</small></span>${chev}</a>`
+      : `<div class="lr-sh-in"><b>Willkommen bei Locorent</b><span>Mieten statt kaufen, in deiner Nähe.</span><div><a class="lr-sh-btn" href="login.html?redirect=${here}">Einloggen</a><a class="lr-sh-btn alt" href="register.html">Registrieren</a></div></div>`;
+    const main = loggedIn
+      ? `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('nachrichten-inbox.html', 'chat', 'Nachrichten')}${row('favoriten.html', 'heart', 'Favoriten')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`
+      : `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`;
+    const discover = `<div class="lr-sh-g"><h4>Entdecken</h4>${row('kategorien.html', 'grid', 'Kategorien')}${row('gesuche.html', 'search', 'Gesuche')}${row('angebote_neueste.html', 'sparkles', 'Neu eingestellt')}${row('angebote_beliebte.html', 'star', 'Beliebt')}</div>`;
+    const mine = loggedIn ? `<div class="lr-sh-g"><h4>Mein Bereich</h4>${row('buchungen.html', 'calendar', 'Meine Buchungen')}${row('profil.html#statistik', 'award', 'Statistik &amp; Abzeichen')}${row('profil.html#einstellungen', 'settings', 'Einstellungen')}</div>` : '';
+    const help = `<div class="lr-sh-g"><h4>Hilfe &amp; Infos</h4>${row('so-funktionierts.html', 'info', 'So funktioniert’s')}${row('sicher-mieten.html', 'shield', 'Sicher mieten')}${row('hilfe-faq.html', 'help', 'Hilfe &amp; FAQ')}${row('kontakt.html', 'mail', 'Kontakt')}</div>`;
+    const appRow = (window.lrInstalled && window.lrInstalled()) ? '' : `<button type="button" class="lr-sh-app" id="lr-sh-app"><span class="lr-sh-ic">${I('phone')}</span><span><b>Locorent als App installieren</b><small id="lr-sh-app-t">Mit Push-Mitteilungen bei neuen Nachrichten</small></span></button>`;
+    const out = loggedIn ? `<a href="#" class="lr-sh-out" id="lr-logout">${I('logout')}Abmelden</a>` : '';
+    box.innerHTML = head + main + discover + mine + help + appRow + out;
+    box.querySelectorAll('a[href]').forEach(a => {
+      const h = (a.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
+      if (h && h === page && !a.classList.contains('lr-sh-me') && !(a.getAttribute('href') || '').includes('#')) a.setAttribute('aria-current', 'page');
+    });
+    const ap = $('lr-sh-app');
+    if (ap) ap.addEventListener('click', async () => {
+      const r = window.lrInstall ? await window.lrInstall() : 'menu';
+      const t = $('lr-sh-app-t');
+      if (r === 'ios') t.innerHTML = 'In Safari unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>.';
+      else if (r === 'menu') t.innerHTML = 'Im Browser-Menü (⋮) auf <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm“</b> tippen.';
+      else if (r === 'ok') ap.remove();
+    });
+  }
+
   const toggle = $('lr-toggle');
   if (toggle && nav) {
     toggle.addEventListener('click', () => {
+      buildSheet();
       const open = nav.classList.toggle('lr-open');
+      document.body.classList.toggle('lr-menu-open', open);
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
     });
     document.addEventListener('click', (e) => {
       if (nav.classList.contains('lr-open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
-        nav.classList.remove('lr-open'); toggle.setAttribute('aria-expanded', 'false');
+        nav.classList.remove('lr-open'); document.body.classList.remove('lr-menu-open'); toggle.setAttribute('aria-expanded', 'false');
       }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && nav.classList.contains('lr-open')) { nav.classList.remove('lr-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+      if (e.key === 'Escape' && nav.classList.contains('lr-open')) { nav.classList.remove('lr-open'); document.body.classList.remove('lr-menu-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
     });
   }
 
@@ -201,10 +233,20 @@
   const bell = document.createElement('button');
   if (loggedIn && av) {
     bell.type = 'button'; bell.className = 'lr-icon lr-bell'; bell.id = 'lr-bell';
+    let dkHolder = null;
+    if (!$('lr-ifav')) {
+      const mk = (id, href, label, d) => `<a class="lr-icon lr-dkic" id="${id}" href="${href}" aria-label="${label}" title="${label}"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></a>`;
+      const holder = document.createElement('span'); holder.className = 'lr-dkicons';
+      holder.innerHTML = mk('lr-ifav', 'favoriten.html', 'Favoriten', '<path d="M12 20s-7.5-4.6-9.2-9.2C1.6 7.4 3.8 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.2 0 5.4 2.9 4.2 6.3C19.5 15.4 12 20 12 20z"/>')
+        + mk('lr-imsg', 'nachrichten-inbox.html', 'Nachrichten', '<path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/>');
+      holder.querySelectorAll('a').forEach(a => { if (a.getAttribute('href') === page) a.setAttribute('aria-current', 'page'); });
+      dkHolder = holder;
+    }
     bell.setAttribute('aria-label', 'Hinweise'); bell.setAttribute('aria-haspopup', 'true'); bell.setAttribute('aria-expanded', 'false');
     bell.innerHTML = '<svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
     const cta2 = $('lr-cta');
     (cta2 || av).parentElement.insertBefore(bell, cta2 || av);
+    if (dkHolder) bell.parentElement.insertBefore(dkHolder, bell);
     const box = document.createElement('div');
     box.className = 'lr-bellbox'; box.id = 'lr-bellbox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Hinweise');
     box.innerHTML = '<p class="lr-bb-h">Hinweise</p><div class="lr-bb-list"><p class="lr-bb-empty">Wird geladen …</p></div>';

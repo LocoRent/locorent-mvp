@@ -152,6 +152,12 @@
   // Android/Chrome: der Browser meldet, dass die Installation möglich ist
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; setTimeout(() => show('android'), 4000); });
   addEventListener('appinstalled', () => dismiss(true));
+  // Für das Menü: Installation anstoßen (Android) oder Anleitung (iPhone)
+  window.lrInstall = async () => {
+    if (deferred) { deferred.prompt(); const c = await deferred.userChoice.catch(() => null); deferred = null; if (c && c.outcome === 'accepted') dismiss(true); return c && c.outcome === 'accepted' ? 'ok' : 'abgebrochen'; }
+    return isIOS ? 'ios' : 'menu';
+  };
+  window.lrInstalled = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   // iPhone/iPad: dort gibt es keine Installations-Meldung, also eine kurze Anleitung zeigen
   if (isIOS) addEventListener('load', () => setTimeout(() => show('ios'), 4000));
 })();
