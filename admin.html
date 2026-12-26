@@ -501,6 +501,16 @@
     .vmore summary::before { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; margin-right: 0.2rem; }
     .vmore[open] summary::before { transform: rotate(45deg); }
     .vmore .cols2 { margin-top: 0.7rem; }
+    /* Gewerbe prüfen */
+    .bizdl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 0.8rem; margin: 0.5rem 0; font-size: 0.9rem; }
+    .bizdl dt { color: var(--muted); font-weight: 600; }
+    .bizdl dd { margin: 0; overflow-wrap: anywhere; }
+    .bizchk { font-size: 0.84rem; }
+    .bizchk a { color: var(--forest); font-weight: 700; }
+    .bizimp summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--forest); }
+    .bizimp p { white-space: pre-line; font-size: 0.88rem; margin: 0.4rem 0 0; }
+    .td-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
+    @media (max-width: 1024px) { .td-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .td-grid .td:last-child { grid-column: auto; } }
   </style>
 </head>
 <body class="adm">
@@ -551,6 +561,7 @@
             <button type="button" class="td" data-go="meld-warn"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></span><b id="td-m">–</b><span>Offene Meldungen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <button type="button" class="td" data-go="meld-kontakt"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></span><b id="td-a">–</b><span>Offene Anfragen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <button type="button" class="td" data-go="qualitaet"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="td-o">–</b><span>Anfragen &gt; 48 Std. offen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button type="button" class="td" data-go="biz-body" id="td-biz-btn" hidden><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b id="td-b">–</b><span>Gewerbe prüfen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </section>
         <section class="panel" aria-labelledby="v-h">
@@ -573,6 +584,10 @@
         </section>
 
         </div><div class="ovr">
+        <section class="panel" aria-labelledby="biz-h" id="biz-panel" hidden>
+          <div class="phead"><h2 id="biz-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Gewerbe prüfen</h2><span class="hint">Freigabe = 50 Inserate und Abzeichen „Gewerbe geprüft“</span></div>
+          <div id="biz-body"><div class="sk" style="height:90px"></div></div>
+        </section>
         <section class="panel" aria-labelledby="nu-h">
           <div class="phead"><h2 id="nu-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Neue Mitglieder</h2><span class="hint">Registrierungen der letzten 30 Tage</span></div>
           <div id="nu-body"><div class="sk" style="height:90px"></div></div>
@@ -1179,6 +1194,59 @@
       const k = open.filter(r => r.topic !== 'melden').length;
       [['ms-w', w], ['ms-k', k], ['ws-q', healthOpen48 || 0]].forEach(([id, n]) => { const el = $(id); if (el) { el.hidden = !n; el.textContent = n; } });
     }
+    /* ---------- Gewerbe prüfen ---------- */
+    let bizRows = null;
+    async function loadBiz() {
+      const { data, error } = await sb.rpc('admin_biz_pending');
+      if (error) { if (!missingFn(error)) console.error(error); bizRows = null; $('biz-panel').hidden = true; $('td-biz-btn').hidden = true; return; }
+      bizRows = data || [];
+      $('td-biz-btn').hidden = false;
+      $('biz-panel').hidden = !bizRows.length;
+      renderBiz(); updateToday();
+    }
+    function renderBiz() {
+      if (!bizRows || !bizRows.length) { $('biz-body').innerHTML = '<p class="note">Nichts zu prüfen. 👍</p>'; return; }
+      const lnk = (href, t) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+      $('biz-body').innerHTML = `<div class="nlist">${bizRows.map((b, i) => {
+        const q = encodeURIComponent(`${b.company_name || ''} ${b.biz_city || ''}`.trim());
+        const checks = [b.biz_vat ? lnk('https://ec.europa.eu/taxation_customs/vies/', 'USt-IdNr. bei der EU prüfen') : '', b.biz_register ? lnk('https://www.handelsregister.de/', 'Handelsregister') : '', lnk(`https://www.google.com/search?q=${q}`, 'Im Netz suchen'), lnk(`https://www.google.com/maps/search/${encodeURIComponent([b.biz_street, b.biz_zip, b.biz_city].filter(Boolean).join(' '))}`, 'Adresse auf der Karte')].filter(Boolean).join(' · ');
+        return `<div class="nrow bizrow">
+          <div class="top"><b>${esc(b.company_name || b.name || 'Ohne Namen')}</b><span class="chip">${esc(ago(b.biz_sent_at || b.created_at))}</span></div>
+          <dl class="bizdl">
+            <dt>Anschrift</dt><dd>${esc([b.biz_street, [b.biz_zip, b.biz_city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || '– (altes Konto, nur Freitext-Impressum)')}</dd>
+            ${b.biz_vat ? `<dt>USt-IdNr.</dt><dd>${esc(b.biz_vat)}</dd>` : ''}
+            ${b.biz_register ? `<dt>Handelsregister</dt><dd>${esc(b.biz_register)}</dd>` : ''}
+            ${b.biz_taxno ? `<dt>Steuernummer</dt><dd>${esc(b.biz_taxno)}</dd>` : ''}
+            <dt>Kontakt</dt><dd>${esc(b.biz_contact || b.email || '–')}</dd>
+            <dt>Konto</dt><dd>${esc(b.name || '')} · ${esc(b.email || '')} · ${b.inserate} Inserate</dd>
+          </dl>
+          ${!b.biz_street && b.imprint ? `<details class="bizimp"><summary>Impressum (Freitext)</summary><p>${esc(b.imprint)}</p></details>` : ''}
+          <p class="m bizchk">${checks}</p>
+          <div class="acts"><button type="button" class="btn primary" data-biz="ok" data-i="${i}">✓ Freigeben</button><button type="button" class="btn warn" data-biz="no" data-i="${i}">Ablehnen</button><button type="button" class="btn" data-biz="user" data-i="${i}">Nutzer ansehen</button></div>
+        </div>`; }).join('')}</div>`;
+    }
+    $('biz-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-biz]'); if (!b) return;
+      const row = bizRows[+b.dataset.i]; if (!row) return;
+      if (b.dataset.biz === 'user') { openUser(row.id); return; }
+      const decide = async (ok, note) => {
+        const { error } = await sb.rpc('admin_biz_decide', { p_user: row.id, p_ok: ok, p_note: note || null });
+        if (error) { console.error(error); toast('Das hat nicht geklappt.'); return false; }
+        bizRows = bizRows.filter(x => x.id !== row.id); renderBiz(); updateToday();
+        if (!bizRows.length) $('biz-panel').hidden = true;
+        toast(ok ? 'Freigegeben: 50 Inserate und Abzeichen „Gewerbe geprüft“.' : 'Abgelehnt. Die Person sieht den Grund in ihrem Profil.');
+        return true;
+      };
+      if (b.dataset.biz === 'ok') { b.disabled = true; if (!await decide(true)) b.disabled = false; return; }
+      modal(`Angaben von ${row.company_name || row.name || 'diesem Konto'} ablehnen`, `
+        <p class="note">Die Person sieht den Grund in ihrem Profil und kann ihre Angaben korrigieren. Bis dahin gilt das Konto als privat.</p>
+        <div class="field"><label for="biz-why">Grund</label><select id="biz-why"><option>USt-IdNr. ungültig oder passt nicht zur Firma</option><option>Anschrift unvollständig oder nicht auffindbar</option><option>Firma nicht auffindbar</option><option>Angaben unvollständig</option><option value="">Eigener Grund …</option></select></div>
+        <div class="field"><label for="biz-own">Eigener Grund (optional)</label><input id="biz-own" maxlength="200" placeholder="z. B. Bitte die vollständige Firmierung angeben" /></div>
+        <div class="acts"><button type="button" class="btn" id="biz-x">Abbrechen</button><button type="button" class="btn warn" id="biz-go">Ablehnen</button></div>`);
+      $('biz-x').onclick = closeModal;
+      $('biz-go').onclick = async () => { const own = $('biz-own').value.trim(); const why = own || $('biz-why').value || 'Angaben unvollständig'; $('biz-go').disabled = true; if (await decide(false, why)) closeModal(); else $('biz-go').disabled = false; };
+    });
+
     function updateToday() {
       if (!$('td-f')) return;
       const openRows = rows.filter(r => (r.status || 'offen') === 'offen');
@@ -1186,6 +1254,7 @@
       const vals = { 'td-f': fresh.length, 'td-u': newUsersOk ? newUsers.length : 0, 'td-m': rep, 'td-a': openRows.filter(r => r.topic !== 'melden').length };
       Object.entries(vals).forEach(([id, n]) => { if (id === 'td-o') return; $(id).textContent = n; $(id).closest('.td').classList.toggle('zero', !n); });
       if (healthOpen48 != null) { vals['td-o'] = healthOpen48; }
+      if (bizRows) { vals['td-b'] = bizRows.length; const bb = $('td-b'); bb.textContent = bizRows.length; bb.closest('.td').classList.toggle('zero', !bizRows.length); }
       const total = Object.values(vals).reduce((a, b) => a + b, 0);
       const to = $('td-o'); if (to) { to.textContent = healthOpen48 == null ? '–' : healthOpen48; to.closest('.td').classList.toggle('zero', !healthOpen48); to.closest('.td').classList.toggle('alarm', !!healthOpen48); }
       $('td-sub').textContent = total ? `${total} ${total === 1 ? 'Sache wartet' : 'Sachen warten'} auf dich.` : 'Alles erledigt – nichts offen. 🎉';
@@ -1197,7 +1266,7 @@
       const el = $(t.dataset.go); if (el) el.closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('qs-form').addEventListener('submit', (e) => { e.preventDefault(); const q = $('qs').value.trim(); if (q.length < 2) { toast('Mindestens 2 Zeichen eingeben.'); return; } openUser(q); });
-    $('all-reload').addEventListener('click', () => { load(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); if (ilLoaded) loadIl(true); if (grLoaded) { loadGrowth(); loadGaps(); loadHealth(); } if (pane === 'nutzer') loadBlocked(); if (pane === 'einst') loadSettings(); toast('Aktualisiert.'); });
+    $('all-reload').addEventListener('click', () => { load(); loadBiz(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); if (ilLoaded) loadIl(true); if (grLoaded) { loadGrowth(); loadGaps(); loadHealth(); } if (pane === 'nutzer') loadBlocked(); if (pane === 'einst') loadSettings(); toast('Aktualisiert.'); });
     function greet(name) {
       const h = new Date().getHours();
       const g = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
@@ -1930,6 +1999,7 @@
       loadNewBookings();
       loadAlerts();
       loadHealth();
+      loadBiz();
       sb.from('site_settings').select('value').eq('key', 'stopp').maybeSingle().then(({ data }) => { $('b-einst').hidden = !(data && Object.values(data.value || {}).some(Boolean)); });
     })();
   </script>

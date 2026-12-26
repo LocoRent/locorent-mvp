@@ -446,6 +446,23 @@
     .pushmsg { margin: 0.7rem 0 0; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
     .pushmsg.warn { color: #8a4b00; }
     #push-test { margin-top: 0.7rem; }
+    /* ---------- Gewerbe-Prüfung ---------- */
+    .bizrow { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
+    .bizids { display: grid; gap: 0.55rem; }
+    .bizids label { display: grid; gap: 0.25rem; font-weight: 700; font-size: 0.88rem; }
+    .bizids label small { font-weight: 500; color: var(--muted); }
+    .bizids input { font-weight: 400; }
+    .lab .lbl { font-weight: 700; font-size: 0.95rem; }
+    .lab .opt { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+    .bizstatus.none:empty { display: none; }
+    .bst { display: flex; gap: 0.75rem; align-items: flex-start; border-radius: 16px; padding: 0.85rem 1rem; border: 1px solid; }
+    .bst svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+    .bst b { display: block; font-size: 0.98rem; }
+    .bst small { display: block; font-size: 0.86rem; line-height: 1.45; opacity: 0.9; margin-top: 0.1rem; }
+    .bst.wait { background: #fff8e6; border-color: #f2e0a8; color: #6b4a00; }
+    .bst.ok { background: #eaf6e4; border-color: #c6e4b5; color: #17552f; }
+    .bst.bad { background: #fff3f1; border-color: #f6d5cf; color: #8a2a1c; }
+    .bst.info { background: #f3f8f0; border-color: #dbe9d1; color: #234a33; }
   </style>
   <link rel="stylesheet" href="site.css" />
   <script src="site.js" defer></script>
@@ -544,10 +561,32 @@
               <div class="lab"><label for="company">Firmenname</label><span class="count" id="c-company">0 / 80</span></div>
               <input type="text" id="company" maxlength="80" placeholder="z. B. Müller Eventverleih GmbH" autocomplete="organization" />
             </div>
+            <div class="field full biz bizstatus" id="biz-status" hidden></div>
+            <div class="field full biz bizx" id="f-bizaddr" hidden>
+              <div class="lab"><label for="biz-street">Anschrift</label></div>
+              <input type="text" id="biz-street" maxlength="120" placeholder="Straße und Hausnummer" autocomplete="street-address" />
+              <div class="bizrow"><input type="text" id="biz-zip" maxlength="10" placeholder="PLZ" inputmode="numeric" autocomplete="postal-code" aria-label="PLZ" /><input type="text" id="biz-city" maxlength="80" placeholder="Ort" autocomplete="address-level2" aria-label="Ort" /></div>
+              <div class="err" id="e-bizaddr"></div>
+            </div>
+            <div class="field full biz bizx" id="f-bizids" hidden>
+              <div class="lab"><span class="lbl">Nachweis <span class="opt">(mindestens eins)</span></span></div>
+              <div class="bizids">
+                <label><span>USt-IdNr.</span><input type="text" id="biz-vat" maxlength="20" placeholder="z. B. DE123456789" autocapitalize="characters" /></label>
+                <label><span>Handelsregister</span><input type="text" id="biz-register" maxlength="80" placeholder="z. B. HRB 12345, Amtsgericht Düsseldorf" /></label>
+                <label><span>Steuernummer <small>(z. B. Kleinunternehmer)</small></span><input type="text" id="biz-taxno" maxlength="30" placeholder="z. B. 133/5678/1234" /></label>
+              </div>
+              <div class="help">Damit prüfen wir, ob es dein Gewerbe wirklich gibt. Die Angaben stehen wie im Impressum öffentlich in deinem Profil.</div>
+              <div class="err" id="e-bizids"></div>
+            </div>
+            <div class="field full biz bizx" id="f-bizcontact" hidden>
+              <div class="lab"><label for="biz-contact">Kontakt für das Impressum</label></div>
+              <input type="text" id="biz-contact" maxlength="120" placeholder="Telefon oder E-Mail, z. B. info@firma.de" />
+              <div class="err" id="e-bizcontact"></div>
+            </div>
             <div class="field full biz" id="f-imprint" hidden>
-              <div class="lab"><label for="imprint">Impressum / Anbieterangaben</label><span class="count" id="c-imprint">0 / 1500</span></div>
-              <textarea id="imprint" maxlength="1500" placeholder="Firmenname, Inhaber oder Geschäftsführer, Anschrift, E-Mail, Telefon, ggf. Handelsregister und USt-IdNr."></textarea>
-              <div class="help">Gewerbliche Anbieter müssen diese Angaben machen. Sie stehen öffentlich in deinem Profil. Hier sind Telefon und E-Mail ausdrücklich erlaubt.</div>
+              <div class="lab"><label for="imprint">Weitere Angaben <span class="opt">(optional)</span></label><span class="count" id="c-imprint">0 / 600</span></div>
+              <textarea id="imprint" maxlength="600" placeholder="z. B. Inhaber oder Geschäftsführer, Aufsichtsbehörde, Hinweise zum Widerruf"></textarea>
+              <div class="help">Aus deinen Angaben erstellen wir dein Impressum automatisch. Hier sind Telefon und E-Mail ausdrücklich erlaubt.</div>
               <div class="err" id="e-imprint"></div>
             </div>
             <div class="field" id="f-name">
@@ -1032,7 +1071,7 @@
       $('c-name').textContent = `${$('name').value.length} / ${NAME_MAX}`;
       $('c-bio').textContent = `${$('bio').value.length} / ${BIO_MAX}`;
       $('c-company').textContent = `${$('company').value.length} / 80`;
-      $('c-imprint').textContent = `${$('imprint').value.length} / 1500`;
+      $('c-imprint').textContent = `${$('imprint').value.length} / 600`;
     }
     function setDirty(v) {
       dirty = v;
@@ -1046,8 +1085,14 @@
       $('bio').value = profile?.bio || '';
       if (hasAcct) {
         const r = document.querySelector(`input[name=acct][value="${profile?.account_type === 'gewerblich' ? 'gewerblich' : 'privat'}"]`); if (r) r.checked = true;
-        $('company').value = profile?.company_name || ''; $('imprint').value = profile?.imprint || '';
-        acctVisibility(); setErr('imprint', '');
+        $('company').value = profile?.company_name || '';
+        if (hasBiz) {
+          $('biz-street').value = profile?.biz_street || ''; $('biz-zip').value = profile?.biz_zip || ''; $('biz-city').value = profile?.biz_city || '';
+          $('biz-vat').value = profile?.biz_vat || ''; $('biz-register').value = profile?.biz_register || ''; $('biz-taxno').value = profile?.biz_taxno || '';
+          $('biz-contact').value = profile?.biz_contact || '';
+          $('imprint').value = imprintExtra(profile?.imprint || '');
+        } else $('imprint').value = profile?.imprint || '';
+        acctVisibility(); ['imprint', 'bizaddr', 'bizids', 'bizcontact'].forEach(k => setErr(k, '')); paintBizStatus();
       }
       $('email').value = user.email || '';
       $('public-link').href = `vermieter-profil.html?id=${encodeURIComponent(user.id)}`;
@@ -1059,11 +1104,50 @@
     /* ---------- Kontotyp (privat / gewerblich) ---------- */
     let hasAcct = false;
     const acctValue = () => (document.querySelector('input[name=acct]:checked') || {}).value || 'privat';
-    function acctVisibility() { document.querySelectorAll('.biz').forEach(el => { el.hidden = !hasAcct || acctValue() !== 'gewerblich'; }); }
-    document.querySelectorAll('input[name=acct]').forEach(r => r.addEventListener('change', () => { acctVisibility(); setDirty(true); }));
-    ['company', 'imprint'].forEach(id => $(id).addEventListener('input', () => { setDirty(true); counters(); if (id === 'imprint') setErr('imprint', ''); }));
+    let hasBiz = false;
+    function acctVisibility() {
+      document.querySelectorAll('.biz').forEach(el => { el.hidden = !hasAcct || acctValue() !== 'gewerblich' || (el.classList.contains('bizx') && !hasBiz) || (el.id === 'biz-status' && !hasBiz); });
+      if (!hasBiz) $('c-imprint').textContent = `${$('imprint').value.length} / 1500`;
+    }
+    // Impressum aus den Feldern bauen
+    function bizFields() {
+      return { company: $('company').value.trim(), street: $('biz-street').value.trim(), zip: $('biz-zip').value.trim(), city: $('biz-city').value.trim(),
+        vat: $('biz-vat').value.trim().toUpperCase().replace(/\s+/g, ''), register: $('biz-register').value.trim(), taxno: $('biz-taxno').value.trim(), contact: $('biz-contact').value.trim() };
+    }
+    function imprintBase(f) {
+      return [f.company, f.street, [f.zip, f.city].filter(Boolean).join(' '), f.contact ? 'Kontakt: ' + f.contact : '',
+        f.vat ? 'USt-IdNr.: ' + f.vat : '', f.register ? 'Handelsregister: ' + f.register : '', f.taxno ? 'Steuernummer: ' + f.taxno : ''].filter(Boolean).join('\n');
+    }
+    function imprintExtra(full) {
+      if (!profile) return full;
+      const base = imprintBase({ company: profile.company_name || '', street: profile.biz_street || '', zip: profile.biz_zip || '', city: profile.biz_city || '', vat: profile.biz_vat || '', register: profile.biz_register || '', taxno: profile.biz_taxno || '', contact: profile.biz_contact || '' });
+      if (base && full.startsWith(base)) return full.slice(base.length).replace(/^\n+/, '');
+      return profile.biz_street ? '' : full;
+    }
+    function paintBizStatus() {
+      const box = $('biz-status'); if (!box) return;
+      const st = profile?.account_type === 'gewerblich' ? profile?.biz_status : null;
+      const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+      const M = {
+        pruefung: ['wait', ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), 'Deine Angaben werden geprüft', 'Meist innerhalb von 1–2 Tagen. Bis dahin gilt dein Konto als privat: bis zu 20 Inserate, ohne Gewerbe-Abzeichen.'],
+        geprueft: ['ok', ic('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'), 'Gewerbe geprüft', 'Dein Profil zeigt das Abzeichen „Gewerbe geprüft“, und du kannst bis zu 50 Inserate anlegen. Änderst du Firmendaten, prüfen wir sie neu.'],
+        abgelehnt: ['bad', ic('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>'), 'Angaben nicht bestätigt', (profile?.biz_note ? 'Grund: ' + profile.biz_note + '. ' : '') + 'Bitte korrigiere deine Angaben und speichere erneut, dann prüfen wir noch einmal.']
+      };
+      const m = st && M[st];
+      box.classList.toggle('none', !m);
+      box.innerHTML = m ? `<div class="bst ${m[0]}">${m[1]}<span><b>${m[2]}</b><small>${esc(m[3])}</small></span></div>`
+        : (acctValue() === 'gewerblich' ? '<div class="bst info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span><b>So wirst du gewerblicher Anbieter</b><small>Fülle Firmenname, Anschrift, Kontakt und mindestens einen Nachweis aus. Wir prüfen deine Angaben, danach bekommst du das Abzeichen „Gewerbe geprüft“ und bis zu 50 Inserate.</small></span></div>' : '');
+    }
+    document.querySelectorAll('input[name=acct]').forEach(r => r.addEventListener('change', () => { acctVisibility(); paintBizStatus(); setDirty(true); }));
+    ['company', 'imprint', 'biz-street', 'biz-zip', 'biz-city', 'biz-vat', 'biz-register', 'biz-taxno', 'biz-contact'].forEach(id => $(id).addEventListener('input', () => {
+      setDirty(true); counters();
+      setErr(id === 'imprint' ? 'imprint' : /street|zip|city/.test(id) ? 'bizaddr' : /contact/.test(id) ? 'bizcontact' : /vat|register|taxno/.test(id) ? 'bizids' : 'imprint', '');
+    }));
     async function loadAcct() {
-      const { data, error } = await sb.from('profiles').select('account_type, company_name, imprint').eq('id', user.id).maybeSingle();
+      const BIZ_COLS = 'account_type, company_name, imprint, biz_street, biz_zip, biz_city, biz_vat, biz_register, biz_taxno, biz_contact, biz_status, biz_note';
+      let { data, error } = await sb.from('profiles').select(BIZ_COLS).eq('id', user.id).maybeSingle();
+      if (!error) hasBiz = true;
+      else ({ data, error } = await sb.from('profiles').select('account_type, company_name, imprint').eq('id', user.id).maybeSingle());
       if (error) return; // SQL „Kontotyp“ noch nicht ausgeführt
       hasAcct = true;
       profile = { ...(profile || {}), ...(data || {}) };
@@ -1099,8 +1183,18 @@
       else if (CONTACT_RE.test(name)) { setErr('name', 'Bitte keine Telefonnummer oder E-Mail im Namen.'); bad = bad || 'name'; }
       if (city.length < 2) { setErr('city', 'Bitte gib deinen Ort ein und wähle ihn aus der Liste.'); bad = bad || 'city'; }
       else if (!cityOk && !geoDown) { setErr('city', 'Bitte wähle deinen Ort aus der Vorschlagsliste.'); bad = bad || 'city'; searchCity(); }
-      const acct = hasAcct ? acctValue() : null, company = $('company').value.trim(), imprint = $('imprint').value.trim();
-      if (hasAcct && acct === 'gewerblich' && imprint.length < 20) { setErr('imprint', 'Bitte gib als gewerblicher Anbieter deine Anbieterangaben an (mindestens Name, Anschrift und Kontakt).'); bad = bad || 'imprint'; }
+      const acct = hasAcct ? acctValue() : null, company = $('company').value.trim();
+      const BZ = bizFields();
+      let imprint = $('imprint').value.trim();
+      if (hasAcct && acct === 'gewerblich' && hasBiz) {
+        if (company.length < 2) { toast('Bitte gib deinen Firmennamen an.'); bad = bad || 'company'; }
+        if (BZ.street.length < 3 || !/\d/.test(BZ.street) || !/^\d{4,5}$/.test(BZ.zip) || BZ.city.length < 2) { setErr('bizaddr', 'Bitte gib Straße mit Hausnummer, PLZ (4–5 Ziffern) und Ort an.'); bad = bad || 'biz-street'; }
+        if (!BZ.vat && BZ.register.length < 4 && BZ.taxno.length < 6) { setErr('bizids', 'Bitte gib mindestens eins an: USt-IdNr., Handelsregister oder Steuernummer.'); bad = bad || 'biz-vat'; }
+        else if (BZ.vat && !/^[A-Z]{2}[0-9A-Z]{8,12}$/.test(BZ.vat)) { setErr('bizids', 'Die USt-IdNr. sieht nicht richtig aus. Beispiel: DE123456789'); bad = bad || 'biz-vat'; }
+        else if (BZ.vat && BZ.vat.startsWith('DE') && !/^DE\d{9}$/.test(BZ.vat)) { setErr('bizids', 'Eine deutsche USt-IdNr. hat „DE“ und 9 Ziffern, z. B. DE123456789.'); bad = bad || 'biz-vat'; }
+        if (BZ.contact.length < 5 || !CONTACT_RE.test(BZ.contact)) { setErr('bizcontact', 'Bitte gib eine Telefonnummer oder E-Mail-Adresse an.'); bad = bad || 'biz-contact'; }
+        imprint = [imprintBase({ ...BZ, company }), imprint].filter(Boolean).join('\n\n');
+      } else if (hasAcct && acct === 'gewerblich' && imprint.length < 20) { setErr('imprint', 'Bitte gib als gewerblicher Anbieter deine Anbieterangaben an (mindestens Name, Anschrift und Kontakt).'); bad = bad || 'imprint'; }
       if (window.lrSchutz) {
         const S = window.lrSchutz;
         if (!bad && !S.textOk(name)) { setErr('name', S.TEXT_MSG); bad = 'name'; }
@@ -1119,12 +1213,16 @@
       const refBy = refForSave();
       if (refBy) row.referred_by = refBy;
       if (hasAcct) Object.assign(row, { account_type: acct, company_name: acct === 'gewerblich' ? company || null : null, imprint: acct === 'gewerblich' ? imprint || null : null });
-      const { data, error } = await sb.from('profiles').upsert(row).select(`id, name, city, bio, avatar_url${hasAcct ? ', account_type, company_name, imprint' : ''}`).maybeSingle();
+      const biz = hasAcct && hasBiz && acct === 'gewerblich';
+      if (hasAcct && hasBiz) Object.assign(row, { biz_street: biz ? BZ.street : null, biz_zip: biz ? BZ.zip : null, biz_city: biz ? BZ.city : null, biz_vat: biz ? BZ.vat || null : null, biz_register: biz ? BZ.register || null : null, biz_taxno: biz ? BZ.taxno || null : null, biz_contact: biz ? BZ.contact : null });
+      const prevBiz = profile?.biz_status;
+      const { data, error } = await sb.from('profiles').upsert(row).select(`id, name, city, bio, avatar_url${hasAcct ? ', account_type, company_name, imprint' : ''}${hasAcct && hasBiz ? ', biz_street, biz_zip, biz_city, biz_vat, biz_register, biz_taxno, biz_contact, biz_status, biz_note' : ''}`).maybeSingle();
       saving = false;
       $('save-btn').disabled = false;
       $('save-btn').textContent = 'Änderungen speichern';
       if (error) { console.error(error); toast(window.lrSchutz && window.lrSchutz.errMsg(error) ? window.lrSchutz.errMsg(error) : 'Das Profil konnte nicht gespeichert werden.'); return; }
       profile = { ...(profile || {}), ...(data || row) };
+      if (hasBiz) { paintBizStatus(); if (profile.biz_status === 'pruefung' && prevBiz !== 'pruefung') setTimeout(() => toast('Danke! Wir prüfen deine Gewerbe-Angaben, meist innerhalb von 1–2 Tagen.'), 900); }
       if (refBy) { profile.referred_by = refBy; try { localStorage.removeItem('lr_ref'); } catch { /* egal */ } }
       // Kontotyp geändert: alle eigenen Inserate passend kennzeichnen
       if (hasAcct && acct !== prevAcct) {

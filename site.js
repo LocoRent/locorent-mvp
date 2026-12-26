@@ -340,6 +340,9 @@
         const miss = p ? [!(p.name || '').trim() && 'Name', !(p.city || '').trim() && 'Ort'].filter(Boolean) : [];
         if (miss.length) todo.push({ icon: 'user', t: 'Profil vervollständigen', s: miss.join(' und ') + (miss.length > 1 ? ' fehlen' : ' fehlt') + ' noch – sonst kannst du keine Nachrichten schreiben', href: 'profil.html#profil' });
         else if (p && !p.avatar_url) todo.push({ icon: 'camera', t: 'Profilbild hinzufügen', s: 'Mit Foto bekommst du mehr Anfragen', href: 'profil.html#profil' });
+        // Gewerbe-Angaben abgelehnt (SQL Gewerbe-Prüfung; fehlt es, einfach ohne)
+        const bz = await sb.from('profiles').select('account_type, biz_status, biz_note').eq('id', userId).maybeSingle().then(r => r, () => ({}));
+        if (bz && bz.data && bz.data.account_type === 'gewerblich' && bz.data.biz_status === 'abgelehnt') todo.push({ hot: true, icon: 'alert', t: 'Gewerbe-Angaben prüfen', s: (bz.data.biz_note ? bz.data.biz_note + ' – ' : '') + 'bitte korrigieren und neu speichern', href: 'profil.html#profil' });
       } catch { /* nur Hinweise */ }
       const unread = document.querySelector('.lr-head .lr-badge');
       const un = unread ? parseInt(unread.dataset.n, 10) || 0 : 0;

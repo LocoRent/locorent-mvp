@@ -206,6 +206,7 @@
     .tchip.top { background: var(--lime); }
     .bio { margin: 0 0 0.75rem; color: #3d4a40; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
     .seller-tag { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.55rem; border-radius: 999px; background: #eef1f6; color: #34405a; margin-left: 0.35rem; vertical-align: middle; }
+    .seller-tag.ok { background: #1f5f3a; color: #fff; }
     a.textlink { color: var(--forest); font-weight: 700; }
 
     /* Info-Bereich */
@@ -703,6 +704,13 @@
       rating = landlordRating(revRes);
 
       render();
+      // „Gewerbe geprüft“ am Anbieter (SQL Gewerbe-Prüfung; fehlt es, einfach ohne)
+      sb.from('profiles').select('account_type, biz_status').eq('id', listing.user_id).maybeSingle().then(({ data: b, error: be }) => {
+        if (be || !b || b.account_type !== 'gewerblich' || b.biz_status !== 'geprueft') return;
+        const h = document.querySelector('#vendor-card .vendor-head h2'); if (!h) return;
+        const old = h.querySelector('.seller-tag'); if (old) old.remove();
+        h.insertAdjacentHTML('beforeend', '<span class="seller-tag ok" title="Locorent hat Firmenname, Anschrift und Nachweis geprüft.">✓ Gewerbe geprüft</span>');
+      }, () => {});
       loadRelated();
       loadPriceContext();
       loadTrust(listing.user_id).then((t) => {

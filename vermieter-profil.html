@@ -204,6 +204,7 @@
     .ptags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.55rem 0 0.35rem; }
     .ptag { display: inline-flex; align-items: center; gap: 0.4rem; background: #eaf3e4; color: var(--forest-deep); border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 700; font-size: 0.9rem; }
     .ptag.top { background: var(--lime); }
+    .ptag.ok { background: #1f5f3a; color: #fff; }
     .pcity { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink); font-weight: 600; margin: 0.2rem 0 0; }
     .pcity .pi { color: var(--muted); }
     .bio { color: #2b3b31; }
@@ -454,7 +455,8 @@
         share: i('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>'),
         flag: i('<path d="M5 21V4h11l-1.5 4L16 12H5"/>'),
         edit: i('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
-        award: i('<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/>')
+        award: i('<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/>'),
+        shieldok: i('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>')
       };
     })();
     function ratingCol(rows) {
@@ -476,7 +478,7 @@
         <div class="photo" aria-hidden="true">${avatar}</div>
         <div class="pmain">
           <h1 class="pname">${esc(name)}</h1>
-          <div class="ptags" id="ptags">${p.account_type === 'gewerblich' ? `<span class="ptag">${PI.biz}Gewerblich${p.company_name ? ' · ' + esc(p.company_name) : ''}</span>` : p.account_type === 'privat' ? `<span class="ptag">${PI.user}Privatperson</span>` : ''}</div>
+          <div class="ptags" id="ptags">${p.account_type === 'gewerblich' ? `<span class="ptag">${PI.biz}Gewerblich${p.company_name ? ' · ' + esc(p.company_name) : ''}</span>${p.biz_status === 'geprueft' ? `<span class="ptag ok" title="Locorent hat Firmenname, Anschrift und Nachweis (USt-IdNr., Handelsregister oder Steuernummer) geprüft.">${PI.shieldok}Gewerbe geprüft</span>` : ''}` : p.account_type === 'privat' ? `<span class="ptag">${PI.user}Privatperson</span>` : ''}</div>
           <p class="pcity">${PI.pin}${p.city ? esc(String(p.city).split(',')[0]) : 'Ort nicht angegeben'}</p>
           ${bio ? `<p class="bio${bio.length > 220 ? ' clamp' : ''}" id="bio">${esc(bio)}</p>${bio.length > 220 ? '<button type="button" class="linkbtn" id="bio-toggle" aria-expanded="false">Mehr anzeigen</button>' : ''}` : ''}
           ${p.account_type === 'gewerblich' && (p.imprint || '').trim() ? `<details class="imprint" id="impressum"><summary>Impressum / Anbieterangaben</summary><p>${esc(p.imprint.trim())}</p></details>` : ''}
@@ -688,7 +690,8 @@
         loadOpen(),
         loadFavs(),
         // Kontotyp, Firmenname, Impressum (SQL „Kontotyp“; fehlt es, einfach ohne)
-        sb.from('profiles').select('account_type, company_name, imprint').eq('id', userId).maybeSingle().then(r => r, () => ({ error: true }))
+        sb.from('profiles').select('account_type, company_name, imprint, biz_status').eq('id', userId).maybeSingle()
+          .then(r => r.error ? sb.from('profiles').select('account_type, company_name, imprint').eq('id', userId).maybeSingle() : r).then(r => r, () => ({ error: true }))
       ]);
 
       if (pRes.error || !pRes.data) {
