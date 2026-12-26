@@ -51,6 +51,20 @@
       const h = (a.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
       if (h && h === page) a.setAttribute('aria-current', 'page');
     });
+    // Tipp auf einen Menüpunkt: Menü immer schließen (wichtig bei Sprüngen innerhalb derselben Seite, z. B. profil.html#einstellungen)
+    nav.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || a.id === 'lr-logout' || !nav.classList.contains('lr-open')) return;
+      nav.classList.remove('lr-open'); document.body.classList.remove('lr-menu-open');
+      const tg = $('lr-toggle'); if (tg) tg.setAttribute('aria-expanded', 'false');
+      try {
+        const u = new URL(a.href, location.href);
+        if (u.pathname === location.pathname && u.hash) {
+          if (u.hash === location.hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+          setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 30);
+        }
+      } catch { /* egal */ }
+    });
     nav.addEventListener('click', async (e) => {
       const out = e.target.closest('#lr-logout');
       if (!out) return;
