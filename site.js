@@ -41,7 +41,7 @@
   const sbw = () => document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
   sbw(); window.addEventListener('resize', sbw); window.addEventListener('load', sbw);
   // Grüner Kopfbereich am PC: Blätter am Seitenrand (wie auf der Startseite)
-  if (document.querySelector('.lr-band') && !document.querySelector('.deko-wrap')) {
+  if (document.querySelector('.lr-band, .lx-head, .lx-hero') && !document.querySelector('.deko-wrap')) {
     const d = document.createElement('div');
     d.className = 'lr-deko'; d.setAttribute('aria-hidden', 'true');
     d.innerHTML = '<img src="deko-blatt-links.svg" alt="" class="l" /><img src="deko-blatt-rechts.svg" alt="" class="r" />';
