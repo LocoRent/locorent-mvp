@@ -389,6 +389,11 @@
     .sx-acts { display: grid; gap: 0.6rem; max-width: 420px; margin: 0 auto; }
     .sx-acts .btn { min-height: 52px; border-radius: 999px; font-weight: 800; justify-content: center; }
     .sx-acts .btn:not(.primary) { background: #fff; }
+    .sx-gw { display: flex; align-items: center; gap: 0.85rem; max-width: 440px; margin: 1.1rem auto 0; padding: 0.85rem 1rem; border-radius: 18px; background: #0a1f16; background-image: radial-gradient(70% 140% at 100% 50%, rgba(216, 255, 92, 0.3), transparent 60%); color: #fff; text-decoration: none; text-align: left; box-shadow: 0 10px 26px rgba(10, 31, 22, 0.22); }
+    .sx-gw-n { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #d8ff5c; color: #0a1f16; font-family: var(--font-display, inherit); font-weight: 800; font-size: 1.25rem; transform: rotate(-4deg); }
+    .sx-gw b { display: block; color: #d8ff5c; font-size: 0.98rem; line-height: 1.25; }
+    .sx-gw small { display: block; color: rgba(255, 255, 255, 0.78); font-size: 0.82rem; line-height: 1.35; margin-top: 0.15rem; }
+    .sx-gw svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #d8ff5c; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; margin-left: auto; }
     .sx-tip { max-width: 440px; margin: 1.1rem auto 0.4rem; color: #2f4a38; font-size: 0.88rem; background: #e7f3df; border-radius: 14px; padding: 0.7rem 0.9rem; }
     .sx-close { margin-top: 0.4rem; }
     @media (max-width: 720px) {
@@ -734,6 +739,7 @@
           <a class="btn" id="sx-view" href="#">Inserat ansehen</a>
           <button type="button" class="btn" id="sx-new">＋ Weiteres Inserat erstellen</button>
         </div>
+        <a class="sx-gw" id="sx-gw" href="gewinnspiel.html#lose" hidden><span class="sx-gw-n">+2</span><span><b>Du hast gerade 2 Extra-Lose verdient!</b><small>Gewinnspiel: AirPods Pro 3. Schick uns deinen Profilnamen per Instagram-Nachricht, dann zählen sie.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
         <p class="sx-tip" id="sx-tip">💡 Tipp: Teile den Link in deiner Nachbarschafts- oder WhatsApp-Gruppe. Die ersten Anfragen kommen oft von Leuten aus deiner Nähe.</p>
         <button type="button" class="linkbtn sx-close" id="sx-close">Zu meinen Inseraten</button>
       </section>
@@ -1848,6 +1854,7 @@
       sxDone = d;
       const url = d.id ? new URL('mietobjekt.html?id=' + encodeURIComponent(d.id), location.href).href : '';
       $('sx-h').textContent = d.active ? 'Dein Inserat ist online!' : 'Dein Inserat ist gespeichert';
+      $('sx-gw').hidden = !(d.active && window.lrGw && window.lrGw.active());
       $('sx-sub').textContent = d.active ? 'Es ist jetzt für alle in der Suche sichtbar.' : 'Es ist pausiert und erst sichtbar, wenn du es aktivierst.';
       $('sx-card').href = url || '#';
       $('sx-card').innerHTML = `<span class="sxi">${d.img ? `<img src="${esc(d.img)}" alt="" />` : '📦'}</span><span class="sxt"><b>${esc(d.title)}</b><small>${d.city ? '📍 ' + esc(d.city) + ' · ' : ''}${esc(catLabel(d.cat) || '')}</small><strong>${esc(money(d.price))} € <span>/ Tag</span></strong></span>`;

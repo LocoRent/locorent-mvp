@@ -18,6 +18,25 @@
 
   const HEART = '<svg class="lr-i lr-hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg>';
 
+  // ---------- Gewinnspiel: nur im Aktionszeitraum sichtbar ----------
+  const GW_START = Date.parse('2027-01-05T00:00:00+01:00'), GW_END = Date.parse('2027-01-19T23:59:59+01:00');
+  window.lrGw = {
+    active: () => { const n = Date.now(); return n >= GW_START && n <= GW_END; },
+    daysLeft: () => Math.max(0, Math.floor((GW_END - Date.now()) / 86400000))
+  };
+  if (window.lrGw.active() && page === 'index.html') {
+    let hide = false; try { hide = localStorage.getItem('lr_gw_hide') === '2027'; } catch { /* egal */ }
+    const head = document.querySelector('.lr-head');
+    if (!hide && head) {
+      const d = window.lrGw.daysLeft();
+      const b = document.createElement('div');
+      b.className = 'lr-gwbar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Gewinnspiel');
+      b.innerHTML = `<a href="gewinnspiel.html"><span class="lr-gw-dot" aria-hidden="true"></span><b>Gewinne AirPods Pro 3</b><span class="lr-gw-s">+ 2 × 50 € Gutschein · ${d >= 1 ? 'noch ' + d + (d === 1 ? ' Tag' : ' Tage') : 'nur noch heute'}</span><span class="lr-gw-go">Mitmachen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><button type="button" aria-label="Hinweis ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+      b.querySelector('button').addEventListener('click', () => { b.remove(); try { localStorage.setItem('lr_gw_hide', '2027'); } catch { /* egal */ } });
+      head.insertAdjacentElement('afterend', b);
+    }
+  }
+
   // Breite der Bildlaufleiste (für Kopfbereiche über die volle Breite ohne seitliches Scrollen)
   const sbw = () => document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
   sbw(); window.addEventListener('resize', sbw); window.addEventListener('load', sbw);
@@ -94,7 +113,7 @@
     const main = loggedIn
       ? `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('nachrichten-inbox.html', 'chat', 'Nachrichten')}${row('favoriten.html', 'heart', 'Favoriten')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`
       : `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`;
-    const discover = `<div class="lr-sh-g"><h4>Entdecken</h4>${row('kategorien.html', 'grid', 'Kategorien')}${row('gesuche.html', 'search', 'Gesuche')}${row('angebote_neueste.html', 'sparkles', 'Neu eingestellt')}${row('angebote_beliebte.html', 'star', 'Beliebt')}</div>`;
+    const discover = `<div class="lr-sh-g"><h4>Entdecken</h4>${row('kategorien.html', 'grid', 'Kategorien')}${row('gesuche.html', 'search', 'Gesuche')}${row('angebote_neueste.html', 'sparkles', 'Neu eingestellt')}${row('angebote_beliebte.html', 'star', 'Beliebt')}${window.lrGw && window.lrGw.active() ? row('gewinnspiel.html', 'gift', 'Gewinnspiel <em class="lr-sh-new">Live</em>') : ''}</div>`;
     const mine = loggedIn ? `<div class="lr-sh-g"><h4>Mein Bereich</h4>${row('buchungen.html', 'calendar', 'Meine Buchungen')}${row('profil.html#statistik', 'award', 'Statistik &amp; Abzeichen')}${row('profil.html#einstellungen', 'settings', 'Einstellungen')}</div>` : '';
     const help = `<div class="lr-sh-g"><h4>Hilfe &amp; Infos</h4>${row('so-funktionierts.html', 'info', 'So funktioniert’s')}${row('sicher-mieten.html', 'shield', 'Sicher mieten')}${row('hilfe-faq.html', 'help', 'Hilfe &amp; FAQ')}${row('kontakt.html', 'mail', 'Kontakt')}</div>`;
     const appRow = (window.lrInstalled && window.lrInstalled()) ? '' : `<button type="button" class="lr-sh-app" id="lr-sh-app"><span class="lr-sh-ic">${I('phone')}</span><span><b>Locorent als App installieren</b><small id="lr-sh-app-t">Mit Push-Mitteilungen bei neuen Nachrichten</small></span></button>`;
