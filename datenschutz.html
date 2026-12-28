@@ -26,9 +26,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="fehler.js?v=2026122811"></script>
+  <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -124,9 +124,9 @@
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122810" />
-  <script src="site.js?v=2026122810" defer></script>
-  <script src="icons.js?v=2026122810" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122811" />
+  <script src="site.js?v=2026122811" defer></script>
+  <script src="icons.js?v=2026122811" defer></script>
 </head>
 <body class="lx-page p-datenschutz lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -180,6 +180,8 @@
           <li>Du kannst dein Konto jetzt selbst im Profil löschen. Wir beschreiben genau, was dabei entfernt wird (<a href="#speicherdauer">Abschnitt 15</a>).</li>
           <li>Eine Kopie deiner Daten lädst du selbst im Profil herunter (<a href="#rechte">Abschnitt 16</a>).</li>
           <li>Bewertungen gehören jetzt immer zu einer Buchung und bleiben verdeckt, bis beide bewertet haben (<a href="#bewertungen">Abschnitt 8</a>).</li>
+          <li>Neu: Die Schriften liegen jetzt auf unserer eigenen Seite. An Google wird beim Besuch von Locorent nichts mehr übertragen.</li>
+          <li>Neu: Klappt auf einer Seite etwas nicht, bekommen wir einen anonymen Hinweis, damit wir den Fehler beheben können (<a href="#lokal">Abschnitt 12</a>).</li>
           <li>Neu: anonyme Besucherzählung ohne Cookies und ohne IP-Adresse (<a href="#lokal">Abschnitt 12</a>).</li>
           <li>Neu: Suchbegriffe werden ohne Bezug zur Person gezählt, damit wir fehlende Angebote erkennen (<a href="#lokal">Abschnitt 12</a>).</li>
           <li>Neu: automatische Betrugshinweise, Prüfung gemeldeter Chats und Tempo-Grenzen gegen Spam (<a href="#kontakt">Abschnitt 10</a>).</li>
@@ -337,7 +339,7 @@
                   <tr><td><strong>Übergabeprotokoll</strong><br /><code>locorent_protokoll</code></td><td>Merkt sich dein angefangenes Übergabe- oder Rückgabeprotokoll mit Namen, Fotos und Unterschriften, damit nichts verloren geht. Das PDF entsteht direkt auf deinem Gerät, nichts davon wird an uns übertragen.</td><td>Bis du ein neues Protokoll anfängst oder die Daten löschst</td></tr>
                   <tr><td><strong>Nicht mitzählen (nur Admins)</strong><br /><code>locorent_no_stats</code></td><td>Wird nur im Admin-Bereich gesetzt, damit die Besuche der Betreiber nicht in der Besucherzählung landen.</td><td>Bis du sie löschst</td></tr>
                   <tr><td><strong>Hinweis „Als App installieren“</strong><br /><code>locorent_app_hint</code></td><td>Zählt deine Besuche und merkt sich, ob du den Hinweis geschlossen oder Locorent installiert hast, damit er nicht ständig erscheint.</td><td>Bis du sie löschst</td></tr>
-                  <tr><td><strong>App-Zwischenspeicher</strong><br /><code>locorent-v4</code> (Service Worker)</td><td>Speichert Seiten und Icons, damit Locorent als App schnell startet und ohne Internet eine Hinweisseite zeigt. Inhalte aus deinem Konto, Nachrichten oder Inserate werden hier nicht gespeichert.</td><td>Bis zur nächsten Version der Seite oder bis du ihn löschst</td></tr>
+                  <tr><td><strong>App-Zwischenspeicher</strong><br /><code>locorent-v…</code> (Service Worker)</td><td>Speichert Seiten, Schriften und Icons, damit Locorent als App schnell startet und ohne Internet eine Hinweisseite zeigt. Inhalte aus deinem Konto, Nachrichten oder Inserate werden hier nicht gespeichert.</td><td>Bis zur nächsten Version der Seite oder bis du ihn löschst</td></tr>
                   <tr><td><strong>Hinweis-Banner</strong><br /><code>lr_banner</code>, <code>lr_banner_x</code></td><td>Merkt sich bis zu 10 Minuten den aktuellen Hinweis oben auf der Seite, damit er nicht bei jedem Klick neu geladen wird, und ob du ihn geschlossen hast.</td><td>Bis du den Tab schließt</td></tr>
                   <tr><td><strong>Angefangene Chat-Nachricht</strong><br /><code>lr_chatdraft_…</code></td><td>Damit eine angefangene Nachricht beim Neuladen nicht verloren geht.</td><td>Bis du den Tab schließt</td></tr>
                   <tr><td><strong>Gezählte Aufrufe</strong><br /><code>lr_viewed_…</code></td><td>Damit ein Inserat pro Besuch nur einmal als aufgerufen zählt.</td><td>Bis du den Tab schließt</td></tr>
@@ -360,6 +362,9 @@
             <p>Damit wir wissen, ob Locorent gefunden wird, zählen wir Seitenaufrufe. Bei jedem Aufruf übermittelt die Seite an unsere Datenbank bei Supabase nur: welche Seite aufgerufen wurde (ohne weitere Angaben aus der Adresse), grob woher der Besuch kommt (zum Beispiel Instagram, Google oder direkt), ob es ein Handy oder ein Computer ist und ob der Aufruf von außerhalb kam. Gespeichert wird davon nur eine Summe pro Tag, etwa „heute 12 Aufrufe der Startseite über Instagram vom Handy“.</p>
             <p>Dabei setzen wir kein Cookie, speichern nichts auf deinem Gerät, speichern keine IP-Adresse und keine Nutzer-ID und bilden kein Profil. Einzelne Besuche oder Personen lassen sich so nicht nachverfolgen. Die Tagessummen löschen wir nach zwei Jahren. Rechtsgrundlage ist unser berechtigtes Interesse, die Reichweite und Nutzung unserer Plattform zu verstehen (Art. 6 Abs. 1 lit. f DSGVO).</p>
             <p><b>Suchbegriffe:</b> Wenn du die Suche nutzt, speichern wir den eingegebenen Suchbegriff, den gewählten Ort, die Kategorie und wie viele Treffer es gab, ohne Konto, ohne Nutzer-ID und ohne IP-Adresse. Damit sehen wir, wonach gesucht wird, das es auf Locorent noch nicht gibt, und können gezielt neue Anbieter gewinnen. Damit dieselbe Suche nicht mehrfach gezählt wird, merkt sich dein Browser die letzten Suchen im <em>Session Storage</em>, bis du den Tab schließt. Die Einträge löschen wir nach 180 Tagen. Bitte gib in die Suche keine persönlichen Daten ein. Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung des Angebots (Art. 6 Abs. 1 lit. f DSGVO).</p>
+            <h3>Automatische Hinweise bei Fehlern</h3>
+            <p>Klappt auf einer Seite etwas nicht, zum Beispiel weil ein Skript abstürzt oder ein Foto nicht hochgeladen werden kann, schickt die Seite automatisch einen Hinweis an unsere Datenbank bei Supabase. Er enthält nur: welche Seite betroffen ist (ohne weitere Angaben aus der Adresse), den technischen Fehlertext, die Stelle im Programm, die Version der Seite sowie Gerätetyp und Browser (etwa „iPhone, Safari“). E-Mail-Adressen, Kennungen und lange Nummern werden vorher aus dem Text entfernt.</p>
+            <p>Gleiche Fehler zählen wir zusammen. Dabei setzen wir kein Cookie, speichern nichts auf deinem Gerät und speichern weder IP-Adresse noch Nutzer-ID. Tritt ein Fehler 60 Tage lang nicht mehr auf, wird der Eintrag gelöscht. Rechtsgrundlage ist unser berechtigtes Interesse an einer funktionierenden und sicheren Website (Art. 6 Abs. 1 lit. f DSGVO).</p>
           </article>
 
           <article id="dienste" data-toc="Externe Dienste im Überblick">
@@ -371,7 +376,6 @@
                 <tbody>
                   <tr><td><strong>Supabase</strong><br />(Supabase Inc., USA)</td><td>Datenbank, Login, Fotos, Nachrichten in Echtzeit</td><td>Alle Daten aus den Abschnitten 5 bis 10, IP-Adresse</td></tr>
                   <tr><td><strong>GitHub Pages</strong><br />(GitHub, Inc., USA)</td><td>Auslieferung der Website</td><td>IP-Adresse, Zugriffsdaten</td></tr>
-                  <tr><td><strong>Google Fonts</strong><br />(Google Ireland Ltd.)</td><td>Darstellung der Schriftarten</td><td>IP-Adresse, Browserdaten</td></tr>
                   <tr><td><strong>jsDelivr</strong><br />(Content-Delivery-Netzwerk)</td><td>Software-Bibliothek für die Verbindung zu Supabase</td><td>IP-Adresse, Browserdaten</td></tr>
                   <tr><td><strong>unpkg</strong><br />(Content-Delivery-Netzwerk)</td><td>Software für die Kartenansicht, erst beim Öffnen der Karte</td><td>IP-Adresse, Browserdaten</td></tr>
                   <tr><td><strong>Photon</strong><br />(komoot GmbH)</td><td>Ortsvorschläge beim Tippen in ein Ortsfeld</td><td>Eingegebener Suchbegriff, IP-Adresse</td></tr>

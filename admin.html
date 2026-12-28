@@ -13,11 +13,24 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="fehler.js?v=2026122811"></script>
+  <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    /* Schriften: liegen auf der eigenen Seite, es wird nichts von Google geladen. „-ext“ lädt nur, wenn Buchstaben wie ş, ł oder č vorkommen. */
+    @font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 600; font-display: swap; src: url('schrift-titel-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 800; font-display: swap; src: url('schrift-titel-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400; font-display: swap; src: url('schrift-text-400-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 500; font-display: swap; src: url('schrift-text-500-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 600; font-display: swap; src: url('schrift-text-600-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 700; font-display: swap; src: url('schrift-text-700-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 600; font-display: swap; src: url('schrift-titel.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 800; font-display: swap; src: url('schrift-titel.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400; font-display: swap; src: url('schrift-text-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 500; font-display: swap; src: url('schrift-text-500.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 600; font-display: swap; src: url('schrift-text-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 700; font-display: swap; src: url('schrift-text-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     :root {
       --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
@@ -145,6 +158,15 @@
     .alert.done { opacity: 0.6; }
     .alert .top { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; align-items: baseline; }
     .alert b { font-size: 0.98rem; }
+    .alert .etx { background: rgba(20, 40, 28, 0.05); border-radius: 10px; padding: 0.5rem 0.7rem; font-size: 0.86rem; overflow-wrap: anywhere; }
+    .er-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid rgba(20, 40, 28, 0.07); }
+    .er-foot .note { margin: 0; flex: 1 1 220px; }
+    .subtabs .sm { display: none; }
+    @media (max-width: 640px) { .subtabs .lg { display: none; } .subtabs .sm { display: inline; } .subtabs button { padding: 0.55rem 0.95rem; } }
+    /* Technische Fehler stehen vorn, am Handy über die ganze Breite */
+    .td-grid #td-err-btn { order: -1; }
+    @media (max-width: 1024px) { .td-grid #td-err-btn { grid-column: 1 / -1; } }
+    #lr-app { display: none !important; }   /* „Als App installieren“ würde hier die untere Leiste verdecken */
     .ulist { display: grid; gap: 0.75rem; }
     .ucard { border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.85rem 1rem; display: grid; gap: 0.5rem; background: #fff; }
     .ucard.blocked { border-left: 5px solid var(--danger); background: #fffafa; }
@@ -562,6 +584,7 @@
             <button type="button" class="td" data-go="meld-kontakt"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></span><b id="td-a">–</b><span>Offene Anfragen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <button type="button" class="td" data-go="qualitaet"><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="td-o">–</b><span>Anfragen &gt; 48 Std. offen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <button type="button" class="td" data-go="biz-body" id="td-biz-btn" hidden><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b id="td-b">–</b><span>Gewerbe prüfen</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button type="button" class="td alarm" data-go="meld-fehler" id="td-err-btn" hidden><span class="td-ic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><b id="td-e">–</b><span>Technische Fehler</span><svg class="ai td-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </section>
         <section class="panel" aria-labelledby="v-h">
@@ -602,14 +625,22 @@
 
         <div data-pane="meld" hidden>
         <div class="subtabs" role="tablist" aria-label="Meldungen">
-          <button type="button" role="tab" data-ms="warn" aria-selected="true">Meldungen &amp; Warnungen<span class="sbadge" id="ms-w" hidden></span></button>
-          <button type="button" role="tab" data-ms="kontakt" aria-selected="false">Kontaktanfragen<span class="sbadge" id="ms-k" hidden></span></button>
+          <button type="button" role="tab" data-ms="warn" aria-selected="true"><span>Meldungen<span class="lg"> &amp; Warnungen</span></span><span class="sbadge" id="ms-w" hidden></span></button>
+          <button type="button" role="tab" data-ms="kontakt" aria-selected="false"><span class="lg">Kontaktanfragen</span><span class="sm">Anfragen</span><span class="sbadge" id="ms-k" hidden></span></button>
+          <button type="button" role="tab" data-ms="fehler" aria-selected="false">Fehler<span class="sbadge" id="ms-f" hidden></span></button>
         </div>
         <section class="panel" aria-labelledby="w-h" data-msec="warn">
           <div class="phead"><h2 id="w-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span>Warnungen</h2><span class="hint">Automatisch erkannt: Betrugssätze, Massennachrichten, sehr viele neue Chats, neue Konten mit vielen Inseraten</span></div>
           <div id="w-body"><div class="sk" style="height:90px"></div></div>
         </section>
 
+        <section class="panel" aria-labelledby="er-h" data-msec="fehler" hidden>
+          <div class="phead"><h2 id="er-h"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg></span>Technische Fehler</h2><span class="hint">Meldet sich von selbst, wenn bei Besuchern etwas nicht klappt. Anonym und zusammengezählt.</span></div>
+          <div id="er-body"><div class="sk" style="height:90px"></div></div>
+          <div class="er-foot"><button type="button" class="btn" id="er-test">Melder testen</button><p class="note" id="er-out" role="status">Löst absichtlich einen Fehler aus und schaut, ob er hier ankommt.</p></div>
+        </section>
+
+        <div id="ms-rest">
         <h2 class="sec"><span class="hic"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1.5 2h5L16 13h5"/></svg></span><span id="ms-title">Gemeldete Inserate &amp; Nutzer</span></h2>
         <div class="stats">
           <div class="stat" id="st-open-wrap"><b id="st-open">0</b><span>offen</span></div>
@@ -640,6 +671,7 @@
         </div>
 
         <div class="list" id="list" aria-live="polite"></div>
+        </div>
         </div>
 
         <div data-pane="inserate" hidden>
@@ -872,7 +904,7 @@
       $('st-rep-wrap').classList.toggle('hot', open.some(r => r.topic === 'melden'));
       $('st-paused').textContent = Object.values(listings).filter(l => l.is_available === false).length;
       $('st-today').textContent = rows.filter(r => new Date(r.created_at).toDateString() === today).length;
-      if (typeof renderAlerts === 'function' && alerts) { const b = $('b-meld'); const n = alerts.filter(a => a.status === 'offen').length + open.filter(r => r.topic === 'melden').length; b.hidden = !n; b.textContent = n; }
+      meldBadge();
 
       const t = $('topic').value, q = $('q').value.trim().toLowerCase();
       const vis = rows.filter(r => (state === 'alle' || (r.status || 'offen') === state)
@@ -938,8 +970,9 @@
     let msTab = 'warn';
     function setMs(v) {
       msTab = v;
-      document.querySelectorAll('[data-ms]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ms === v)));
+      document.querySelectorAll('[data-ms]').forEach(b => { const on = b.dataset.ms === v; b.setAttribute('aria-selected', String(on)); if (on) b.parentElement.scrollLeft = b.offsetLeft - 20; });
       document.querySelectorAll('[data-msec]').forEach(x => { x.hidden = x.dataset.msec !== v; });
+      $('ms-rest').hidden = v === 'fehler';
       $('topic').hidden = v === 'warn';
       const mo = $('topic').querySelector('option[value="melden"]'); if (mo) mo.hidden = true;
       if ($('topic').value === 'melden') $('topic').value = '';
@@ -955,12 +988,14 @@
     }
     document.querySelectorAll('[data-ws]').forEach(b => b.addEventListener('click', () => setWs(b.dataset.ws)));
     $('q').addEventListener('input', render);
-    $('reload').addEventListener('click', () => { load(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); });
+    $('reload').addEventListener('click', () => { load(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); loadErrors(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted && user) load(); });
 
     /* ---------- Besucher ---------- */
     const SRC = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', whatsapp: 'WhatsApp', google: 'Google', 'andere-suche': 'Andere Suchmaschinen', email: 'E-Mail', qr: 'QR-Code', direkt: 'Direkt / unbekannt', andere: 'Andere Seiten' };
-    const PAGE = { 'index.html': 'Startseite', 'verleiher.html': 'Für Verleiher und Vereine', 'anlaesse.html': 'Was hast du vor?', 'aushang.html': 'Aushang mit QR-Code', 'steuern-versicherung.html': 'Steuern und Versicherung', 'gewinnspiel.html': 'Gewinnspiel', 'mietobjekt.html': 'Inserat ansehen', 'search_results.html': 'Suche', 'mieten.html': 'Stadtseiten', 'kategorien.html': 'Kategorien', 'inserate.html': 'Meine Inserate / neu', 'register.html': 'Registrieren', 'login.html': 'Login', 'vermieter-profil.html': 'Profil ansehen', 'gesuche.html': 'Gesuche', 'nachrichten.html': 'Chat', 'nachrichten-inbox.html': 'Nachrichten' };
+    const PAGE = { 'index.html': 'Startseite', 'verleiher.html': 'Für Verleiher und Vereine', 'anlaesse.html': 'Was hast du vor?', 'aushang.html': 'Aushang mit QR-Code', 'steuern-versicherung.html': 'Steuern und Versicherung', 'gewinnspiel.html': 'Gewinnspiel', 'mietobjekt.html': 'Inserat ansehen', 'search_results.html': 'Suche', 'mieten.html': 'Stadtseiten', 'kategorien.html': 'Kategorien', 'inserate.html': 'Meine Inserate / neu', 'register.html': 'Registrieren', 'login.html': 'Login', 'vermieter-profil.html': 'Profil ansehen', 'gesuche.html': 'Gesuche', 'nachrichten.html': 'Chat', 'nachrichten-inbox.html': 'Nachrichten',
+      'angebote_neueste.html': 'Neueste Angebote', 'angebote_beliebte.html': 'Beliebte Angebote', 'bearbeiten.html': 'Inserat bearbeiten', 'buchungen.html': 'Buchungen', 'favoriten.html': 'Favoriten', 'profil.html': 'Mein Profil', 'bewertungen.html': 'Bewertungen', 'bewertung-schreiben.html': 'Bewertung schreiben', 'reset-password.html': 'Passwort vergessen', 'update-password.html': 'Neues Passwort',
+      'so-funktionierts.html': "So funktioniert's", 'vermieter-werden.html': 'Vermieter werden', 'vermieter-tipps.html': 'Tipps für Vermieter', 'sicher-mieten.html': 'Sicher mieten', 'hilfe-faq.html': 'Hilfe & FAQ', 'kontakt.html': 'Kontakt', 'mission.html': 'Unsere Mission', 'social-media.html': 'Folge uns', 'agb.html': 'AGB & Impressum', 'datenschutz.html': 'Datenschutz', 'admin.html': 'Admin-Bereich', '404.html': 'Seite nicht gefunden' };
     let days = 7;
     const nf = (n) => Number(n || 0).toLocaleString('de-DE');
     function rowbars(list, key, label, total) {
@@ -1188,11 +1223,15 @@
     }
     // Karte „Heute zu tun“
     let healthOpen48 = null;
+    function meldBadge() {
+      const n = (alerts || []).filter(a => a.status === 'offen').length + rows.filter(r => r.topic === 'melden' && (r.status || 'offen') === 'offen').length + errs.length;
+      $('b-meld').hidden = !n; $('b-meld').textContent = n;
+    }
     function msBadges() {
       const open = rows.filter(r => (r.status || 'offen') === 'offen');
       const w = open.filter(r => r.topic === 'melden').length + (alerts || []).filter(a => a.status === 'offen').length;
       const k = open.filter(r => r.topic !== 'melden').length;
-      [['ms-w', w], ['ms-k', k], ['ws-q', healthOpen48 || 0]].forEach(([id, n]) => { const el = $(id); if (el) { el.hidden = !n; el.textContent = n; } });
+      [['ms-w', w], ['ms-k', k], ['ms-f', errs.length], ['ws-q', healthOpen48 || 0]].forEach(([id, n]) => { const el = $(id); if (el) { el.hidden = !n; el.textContent = n; } });
     }
     /* ---------- Gewerbe prüfen ---------- */
     let bizRows = null;
@@ -1255,18 +1294,19 @@
       Object.entries(vals).forEach(([id, n]) => { if (id === 'td-o') return; $(id).textContent = n; $(id).closest('.td').classList.toggle('zero', !n); });
       if (healthOpen48 != null) { vals['td-o'] = healthOpen48; }
       if (bizRows) { vals['td-b'] = bizRows.length; const bb = $('td-b'); bb.textContent = bizRows.length; bb.closest('.td').classList.toggle('zero', !bizRows.length); }
+      $('td-err-btn').hidden = !errs.length; $('td-e').textContent = errs.length; vals['td-e'] = errs.length;
       const total = Object.values(vals).reduce((a, b) => a + b, 0);
       const to = $('td-o'); if (to) { to.textContent = healthOpen48 == null ? '–' : healthOpen48; to.closest('.td').classList.toggle('zero', !healthOpen48); to.closest('.td').classList.toggle('alarm', !!healthOpen48); }
       $('td-sub').textContent = total ? `${total} ${total === 1 ? 'Sache wartet' : 'Sachen warten'} auf dich.` : 'Alles erledigt – nichts offen. 🎉';
     }
     document.querySelector('.today').addEventListener('click', (e) => {
       const t = e.target.closest('[data-go]'); if (!t) return;
-      if (t.dataset.go === 'meld-warn' || t.dataset.go === 'meld-kontakt') { setMs(t.dataset.go === 'meld-warn' ? 'warn' : 'kontakt'); showPane('meld'); return; }
+      if (/^meld-/.test(t.dataset.go)) { setMs(t.dataset.go.slice(5)); showPane('meld'); return; }
       if (t.dataset.go === 'qualitaet') { setWs('qualitaet'); showPane('wachstum'); return; }
       const el = $(t.dataset.go); if (el) el.closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('qs-form').addEventListener('submit', (e) => { e.preventDefault(); const q = $('qs').value.trim(); if (q.length < 2) { toast('Mindestens 2 Zeichen eingeben.'); return; } openUser(q); });
-    $('all-reload').addEventListener('click', () => { load(); loadBiz(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); if (ilLoaded) loadIl(true); if (grLoaded) { loadGrowth(); loadGaps(); loadHealth(); } if (pane === 'nutzer') loadBlocked(); if (pane === 'einst') loadSettings(); toast('Aktualisiert.'); });
+    $('all-reload').addEventListener('click', () => { load(); loadBiz(); loadVisits(); loadFresh(); loadNewUsers(); loadNewBookings(); loadAlerts(); loadErrors(); if (ilLoaded) loadIl(true); if (grLoaded) { loadGrowth(); loadGaps(); loadHealth(); } if (pane === 'nutzer') loadBlocked(); if (pane === 'einst') loadSettings(); toast('Aktualisiert.'); });
     function greet(name) {
       const h = new Date().getHours();
       const g = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
@@ -1365,8 +1405,7 @@
       setTimeout(updateToday, 0);
       setTimeout(msBadges, 0);
       const open = alerts.filter(a => a.status === 'offen');
-      const b = $('b-meld'); const n = open.length + rows.filter(r => r.topic === 'melden' && (r.status || 'offen') === 'offen').length;
-      b.hidden = !n; b.textContent = n;
+      meldBadge();
       $('w-body').innerHTML = open.length ? `<div class="list">${open.map(a => `<div class="alert ${esc(a.kind)}">
           <div class="top"><b>${a.kind === 'betrug' ? '🚨' : '⚠️'} ${esc(ALERT[a.kind] || a.kind)}: ${esc(a.detail || '')}</b><span class="meta">${esc(ago(a.created_at))}</span></div>
           <span class="meta">Von <a href="vermieter-profil.html?id=${encodeURIComponent(a.user_id || '')}" target="_blank" rel="noopener">${esc(names[a.user_id] || 'Unbekannt')}</a>${a.other_id ? ` an ${esc(names[a.other_id] || 'Unbekannt')}` : ''}${a.listing_id ? ` · <a href="mietobjekt.html?id=${encodeURIComponent(a.listing_id)}" target="_blank" rel="noopener">Inserat</a>` : ''}</span>
@@ -1384,6 +1423,93 @@
       if (error) { console.error(error); toast('Das hat nicht geklappt.'); b.disabled = false; return; }
       alerts.forEach(a => { if (ids.includes(a.id)) a.status = 'erledigt'; });
       renderAlerts();
+    });
+
+    /* ---------- Technische Fehler (Fehler-Melder, siehe fehler.js) ---------- */
+    let errs = [];
+    // Art → [Name, Erklärung, dringend?]
+    const ERR = {
+      skript: ['Skript', 'Ein Skript ist abgebrochen. Ein Teil der Seite hat dann vielleicht nicht reagiert.'],
+      datenbank: ['Datenbank', 'Die Datenbank hat eine Anfrage abgelehnt.'],
+      konto: ['Konto', 'Registrieren oder Einloggen ist fehlgeschlagen. Das passiert auch, wenn die Notbremse an ist.', true],
+      mail: ['Mail', 'Eine Mail ging nicht raus, zum Beispiel die Bestätigung beim Registrieren. Prüfe zuerst dein Postfach bei IONOS.', true],
+      foto: ['Foto', 'Ein Foto konnte nicht hochgeladen werden.'],
+      datei: ['Datei', 'Diese Datei fehlt auf GitHub. Lade sie aus der letzten ZIP noch einmal hoch.', true],
+      baustein: ['Baustein', 'Ein Baustein von einem fremden Server hat nicht geladen. Ohne ihn gehen Suche und Login nicht.', true],
+      ort: ['Ortssuche', 'Die Ortsvorschläge kamen nicht. Meist sind dort gerade zu viele Anfragen, das gibt sich von selbst.']
+    };
+    function errWhy(x) {
+      const m = x.message || '';
+      if (/\[(PGRST20\d|42703|42P01|42883)\]/.test(m)) return 'In der Datenbank fehlt etwas. Wahrscheinlich wurde eine SQL-Datei noch nicht ausgeführt.';
+      if (/\[42501\]/.test(m)) return 'Die Datenbank hat den Zugriff verweigert. Entweder fehlt eine Erlaubnis oder jemand wollte etwas, das er nicht darf.';
+      if (/\[57014\]|timeout/i.test(m)) return 'Die Datenbank war zu langsam und hat abgebrochen.';
+      if (/over_email_send_rate_limit/.test(m)) return 'Supabase verschickt pro Stunde nur eine begrenzte Zahl von Mails, und die ist erreicht. Erhöhe sie unter Authentication → Rate Limits.';
+      if (/^Seite fehlt/.test(m)) return 'Ein Link führt zu einer Seite, die es nicht gibt. Fehlt die Datei auf GitHub?';
+      return (ERR[x.kind] || ERR.skript)[1];
+    }
+    const errPage = (x) => PAGE[x.page] || String(x.page || '').replace(/\.html$/, '') || (/^(datei|baustein|ort)$/.test(x.kind) ? 'Ganze Website' : 'Andere Seite');
+    const errTimes = (n) => n === 1 ? 'einmal' : `${nf(n)}-mal`;
+    const errText = (x) => `Seite: ${x.page || errPage(x)}\nArt: ${x.kind}\nText: ${x.message}\nStelle: ${x.place || '–'}\nGerät: ${x.browser || '–'}\nWie oft: ${errTimes(x.n)}, zuerst ${fmtTime(x.first_at)}, zuletzt ${fmtTime(x.last_at)}\nStand: ${x.version || '–'}`;
+    async function loadErrors() {
+      const { data, error } = await sb.from('site_errors').select('*').eq('status', 'offen').order('last_at', { ascending: false }).limit(100);
+      errs = error ? [] : data || [];
+      if (error) { console.error(error); $('er-body').innerHTML = `<p class="note">${missingFn(error) ? 'Noch nicht eingerichtet: Führe in Supabase <code>supabase-fehler-melder.sql</code> aus.' : 'Fehler konnten nicht geladen werden.'}</p>`; msBadges(); updateToday(); return; }
+      renderErrors();
+    }
+    function renderErrors() {
+      meldBadge(); msBadges(); updateToday();
+      $('er-body').innerHTML = errs.length ? `<div class="list">${errs.map(x => {
+        const k = ERR[x.kind] || ERR.skript;
+        return `<article class="alert${k[2] ? ' betrug' : ''}" data-key="${esc(x.key)}">
+          <div class="top"><b>${esc(errPage(x))}</b><span class="chip${k[2] ? ' red' : ''}">${esc(k[0])}</span><span class="meta">${esc(ago(x.last_at))} · ${esc(errTimes(x.n))}</span></div>
+          <span>${esc(errWhy(x))}</span>
+          <span class="etx">${esc(x.message)}</span>
+          <span class="meta">${esc([x.place, x.browser].filter(Boolean).join(' · '))}</span>
+          <div class="acts"><button type="button" class="btn primary" data-eact="copy">Kopieren</button><button type="button" class="btn" data-eact="done">✓ Erledigt</button><button type="button" class="btn" data-eact="mute">Nicht mehr melden</button></div>
+        </article>`; }).join('')}</div>
+        ${errs.length > 1 ? '<div class="acts" style="margin-top:0.8rem"><button type="button" class="btn" data-eact="copyall">Alle kopieren</button><button type="button" class="btn" data-eact="doneall">✓ Alle erledigt</button></div>' : ''}
+        <p class="note" style="margin-top:0.8rem">Kopieren, bei Claude im Chat einfügen und beheben lassen. „Erledigt“ löscht den Eintrag. Tritt der Fehler wieder auf, steht er wieder hier.</p>`
+        : '<p class="note">Keine technischen Fehler. 👍</p>';
+    }
+    async function errCopy(list) {
+      const txt = `Technische Fehler auf Locorent:\n\n${list.map(errText).join('\n\n')}`;
+      try { await navigator.clipboard.writeText(txt); toast('Kopiert.'); return; } catch { /* Ersatzweg für ältere Geräte */ }
+      const a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(a); a.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch { /* egal */ } a.remove();
+      toast(ok ? 'Kopiert.' : 'Kopieren hat nicht geklappt.');
+    }
+    $('er-body').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-eact]'); if (!b) return;
+      const act = b.dataset.eact, art = b.closest('[data-key]'), x = art && errs.find(q => q.key === art.dataset.key);
+      if (act === 'copy') return errCopy([x]);
+      if (act === 'copyall') return errCopy(errs);
+      if (act === 'doneall' && !armed(b, `Wirklich alle ${errs.length} löschen?`)) return;
+      const keys = act === 'doneall' ? errs.map(q => q.key) : [x.key];
+      b.disabled = true;
+      const { error } = act === 'mute' ? await sb.from('site_errors').update({ status: 'ignoriert' }).in('key', keys) : await sb.from('site_errors').delete().in('key', keys);
+      if (error) { console.error(error); toast('Das hat nicht geklappt.'); b.disabled = false; return; }
+      errs = errs.filter(q => !keys.includes(q.key));
+      renderErrors();
+      toast(act === 'mute' ? 'Dieser Fehler wird nicht mehr angezeigt.' : 'Erledigt.');
+    });
+    // Test: absichtlich einen Fehler auslösen und nachsehen, ob er in der Datenbank ankommt
+    $('er-test').addEventListener('click', async () => {
+      const b = $('er-test'), out = $('er-out');
+      if (!(window.lrFehler && window.lrFehler.an)) { out.textContent = 'Der Melder läuft hier nicht. Er arbeitet nur auf www.locorent.de und braucht die Datei fehler.js auf GitHub.'; return; }
+      b.disabled = true; out.textContent = 'Test läuft …';
+      setTimeout(() => { throw new Error(`Locorent-Test ${1000 + Math.floor(Math.random() * 9000)}: absichtlicher Fehler`); }, 0);
+      let ok = false, err = null;
+      for (let i = 0; i < 6 && !ok && !err; i++) {
+        await new Promise(z => setTimeout(z, 700));
+        const r = await sb.from('site_errors').select('key').like('message', '%Locorent-Test%').limit(1);
+        err = r.error; ok = !!(r.data && r.data.length);
+      }
+      if (ok) await sb.from('site_errors').delete().like('message', '%Locorent-Test%');
+      if (err) console.error(err);
+      out.textContent = ok ? '✓ Der Melder funktioniert. Der Test-Fehler ist angekommen und schon wieder gelöscht.'
+        : err && missingFn(err) ? 'Noch nicht eingerichtet: Führe in Supabase supabase-fehler-melder.sql aus.'
+        : 'Der Test-Fehler ist nicht angekommen. Prüfe, ob supabase-fehler-melder.sql ausgeführt wurde.';
+      b.disabled = ok;
     });
 
     /* ---------- Nutzer ---------- */
@@ -1998,6 +2124,7 @@
       loadNewUsers();
       loadNewBookings();
       loadAlerts();
+      loadErrors();
       loadHealth();
       loadBiz();
       sb.from('site_settings').select('value').eq('key', 'stopp').maybeSingle().then(({ data }) => { $('b-einst').hidden = !(data && Object.values(data.value || {}).some(Boolean)); });

@@ -1,7 +1,8 @@
 // Locorent Service Worker: macht die Seite installierbar und zeigt offline eine freundliche Meldung.
 // Seiten kommen immer frisch aus dem Netz (nur ohne Netz aus dem Speicher). Daten von Supabase werden nie gespeichert.
-const VERSION = 'locorent-v87';
-const CORE = ['./', 'index.html', 'manifest.json', 'pwa.js', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'apple-touch-icon.png'];
+const VERSION = 'locorent-v88';
+const CORE = ['./', 'index.html', 'manifest.json', 'pwa.js', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'apple-touch-icon.png',
+  'schrift-titel.woff2', 'schrift-text-400.woff2', 'schrift-text-500.woff2', 'schrift-text-600.woff2', 'schrift-text-700.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
@@ -25,7 +26,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Supabase, Schriften, Karten: immer direkt aus dem Netz
+  if (url.origin !== self.location.origin) return; // Supabase und Karten: immer direkt aus dem Netz
 
   // Seiten: zuerst Netz, sonst gespeicherte Version, sonst Offline-Hinweis
   if (req.mode === 'navigate') {
@@ -58,6 +59,19 @@ self.addEventListener('fetch', (e) => {
       } catch {
         return (await cache.match(req)) || new Response('', { status: 504 });
       }
+    })());
+    return;
+  }
+
+  // Schriften ändern sich nicht: sofort aus dem Speicher, nur beim ersten Mal aus dem Netz
+  if (/\.woff2$/i.test(url.pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      const hit = await cache.match(url.pathname, { ignoreVary: true });
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) cache.put(url.pathname, res.clone());
+      return res;
     })());
     return;
   }

@@ -27,9 +27,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="fehler.js?v=2026122811"></script>
+  <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -105,9 +105,9 @@
       #au-print { display: block !important; width: 100%; height: auto; max-height: 100vh; object-fit: contain; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122810" />
-  <script src="site.js?v=2026122810" defer></script>
-  <script src="icons.js?v=2026122810" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122811" />
+  <script src="site.js?v=2026122811" defer></script>
+  <script src="icons.js?v=2026122811" defer></script>
 </head>
 <body class="lx-page p-aushang lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -531,7 +531,9 @@
     async function render() {
       out = null;
       const n = ++seq;
-      try { await Promise.all([document.fonts.load("800 100px 'Bricolage Grotesque'"), document.fonts.load('700 40px Figtree'), document.fonts.load('500 40px Figtree')]); } catch { /* Ersatzschrift */ }
+      // Mit dem Text laden, damit auch Buchstaben wie ş, ł oder č gleich in der richtigen Schrift erscheinen
+      const w = 'a ' + [...document.querySelectorAll('main input, main textarea, main select')].map(e => e.selectedOptions ? e.selectedOptions[0]?.text || '' : e.value).join(' ');
+      try { await Promise.all([document.fonts.load("800 100px 'Bricolage Grotesque'", w), document.fonts.load('700 40px Figtree', w), document.fonts.load('500 40px Figtree', w)]); } catch { /* Ersatzschrift */ }
       const s = await spec(); if (n !== seq) return;
       const x = $('paper').getContext('2d'); poster(x, s);
       window.auSpec = { url: s.url, photos: s.photos.length };
