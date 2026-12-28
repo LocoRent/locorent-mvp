@@ -33,11 +33,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
       --danger: #b3261e; --star: #f2b01e;
-      --line: rgba(20, 40, 28, 0.12);
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1);
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -50,42 +50,29 @@
     button, textarea { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
-    .narrow { max-width: 760px; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2.25rem 0 1rem; }
-    .crumb { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-weight: 700; font-size: 0.92rem; color: var(--forest); margin-bottom: 0.9rem; }
-    .crumb:hover { text-decoration: underline; }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.7rem); letter-spacing: -0.03em; line-height: 1.08; margin: 0; overflow-wrap: anywhere; }
     .lead { color: var(--muted); margin: 0.6rem 0 1.5rem; max-width: 620px; }
 
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.07); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: var(--sh-box); }
     .person { display: flex; align-items: center; gap: 0.9rem; padding-bottom: 1.25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); min-width: 0; }
     .person img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #e3ece0; flex: none; }
-    .person strong { display: block; font-family: var(--font-display); font-size: 1.15rem; overflow-wrap: anywhere; }
-    .person span { color: var(--muted); font-size: 0.92rem; }
+    .person strong { display: block; font-family: var(--font-display); font-size: 1.2rem; overflow-wrap: anywhere; }
+    .person span { color: var(--muted); font-size: 0.9rem; }
     .person > div { min-width: 0; }
-    .person .ctx { display: block; margin-top: 0.15rem; font-size: 0.88rem; }
+    .person .ctx { display: block; margin-top: 0.15rem; font-size: 0.9rem; }
     .person .ctx a { color: var(--forest); font-weight: 700; }
 
-    .banner { border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.95rem; }
-    .banner.edit { background: #fff7dd; border: 1px solid #ecd98c; }
-    .banner.draft { background: #eef5ea; border: 1px solid #cfe3c3; display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .banner { border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 1rem; }
+    .banner.edit { background: #fff7dd; border: 1px solid #f0dca0; }
+    .banner.draft { background: #eaf3e4; border: 1px solid #cfe3c3; display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
     .banner button { border: 0; background: none; color: var(--forest); font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
 
     .field { margin-bottom: 1.5rem; }
@@ -93,50 +80,29 @@
 
     .stars { display: flex; gap: 0.25rem; flex-wrap: wrap; }
     .star { width: 52px; height: 52px; border: 0; background: none; padding: 6px; border-radius: 12px; cursor: pointer; display: grid; place-items: center; }
-    .star svg { width: 100%; height: 100%; fill: #dfe6dc; stroke: #c4d0c2; stroke-width: 1; stroke-linejoin: round; transition: fill 0.15s ease, transform 0.15s ease; }
-    .star.on svg { fill: var(--star); stroke: #d9961a; }
+    .star svg { width: 100%; height: 100%; fill: #dfe7d6; stroke: #dfe7d6; stroke-width: 1; stroke-linejoin: round; transition: fill 0.15s ease, transform 0.15s ease; }
+    .star.on svg { fill: var(--star); stroke: #f2b01e; }
     .star:hover svg { transform: scale(1.1); }
     .rating-text { min-height: 1.6em; margin: 0.4rem 0 0; font-weight: 600; color: var(--forest); }
 
     .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
     .roles label { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 0.9rem; cursor: pointer; background: #fff; font-weight: 700; }
-    .roles label:has(input:checked) { border-color: var(--forest); background: #eef5ea; box-shadow: 0 0 0 2px rgba(63, 143, 91, 0.2); }
+    .roles label:has(input:checked) { border-color: var(--forest); background: #eaf3e4; box-shadow: 0 0 0 2px rgba(63, 143, 91, 0.2); }
     .roles input { width: 20px; height: 20px; accent-color: var(--forest); flex: none; margin: 2px 0 0; }
     .roles small { display: block; font-weight: 500; color: var(--muted); }
     .roles.bks { grid-template-columns: minmax(0, 1fr); }
-    .rolehint { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0 0; }
-    .preview .rtag { display: inline-block; font-size: 0.75rem; font-weight: 700; background: #eef5ea; color: var(--forest-deep); border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.3rem; }
-    .lowhint { background: #fdf3e7; border: 1px solid #f0d3ad; color: #6b4200; border-radius: var(--r-md); padding: 0.75rem 1rem; font-size: 0.93rem; margin-top: 0.6rem; }
+    .lowhint { background: #fdf3e7; border: 1px solid #f0dca0; color: #6b4200; border-radius: var(--r-md); padding: 0.75rem 1rem; font-size: 0.9rem; margin-top: 0.6rem; }
     .lowhint a { color: inherit; font-weight: 700; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
-    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink); min-height: 36px; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 36px; }
     .chip:hover { background: #eaf3e4; }
 
     textarea { width: 100%; min-height: 130px; padding: 0.9rem 1rem; border-radius: var(--r-md); border: 1px solid var(--line); background: #fff; color: var(--ink); resize: vertical; line-height: 1.5; }
     textarea:focus { border-color: var(--forest); outline: none; box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
-    .below { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.4rem; font-size: 0.88rem; color: var(--muted); }
-    .below .near { color: var(--danger); font-weight: 700; }
-    .warn { color: var(--danger); font-size: 0.88rem; font-weight: 600; margin-top: 0.35rem; }
+    .warn { color: var(--danger); font-size: 0.9rem; font-weight: 600; margin-top: 0.35rem; }
 
     /* Vorschau */
-    .preview { border: 1px dashed var(--line); border-radius: var(--r-md); padding: 1rem; background: #fbfdf9; }
-    .preview .who { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-bottom: 0.35rem; font-weight: 700; }
-    .preview .who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #e3ece0; }
-    .preview .pst { color: var(--star); letter-spacing: 0.08em; }
-    .preview .pst .off { color: #d4ddd1; }
-    .preview p { margin: 0.2rem 0 0; color: #2b4034; overflow-wrap: anywhere; }
-    .preview .date { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
-    .preview .empty { color: var(--muted); font-style: italic; }
-
-    .confirm { display: flex; gap: 0.7rem; align-items: flex-start; background: #f8fbf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.85rem 1rem; cursor: pointer; margin-bottom: 1.25rem; }
-    .confirm input { width: 20px; height: 20px; accent-color: var(--forest); flex: none; margin: 2px 0 0; }
-    .confirm small { display: block; color: var(--muted); }
-
-    .rules { background: #eef5ea; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; font-size: 0.93rem; color: var(--ink); margin-bottom: 1.25rem; }
-    .rules strong { display: block; margin-bottom: 0.25rem; }
-    .rules ul { margin: 0.2rem 0 0; padding-left: 1.2rem; color: var(--muted); }
-    .rules a { color: var(--forest); font-weight: 700; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
@@ -146,53 +112,33 @@
     .btn.danger-o:hover { background: rgba(179, 38, 30, 0.08); }
     .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .actions .primary { flex: 1 1 220px; }
     .delzone { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
-    .delzone p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+    .delzone p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
     .msg { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--r-md); font-weight: 600; }
     .msg.err { background: #fdeceb; color: var(--danger); border: 1px solid #f3c4c1; }
-    .msg.ok { background: #e7f3df; color: var(--forest-deep); border: 1px solid #c8e0b8; }
+    .msg.ok { background: #dcefd3; color: var(--forest); border: 1px solid #c8e0b8; }
 
     .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 3rem 1.5rem; }
-    .state h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.4rem; }
+    .state h2 { font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 0.4rem; }
     .state p { color: var(--muted); margin: 0 auto 1.25rem; max-width: 460px; }
-    .skeleton .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 10px; height: 18px; margin-bottom: 1rem; }
+    .skeleton .sk { background: linear-gradient(90deg, #e3ece0 25%, #eaf3e4 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 12px; height: 18px; margin-bottom: 1rem; }
     @keyframes shimmer { to { background-position: -200% 0; } }
-
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
     @media (max-width: 760px) {
       .roles { grid-template-columns: minmax(0, 1fr); }
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.5rem; }
       .card { padding: 1.15rem; }
       .star { width: 48px; height: 48px; }
-      .below { flex-direction: column; gap: 0.2rem; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-bewerten lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -221,14 +167,14 @@
     <section class="lx-head" aria-label="Seitenkopf">
       <div class="lx-in">
       <div class="lxh">
-        <a class="crumb" id="back" href="index.html">← Zurück</a>
+        <a id="back" href="index.html" hidden></a>
         <span class="eyebrow">Deine Meinung</span>
         <h1>Bewertung <em>abgeben</em></h1>
         <p class="lead">Deine ehrliche Erfahrung hilft anderen bei der Entscheidung. Bleib sachlich und fair.</p>
       </div>
       </div>
     </section>
-    <div class="wrap narrow">
+    <div class="wrap">
       <div id="view" aria-live="polite">
         <div class="card skeleton" aria-hidden="true"><div class="sk" style="width:55%"></div><div class="sk" style="width:80%"></div><div class="sk" style="height:110px"></div></div>
       </div>
@@ -294,6 +240,7 @@
     };
     const CHIPS_MID = ['Hat geklappt', 'Kleine Verzögerung', 'Etwas schwer erreichbar', 'Zustand okay'];
     const DRAFT_MAX_AGE = 30 * 86400000; // alte Entwürfe im Browser nach 30 Tagen löschen
+    const STAR_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z';
     const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
     // Telefonnummern, E-Mail-Adressen und Links gehören nicht in öffentliche Bewertungen
     const CONTACT_RE = /([\w.+-]+@[\w-]+\.[\w.]+)|(\+?\d[\d\s/().-]{6,}\d)|(https?:\/\/|www\.)/i;
@@ -326,11 +273,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
     }
-    function avatarFallback(name) {
-      const letters = (String(name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e5a3a"/><text x="32" y="40" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#c8ea6a" text-anchor="middle">${esc(letters)}</text></svg>`;
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-    }
+    function initials(name) { return (String(name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase(); }
     function safeImg(url) { return /^https:\/\//i.test(url || '') ? url : ''; }
     const store = {
       get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -373,7 +316,7 @@
 
     /* ---------- Zustände ---------- */
     function showState(title, text, label, href, label2, href2) {
-      $('view').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${label ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : ''}${label2 ? ` <a class="btn" href="${esc(href2)}">${esc(label2)}</a>` : ''}</div>`;
+      $('view').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row">${label ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : ''}${label2 ? `<a class="btn" href="${esc(href2)}">${esc(label2)}</a>` : ''}</div></div>`;
     }
 
     /* ---------- Die Buchung, um die es geht ---------- */
@@ -408,7 +351,7 @@
     /* ---------- Formular ---------- */
     function renderForm(carry) {
       const name = target.name || 'Nutzer';
-      const avatar = safeImg(target.avatar_url) || avatarFallback(name);
+      const avatar = safeImg(target.avatar_url);
       role = sel.role;
       existing = sel.my_rating != null ? { rating: sel.my_rating, comment: sel.my_comment || '' } : null;
       isUpdate = !!existing;
@@ -424,9 +367,10 @@
           : '';
 
       $('view').innerHTML = `
+        <div class="lx-cols"><div class="lx-main">
         <form class="card" id="form" novalidate>
           <div class="person">
-            <img src="${esc(avatar)}" alt="" id="p-avatar" />
+            <span class="rv-av" aria-hidden="true">${esc(initials(name))}${avatar ? `<img src="${esc(avatar)}" alt="" id="p-avatar" />` : ''}</span>
             <div><strong>${esc(name)}</strong><span>${target.city ? esc(target.city) : 'Mitglied bei Locorent'}</span>${ctxHtml()}</div>
           </div>
           ${bookingField()}
@@ -445,25 +389,16 @@
           </div>
 
           <div class="field">
-            <label for="comment">Kommentar</label>
+            <div class="lab"><label for="comment">Kommentar</label><span class="count" id="counter">0 / ${MAX}</span></div>
             <div class="chips" id="chips" aria-label="Schnellauswahl"></div>
             <textarea id="comment" maxlength="${MAX}" placeholder="Was lief gut, was weniger? (max. ${MAX} Zeichen)" aria-describedby="counter c-warn"></textarea>
-            <div class="below"><span>Keine Telefonnummern, E-Mail-Adressen oder Links.</span><span id="counter">0 / ${MAX}</span></div>
+            <div class="help">Keine Telefonnummern, E-Mail-Adressen oder Links.</div>
             <div class="warn" id="c-warn" hidden>Bitte entferne Kontaktdaten oder Links. Bewertungen sind öffentlich.</div>
           </div>
 
           <div class="field">
             <span class="lbl">So sieht deine Bewertung später auf dem Profil aus</span>
             <div class="preview" id="preview" aria-live="off"></div>
-          </div>
-
-          <div class="rules">
-            <strong>So bleiben Bewertungen fair</strong>
-            <ul>
-              <li>Deine Bewertung bleibt verdeckt, bis ${firstName()} auch bewertet hat, spätestens bis zum ${esc(visible)}. Keiner sieht vorher, was der andere schreibt.</li>
-              <li>Bis dahin kannst du sie ändern. Danach ist sie öffentlich und nicht mehr änderbar.</li>
-              <li>Keine Beleidigungen, Falschaussagen oder Bewertungen als Druckmittel (<a href="agb.html#bewertungen" target="_blank" rel="noopener">AGB Punkt 8</a>).</li>
-            </ul>
           </div>
 
           <div class="actions">
@@ -473,9 +408,18 @@
           <div id="msg" role="alert"></div>
 
           ${isUpdate ? `<div class="delzone"><p>Du möchtest deine Bewertung zurückziehen?</p><button type="button" class="btn danger-o" id="del">Bewertung löschen</button></div>` : ''}
-        </form>`;
+        </form>
+        </div>
+        <aside class="lx-aside"><section class="card">
+          <h2 class="bt">So bleiben Bewertungen fair</h2>
+          <ul class="dots">
+            <li>Deine Bewertung bleibt verdeckt, bis ${firstName()} auch bewertet hat, ${visible ? `spätestens am ${esc(visible)}` : 'spätestens nach Ablauf der Frist'}. Keiner sieht vorher, was der andere schreibt.</li>
+            <li>Bis dahin kannst du sie ändern. Danach ist sie öffentlich und nicht mehr änderbar.</li>
+            <li>Keine Beleidigungen, Falschaussagen oder Bewertungen als Druckmittel (<a href="agb.html#bewertungen" target="_blank" rel="noopener">AGB Punkt 8</a>).</li>
+          </ul>
+        </section></aside></div>`;
 
-      $('p-avatar').addEventListener('error', (e) => { e.target.src = avatarFallback(name); }, { once: true });
+      if ($('p-avatar')) $('p-avatar').addEventListener('error', (e) => e.target.remove(), { once: true });
       if (existing) $('comment').value = String(existing.comment || '').slice(0, MAX);
       if (hasDraft) {
         if (draft.rating) rating = Number(draft.rating) || rating;
@@ -515,22 +459,30 @@
       $('chips').innerHTML = list.map(s => `<button type="button" class="chip" data-s="${esc(s)}">+ ${esc(s)}</button>`).join('');
     }
 
+    function stars(n, label) {
+      const r = Math.round(Number(n) || 0);
+      return `<span class="stars" role="img" aria-label="${esc(label || `${r} von 5 Sternen`)}">` +
+        [1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" class="${i <= r ? 'f' : ''}" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`).join('') + '</span>';
+    }
+    // Vorschau: genau derselbe Kasten, der später im Profil steht
     function renderPreview() {
       const name = (me && me.name) || 'Du';
-      const av = safeImg(me && me.avatar_url) || avatarFallback(name);
+      const av = safeImg(me && me.avatar_url);
       const c = $('comment').value.trim();
-      const stars = [1, 2, 3, 4, 5].map(n => n <= rating ? '★' : '<span class="off">★</span>').join('');
-      $('preview').innerHTML = `
-        <div class="who"><img src="${esc(av)}" alt="" /> ${esc(name)} <span class="date">· ${esc(new Date().toLocaleDateString('de-DE'))}</span>${role ? `<span class="rtag">${esc(ROLE_LABEL[role])}</span><span class="rtag">✓ Verifizierte Miete</span>` : ''}</div>
-        <div class="pst" aria-label="${rating} von 5 Sternen">${rating ? stars : '<span class="empty">Noch keine Sterne</span>'}</div>
-        <p>${c ? esc(c) : '<span class="empty">Dein Kommentar erscheint hier.</span>'}</p>`;
+      $('preview').innerHTML = `<article class="review">
+        <span class="rv-av" aria-hidden="true">${esc(initials(name))}${av ? `<img src="${esc(av)}" alt="" />` : ''}</span>
+        <div class="rbody">
+          <div class="rhead"><span class="rname">${esc(name)}</span>${rating ? stars(rating) : '<span class="empty-t">noch keine Sterne</span>'}${role ? `<span class="rtag">${esc(ROLE_LABEL[role])}</span><span class="rtag ver">✓ Verifizierte Miete</span>` : ''}</div>
+          <p class="rtext${c ? '' : ' empty-t'}">${c ? esc(c) : 'Dein Kommentar erscheint hier.'}</p>
+          <div class="rmeta"><span>gerade eben</span></div>
+        </div></article>`;
     }
 
     function updateCounter() {
       const len = $('comment').value.length;
       const c = $('counter');
       c.textContent = `${len} / ${MAX}`;
-      c.className = len >= MAX - 15 ? 'near' : '';
+      c.classList.toggle('near', len >= MAX - 15);
       $('c-warn').hidden = !CONTACT_RE.test($('comment').value);
     }
 
@@ -673,7 +625,7 @@
 
       if (!user) {
         const ret = encodeURIComponent(location.pathname.split('/').pop() + location.search);
-        showState('Bitte melde dich an', 'Nur angemeldete Nutzer können Bewertungen abgeben.', 'Zum Login', `login.html?redirect=${ret}`);
+        showState('Bitte einloggen', 'Melde dich an, um eine Bewertung abzugeben.', 'Einloggen', `login.html?redirect=${ret}`, 'Registrieren', 'register.html');
         return;
       }
       if (user.id === toUser) {

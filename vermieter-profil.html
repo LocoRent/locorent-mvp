@@ -31,10 +31,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e; --star: #e8a400;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1); --danger: #b3261e; --star: #f2b01e;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -48,212 +48,44 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
     .wrap.wide { max-width: 1280px; }
-    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2rem 0 1rem; min-height: 60vh; }
-
-    .profile { display: grid; grid-template-columns: auto 1fr auto; gap: 1.75rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.75rem; }
-    .photo { width: 128px; height: 128px; border-radius: 50%; background: var(--forest); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 2.8rem; overflow: hidden; border: 4px solid #e2eddb; }
-    .photo img { width: 100%; height: 100%; object-fit: cover; }
-    .pname { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.03em; line-height: 1.1; margin: 0; }
-    .pcity { margin: 0.3rem 0 0; color: var(--muted); font-weight: 600; }
-    .bio { margin: 0.8rem 0 0; max-width: 60ch; color: #2b3b31; overflow-wrap: anywhere; white-space: pre-line; }
-    .bio.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .linkbtn { border: 0; background: none; padding: 0; margin-top: 0.3rem; color: var(--forest); font-weight: 700; cursor: pointer; text-decoration: underline; }
-    .stats { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
-    .pill { display: inline-flex; align-items: center; gap: 0.4rem; background: #eaf3e4; color: var(--forest-deep); border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
-    .pill.top { background: var(--lime); }
-    a.pill:hover { background: #dcebd3; }
-    .pill small { font-weight: 600; opacity: 0.8; }
-    .actions { display: grid; gap: 0.6rem; align-content: start; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.65rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
-    .btn:hover { background: #eaf3e4; }
-    .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
-    .btn.primary:hover { background: var(--forest-deep); }
-
-    section.block { margin-top: 2.25rem; }
     .block-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .block-head h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.4rem, 3vw, 1.8rem); letter-spacing: -0.02em; margin: 0; }
     .block-head .tools { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-    .block-head a.more { font-weight: 700; color: var(--forest); }
-
-    .stars { display: inline-flex; gap: 1px; color: var(--star); letter-spacing: 1px; }
-    .stars .e { color: #d4d9d2; }
-    .rating-box { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.25rem 1.5rem; margin-bottom: 0.9rem; }
-    .big { text-align: center; }
-    .big b { display: block; font-family: var(--font-display); font-size: 2.6rem; line-height: 1; }
-    .big small { color: var(--muted); }
-    .bars { display: grid; gap: 0.3rem; }
-    .rating-box .split { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; justify-content: center; padding-top: 0.85rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.93rem; }
-    .rating-box .split b { color: var(--ink); }
-    .brow { display: grid; grid-template-columns: 2.2rem 1fr 2rem; gap: 0.6rem; align-items: center; font-size: 0.85rem; color: var(--muted); }
-    .track { height: 8px; border-radius: 99px; background: #e5ece1; overflow: hidden; }
-    .track i { display: block; height: 100%; background: var(--leaf); border-radius: 99px; }
-
-    .reviews { display: grid; gap: 0.75rem; }
-    .review { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.15rem; }
-    .rhead { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
-    .rwho { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; }
-    .rwho .ra { width: 34px; height: 34px; border-radius: 50%; background: var(--forest); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; overflow: hidden; }
-    .rwho .ra img { width: 100%; height: 100%; object-fit: cover; }
-    .review p { margin: 0.5rem 0 0; overflow-wrap: anywhere; white-space: pre-line; }
-    .review time { color: var(--muted); font-size: 0.85rem; }
-    .review .reply { margin: 0.5rem 0 0.35rem; padding: 0.55rem 0.8rem; background: #f3f7f0; border-left: 3px solid #3f8f5b; border-radius: 0 10px 10px 0; font-size: 0.92rem; }
-    .review .reply b { display: block; font-size: 0.8rem; color: var(--muted); }
-    .review .reply p { margin: 0.1rem 0 0; }
-    .rtag { display: inline-block; font-size: 0.75rem; font-weight: 700; background: #eef5ea; color: var(--forest-deep); border-radius: 999px; padding: 0.05rem 0.55rem; margin-left: 0.4rem; vertical-align: 1px; }
     .rnote { margin: -0.4rem 0 0.9rem; color: var(--muted); font-size: 0.9rem; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 1.1rem; }
-    .lcard { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; }
-    .lcard:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.14); transform: translateY(-2px); }
-    .lcard .ph { position: relative; aspect-ratio: 1 / 1; background: #e3ece0; display: grid; place-items: center; font-size: 2.2rem; overflow: hidden; }
-    .lcard.paused .ph img { filter: grayscale(0.7); opacity: 0.75; }
-    .ltags { position: absolute; left: 0.5rem; bottom: 0.5rem; right: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
-    .ltags span { background: rgba(255, 255, 255, 0.94); color: var(--forest-deep); font-size: 0.72rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
-    .ltags span.new { background: var(--lime); }
-    .ltags span.off { background: #3d4a40; color: #fff; }
-    .lcard .ph img { width: 100%; height: 100%; object-fit: cover; }
-    .lbody { padding: 0.9rem 1rem 1.1rem; display: grid; gap: 0.2rem; }
-    .lbody h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
-    .lbody h3 a { text-decoration: none; }
-    .lbody h3 a::after { content: ''; position: absolute; inset: 0; }
-    .lloc { color: var(--muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lprice { font-weight: 800; font-family: var(--font-display); font-size: 1.1rem; margin-top: 0.3rem; }
-    .lprice small { font-family: var(--font-body); font-weight: 500; color: var(--muted); }
-    .fav { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.95); cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); color: var(--ink); }
-    .fav svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-    .fav[aria-pressed="true"] { color: var(--danger); }
-    .fav[aria-pressed="true"] svg { fill: currentColor; }
 
-    .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
+    .sk { background: linear-gradient(90deg, #e3ece0 25%, #eaf3e4 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
     @keyframes shimmer { to { background-position: -200% 0; } }
-    .empty { color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: var(--r-md); padding: 1.5rem; text-align: center; }
-    .empty.big-empty { padding: 3rem 1rem; }
-    .empty strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.3rem; }
-
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    #toast a { color: var(--lime); font-weight: 700; pointer-events: auto; }
-
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
-      .profile { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 1.25rem; }
-      .bio { margin-left: auto; margin-right: auto; }
-      .stats { justify-content: center; }
-      .actions { width: 100%; }
-      .rating-box { grid-template-columns: 1fr; }
       /* Inserate: zwei nebeneinander wie auf den anderen Seiten */
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-      .lcard:hover { transform: none; }
-      .lbody { padding: 0.6rem 0.7rem 0.8rem; }
-      .lbody h3 { font-size: 0.92rem; }
-      .lloc { font-size: 0.78rem; }
-      .lprice { font-size: 0.98rem; }
-      .fav { width: 36px; height: 36px; top: 0.45rem; right: 0.45rem; }
-      .foot-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
-    .biz { margin: 0.2rem 0 0.3rem; font-size: 0.92rem; color: var(--forest-deep); }
-    .biz.priv { color: var(--muted); }
-    details.imprint { margin: 0.6rem 0 0.4rem; background: #f7faf5; border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.8rem; max-width: 560px; }
+    details.imprint { margin: 0.6rem 0 0.4rem; background: #f4f8f1; border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.8rem; max-width: 560px; }
     details.imprint summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--forest); }
     details.imprint p { white-space: pre-line; margin: 0.5rem 0 0.2rem; font-size: 0.9rem; color: var(--ink); overflow-wrap: anywhere; }
-    .pbadges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px dashed rgba(31, 122, 58, 0.22); }
-    .pblab { flex-basis: 100%; text-align: center; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #5b6b60); margin-bottom: 0.1rem; }
-    .pbadge { display: inline-flex; align-items: center; gap: 0.3rem; background: linear-gradient(160deg, #eaf6e2, #d5edc6); color: #12392a; border-radius: 999px; padding: 0.3rem 0.75rem; cursor: help; font-weight: 700; font-size: 0.82rem; box-shadow: inset 0 0 0 1px rgba(31, 122, 58, 0.2); }
     /* Kartenfotos: alle gleich groß, mittig zugeschnitten */
-    .lcard .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
     /* ---------- Neues Profil-Design ---------- */
-    .profile { position: relative; overflow: hidden; padding-top: 0 !important; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.05), 0 14px 34px rgba(18, 57, 42, 0.07); }
-    .cover { grid-column: 1 / -1; justify-self: stretch; align-self: start; height: 150px; margin: 0 -1.75rem; position: relative; background: linear-gradient(180deg, rgba(30, 90, 58, 0.25), rgba(30, 90, 58, 0.55)), url(hero-mobil.jpg) center 35% / cover, #2a7048; }
-    .cover::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); background: rgba(200, 234, 106, 0.08); }
-    .cover svg { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 46px; fill: var(--card, #fff); }
-    .photo { position: relative; z-index: 1; margin-top: -78px; width: 140px; height: 140px; border: 5px solid #fff; box-shadow: 0 0 0 3px #dfeed6, 0 10px 24px rgba(18, 57, 42, 0.18); }
     .pi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-    .ptags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.55rem 0 0.35rem; }
-    .ptag { display: inline-flex; align-items: center; gap: 0.4rem; background: #eaf3e4; color: var(--forest-deep); border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 700; font-size: 0.9rem; }
-    .ptag.top { background: var(--lime); }
-    .ptag.ok { background: #1f5f3a; color: #fff; }
-    .pcity { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink); font-weight: 600; margin: 0.2rem 0 0; }
-    .pcity .pi { color: var(--muted); }
-    .bio { color: #2b3b31; }
-    .kcard { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: 1.1rem; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 4px 16px rgba(18, 57, 42, 0.06); overflow: hidden; }
-    .kc { display: grid; justify-items: center; align-content: start; gap: 0.15rem; padding: 0.85rem 0.5rem 0.8rem; text-align: center; color: var(--ink); text-decoration: none; min-width: 0; }
-    .kc + .kc { border-left: 1px solid var(--line); }
-    a.kc:hover { background: #f6faf3; }
-    .kic { color: var(--leaf, #3f8f5b); display: grid; place-items: center; margin-bottom: 0.15rem; }
-    .kic .pi { width: 24px; height: 24px; }
-    .kc b { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.05; color: var(--forest-deep); }
-    .kc b.sm { font-size: 1.05rem; padding: 0.2rem 0; }
-    .kc > span:not(.kic), .kc .kt { font-size: 0.82rem; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
-    .kc .kt { color: var(--ink); font-size: 0.86rem; padding-top: 0.15rem; }
-    .actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 50px; }
-    .actions .btn.ghostline { background: transparent; border: 1.5px solid #2c5a42; color: var(--forest-deep); }
-    .actions .btn.ghostline:hover { background: #f3f8f0; }
-    .pbadge { gap: 0.35rem; }
-    .pbadge .pi { width: 15px; height: 15px; }
-    @media (min-width: 761px) {
-      .profile { grid-template-columns: auto minmax(0, 1fr) minmax(220px, auto); align-items: start; row-gap: 0; }
-      .cover { height: 170px; }
-      .photo { margin-top: -70px; margin-left: 0.5rem; }
-      .pmain { padding-top: 1.1rem; }
-      .actions { padding-top: 1.3rem; }
-      .kcard { max-width: 640px; }
-      .pbadges { justify-content: flex-start; }
-      .pblab { text-align: left; }
-    }
-    @media (max-width: 760px) {
-      .cover { margin: 0 -1.25rem; height: 140px; }
-      .photo { margin-top: -84px; }
-      .ptags { justify-content: center; }
-      .pmain { width: 100%; }
-      .bio { text-align: left; }
-      .kc { padding: 0.75rem 0.3rem; }
-      .kc b { font-size: 1.3rem; }
-    }
-    /* ---------- Endgame-Akzente ---------- */
-    .pname { font-size: clamp(1.8rem, 3.2vw, 2.4rem) !important; font-weight: 800 !important; letter-spacing: -0.035em !important; line-height: 1.1 !important; }
-    #share.primary { background: #d8ff5c !important; border-color: #d8ff5c !important; color: #1e5a3a !important; font-weight: 800; box-shadow: 0 8px 22px rgba(120, 160, 40, 0.28); }
-    #share.primary svg { stroke: #1e5a3a; }
-    main h2 { font-weight: 800 !important; letter-spacing: -0.03em !important; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
+  <link rel="stylesheet" href="site.css?v=2026122809" />
   <script src="abzeichen.js"></script>
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lx-page lr-x">
+<body class="lx-page p-vermieter lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -275,18 +107,27 @@
   <div hidden aria-hidden="true"><nav id="nav-links" aria-label="Hauptnavigation"></nav><button type="button" id="nav-toggle"></button></div>
 
   <main id="main">
+    <section class="lx-head" aria-label="Seitenkopf">
+      <div class="lx-in">
+      <div class="lxh">
+        <span class="eyebrow">Vermieter-Profil</span>
+        <h1 id="v-h1">Profil</h1>
+        <p class="lead" id="v-lead">Inserate, Bewertungen und Infos auf einen Blick.</p>
+        <div class="lx-acts" id="v-acts" hidden></div>
+      </div>
+      </div>
+    </section>
     <div class="wrap">
-      <section class="profile" id="profile" aria-label="Profil des Vermieters" aria-busy="true">
-        <div class="sk" style="width:128px;height:128px;border-radius:50%"></div>
-        <div class="sk" style="height:110px;width:100%"></div>
-        <div></div>
+      <section class="card profile" id="profile" aria-label="Profil des Vermieters" aria-busy="true">
+        <div class="sk" style="width:96px;height:96px;border-radius:50%"></div>
+        <div class="sk" style="height:90px;width:100%"></div>
       </section>
 
       <section class="block" id="reviews-block" aria-labelledby="rev-h">
-        <div class="block-head">
-          <h2 id="rev-h">Bewertungen</h2>
+        <div class="sec-head">
+          <div><span class="lx-kick">Erfahrungen</span><h2 id="rev-h">Alle <em>Bewertungen</em></h2></div>
           <div class="tools">
-            <a class="more" id="all-reviews" href="#" hidden>Alle anzeigen →</a>
+            <a class="all" id="all-reviews" href="#" hidden>Alle anzeigen</a>
             <a class="btn primary" id="review-btn" href="#" hidden>Bewertung abgeben</a>
           </div>
         </div>
@@ -295,8 +136,8 @@
       </section>
 
       <section class="block" aria-labelledby="list-h">
-        <div class="block-head"><h2 id="list-h">Inserate dieses Vermieters</h2></div>
-        <div class="grid" id="listings">
+        <div class="block-head"><div><span class="lx-kick">Angebote</span><h2 id="list-h">Inserate dieses <em>Vermieters</em></h2></div></div>
+        <div class="ogrid" id="listings">
           <div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div>
         </div>
       </section>
@@ -382,9 +223,23 @@
       if (!p.length) return '?';
       return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
     }
-    function stars(r) {
-      const n = Math.round(Number(r) || 0);
-      return `<span class="stars" aria-hidden="true">${'★'.repeat(n)}<span class="e">${'★'.repeat(5 - n)}</span></span>`;
+    /* ---------- Sterne: auf allen Seiten gleich ---------- */
+    const STAR_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z';
+    function stars(n, label) {
+      const r = Math.round(Number(n) || 0);
+      return `<span class="stars" role="img" aria-label="${esc(label || `${r} von 5 Sternen`)}">` +
+        [1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" class="${i <= r ? 'f' : ''}" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`).join('') + '</span>';
+    }
+    function ago(iso) {
+      const t = Date.parse(iso);
+      if (!iso || Number.isNaN(t)) return '';
+      const d = Math.floor((Date.now() - t) / 86400000);
+      if (d < 1) return 'heute';
+      if (d === 1) return 'gestern';
+      if (d < 14) return `vor ${d} Tagen`;
+      if (d < 60) return `vor ${Math.floor(d / 7)} Wochen`;
+      if (d < 700) return `vor ${Math.floor(d / 30)} Monaten`;
+      return `vor ${Math.floor(d / 365)} Jahren`;
     }
     // Ganze Beträge ohne Nachkommastellen (8 €), sonst mit zwei (7,50 €) – wie auf allen anderen Seiten
     function money(v) {
@@ -467,9 +322,7 @@
     function ratingCol(rows) {
       const base = `bewertungen.html?id=${encodeURIComponent(userId)}`;
       if (!rows.length) return `<div class="kc"><span class="kic">${PI.star}</span><span class="kt">Noch keine Bewertungen</span></div>`;
-      const v = rows.filter(r => r.role === 'vermieter');
-      const sub = v.length && v.length < rows.length ? ` · ${fmtAvg(avgOf(v))} als Vermieter` : '';
-      return `<a class="kc" href="${base}"><span class="kic">${PI.star}</span><b>${fmtAvg(avgOf(rows))}</b><span>${rows.length} ${rows.length === 1 ? 'Bewertung' : 'Bewertungen'}${sub}</span></a>`;
+      return `<a class="kc" href="${base}"><span class="kic">${PI.star}</span><b>${fmtAvg(avgOf(rows))}</b><span>${rows.length} ${rows.length === 1 ? 'Bewertung' : 'Bewertungen'}</span></a>`;
     }
     function renderProfile(p, activeCount, rows) {
       const name = p.name || 'Locorent-Mitglied';
@@ -478,28 +331,28 @@
       const avatar = av ? `<img src="${esc(av)}" alt="" />` : esc(initials(name));
       const bio = (p.bio || '').trim();
       $('profile').removeAttribute('aria-busy');
+      $('v-h1').innerHTML = isMe ? 'Dein öffentliches <em>Profil</em>' : `Profil von <em>${esc(name)}</em>`;
+      $('v-lead').textContent = isMe ? 'So sehen dich andere auf Locorent.' : 'Inserate, Bewertungen und Infos auf einen Blick.';
+      $('v-acts').innerHTML = `
+          ${isMe ? '<a class="btn primary" href="profil.html">Profil bearbeiten</a>' : ''}
+          <button type="button" class="btn${isMe ? '' : ' primary'}" id="share">Profil teilen</button>
+          ${isMe ? '' : `<a class="btn" href="kontakt.html?report=user&amp;user=${encodeURIComponent(userId)}">Melden</a>`}`;
+      $('v-acts').hidden = false;
       $('profile').innerHTML = `
-        <div class="cover" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34 C 90 70, 170 6, 270 28 S 370 52, 400 20 L400 60 L0 60 Z"/></svg></div>
-        <div class="photo" aria-hidden="true">${avatar}</div>
+        <div class="rv-av photo" aria-hidden="true">${avatar}</div>
         <div class="pmain">
-          <h1 class="pname">${esc(name)}</h1>
+          <p class="pcity"><b>${esc(name)}</b><span>${PI.pin}${p.city ? esc(String(p.city).split(',')[0]) : 'Ort nicht angegeben'}</span></p>
           <div class="ptags" id="ptags">${p.account_type === 'gewerblich' ? `<span class="ptag">${PI.biz}Gewerblich${p.company_name ? ' · ' + esc(p.company_name) : ''}</span>${p.biz_status === 'geprueft' ? `<span class="ptag ok" title="Locorent hat Firmenname, Anschrift und Nachweis (USt-IdNr., Handelsregister oder Steuernummer) geprüft.">${PI.shieldok}Gewerbe geprüft</span>` : ''}` : p.account_type === 'privat' ? `<span class="ptag">${PI.user}Privatperson</span>` : ''}</div>
-          <p class="pcity">${PI.pin}${p.city ? esc(String(p.city).split(',')[0]) : 'Ort nicht angegeben'}</p>
           ${bio ? `<p class="bio${bio.length > 220 ? ' clamp' : ''}" id="bio">${esc(bio)}</p>${bio.length > 220 ? '<button type="button" class="linkbtn" id="bio-toggle" aria-expanded="false">Mehr anzeigen</button>' : ''}` : ''}
           ${p.account_type === 'gewerblich' && (p.imprint || '').trim() ? `<details class="imprint" id="impressum"><summary>Impressum / Anbieterangaben</summary><p>${esc(p.imprint.trim())}</p></details>` : ''}
-          <div class="kcard stats" id="kcard">
-            <a class="kc" href="#list-h"><span class="kic">${PI.pkg}</span><b>${activeCount}</b><span>${activeCount === 1 ? 'Inserat' : 'Inserate'}</span></a>
-            ${ratingCol(rows)}
-          </div>
         </div>
-        <div class="actions">
-          ${isMe ? `<a class="btn primary" href="profil.html">${PI.edit}Profil bearbeiten</a>` : ''}
-          <button type="button" class="btn ${isMe ? '' : 'primary'}" id="share">${PI.share}Profil teilen</button>
-          ${isMe ? '' : `<a class="btn ghostline" href="kontakt.html?report=user&amp;user=${encodeURIComponent(userId)}">${PI.flag}Melden</a>`}
+        <div class="kcard stats" id="kcard">
+          <a class="kc" href="#list-h"><span class="kic">${PI.pkg}</span><b>${activeCount}</b><span>${activeCount === 1 ? 'Inserat' : 'Inserate'}</span></a>
+          ${ratingCol(rows)}
         </div>`;
       $('profile').querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.parentElement.textContent = initials(name); }, { once: true }));
       if (location.hash === '#impressum' && $('impressum')) { $('impressum').open = true; setTimeout(() => $('impressum').scrollIntoView({ block: 'center' }), 200); }
-      if (!isMe && $('list-h')) $('list-h').textContent = `Inserate von ${name}`;
+      if (!isMe && $('list-h')) $('list-h').innerHTML = `Inserate von <em>${esc(name)}</em>`;
       document.title = `${name} – Vermieterprofil – Locorent`;
       seoTags(`https://www.locorent.de/vermieter-profil.html?id=${encodeURIComponent(userId)}`, true);
       const meta = document.querySelector('meta[name="description"]');
@@ -533,7 +386,7 @@
       $('rev-note').hidden = !(isOther && !fresh.length && !given && openRows !== null);
 
       if (!total) {
-        $('reviews').innerHTML = '<div class="empty">Noch keine Bewertungen.</div>';
+        $('reviews').innerHTML = '<div class="empty"><strong>Noch keine Bewertungen</strong><p>Nach der ersten Miete über Locorent steht hier, wie es war.</p></div>';
         return;
       }
       // Gesamtdurchschnitt aus allen Bewertungen, darunter getrennt als Vermieter und als Mieter
@@ -545,9 +398,9 @@
         return l.length ? `<span>${k === 'vermieter' ? '🏠' : '🎒'} Als ${ROLE_LABEL[k]}: <b>${fmtAvg(avgOf(l))} ★</b> (${l.length})</span>` : '';
       }).filter(Boolean);
       const box = `
-        <div class="rating-box" aria-label="Durchschnitt ${avg} von 5 Sternen aus ${n} Bewertungen">
-          <div class="big"><b>${avg}</b>${stars(avgOf(rows))}<br /><small>${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'} gesamt</small></div>
-          <div class="bars">${dist.map(d => `<div class="brow"><span>${d.s} ★</span><div class="track"><i style="width:${Math.round(d.c / n * 100)}%"></i></div><span>${d.c}</span></div>`).join('')}</div>
+        <div class="rating-box">
+          <div class="big"><b class="num">${avg}</b>${stars(avgOf(rows), `Durchschnitt ${avg} von 5 Sternen`)}<small>${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'}</small></div>
+          <div class="dist">${dist.map(d => `<div class="row"><span class="lab">${d.s} ★</span><span class="track"><span class="fill" style="width:${Math.round(d.c / n * 100)}%"></span></span><span class="n">${d.c}</span></div>`).join('')}</div>
           ${split.length ? `<div class="split">${split.join('')}</div>` : ''}
         </div>`;
       const items = latest.map(r => {
@@ -556,18 +409,61 @@
         const av = safeImg(r.from_user?.avatar_url || '');
         const tag = ROLE_LABEL[r.role] ? `<span class="rtag">als ${ROLE_LABEL[r.role]}</span>` : '';
         return `<article class="review">
-          <div class="rhead">
-            <div class="rwho"><span class="ra" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" />` : esc(initials(nm))}</span><span>${esc(nm)}${tag}</span></div>
-            <div>${stars(r.rating)} <span class="sr">${esc(r.rating)} von 5 Sternen</span></div>
+          <span class="rv-av" aria-hidden="true">${esc(initials(nm))}${av ? `<img src="${esc(av)}" alt="" loading="lazy" />` : ''}</span>
+          <div class="rbody">
+            <div class="rhead"><span class="rname">${esc(nm)}</span>${stars(r.rating)}${tag}</div>
+            ${r.comment ? `<p class="rtext">${esc(r.comment)}</p>` : ''}
+            ${r.reply ? `<div class="reply"><b>Antwort von ${esc(ownerName)}</b><p>${esc(r.reply)}</p></div>` : ''}
+            <div class="rmeta"><time datetime="${isNaN(d) ? '' : d.toISOString()}" title="${isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' })}">${esc(ago(r.created_at))}</time></div>
           </div>
-          ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
-          ${r.reply ? `<div class="reply"><b>Antwort von ${esc(ownerName)}</b><p>${esc(r.reply)}</p></div>` : ''}
-          <time datetime="${isNaN(d) ? '' : d.toISOString()}">${isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' })}</time>
         </article>`;
       }).join('');
       $('reviews').innerHTML = box + `<div class="reviews">${items}</div>`;
       $('reviews').querySelectorAll('img').forEach(i => i.addEventListener('error', () => i.remove(), { once: true }));
     }
+
+    /* ---------- Angebots-Karte: auf allen Seiten genau gleich (Aussehen: site.css, „Angebots-Karten“) ---------- */
+    const ocCard = (() => {
+      const E = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const CAT = { 'audio-dj-equipment': 'Audio & DJ', 'auto-suv': 'Auto', 'baby-kind': 'Baby & Kind', 'basteln-diy': 'Basteln', 'beauty-wellness': 'Beauty', 'boote-wassersport': 'Wassersport', 'camping-wandern': 'Camping', 'computer-laptops': 'Computer', 'drohnen-modellbau': 'Drohnen', 'event-partyausstattung': 'Party & Event', 'fahrrad-ebike': 'Fahrrad', 'fitnessgeraete': 'Fitness', 'foto-film-kameraequipment': 'Foto & Film', 'gaming-unterhaltung': 'Gaming', 'garten-aussenbereich': 'Garten', 'haushalt-kueche': 'Haushalt', 'mode-accessoires': 'Mode', 'motorrad-roller': 'Motorrad', 'musikinstrumente': 'Musik', 'praesentation-workshop': 'Beamer & Co.', 'raeume-flaechen': 'Räume', 'reise-urlaub': 'Reise', 'smartphones-tablets': 'Smartphones', 'sonstiges': 'Sonstiges', 'spiele-buecher-filme': 'Spiele & Bücher', 'sport': 'Sport', 'tierbedarf': 'Tierbedarf', 'transport-umzug': 'Transport', 'werkzeuge-maschinen': 'Werkzeug', 'wintersport': 'Wintersport', 'wohnmobil-camper': 'Wohnmobil' };
+      const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.8-4.7-9.6-9.4C1.1 7.7 3 4.5 6.3 4.5c2.1 0 3.6 1.1 4.6 2.6h2.2c1-1.5 2.5-2.6 4.6-2.6 3.3 0 5.2 3.2 3.9 6.6-1.8 4.7-9.6 9.4-9.6 9.4z"/></svg>';
+      const BILD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M20.5 15.5l-5-5L5 19.5"/></svg>';
+      const eur = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
+      const price = (p) => { const n = Number(p); return p === null || p === undefined || p === '' || !Number.isFinite(n) ? '<small>Preis auf Anfrage</small>' : `${E(eur(n))} <small>/ Tag</small>`; };
+      const small = (u) => /\/listing-images\/.+\.jpg$/i.test(u) && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+      // l = Inserat · o = { img, href, own, paused, tags, fav, badge, km, price, extra, dep, after, cls, attrs }
+      const card = (l, o = {}) => {
+        const town = String(l.city || l.location || '').split(',')[0].trim() || 'Ort nicht angegeben';
+        const t = [];
+        if (o.paused) t.push('<span class="otag warn">Pausiert</span>');
+        if (o.own) t.push('<span class="otag own">Dein Inserat</span>');
+        if (!o.paused && Date.now() - Date.parse(l.created_at) < 7 * 864e5) t.push('<span class="otag new">Neu</span>');
+        (o.tags || []).forEach(x => t.push(x));
+        if (l.delivery === true) t.push('<span class="otag">🚚 Lieferung</span>');
+        if (l.condition === 'neu') t.push('<span class="otag">Neuzustand</span>');
+        if (l.seller_type === 'gewerblich') t.push('<span class="otag">Gewerblich</span>');
+        const s = o.img ? small(o.img) : '', d = Number(l.deposit);
+        const dep = o.dep !== undefined ? o.dep : 'deposit' in l ? (d > 0 ? `+ ${E(eur(d))} Kaution` : 'Ohne Kaution') : '';
+        return `<article class="card ocard${o.paused ? ' paused' : ''}${o.cls ? ' ' + o.cls : ''}" data-id="${E(l.id)}"${o.attrs || ''}>
+          <div class="oc-img">${BILD}${s ? `<img src="${E(s)}"${s !== o.img ? ` data-full="${E(o.img)}"` : ''} alt="" loading="lazy" decoding="async" data-img />` : ''}${t.length ? `<div class="oc-tags">${t.slice(0, 3).join('')}</div>` : ''}</div>
+          ${o.badge || ''}${o.fav || ''}
+          <div class="oc-body">
+            ${CAT[l.category] ? `<span class="oc-cat">${E(CAT[l.category])}</span>` : ''}
+            <h3><a href="${E(o.href || 'mietobjekt.html?id=' + encodeURIComponent(l.id))}">${E(l.title || 'Ohne Titel')}</a></h3>
+            <div class="oc-loc">${PIN}<span>${E(town)}${o.km ? ` · ${o.km}` : ''}</span></div>
+            <div class="oc-row"><span class="oc-price">${o.price || price(l.price_per_day)}</span>${o.extra ? `<span class="oc-extra">${o.extra}</span>` : ''}</div>
+            ${dep ? `<div class="oc-dep">${dep}</div>` : ''}
+            ${o.after || ''}
+          </div>
+        </article>`;
+      };
+      card.eur = eur; card.heart = HEART; card.price = price;
+      card.skel = (n) => Array.from({ length: n }, () => '<div class="card ocard skeleton" aria-hidden="true"><div class="oc-img"></div><div class="oc-body"><div class="line s"></div><div class="line"></div><div class="line s"></div></div></div>').join('');
+      // Bild fehlt: Platzhalter-Symbol bleibt sichtbar (erst noch das große Bild versuchen)
+      card.fix = (box) => box.querySelectorAll('.oc-img img').forEach(i => i.addEventListener('error', () => { if (i.dataset.full) { const f = i.dataset.full; delete i.dataset.full; i.src = f; } else i.remove(); }));
+      return card;
+    })();
 
     /* ---------- Inserate ---------- */
     function renderListings(list, isMe) {
@@ -575,31 +471,19 @@
       if (!list.length) {
         box.style.display = 'block';
         box.innerHTML = isMe
-          ? '<div class="empty big-empty"><strong>Noch keine Inserate</strong>Stell dein erstes Inserat ein, dann erscheint es hier.<br /><br /><a class="btn primary" href="inserate.html#neu">Inserat erstellen</a></div>'
-          : '<div class="empty big-empty"><strong>Gerade keine Inserate</strong>Dieser Vermieter hat aktuell nichts verfügbar.</div>';
+          ? '<div class="empty"><strong>Noch keine Inserate</strong><p>Stell dein erstes Inserat ein, dann erscheint es hier.</p><a class="btn primary" href="inserate.html#neu">Inserat erstellen</a></div>'
+          : '<div class="empty"><strong>Gerade keine Inserate</strong><p>Dieser Vermieter hat aktuell nichts verfügbar.</p></div>';
         return;
       }
       box.style.display = '';
       box.innerHTML = list.map(l => {
-        const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
         const isFav = favs.has(l.id);
-        const place = String(l.city || l.location || '').split(',')[0].trim();
-        const paused = l.is_available === false;
-        const tags = [paused ? '<span class="off">⏸ Pausiert</span>' : '', isNew(l.created_at) ? '<span class="new">Neu</span>' : '', l.delivery === true ? '<span>🚚 Lieferung</span>' : ''].filter(Boolean).slice(0, 2).join('');
-        const price = hasPrice(l.price_per_day) ? `${esc(money(l.price_per_day))} <small>/ Tag</small>` : '<small>Preis auf Anfrage</small>';
-        return `<article class="lcard${paused ? ' paused' : ''}">
-          ${isMe ? '' : `<button type="button" class="fav" data-id="${esc(l.id)}" aria-pressed="${isFav}" aria-label="${isFav ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}: ${esc(l.title || 'Inserat')}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
-          </button>`}
-          <div class="ph">${img ? `<img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}${tags ? `<div class="ltags">${tags}</div>` : ''}</div>
-          <div class="lbody">
-            <h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Ohne Titel')}</a></h3>
-            <div class="lloc">${place ? '📍 ' + esc(place) : ''}</div>
-            <div class="lprice">${price}</div>
-          </div>
-        </article>`;
+        return ocCard(l, {
+          img: safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : ''), paused: l.is_available === false,
+          fav: isMe ? '' : `<button type="button" class="fav oc-fav" data-id="${esc(l.id)}" aria-pressed="${isFav}" aria-label="${isFav ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}: ${esc(l.title || 'Inserat')}">${ocCard.heart}</button>`
+        });
       }).join('');
-      box.querySelectorAll('img').forEach(i => i.addEventListener('error', () => { i.remove(); }, { once: true }));
+      ocCard.fix(box);
     }
 
     $('listings').addEventListener('click', async (e) => {
@@ -630,8 +514,8 @@
     const colMissing = (err) => err && (err.code === '42703' || /column/i.test(err.message || ''));
 
     async function loadListings(isMe) {
-      const base = 'id, title, price_per_day, city, location, image_urls, created_at';
-      let q = sb.from('listings').select(base + ', is_available, delivery').eq('user_id', userId);
+      const base = 'id, title, price_per_day, city, location, image_urls, created_at, category';
+      let q = sb.from('listings').select(base + ', is_available, delivery, deposit, condition, seller_type').eq('user_id', userId);
       if (!isMe) q = q.neq('is_available', false);          // pausierte Inserate nur für den Besitzer
       let res = await q.order('created_at', { ascending: false });
       if (colMissing(res.error)) res = await sb.from('listings').select(base).eq('user_id', userId).order('created_at', { ascending: false });
@@ -679,7 +563,7 @@
 
       if (!userId) {
         $('profile').removeAttribute('aria-busy');
-        $('profile').innerHTML = '<div class="empty big-empty" style="grid-column:1/-1;width:100%"><strong>Kein Profil angegeben</strong>Der Link ist unvollständig.</div>';
+        $('profile').innerHTML = '<div class="empty"><strong>Kein Profil angegeben</strong><p>Der Link ist unvollständig.</p></div>';
         $('reviews-block').hidden = true;
         $('listings').innerHTML = '';
         return;
@@ -701,7 +585,7 @@
 
       if (pRes.error || !pRes.data) {
         $('profile').removeAttribute('aria-busy');
-        $('profile').innerHTML = '<div class="empty big-empty" style="grid-column:1/-1;width:100%"><strong>Profil nicht gefunden</strong>Dieses Profil gibt es nicht (mehr).<br /><br /><a class="btn primary" href="search_results.html">Angebote entdecken</a></div>';
+        $('profile').innerHTML = '<div class="empty"><strong>Profil nicht gefunden</strong><p>Dieses Profil gibt es nicht (mehr).</p><a class="btn primary" href="search_results.html">Angebote entdecken</a></div>';
         $('reviews-block').hidden = true;
         $('listings').parentElement.hidden = true;
         return;
@@ -710,7 +594,7 @@
       favs = favSet;
       const listings = (lRes.data || []).map(l => ({ ...l, id: String(l.id) }));
       const active = listings.filter(l => l.is_available !== false).length;
-      if (isMe && listings.length > active) $('list-h').textContent = `Deine Inserate (${active} aktiv, ${listings.length - active} pausiert)`;
+      if (isMe && listings.length > active) $('list-h').innerHTML = `Deine <em>Inserate</em>`;
 
       renderProfile({ ...pRes.data, ...(accRes && !accRes.error && accRes.data ? accRes.data : {}) }, active, rows);
       ownerName = pRes.data.name || 'der bewerteten Person';
@@ -735,7 +619,7 @@
           if (got.length) box.insertAdjacentHTML('afterend', `<div class="pbadges" aria-label="Abzeichen"><span class="pblab">Abzeichen</span>${got.map(b => `<span class="pbadge" title="${esc(b.hint)}">${PI.award}${esc(b.title)}</span>`).join('')}</div>`);
         }
       });
-      if (lRes.error) { console.error(lRes.error); $('listings').innerHTML = '<div class="empty">Die Inserate konnten nicht geladen werden.</div>'; }
+      if (lRes.error) { console.error(lRes.error); $('listings').innerHTML = '<div class="empty"><strong>Das hat nicht geklappt</strong><p>Die Inserate konnten nicht geladen werden.</p></div>'; }
       else renderListings(listings, isMe);
     }
 

@@ -31,10 +31,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a; --lime-hot: #d8ff5c;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c; --lime-hot: #d8ff5c;
       --night: #0a1f16; --night-2: #0f2a1e;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12);
+      --line: rgba(20, 40, 28, 0.1);
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -45,11 +45,13 @@
     a { color: inherit; }
     button { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: 10px; font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: 12px; font-weight: 700; }
     .skip:focus { top: 1rem; }
     h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
     p { margin: 0 0 1rem; }
-    .gx { width: min(1240px, 100% - 2.5rem); margin: 0 auto; }
+    .gx { width: min(1232px, 100% - 3rem); margin: 0 auto; }
+    @media (min-width: 1500px) { .gx { width: calc(100% - 2 * clamp(2rem, 6vw, 7.5rem)); } }
+    @media (max-width: 760px) { .gx { width: calc(100% - 2rem); } }
     .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
     /* ===================== HERO ===================== */
@@ -64,7 +66,7 @@
       background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
       background-size: 56px 56px; mask-image: radial-gradient(70% 70% at 60% 40%, #000, transparent 75%); -webkit-mask-image: radial-gradient(70% 70% at 60% 40%, #000, transparent 75%); }
     .gx-hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-    .gx-live { display: inline-flex; align-items: center; gap: 0.55rem; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); padding: 0.4rem 0.95rem 0.4rem 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.88rem; letter-spacing: 0.02em; backdrop-filter: blur(6px); }
+    .gx-live { display: inline-flex; align-items: center; gap: 0.55rem; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); padding: 0.4rem 0.95rem 0.4rem 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.02em; backdrop-filter: blur(6px); }
     .gx-live i { width: 10px; height: 10px; border-radius: 50%; background: #9fb3a6; }
     .gx-live.on i { background: var(--lime-hot); box-shadow: 0 0 0 0 rgba(216, 255, 92, 0.7); animation: gxPulse 1.6s infinite; }
     .gx-live.over i { background: #d9a74a; }
@@ -74,42 +76,40 @@
     .gx-h1 .nw { white-space: nowrap; }
     .gx-h1 .hot { display: block; color: var(--lime-hot); text-shadow: 0 0 40px rgba(216, 255, 92, 0.35); }
     .gx-plus { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.15rem, 2.4vw, 1.55rem); letter-spacing: -0.02em; margin: 0 0 1.6rem; }
-    .gx-plus b { display: inline-grid; place-items: center; background: var(--lime); color: var(--night); border-radius: 10px; padding: 0.05rem 0.55rem; transform: rotate(-3deg); }
+    .gx-plus b { display: inline-grid; place-items: center; background: var(--lime); color: var(--night); border-radius: 12px; padding: 0.05rem 0.55rem; transform: rotate(-3deg); }
     .gx-lead { color: rgba(255, 255, 255, 0.78); font-size: 1.08rem; max-width: 34rem; margin-bottom: 1.8rem; }
 
     /* Countdown */
     .gx-cd-l { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); margin: 0 0 0.6rem; }
     .gx-cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; max-width: 30rem; margin-bottom: 2rem; }
-    .gx-cd div { position: relative; background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04)); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; padding: 0.85rem 0.3rem 0.65rem; text-align: center; overflow: hidden; }
+    .gx-cd div { position: relative; background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04)); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 0.85rem 0.3rem 0.65rem; text-align: center; overflow: hidden; }
     .gx-cd div::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.35); }
     .gx-cd b { display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
     .gx-cd span { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); margin-top: 0.35rem; }
     .gx-cd b.tick { animation: gxTick 0.35s ease; }
     @keyframes gxTick { 0% { transform: translateY(-6px); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
-    .gx-over { background: rgba(217, 167, 74, 0.14); border: 1px solid rgba(217, 167, 74, 0.4); border-radius: 18px; padding: 1rem 1.2rem; max-width: 30rem; margin-bottom: 2rem; font-weight: 600; }
+    .gx-over { background: rgba(217, 167, 74, 0.14); border: 1px solid rgba(217, 167, 74, 0.4); border-radius: 16px; padding: 1rem 1.2rem; max-width: 30rem; margin-bottom: 2rem; font-weight: 600; }
 
     .gx-acts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .gbtn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 54px; padding: 0.75rem 1.6rem; border-radius: 999px; font-weight: 800; font-size: 1.02rem; text-decoration: none; cursor: pointer; border: 0; text-align: center; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .gbtn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 54px; padding: 0.75rem 1.6rem; border-radius: 999px; font-weight: 800; font-size: 1rem; text-decoration: none; cursor: pointer; border: 0; text-align: center; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
     .gbtn:active { transform: scale(0.97); }
-    .gbtn.lime { background: var(--lime-hot); color: var(--night); box-shadow: 0 10px 30px rgba(216, 255, 92, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
+    .gbtn.lime { background: var(--lime-hot); color: var(--forest); box-shadow: 0 10px 30px rgba(216, 255, 92, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
     .gbtn.lime:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(216, 255, 92, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
     .gbtn.ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
     .gbtn.ghost:hover { background: rgba(255, 255, 255, 0.14); }
-    .gbtn.dark { background: var(--forest-deep); color: #fff; }
+    .gbtn.dark { background: var(--forest); color: #fff; }
     .gbtn.dark:hover { background: var(--night); }
-    .gbtn.line { background: #fff; color: var(--forest-deep); border: 1px solid var(--line); }
-    .gbtn.line:hover { background: #eef5ea; }
 
     /* Preis-Ticket */
-    .gx-ticket { position: relative; border-radius: 30px; padding: 2px; background: conic-gradient(from var(--a, 0deg), var(--lime-hot), #3f8f5b, rgba(255, 255, 255, 0.15), var(--lime-hot) 70%, #3f8f5b, var(--lime-hot)); animation: gxSpin 6s linear infinite; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 80px rgba(200, 234, 106, 0.18); }
+    .gx-ticket { position: relative; border-radius: 28px; padding: 2px; background: conic-gradient(from var(--a, 0deg), var(--lime-hot), #3f8f5b, rgba(255, 255, 255, 0.15), var(--lime-hot) 70%, #3f8f5b, var(--lime-hot)); animation: gxSpin 6s linear infinite; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 80px rgba(200, 234, 106, 0.18); }
     @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
     @keyframes gxSpin { to { --a: 360deg; } }
     .gx-ticket-in { position: relative; border-radius: 28px; background: linear-gradient(160deg, #143826 0%, #0b2117 100%); padding: 2rem 1.8rem 1.6rem; overflow: hidden; }
     .gx-ticket-in::before { content: ''; position: absolute; width: 260px; height: 260px; right: -90px; top: -90px; border-radius: 50%; background: radial-gradient(circle, rgba(216, 255, 92, 0.3), transparent 65%); }
     .gx-tk-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: relative; }
-    .gx-tk-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--lime-hot); color: var(--night); font-weight: 800; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.8rem; border-radius: 999px; }
+    .gx-tk-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--lime-hot); color: var(--night); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.8rem; border-radius: 999px; }
     .gx-tk-badge .ic { width: 16px; height: 16px; stroke-width: 2.4; }
-    .gx-tk-no { font-family: var(--font-display); font-weight: 800; color: rgba(255, 255, 255, 0.35); letter-spacing: 0.1em; font-size: 0.85rem; }
+    .gx-tk-no { font-family: var(--font-display); font-weight: 800; color: rgba(255, 255, 255, 0.35); letter-spacing: 0.1em; font-size: 0.9rem; }
     .gx-tk-prize { position: relative; display: flex; align-items: flex-end; gap: 0.9rem; margin: 1.6rem 0 0.4rem; }
     .gx-tk-x { font-family: var(--font-display); font-weight: 800; font-size: clamp(4.5rem, 10vw, 6.5rem); line-height: 0.8; letter-spacing: -0.06em; color: var(--lime-hot); }
     .gx-tk-name { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1; letter-spacing: -0.03em; padding-bottom: 0.2rem; }
@@ -121,8 +121,8 @@
     .gx-tk-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; position: relative; }
     .gx-tk-more div { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 0.8rem 0.9rem; }
     .gx-tk-more b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; line-height: 1; letter-spacing: -0.03em; color: #fff; }
-    .gx-tk-more span { font-size: 0.82rem; color: rgba(255, 255, 255, 0.65); font-weight: 600; }
-    .gx-tk-end { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0; font-weight: 700; font-size: 0.92rem; color: rgba(255, 255, 255, 0.8); position: relative; }
+    .gx-tk-more span { font-size: 0.8rem; color: rgba(255, 255, 255, 0.65); font-weight: 600; }
+    .gx-tk-end { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0; font-weight: 700; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); position: relative; }
     .gx-tk-end b { color: var(--lime-hot); }
 
     /* ===================== TICKER ===================== */
@@ -134,12 +134,7 @@
     @keyframes gxMarq { to { transform: translateX(-50%); } }
 
     /* ===================== SECTIONS ===================== */
-    .gx-sec { padding: clamp(3.5rem, 7vw, 5.5rem) 0 0; }
-    .gx-kick { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--leaf); margin-bottom: 0.7rem; }
-    .gx-kick::before { content: ''; width: 22px; height: 3px; border-radius: 3px; background: var(--leaf); }
-    .gx-h2 { font-weight: 800; font-size: clamp(1.7rem, 3.3vw, 2.4rem); line-height: 1.08; letter-spacing: -0.035em; margin-bottom: 0.8rem; }
-    .gx-h2 em { font-style: normal; color: var(--leaf); }
-    .gx-sub { color: var(--muted); font-size: 1.05rem; max-width: 40rem; }
+    .gx-sec { margin: clamp(3.2rem, 6vw, 5rem) 0 0; }
 
     /* Los-Meter */
     .gx-meter { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr); gap: 1.2rem; margin-top: 1.8rem; align-items: stretch; }
@@ -153,17 +148,17 @@
     .gx-ring-n { position: absolute; inset: 0; display: grid; place-content: center; }
     .gx-ring-n b { font-family: var(--font-display); font-weight: 800; font-size: 4.2rem; line-height: 0.9; letter-spacing: -0.05em; }
     .gx-ring-n b small { font-size: 0.45em; color: rgba(255, 255, 255, 0.5); letter-spacing: -0.02em; }
-    .gx-ring-n span { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+    .gx-ring-n span { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
     .gx-score p { position: relative; margin: 1.2rem 0 0; font-weight: 600; color: rgba(255, 255, 255, 0.82); max-width: 18rem; }
     .gx-score p b { color: var(--lime-hot); }
     .gx-slots { display: grid; gap: 0.7rem; }
     .gx-slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 1.05rem 1.15rem; transition: border-color 0.2s, background 0.2s; }
-    .gx-chip { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: #e8f3df; color: var(--forest); }
+    .gx-chip { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: #eaf3e4; color: var(--forest); }
     .gx-chip .ic { width: 25px; height: 25px; }
-    .gx-slot h3 { font-size: 1.08rem; line-height: 1.2; }
-    .gx-slot p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
-    .gx-los { font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; white-space: nowrap; padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--paper); color: var(--forest); border: 1px dashed #b9d3ab; }
-    .gx-slot .gbtn { min-height: 42px; padding: 0.5rem 1.1rem; font-size: 0.92rem; margin-top: 0.6rem; }
+    .gx-slot h3 { font-size: 1.2rem; line-height: 1.2; }
+    .gx-slot p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    .gx-los { font-family: var(--font-display); font-weight: 800; font-size: 1rem; white-space: nowrap; padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--paper); color: var(--forest); border: 1px dashed #b9d3ab; }
+    .gx-slot .gbtn { min-height: 42px; padding: 0.5rem 1.1rem; font-size: 0.9rem; margin-top: 0.6rem; }
     .gx-slot.done { border-color: #a9d58f; background: linear-gradient(90deg, #f1f9ea, #fff); }
     .gx-slot.done .gx-chip { background: var(--forest); color: var(--lime-hot); }
     .gx-slot.done .gx-los { background: var(--lime-hot); border: 1px solid var(--lime-hot); color: var(--night); }
@@ -172,28 +167,22 @@
     .gx-slot.done .ok { display: block; }
     .gx-slot.ig .gx-chip { background: linear-gradient(135deg, #feda75, #fa7e1e 30%, #d62976 60%, #962fbf 85%); color: #fff; }
 
-    .gx-dm { display: flex; gap: 0.9rem; align-items: flex-start; background: #fff8e6; border: 1px solid #f2e0a8; color: #5c4300; border-radius: 22px; padding: 1.05rem 1.2rem; margin-top: 0.9rem; }
+    .gx-dm { display: flex; gap: 0.9rem; align-items: flex-start; background: #fff7dd; border: 1px solid #f0dca0; color: #6b4a00; border-radius: 22px; padding: 1.05rem 1.2rem; margin-top: 0.9rem; }
     .gx-dm .ic { margin-top: 2px; }
     .gx-dm p { margin: 0; }
     .gx-dm a { font-weight: 800; }
-    .gx-dm code { background: #fff; border: 1px solid #ecd9a0; border-radius: 8px; padding: 0.1rem 0.5rem; font-weight: 800; font-family: var(--font-body); }
-    .copy { border: 1px solid #ecd9a0; background: #fff; border-radius: 999px; padding: 0.3rem 0.85rem; font-weight: 800; font-size: 0.85rem; cursor: pointer; color: #5c4300; margin-left: 0.35rem; min-height: 34px; }
+    .gx-dm code { background: #fff; border: 1px solid #f0dca0; border-radius: 8px; padding: 0.1rem 0.5rem; font-weight: 800; font-family: var(--font-body); }
+    .copy { border: 1px solid #f0dca0; background: #fff; border-radius: 999px; padding: 0.3rem 0.85rem; font-weight: 800; font-size: 0.9rem; cursor: pointer; color: #6b4a00; margin-left: 0.35rem; min-height: 34px; }
     .copy:hover { background: #fff3cf; }
 
     /* Schritte */
-    .gx-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.8rem 0 0; padding: 0; list-style: none; }
-    .gx-steps li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 1.5rem 1.4rem 1.4rem; overflow: hidden; }
-    .gx-steps .n { position: absolute; right: 0.9rem; top: -0.4rem; font-family: var(--font-display); font-weight: 800; font-size: 6rem; line-height: 1; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 2px #d5e6cb; pointer-events: none; }
-    .gx-steps .gx-chip { margin-bottom: 1rem; position: relative; }
-    .gx-steps h3 { font-size: 1.3rem; position: relative; }
-    .gx-steps p { margin: 0.3rem 0 0; color: var(--muted); position: relative; }
-    .gx-eq { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-top: 1rem; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--forest-deep); }
-    .gx-eq b { background: var(--lime-hot); padding: 0.15rem 0.8rem; border-radius: 10px; transform: rotate(-2deg); display: inline-block; }
+    .gx-eq { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-top: 1rem; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--forest); }
+    .gx-eq b { background: var(--lime-hot); padding: 0.15rem 0.8rem; border-radius: 12px; transform: rotate(-2deg); display: inline-block; }
 
     /* Preise */
     .gx-prizes { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1.8rem; align-items: end; }
     .gx-pz { position: relative; border-radius: 28px; padding: 1.6rem 1.5rem; overflow: hidden; background: var(--card); border: 1px solid var(--line); min-height: 230px; display: flex; flex-direction: column; }
-    .gx-pz .rank { font-family: var(--font-display); font-weight: 800; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--leaf); }
+    .gx-pz .rank { font-family: var(--font-display); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--leaf); }
     .gx-pz .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.3rem, 4.6vw, 3.6rem); line-height: 0.92; letter-spacing: -0.05em; margin: auto 0 0.4rem; }
     .gx-pz p { margin: 0; color: var(--muted); font-weight: 600; }
     .gx-pz.main { background: var(--night); color: #fff; border: 0; min-height: 320px; }
@@ -203,43 +192,33 @@
     .gx-pz.main .big em { font-style: normal; color: var(--lime-hot); }
     .gx-pz.main p { color: rgba(255, 255, 255, 0.72); position: relative; }
     .gx-pz .medal { position: absolute; right: 1.3rem; top: 1.3rem; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--lime-hot); color: var(--night); font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; box-shadow: 0 0 0 6px rgba(216, 255, 92, 0.18); }
-    .gx-pz:not(.main) .medal { background: #e8f3df; color: var(--forest); box-shadow: none; width: 46px; height: 46px; font-size: 1.2rem; }
+    .gx-pz:not(.main) .medal { background: #eaf3e4; color: var(--forest); box-shadow: none; width: 46px; height: 46px; font-size: 1.2rem; }
 
     /* Vertrauen */
     .gx-trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; margin-top: 1.2rem; }
-    .gx-trust div { display: flex; align-items: center; gap: 0.7rem; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 0.85rem 1rem; font-weight: 700; font-size: 0.93rem; line-height: 1.3; }
-    .gx-trust .gx-chip { width: 40px; height: 40px; border-radius: 13px; }
+    .gx-trust div { display: flex; align-items: center; gap: 0.7rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0.85rem 1rem; font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
+    .gx-trust .gx-chip { width: 40px; height: 40px; border-radius: 14px; }
     .gx-trust .gx-chip .ic { width: 21px; height: 21px; }
 
     /* Bedingungen */
     .gx-terms { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: clamp(1.3rem, 3vw, 2.2rem); margin-top: 1.6rem; }
     .gx-terms ol { margin: 0; padding: 0; list-style: none; counter-reset: t; columns: 2 26rem; column-gap: 2.6rem; }
     .gx-terms li { counter-increment: t; break-inside: avoid; padding: 0 0 1.1rem; }
-    .gx-terms h3 { display: flex; align-items: center; gap: 0.55rem; font-size: 1.02rem; }
-    .gx-terms h3::before { content: counter(t); display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 8px; background: #e8f3df; color: var(--forest); font-size: 0.82rem; font-weight: 800; }
-    .gx-terms li p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.94rem; line-height: 1.55; }
+    .gx-terms h3 { display: flex; align-items: center; gap: 0.55rem; font-size: 1.2rem; }
+    .gx-terms h3::before { content: counter(t); display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--forest); color: #d8ff5c; font: 800 1rem/1 var(--font-display); }
+    .gx-terms li p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
     .gx-terms a { color: var(--forest); font-weight: 700; }
-    .gx-terms .stand { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .gx-terms .stand { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--muted); }
 
     /* Finale */
-    .gx-final { position: relative; margin-top: clamp(3.5rem, 7vw, 5.5rem); background: var(--night); color: #fff; border-radius: 34px; padding: clamp(2.2rem, 5vw, 3.6rem); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; align-items: center; }
+    .gx-final { position: relative; margin-top: clamp(3.5rem, 7vw, 5.5rem); background: var(--night); color: #fff; border-radius: 28px; padding: clamp(2.2rem, 5vw, 3.6rem); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; align-items: center; }
     .gx-final::before { content: ''; position: absolute; inset: -40% -10% auto auto; width: 70%; height: 180%; background: radial-gradient(circle, rgba(216, 255, 92, 0.22), transparent 60%); }
     .gx-final h2 { position: relative; font-weight: 800; font-size: clamp(1.8rem, 3.8vw, 2.8rem); line-height: 1.05; letter-spacing: -0.035em; }
     .gx-final h2 em { font-style: normal; color: var(--lime-hot); }
-    .gx-final p { position: relative; margin: 0.9rem 0 0; color: rgba(255, 255, 255, 0.75); font-size: 1.05rem; }
+    .gx-final p { position: relative; margin: 0.9rem 0 0; color: rgba(255, 255, 255, 0.75); font-size: 1rem; }
     .gx-final .gx-acts { position: relative; }
 
     /* Sticky CTA (Handy) */
-    .gx-stick { display: none; }
-    @media (max-width: 760px) {
-      .gx-stick { display: flex; position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 80; align-items: center; gap: 0.7rem; background: rgba(10, 31, 22, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; border-radius: 20px; padding: 0.55rem 0.55rem 0.55rem 1rem; box-shadow: 0 14px 34px rgba(10, 31, 22, 0.35); transform: translateY(160%); transition: transform 0.35s cubic-bezier(.2, .8, .2, 1); }
-      .gx-stick.show { transform: none; }
-      .gx-stick div { flex: 1; min-width: 0; line-height: 1.2; }
-      .gx-stick b { display: block; font-family: var(--font-display); font-size: 0.98rem; }
-      .gx-stick small { color: rgba(255, 255, 255, 0.65); font-weight: 600; font-variant-numeric: tabular-nums; }
-      .gx-stick .gbtn { min-height: 44px; padding: 0.5rem 1rem; font-size: 0.9rem; }
-    }
-    @media (min-width: 641px) and (max-width: 760px) { .gx-stick { bottom: calc(12px + env(safe-area-inset-bottom)); } }
 
     @media (min-width: 1500px) { .gx { width: calc(100% - 2 * clamp(2rem, 6vw, 7.5rem)); } }
     @media (max-width: 1024px) {
@@ -256,16 +235,10 @@
       .gx-h1 { font-size: clamp(2.3rem, 10vw, 3rem); }
       .gx-cd { gap: 0.45rem; }
       .gx-cd div { border-radius: 14px; padding: 0.7rem 0.2rem 0.55rem; }
-      .gx-cd span { font-size: 0.62rem; letter-spacing: 0.08em; }
+      .gx-cd span { font-size: 0.72rem; letter-spacing: 0.08em; }
       .gx-acts .gbtn { flex: 1 1 100%; }
       .gx-ticket-in { padding: 1.6rem 1.3rem 1.3rem; }
       .gx-tk-cut { margin: 1.3rem -1.3rem 1.1rem; }
-      .gx-steps { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
-      .gx-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.9rem; align-items: center; padding: 1rem 1.1rem; border-radius: 20px; }
-      .gx-steps .gx-chip { grid-row: 1 / span 2; margin: 0; width: 46px; height: 46px; border-radius: 14px; }
-      .gx-steps h3 { font-size: 1.1rem; }
-      .gx-steps p { margin: 0.1rem 0 0; font-size: 0.93rem; }
-      .gx-steps .n { display: none; }
       .gx-slot { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; gap: 0.85rem; }
       .gx-slot .gx-los { grid-column: 2; justify-self: start; grid-row: 1; margin-bottom: 0.1rem; }
       .gx-slot > div { grid-column: 2; }
@@ -275,18 +248,17 @@
       .gx-pz .big { font-size: 2.1rem; }
       .gx-pz.main .big { font-size: 2.6rem; }
       .gx-trust { grid-template-columns: minmax(0, 1fr); }
-      .gx-final { grid-template-columns: minmax(0, 1fr); border-radius: 26px; }
+      .gx-final { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
       .gx-tape { margin-top: -1.2rem; }
     }
     .gx-score, .gx-pz.main, .gx-final { background: #1e5a3a; }
-    @media (max-width: 760px) { .gx-stick { background: rgba(30, 90, 58, 0.96); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lx-page lr-x gx-page">
+<body class="lx-page p-gewinnspiel lr-x gx-page">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -359,22 +331,22 @@
     <div class="gx">
       <!-- ============ SO GEHT'S ============ -->
       <section class="gx-sec" id="mitmachen" aria-labelledby="h-how">
-        <span class="gx-kick">In 60 Sekunden</span>
-        <h2 class="gx-h2" id="h-how">So bist du <em>dabei</em></h2>
-        <p class="gx-sub">Alle drei Schritte auf Instagram beim Gewinnspiel-Beitrag von @locorent.de.</p>
-        <ol class="gx-steps">
-          <li><span class="n" aria-hidden="true">01</span><span class="gx-chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5M19 8v6M16 11h6"/></svg></span><h3>Folgen</h3><p>Folge <a href="https://www.instagram.com/locorent.de/" target="_blank" rel="noopener">@locorent.de</a> auf Instagram.</p></li>
-          <li><span class="n" aria-hidden="true">02</span><span class="gx-chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg></span><h3>Liken</h3><p>Like den Gewinnspiel-Beitrag.</p></li>
-          <li><span class="n" aria-hidden="true">03</span><span class="gx-chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg></span><h3>2 Freunde markieren</h3><p>Markiere in einem Kommentar 2 Freunde.</p></li>
+        <span class="lx-kick">In 60 Sekunden</span>
+        <h2 class="lx-h2" id="h-how">So bist du <em>dabei</em></h2>
+        <p>Alle drei Schritte auf Instagram beim Gewinnspiel-Beitrag von @locorent.de.</p>
+        <ol class="lx-steps three">
+          <li><span class="n" aria-hidden="true">01</span><span class="lx-chip"><svg  viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5M19 8v6M16 11h6"/></svg></span><h3>Folgen</h3><p>Folge <a href="https://www.instagram.com/locorent.de/" target="_blank" rel="noopener">@locorent.de</a> auf Instagram.</p></li>
+          <li><span class="n" aria-hidden="true">02</span><span class="lx-chip"><svg  viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg></span><h3>Liken</h3><p>Like den Gewinnspiel-Beitrag.</p></li>
+          <li><span class="n" aria-hidden="true">03</span><span class="lx-chip"><svg  viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg></span><h3>2 Freunde markieren</h3><p>Markiere in einem Kommentar 2 Freunde.</p></li>
         </ol>
         <p class="gx-eq">Folgen + Liken + Markieren = <b>1 Los</b></p>
       </section>
 
       <!-- ============ LOS-METER ============ -->
       <section class="gx-sec" id="lose" aria-labelledby="h-extra">
-        <span class="gx-kick">Chancen vervierfachen</span>
-        <h2 class="gx-h2" id="h-extra">Hol dir <em>alle 4 Lose</em></h2>
-        <p class="gx-sub">Freiwillig, aber es lohnt sich: Für die Extra-Lose brauchst du ein kostenloses Konto auf Locorent.</p>
+        <span class="lx-kick">Chancen vervierfachen</span>
+        <h2 class="lx-h2" id="h-extra">Hol dir <em>alle 4 Lose</em></h2>
+        <p>Freiwillig, aber es lohnt sich: Für die Extra-Lose brauchst du ein kostenloses Konto auf Locorent.</p>
         <div class="gx-meter">
           <div class="gx-score">
             <div class="gx-ring">
@@ -409,8 +381,8 @@
 
       <!-- ============ PREISE ============ -->
       <section class="gx-sec" id="preise" aria-labelledby="h-prize">
-        <span class="gx-kick">3 Gewinner</span>
-        <h2 class="gx-h2" id="h-prize">Das kannst du <em>abräumen</em></h2>
+        <span class="lx-kick">3 Gewinner</span>
+        <h2 class="lx-h2" id="h-prize">Das kannst du <em>abräumen</em></h2>
         <div class="gx-prizes">
           <div class="gx-pz main"><span class="medal" aria-hidden="true">1</span><span class="rank">Hauptpreis</span><span class="big">AirPods<br /><em>Pro 3</em></span><p>Neu und originalverpackt, versicherter Versand.</p></div>
           <div class="gx-pz"><span class="medal" aria-hidden="true">2</span><span class="rank">Preis 2</span><span class="big">50 €</span><p>Wunschgutschein für hunderte Shops</p></div>
@@ -437,8 +409,8 @@
 
       <!-- ============ BEDINGUNGEN ============ -->
       <section class="gx-sec" id="bedingungen" aria-labelledby="h-terms">
-        <span class="gx-kick">Das Kleingedruckte</span>
-        <h2 class="gx-h2" id="h-terms">Teilnahme&shy;bedingungen</h2>
+        <span class="lx-kick">Das Kleingedruckte</span>
+        <h2 class="lx-h2" id="h-terms">Teilnahme&shy;<em>bedingungen</em></h2>
         <div class="gx-terms">
           <ol>
             <li><h3>Veranstalter</h3>
@@ -472,7 +444,7 @@
       </section>
     </div>
 
-    <div class="gx-stick" id="stick" aria-hidden="true">
+    <div class="lx-stick" id="stick" aria-hidden="true">
       <div><b>AirPods Pro 3 gewinnen</b><small id="stick-t">Startet am 05.01.2027</small></div>
       <a class="gbtn lime" href="https://www.instagram.com/locorent.de/" target="_blank" rel="noopener" tabindex="-1">Mitmachen</a>
     </div>

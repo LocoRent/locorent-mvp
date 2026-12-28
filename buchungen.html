@@ -32,10 +32,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1); --danger: #b3261e;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -49,29 +49,13 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
     /* Buchungen */
-    .bk-pill { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 0.12rem 0.6rem; border-radius: 999px; white-space: nowrap; }
-    .bk-pill.wait { background: #fff4d8; color: #6b4a00; }
-    .bk-pill.ok { background: #dcf0d5; color: #1d4a2c; }
-    .bk-pill.done { background: var(--lime); color: var(--forest-deep); }
-    .bk-pill.off { background: #e6e9e5; color: #4a554d; }
     .bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 40px; padding: 0.45rem 1rem; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; }
     .bk-btn:hover { background: #eaf3e4; }
     .bk-btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
@@ -80,88 +64,51 @@
     .bk-btn.danger-text { color: var(--danger); border-color: transparent; background: none; }
     .bk-btn.danger-text:hover { background: rgba(179, 38, 30, 0.08); }
     .bk-btn:disabled { opacity: 0.55; cursor: default; }
-    .bk-modal-bg { position: fixed; inset: 0; background: rgba(10, 25, 17, 0.55); display: grid; place-items: center; z-index: 900; padding: 1rem; }
-    .bk-modal { background: #fff; border-radius: var(--r-lg); padding: 1.4rem; max-width: 440px; width: 100%; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); max-height: calc(100dvh - 2rem); overflow-y: auto; }
-    .bk-modal h2 { font-family: var(--font-display); margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.2; }
-    .bk-modal p { margin: 0 0 1rem; color: var(--muted); }
-    .bk-lab { display: block; font-weight: 700; font-size: 0.9rem; margin: 0.2rem 0 0.3rem; }
-    .bk-modal textarea, .bk-modal input, .bk-modal select { width: 100%; font: inherit; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); background: #fff; min-height: 44px; }
-    .bk-modal textarea { resize: vertical; min-height: 64px; }
-    .bk-modal textarea:focus, .bk-modal input:focus, .bk-modal select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
-    .bk-row { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }
 
     main { padding: 2rem 0 1rem; min-height: 60vh; }
-    .wrap.narrow { max-width: 880px; }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
-    .sub { margin: 0.4rem 0 1.25rem; color: var(--muted); }
-    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem; margin-bottom: 0.9rem; }
-    .tabs button { border: 0; background: none; border-radius: 999px; min-height: 44px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 0.3rem 0.6rem; }
-    .tabs button[aria-selected="true"] { background: var(--forest); color: #fff; }
-    .tabs .cnt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 0.3rem; border-radius: 11px; background: var(--lime); color: var(--forest-deep); font-size: 0.78rem; }
-    .chips { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 40px; }
-    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
-    .alert { background: #fff8e6; border: 1px solid #f0d9a8; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1rem; font-weight: 600; }
+    .alert { background: #fff7dd; border: 1px solid #f0dca0; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1rem; font-weight: 600; }
     .list { display: grid; gap: 0.9rem; }
     .bcard { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1rem; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0.4rem 1rem; }
     .bcard.new { border-color: #e9c46a; box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.25); }
-    .bcard.off { background: #fafbf9; }
-    .bthumb { width: 84px; height: 84px; border-radius: var(--r-md); overflow: hidden; background: #e3ece0; display: grid; place-items: center; font-size: 1.8rem; text-decoration: none; }
+    .bcard.off { background: #f4f8f1; }
+    .bthumb { width: 84px; height: 84px; border-radius: var(--r-md); overflow: hidden; background: #e3ece0; display: grid; place-items: center; font-size: 1.75rem; text-decoration: none; }
     .bthumb img { width: 100%; height: 100%; object-fit: cover; }
     .bcard.off .bthumb img { filter: grayscale(0.7); opacity: 0.75; }
     .bmain { min-width: 0; display: grid; gap: 0.2rem; align-content: start; }
     .btop { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
-    .bmain h2 { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
     .bmain h2 a { text-decoration: none; }
     .bmain h2 a:hover { text-decoration: underline; }
-    .bwho { color: var(--muted); font-size: 0.92rem; }
+    .bwho { color: var(--muted); font-size: 0.9rem; }
     .bwho a { font-weight: 700; color: var(--ink); text-decoration: none; }
     .bdates { font-weight: 700; }
     .bmoney { font-size: 0.9rem; color: var(--muted); }
-    .bnote { margin: 0.35rem 0 0; padding: 0.5rem 0.75rem; background: #f4f7f2; border-radius: var(--r-sm); font-size: 0.92rem; white-space: pre-line; overflow-wrap: anywhere; }
+    .bnote { margin: 0.35rem 0 0; padding: 0.5rem 0.75rem; background: #f4f7f2; border-radius: var(--r-sm); font-size: 0.9rem; white-space: pre-line; overflow-wrap: anywhere; }
     .bacts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.4rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
     .state { text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 2.5rem 1.5rem; }
-    .state h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 0.4rem; }
+    .state h2 { font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 0.4rem; }
     .state p { color: var(--muted); margin: 0 auto 1.1rem; max-width: 460px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--forest); background: var(--forest); color: #fff; }
     .how { margin-top: 2rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem 1.25rem; }
-    .how h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 0.5rem; }
+    .how h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 0.5rem; }
     .how ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--muted); }
-    .sk { height: 150px; background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
+    .sk { height: 150px; background: linear-gradient(90deg, #e3ece0 25%, #eaf3e4 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
     @keyframes shimmer { to { background-position: -200% 0; } }
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 950; max-width: calc(100% - 2rem); text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
       .bcard { grid-template-columns: 64px minmax(0, 1fr); padding: 0.85rem; gap: 0.3rem 0.75rem; }
       .bthumb { width: 64px; height: 64px; }
       .btop { flex-direction: column; gap: 0.25rem; }
-      .bmain h2 { font-size: 1rem; }
       .bacts .bk-btn { flex: 1 1 auto; }
-      .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-      .chip { flex: none; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-buchungen lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -192,29 +139,34 @@
       <div class="lxh">
         <span class="eyebrow">Mein Bereich</span>
         <h1>Meine <em>Buchungen</em></h1>
-        <p class="sub">Anfragen, Zusagen und Rückgaben an einem Ort.</p>
+        <p class="lead">Anfragen, Zusagen und Rückgaben an einem Ort.</p>
       </div>
       </div>
     </section>
-    <div class="wrap narrow">
+    <div class="wrap">
+      <div class="lx-cols">
+      <div class="lx-main">
 
+      <div class="lx-bar">
       <div class="tabs" role="tablist" aria-label="Rolle" id="tabs" hidden>
         <button type="button" role="tab" id="tab-mieter" data-role="mieter" aria-selected="true" aria-controls="list">Ich miete<span class="cnt" id="cnt-mieter" hidden></span></button>
         <button type="button" role="tab" id="tab-vermieter" data-role="vermieter" aria-selected="false" aria-controls="list">Ich vermiete<span class="cnt" id="cnt-vermieter" hidden></span></button>
       </div>
-      <div class="chips" role="group" aria-label="Status filtern" id="chips" hidden>
-        <button type="button" class="chip" data-f="offen" aria-pressed="true">Aktuell</button>
-        <button type="button" class="chip" data-f="erledigt" aria-pressed="false">Erledigt</button>
-        <button type="button" class="chip" data-f="alle" aria-pressed="false">Alle</button>
+      <div class="seg" role="group" aria-label="Status filtern" id="chips" hidden>
+        <button type="button" data-f="offen" aria-pressed="true">Aktuell</button>
+        <button type="button" data-f="erledigt" aria-pressed="false">Erledigt</button>
+        <button type="button" data-f="alle" aria-pressed="false">Alle</button>
+      </div>
       </div>
       <p class="alert" id="alert" hidden></p>
 
       <div class="list" id="list" aria-busy="true"><div class="sk"></div><div class="sk"></div></div>
       <p class="sr-only" id="live" aria-live="polite"></p>
 
+      </div>
+      <aside class="lx-aside">
       <section class="how" aria-labelledby="how-h">
-        <span class="lx-kick">So geht's</span>
-        <h2 id="how-h">So läuft eine <em>Buchung</em></h2>
+        <h2 id="how-h" class="bt">So läuft eine Buchung</h2>
         <ol>
           <li>Im Inserat Zeitraum wählen und <b>Buchung anfragen</b>.</li>
           <li>Der Vermieter <b>nimmt an</b> oder lehnt ab. Angenommene Tage sind im Kalender automatisch belegt.</li>
@@ -222,6 +174,8 @@
           <li>Nach der Rückgabe bestätigt der Vermieter die <b>Rückgabe</b>. Danach könnt ihr euch bewerten.</li>
         </ol>
       </section>
+      </aside>
+      </div>
     </div>
   </main>
 
@@ -326,7 +280,7 @@
       const a = bkDate(b.date_from), z = bkDate(b.date_to);
       const f = (d, y) => d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', ...(y ? { year: 'numeric' } : {}) });
       const n = bkDays(b);
-      return (b.date_from === b.date_to ? f(a, true) : `${f(a, a.getFullYear() !== z.getFullYear())} – ${f(z, true)}`) + ` · ${n} ${n === 1 ? 'Tag' : 'Tage'}`;
+      return (b.date_from === b.date_to ? f(a, true) : `${f(a, a.getFullYear() !== z.getFullYear())} – ${f(z, true)}`) + ` · ${n}\u00a0${n === 1 ? 'Tag' : 'Tage'}`;
     }
     const bkEur = (v) => { const n = Math.round(Number(v) * 100) / 100; return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; };
     function bkMoney(b) {
@@ -368,13 +322,13 @@
         if (!bg) {
           bg = document.createElement('div');
           bg.id = 'bk-dialog';
-          bg.className = 'bk-modal-bg';
+          bg.className = 'lx-ov';
           document.body.appendChild(bg);
         }
-        bg.innerHTML = `<div class="bk-modal" role="dialog" aria-modal="true" aria-labelledby="bkd-t">
+        bg.innerHTML = `<div class="lx-dlg" role="dialog" aria-modal="true" aria-labelledby="bkd-t">
           <h2 id="bkd-t">${esc(title)}</h2><p>${esc(text)}</p>
-          ${reason ? `<label class="bk-lab" for="bkd-r">${esc(reason)}</label><textarea id="bkd-r" rows="2" maxlength="200"></textarea>` : ''}
-          <div class="bk-row"><button type="button" class="bk-btn" data-x="0">Abbrechen</button><button type="button" class="bk-btn ${danger ? 'danger' : 'primary'}" data-x="1">${esc(ok)}</button></div></div>`;
+          ${reason ? `<label for="bkd-r">${esc(reason)}</label><textarea id="bkd-r" rows="2" maxlength="200"></textarea>` : ''}
+          <div class="lx-dlg-row"><button type="button" class="btn" data-x="0">Abbrechen</button><button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-x="1">${esc(ok)}</button></div></div>`;
         bg.hidden = false;
         const prev = document.activeElement;
         const done = (v) => { bg.hidden = true; document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); resolve(v); };
@@ -440,9 +394,9 @@
     });
 
     /* ---------- Anzeige ---------- */
-    function showState(title, text, btnLabel, href) {
+    function showState(title, text, btnLabel, href, extra) {
       $('list').removeAttribute('aria-busy');
-      $('list').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${btnLabel ? `<a class="btn" href="${esc(href)}">${esc(btnLabel)}</a>` : ''}</div>`;
+      $('list').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${btnLabel ? `<div class="row"><a class="btn primary" href="${esc(href)}">${esc(btnLabel)}</a>${extra || ''}</div>` : ''}</div>`;
     }
     const mine = (r) => all.filter(b => r === 'vermieter' ? b.owner_id === me.id : b.renter_id === me.id);
     const needsMe = (b) => bkState(b) === 'angefragt' && b.owner_id === me.id;
@@ -581,7 +535,7 @@
     async function init() {
       try { const { data } = await sb.auth.getSession(); me = data?.session?.user || null; } catch (err) { console.error(err); }
       renderNav();
-      if (!me) return showState('Bitte einloggen', 'Melde dich an, um deine Buchungen zu sehen.', 'Einloggen', 'login.html?redirect=' + encodeURIComponent('buchungen.html'));
+      if (!me) return showState('Bitte einloggen', 'Melde dich an, um deine Buchungen zu sehen.', 'Einloggen', 'login.html?redirect=' + encodeURIComponent('buchungen.html'), '<a class="btn" href="register.html">Registrieren</a>');
       await load();
     }
     init();

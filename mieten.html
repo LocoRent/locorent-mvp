@@ -33,10 +33,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1); --danger: #b3261e;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -50,94 +50,44 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 1.5rem 0 1rem; min-height: 60vh; }
-    .crumbs { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .crumbs { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
     .crumbs a { color: var(--muted); }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 4.8vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
-    .lead { color: var(--muted); max-width: 720px; margin: 0.6rem 0 1.2rem; font-size: 1.05rem; }
-    .townform { display: flex; gap: 0.5rem; max-width: 520px; margin-bottom: 1.4rem; }
-    .townform input { flex: 1; min-width: 0; min-height: 48px; padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: #fff; color: var(--ink); }
-    .townform input:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .lead { color: var(--muted); max-width: 720px; margin: 0.6rem 0 1.2rem; font-size: 1rem; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); white-space: nowrap; }
     .btn:hover { background: #eaf3e4; }
     .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
     .btn.primary:hover { background: var(--forest-deep); }
-    h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 1.8rem 0 0.8rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .chip { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.45rem 0.95rem; font-weight: 600; font-size: 0.92rem; text-decoration: none; color: var(--ink); min-height: 40px; }
-    .chip:hover { background: #eaf3e4; }
-    .chip[aria-current="page"] { background: var(--forest); color: #fff; border-color: var(--forest); }
-    .chip small { color: var(--muted); font-weight: 700; }
-    .chip[aria-current="page"] small { color: var(--lime); }
+    h2 { font-family: var(--font-display); font-size: 1.45rem; margin: 1.8rem 0 0.8rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 1.1rem; }
     .card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(18, 57, 42, 0.12); }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--sh-hover); }
     .thumb { aspect-ratio: 1 / 1; background: #e3ece0; display: grid; place-items: center; font-size: 2rem; overflow: hidden; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .cbody { padding: 0.8rem 0.95rem 1rem; display: grid; gap: 0.2rem; }
-    .cbody h3 { font-family: var(--font-display); font-size: 1.05rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
-    .cbody h3 a { text-decoration: none; }
-    .cbody h3 a::after { content: ''; position: absolute; inset: 0; }
-    .cloc { color: var(--muted); font-size: 0.88rem; }
-    .cprice { font-weight: 700; }
-    .cprice small { color: var(--muted); font-weight: 500; }
     .more { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
     .empty { background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 2rem 1.4rem; text-align: center; }
     .empty h2 { margin: 0 0 0.4rem; }
     .empty p { color: var(--muted); margin: 0 auto 1rem; max-width: 520px; }
     .empty .more { justify-content: center; }
-    .cta { margin-top: 2.2rem; background: var(--forest-deep); color: #fff; border-radius: var(--r-lg); padding: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    .cta { margin-top: 2.2rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
     .cta h2 { margin: 0 0 0.3rem; color: #fff; }
     .cta p { margin: 0; color: rgba(255, 255, 255, 0.82); max-width: 560px; }
-    .cta .btn { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
-    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-    .steps li { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem; }
-    .steps b { display: block; font-family: var(--font-display); margin-bottom: 0.25rem; }
-    .steps span { color: var(--muted); font-size: 0.95rem; }
-    .sk { height: 260px; background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
+    .cta .btn { background: var(--lime); border-color: var(--lime); color: var(--forest); }
+    .sk { height: 260px; background: linear-gradient(90deg, #e3ece0 25%, #eaf3e4 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-lg); }
     @keyframes shimmer { to { background-position: -200% 0; } }
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
       .card { border-radius: var(--r-md); }
       .card:hover { transform: none; }
-      .cbody { padding: 0.6rem 0.7rem 0.8rem; }
-      .cbody h3 { font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      .cloc { font-size: 0.78rem; }
-      .chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; }
-      .chips.scroll .chip { flex: none; }
-      .steps { grid-template-columns: minmax(0, 1fr); }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     /* Kartenfotos: alle gleich groß, mittig zugeschnitten */
@@ -146,45 +96,32 @@
     /* Gleiches Grün wie die anderen Kästen */
     .cta { background: #1e5a3a !important; }
     /* ---------- Neuer Stil ---------- */
-    .mt-hero .townform { display: flex; align-items: center; gap: 0.4rem; background: #fff; border-radius: 999px; padding: 0.35rem 0.35rem 0.35rem 1rem; max-width: 540px; margin: 0; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 12px 30px rgba(18, 57, 42, 0.12); }
-    .mt-hero .townform .lx-ic { color: #1f7a3a; }
-    .mt-hero .townform input { border: 0; box-shadow: none; min-height: 46px; padding: 0.5rem 0.4rem; background: transparent; }
-    .mt-hero .townform input:focus { box-shadow: none; }
-    .mt-hero .townform button { border: 0; border-radius: 999px; background: #d8ff5c; color: #1e5a3a; font: inherit; font-weight: 800; padding: 0.8rem 1.5rem; cursor: pointer; min-height: 46px; }
-    .mt-hero .townform button:hover { background: #e4ff86; }
     .mt-card { max-width: 470px; justify-self: end; width: 100%; }
     .mt-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-    .mt-where { font-weight: 700; color: rgba(255, 255, 255, 0.75); font-size: 0.92rem; text-align: right; }
+    .mt-where { font-weight: 700; color: rgba(255, 255, 255, 0.75); font-size: 0.9rem; text-align: right; }
     .mt-big { display: flex; align-items: flex-end; gap: 0.8rem; margin: 1.3rem 0 1.1rem; }
     .mt-big b { font-family: var(--font-display); font-weight: 800; font-size: clamp(4rem, 9vw, 6rem); line-height: 0.82; letter-spacing: -0.06em; color: #d8ff5c; text-shadow: 0 0 40px rgba(216, 255, 92, 0.3); }
-    .mt-big span { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; padding-bottom: 0.25rem; }
+    .mt-big span { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; padding-bottom: 0.25rem; }
     .mt-rows { display: grid; gap: 0.45rem; }
     .mt-rows div { display: flex; justify-content: space-between; gap: 1rem; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 0.65rem 0.95rem; color: rgba(255, 255, 255, 0.75); font-weight: 600; }
     .mt-rows b { color: #fff; font-family: var(--font-display); }
-    .mt-foot { display: flex; gap: 0.5rem; align-items: center; margin: 1.1rem 0 0; color: rgba(255, 255, 255, 0.75); font-size: 0.88rem; font-weight: 600; }
+    .mt-foot { display: flex; gap: 0.5rem; align-items: center; margin: 1.1rem 0 0; color: rgba(255, 255, 255, 0.75); font-size: 0.9rem; font-weight: 600; }
     .mt-foot .lx-ic { color: #d8ff5c; width: 20px; height: 20px; }
     .wrap > section { margin-top: clamp(2.6rem, 6vw, 4rem); }
     .wrap > section:first-child { margin-top: 0.5rem; }
     .lx-h2 { margin-bottom: 1.1rem !important; }
-    .chip { min-height: 42px; font-weight: 700; }
-    .chip[aria-current="page"] { background: #1e5a3a; border-color: #1e5a3a; }
-    .chip[aria-current="page"] small { color: #d8ff5c; }
     .card { border-radius: 22px; }
-    .cprice { font-family: var(--font-display); font-weight: 800; }
-    .lx-steps.mt-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .more .btn.primary { background: #d8ff5c; border-color: #d8ff5c; color: #1e5a3a; font-weight: 800; }
     @media (max-width: 1024px) { .mt-card { justify-self: start; } }
     @media (max-width: 760px) {
-      .lx-steps.mt-steps { grid-template-columns: minmax(0, 1fr); }
-      .mt-hero .townform button { padding: 0.75rem 1.1rem; }
       .mt-big b { font-size: 4rem; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-mieten lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -218,10 +155,10 @@
           <span class="lx-pill"><i aria-hidden="true"></i>Lokal mieten · Von Nachbarn</span>
           <h1 class="lx-h1" id="h1">Mieten in <em>deiner Stadt</em></h1>
           <p class="lx-lead" id="lead">Werkzeug, Partyzubehör, Camping, Technik und vieles mehr: Leih dir, was du brauchst, von Menschen aus deiner Nähe. Günstiger als kaufen und gut für die Umwelt.</p>
-          <form class="townform" id="townform" role="search">
+          <form class="lx-find lx-raw" id="townform" role="search">
             <svg class="lx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
             <label class="sr-only" for="town">Stadt</label>
-            <input type="text" id="town" maxlength="60" placeholder="Stadt eingeben, z. B. Neuss" autocomplete="address-level2" />
+            <input type="text" id="town" maxlength="60" placeholder="Stadt eingeben" autocomplete="address-level2" />
             <button type="submit">Zeigen</button>
           </form>
         </div>
@@ -245,13 +182,13 @@
       <section id="cats-sec" hidden aria-labelledby="cats-h">
         <span class="lx-kick">Stöbern</span>
         <h2 id="cats-h" class="lx-h2">Kategorien</h2>
-        <div class="chips scroll" id="cats"></div>
+        <div class="lx-chips" id="cats"></div>
       </section>
 
       <section aria-labelledby="list-h">
         <span class="lx-kick">Frisch eingestellt</span>
         <h2 id="list-h" class="lx-h2">Angebote</h2>
-        <div class="grid" id="list" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        <div class="ogrid" id="list" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
         <div class="more" id="more" hidden></div>
       </section>
 
@@ -264,7 +201,7 @@
       <section aria-labelledby="how-h">
         <span class="lx-kick">So geht's</span>
         <h2 id="how-h" class="lx-h2">So einfach <em>geht's</em></h2>
-        <ol class="lx-steps mt-steps">
+        <ol class="lx-steps three">
           <li><span class="n" aria-hidden="true">01</span><span class="lx-chip"><svg class="lx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><h3>Finden</h3><p id="how1">Such dir aus, was du brauchst, und wähle deinen Zeitraum.</p></li>
           <li><span class="n" aria-hidden="true">02</span><span class="lx-chip"><svg class="lx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><h3>Anfragen</h3><p>Schick eine Buchungsanfrage. Der Vermieter nimmt an und ihr klärt die Übergabe im Chat.</p></li>
           <li><span class="n" aria-hidden="true">03</span><span class="lx-chip"><svg class="lx-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><h3>Abholen und nutzen</h3><p>Übergabe mit Protokoll, bezahlt wird direkt beim Vermieter. Danach bewertet ihr euch.</p></li>
@@ -273,7 +210,7 @@
 
       <section class="lx-final" aria-labelledby="cta-h">
         <div>
-          <h2 id="cta-h">Du hast selbst etwas zu verleihen?</h2>
+          <h2 id="cta-h">Du hast selbst etwas <em>zu verleihen?</em></h2>
           <p id="cta-p">Stell es kostenlos ein und verdiene nebenbei, statt dass es im Keller liegt.</p>
         </div>
         <div class="lx-acts">
@@ -385,8 +322,8 @@
         : $('lead').textContent;
       $('lead').textContent = lead.replace(/\s+/g, ' ');
       $('town').value = town;
-      $('town').placeholder = town ? 'Andere Stadt eingeben' : 'Stadt eingeben, z. B. Neuss';
-      if (town) { $('how1').textContent = `Such dir in ${town} aus, was du brauchst, und wähle deinen Zeitraum.`; $('cta-h').textContent = `Du hast in ${town} etwas zu verleihen?`; }
+      $('town').placeholder = town ? 'Andere Stadt' : 'Stadt eingeben';
+      if (town) { $('how1').textContent = `Such dir in ${town} aus, was du brauchst, und wähle deinen Zeitraum.`; $('cta-h').innerHTML = `Du hast in ${esc(town)} etwas <em>zu verleihen?</em>`; }
       const canon = SITE + '/' + url(town, cat ? cat[0] : '');
       $('canon').href = canon;
       const meta = document.querySelector('meta[name="description"]');
@@ -413,22 +350,62 @@
       if (town) q = q.or(`city.ilike."%${town}%",location.ilike."%${town}%"`);
       return q;
     }
-    let hasAvail = true;
+    let hasAvail = true, hasNew = true;
     async function fetchList() {
-      const cols = 'id, title, price_per_day, image_urls, city, location, category, created_at';
+      const cols = 'id, title, price_per_day, image_urls, city, location, category, created_at' + (hasNew ? ', delivery, deposit, condition, seller_type' : '');
       let q = base(cols);
       if (cat) q = q.eq('category', cat[0]);
       let res = await q.order('created_at', { ascending: false }).limit(PAGE);
+      // Neue Spalten fehlen noch: ohne sie laden
+      if (res.error && hasNew && /column/i.test(res.error.message || '') && !/is_available/.test(res.error.message || '')) { hasNew = false; return fetchList(); }
       if (res.error && /is_available/.test(res.error.message || '')) { hasAvail = false; q = base(cols); if (cat) q = q.eq('category', cat[0]); res = await q.order('created_at', { ascending: false }).limit(PAGE); }
       return res;
     }
+    /* ---------- Angebots-Karte: auf allen Seiten genau gleich (Aussehen: site.css, „Angebots-Karten“) ---------- */
+    const ocCard = (() => {
+      const E = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const CAT = { 'audio-dj-equipment': 'Audio & DJ', 'auto-suv': 'Auto', 'baby-kind': 'Baby & Kind', 'basteln-diy': 'Basteln', 'beauty-wellness': 'Beauty', 'boote-wassersport': 'Wassersport', 'camping-wandern': 'Camping', 'computer-laptops': 'Computer', 'drohnen-modellbau': 'Drohnen', 'event-partyausstattung': 'Party & Event', 'fahrrad-ebike': 'Fahrrad', 'fitnessgeraete': 'Fitness', 'foto-film-kameraequipment': 'Foto & Film', 'gaming-unterhaltung': 'Gaming', 'garten-aussenbereich': 'Garten', 'haushalt-kueche': 'Haushalt', 'mode-accessoires': 'Mode', 'motorrad-roller': 'Motorrad', 'musikinstrumente': 'Musik', 'praesentation-workshop': 'Beamer & Co.', 'raeume-flaechen': 'Räume', 'reise-urlaub': 'Reise', 'smartphones-tablets': 'Smartphones', 'sonstiges': 'Sonstiges', 'spiele-buecher-filme': 'Spiele & Bücher', 'sport': 'Sport', 'tierbedarf': 'Tierbedarf', 'transport-umzug': 'Transport', 'werkzeuge-maschinen': 'Werkzeug', 'wintersport': 'Wintersport', 'wohnmobil-camper': 'Wohnmobil' };
+      const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.8-4.7-9.6-9.4C1.1 7.7 3 4.5 6.3 4.5c2.1 0 3.6 1.1 4.6 2.6h2.2c1-1.5 2.5-2.6 4.6-2.6 3.3 0 5.2 3.2 3.9 6.6-1.8 4.7-9.6 9.4-9.6 9.4z"/></svg>';
+      const BILD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M20.5 15.5l-5-5L5 19.5"/></svg>';
+      const eur = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
+      const price = (p) => { const n = Number(p); return p === null || p === undefined || p === '' || !Number.isFinite(n) ? '<small>Preis auf Anfrage</small>' : `${E(eur(n))} <small>/ Tag</small>`; };
+      const small = (u) => /\/listing-images\/.+\.jpg$/i.test(u) && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+      // l = Inserat · o = { img, href, own, paused, tags, fav, badge, km, price, extra, dep, after, cls, attrs }
+      const card = (l, o = {}) => {
+        const town = String(l.city || l.location || '').split(',')[0].trim() || 'Ort nicht angegeben';
+        const t = [];
+        if (o.paused) t.push('<span class="otag warn">Pausiert</span>');
+        if (o.own) t.push('<span class="otag own">Dein Inserat</span>');
+        if (!o.paused && Date.now() - Date.parse(l.created_at) < 7 * 864e5) t.push('<span class="otag new">Neu</span>');
+        (o.tags || []).forEach(x => t.push(x));
+        if (l.delivery === true) t.push('<span class="otag">🚚 Lieferung</span>');
+        if (l.condition === 'neu') t.push('<span class="otag">Neuzustand</span>');
+        if (l.seller_type === 'gewerblich') t.push('<span class="otag">Gewerblich</span>');
+        const s = o.img ? small(o.img) : '', d = Number(l.deposit);
+        const dep = o.dep !== undefined ? o.dep : 'deposit' in l ? (d > 0 ? `+ ${E(eur(d))} Kaution` : 'Ohne Kaution') : '';
+        return `<article class="card ocard${o.paused ? ' paused' : ''}${o.cls ? ' ' + o.cls : ''}" data-id="${E(l.id)}"${o.attrs || ''}>
+          <div class="oc-img">${BILD}${s ? `<img src="${E(s)}"${s !== o.img ? ` data-full="${E(o.img)}"` : ''} alt="" loading="lazy" decoding="async" data-img />` : ''}${t.length ? `<div class="oc-tags">${t.slice(0, 3).join('')}</div>` : ''}</div>
+          ${o.badge || ''}${o.fav || ''}
+          <div class="oc-body">
+            ${CAT[l.category] ? `<span class="oc-cat">${E(CAT[l.category])}</span>` : ''}
+            <h3><a href="${E(o.href || 'mietobjekt.html?id=' + encodeURIComponent(l.id))}">${E(l.title || 'Ohne Titel')}</a></h3>
+            <div class="oc-loc">${PIN}<span>${E(town)}${o.km ? ` · ${o.km}` : ''}</span></div>
+            <div class="oc-row"><span class="oc-price">${o.price || price(l.price_per_day)}</span>${o.extra ? `<span class="oc-extra">${o.extra}</span>` : ''}</div>
+            ${dep ? `<div class="oc-dep">${dep}</div>` : ''}
+            ${o.after || ''}
+          </div>
+        </article>`;
+      };
+      card.eur = eur; card.heart = HEART; card.price = price;
+      card.skel = (n) => Array.from({ length: n }, () => '<div class="card ocard skeleton" aria-hidden="true"><div class="oc-img"></div><div class="oc-body"><div class="line s"></div><div class="line"></div><div class="line s"></div></div></div>').join('');
+      // Bild fehlt: Platzhalter-Symbol bleibt sichtbar (erst noch das große Bild versuchen)
+      card.fix = (box) => box.querySelectorAll('.oc-img img').forEach(i => i.addEventListener('error', () => { if (i.dataset.full) { const f = i.dataset.full; delete i.dataset.full; i.src = f; } else i.remove(); }));
+      return card;
+    })();
+
     function card(l) {
-      const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
-      const c = CATEGORIES.find(x => x[0] === l.category);
-      return `<article class="card"><div class="thumb">${img ? `<img src="${esc(thumbOf(img))}" data-full="${esc(img)}" alt="" loading="lazy" />` : `<span aria-hidden="true">${c ? c[2] : '📦'}</span>`}</div>
-        <div class="cbody"><h3><a href="mietobjekt.html?id=${encodeURIComponent(l.id)}">${esc(l.title || 'Angebot')}</a></h3>
-        <div class="cprice">${l.price_per_day != null ? esc(money(l.price_per_day)) + ' € <small>/ Tag</small>' : 'Preis auf Anfrage'}</div>
-        <div class="cloc">📍 ${esc(townOf(l) || 'Ort unbekannt')}</div></div></article>`;
+      return ocCard(l, { img: safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '') });
     }
 
     async function load() {
@@ -441,7 +418,7 @@
       $('list').removeAttribute('aria-busy');
       if (res.error) {
         console.error(res.error);
-        $('list').innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>Das hat nicht geklappt</h2><p>Die Angebote konnten nicht geladen werden. Bitte lade die Seite neu.</p></div>';
+        $('list').innerHTML = '<div class="empty"><h2>Das hat nicht geklappt</h2><p>Die Angebote konnten nicht geladen werden. Bitte lade die Seite neu.</p></div>';
         return;
       }
       const total = cat ? all.filter(l => l.category === cat[0]).length : all.length;
@@ -459,14 +436,14 @@
         $('st-p').textContent = prices.length ? money(Math.min(...prices)) + ' € / Tag' : '–';
       }
       seo(Math.max(total, rows.length));
-      $('list-h').textContent = town ? (cat ? `${cat[1]} in ${town}` : `Neueste Angebote in ${town}`) : (cat ? `Neueste Angebote: ${cat[1]}` : 'Neueste Angebote');
+      $('list-h').innerHTML = town ? (cat ? `${esc(cat[1])} in <em>${esc(town)}</em>` : `Neueste Angebote in <em>${esc(town)}</em>`) : (cat ? `Neueste Angebote: <em>${esc(cat[1])}</em>` : 'Neueste <em>Angebote</em>');
 
       // Kategorien (mit Anzahl) für diesen Ort
       const byCat = new Map();
       all.forEach(l => { if (l.category) byCat.set(l.category, (byCat.get(l.category) || 0) + 1); });
       if (town && byCat.size) {
         $('cats-sec').hidden = false;
-        $('cats-h').textContent = `Kategorien in ${town}`;
+        $('cats-h').innerHTML = `Kategorien in <em>${esc(town)}</em>`;
         $('cats').innerHTML = `<a class="chip" href="${esc(url(town))}"${cat ? '' : ' aria-current="page"'}>Alle <small>${all.length}</small></a>`
           + [...byCat].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const c = CATEGORIES.find(x => x[0] === k); return c ? `<a class="chip" href="${esc(url(town, k))}"${cat && cat[0] === k ? ' aria-current="page"' : ''}>${c[2]} ${esc(c[1])} <small>${n}</small></a>` : ''; }).join('');
       }
@@ -482,12 +459,12 @@
 
       const near = town ? `search_results.html?location=${encodeURIComponent(town)}&radius=20${cat ? '&category=' + encodeURIComponent(cat[0]) : ''}&sort=distance` : 'search_results.html' + (cat ? '?category=' + encodeURIComponent(cat[0]) : '');
       if (!rows.length) {
-        $('list').innerHTML = `<div class="empty" style="grid-column:1/-1"><h2>${town ? 'Hier ist noch Platz' : 'Noch keine Angebote'}</h2><p>${town ? `In ${esc(town)} gibt es ${cat ? 'in dieser Kategorie ' : ''}noch nichts. In der Umgebung vielleicht schon.` : 'Sei unter den Ersten und stell etwas ein.'}</p>
+        $('list').innerHTML = `<div class="empty"><h2>${town ? 'Hier ist noch Platz' : 'Noch keine Angebote'}</h2><p>${town ? `In ${esc(town)} gibt es ${cat ? 'in dieser Kategorie ' : ''}noch nichts. In der Umgebung vielleicht schon.` : 'Sei unter den Ersten und stell etwas ein.'}</p>
           <div class="more">${town ? `<a class="btn primary" href="${esc(near)}">Im Umkreis von 20 km suchen</a>` : ''}<a class="btn" href="gesuche.html">Gesuch aufgeben</a><a class="btn" href="inserate.html">Selbst etwas anbieten</a></div></div>`;
         return;
       }
       $('list').innerHTML = rows.map(card).join('');
-      $('list').querySelectorAll('img[data-full]').forEach(i => i.addEventListener('error', () => { if (i.src !== i.dataset.full) i.src = i.dataset.full; }, { once: true }));
+      ocCard.fix($('list'));
       $('more').hidden = false;
       $('more').innerHTML = `<a class="btn primary" href="${esc(near)}">${town ? 'Alle Angebote im Umkreis' : 'Alle Angebote ansehen'}</a>`
         + (town ? '<a class="btn" href="gesuche.html">Nicht gefunden? Gesuch aufgeben</a>' : '');

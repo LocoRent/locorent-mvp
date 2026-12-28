@@ -32,10 +32,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1); --danger: #b3261e;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -50,31 +50,15 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
     .wrap.wide { max-width: 1280px; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a[aria-current="page"] { background: #e2eddb; }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2rem 0 1rem; min-height: 60vh; }
-    .crumb { display: inline-block; margin-bottom: 0.75rem; text-decoration: none; font-weight: 600; color: var(--forest); }
-    .crumb:hover { text-decoration: underline; }
-    .page-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
-    h1.title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
-    .subtitle { margin: 0.4rem 0 0; color: var(--muted); }
-    .pill { display: inline-block; font-size: 0.8rem; font-weight: 800; padding: 0.15rem 0.65rem; border-radius: 999px; vertical-align: middle; margin-left: 0.4rem; background: var(--lime); color: var(--forest-deep); }
-    .pill.off { background: #3d4a40; color: #fff; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.65rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
@@ -84,108 +68,73 @@
     .btn.danger-o { color: var(--danger); }
     .btn.danger-o:hover { background: rgba(179, 38, 30, 0.08); }
     .btn:disabled { opacity: 0.55; cursor: default; }
-    .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; margin-bottom: 1.25rem; }
-    .panel h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 1rem; }
+    .panel h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 1rem; }
     /* Verfügbarkeitskalender */
     .cal { margin-top: 0.9rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.6rem 0.6rem; background: #fff; }
     .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
     .cal-head b { font-family: var(--font-display); font-size: 1rem; }
-    .cal-nav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; }
+    .cal-nav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 1.2rem; cursor: pointer; display: grid; place-items: center; }
     .cal-nav:disabled { opacity: 0.3; cursor: default; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
     .cal-wd { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0.15rem 0; }
-    .cal-day { position: relative; aspect-ratio: 1 / 1; min-height: 36px; border: 0; border-radius: 10px; background: #f3f7f1; color: var(--ink); font: 600 0.88rem/1 var(--font-body); cursor: pointer; padding: 0; }
-    .cal-day:hover { background: #e3efdc; }
+    .cal-day { position: relative; aspect-ratio: 1 / 1; min-height: 36px; border: 0; border-radius: 12px; background: #f4f8f1; color: var(--ink); font: 600 0.88rem/1 var(--font-body); cursor: pointer; padding: 0; }
+    .cal-day:hover { background: #dcefd3; }
     .cal-pad { visibility: hidden; }
-    .cal-day.past { background: none; color: #b5c0b8; cursor: default; }
+    .cal-day.past { background: none; color: #9aa79f; cursor: default; }
     .cal-day.today { box-shadow: inset 0 0 0 2px var(--leaf); }
-    .cal-day.blocked { background: #fbe4e0; color: #a3331f; text-decoration: line-through; }
-    .cal-day.blocked:hover { background: #f8d5cf; }
-    .cal-day.past.blocked { background: none; color: #b5c0b8; }
-    .cal-day.in { background: #d5ebc8; border-radius: 4px; }
-    .cal-day.start, .cal-day.end { background: var(--forest); color: #fff; border-radius: 10px; text-decoration: none; }
-    .cal-day.in.blocked { background: #f3c4bb; color: #7d1f10; }
-    .cal-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.55rem; font-size: 0.78rem; color: var(--muted); }
-    .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 0.3rem; background: #f3f7f1; border: 1px solid var(--line); }
-    .cal-legend i.b { background: #fbe4e0; border-color: #f3c4bb; }
+    .cal-day.blocked { background: #fdeceb; color: #b3261e; text-decoration: line-through; }
+    .cal-day.blocked:hover { background: #fdeceb; }
+    .cal-day.past.blocked { background: none; color: #9aa79f; }
+    .cal-day.in { background: #dcefd3; border-radius: 4px; }
+    .cal-day.start, .cal-day.end { background: var(--forest); color: #fff; border-radius: 12px; text-decoration: none; }
+    .cal-day.in.blocked { background: #f3c4c1; color: #b3261e; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.55rem; font-size: 0.8rem; color: var(--muted); }
+    .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 0.3rem; background: #f4f8f1; border: 1px solid var(--line); }
+    .cal-legend i.b { background: #fdeceb; border-color: #f3c4c1; }
     .cal-legend i.s { background: var(--forest); border-color: var(--forest); }
-    .cal-note { font-size: 0.8rem; color: var(--muted); margin: 0.45rem 0 0; line-height: 1.4; }
     #verfuegbarkeit .lead { color: var(--muted); margin: -0.4rem 0 0.4rem; }
     #verfuegbarkeit .cal { max-width: 420px; }
     .cal-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; max-width: 420px; }
-    .cal-range label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
-    .cal-range input { width: 100%; min-width: 0; min-height: 46px; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
-    .cal-range .btn { min-height: 42px; padding: 0.5rem 1rem; font-size: 0.92rem; }
+    .cal-range label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 0.35rem; }
+    .cal-range input { width: 100%; min-width: 0; min-height: 46px; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: #fff; color: var(--ink); }
+    .cal-range .btn { min-height: 42px; padding: 0.5rem 1rem; font-size: 0.9rem; }
     .cal-state { min-height: 1.4em; margin: 0.7rem 0 0; font-size: 0.9rem; color: var(--muted); }
     .cal-state.err { color: var(--danger); font-weight: 600; }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .field { display: grid; gap: 0.35rem; position: relative; align-content: start; min-width: 0; }
     .field.full { grid-column: 1 / -1; }
-    .lab { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-    .lab label, .lab .lbl { font-weight: 700; font-size: 0.95rem; }
-    .opt { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
-    .count { font-size: 0.82rem; color: var(--muted); }
+    .opt { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
     .field input[type=text], .field select, .field textarea { width: 100%; font: inherit; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); min-height: 50px; }
     .field textarea { min-height: 150px; resize: vertical; }
     .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
-    .err { color: var(--danger); font-size: 0.85rem; }
-    .help { color: var(--muted); font-size: 0.85rem; }
+    .err { color: var(--danger); font-size: 0.9rem; }
     /* Mehr Details (freiwillige Angaben) */
-    details.extras { border: 1px solid var(--line); border-radius: 16px; background: #fbfdfa; padding: 0; }
-    details.extras > summary { list-style: none; cursor: pointer; padding: 0.9rem 1rem; display: grid; gap: 0.15rem; }
-    details.extras > summary::-webkit-details-marker { display: none; }
-    details.extras > summary .xs-t { font-weight: 800; color: var(--forest); }
-    details.extras > summary .xs-s { font-size: 0.86rem; color: var(--muted); }
-    details.extras[open] > summary { border-bottom: 1px solid var(--line); }
     .xgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1rem; padding: 0.9rem 1rem 1.1rem; }
     .xgrid .full { grid-column: 1 / -1; }
-    .xsub { font-weight: 800; font-size: 0.95rem; margin-top: 0.3rem; color: var(--ink); }
+    .xsub { font-weight: 800; font-size: 1rem; margin-top: 0.3rem; color: var(--ink); }
     .accrow { display: flex; gap: 0.5rem; }
     .accrow input { flex: 1; min-width: 0; }
     .acclist { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .acclist li { display: inline-flex; align-items: center; gap: 0.3rem; background: #e3f0da; color: var(--forest-deep); border-radius: 999px; padding: 0.25rem 0.3rem 0.25rem 0.75rem; font-size: 0.88rem; font-weight: 600; }
-    .acclist button { border: 0; background: rgba(255, 255, 255, 0.7); width: 26px; height: 26px; border-radius: 50%; cursor: pointer; color: var(--forest-deep); }
-    .xchips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .xchips label { cursor: pointer; }
-    .xchips input { position: absolute; opacity: 0; pointer-events: none; }
-    .xchips span { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 0.9rem; }
-    .xchips input:checked + span { background: var(--forest); border-color: var(--forest); color: #fff; }
-    .xchips input:focus-visible + span { outline: 3px solid var(--lime); outline-offset: 2px; }
+    .acclist li { display: inline-flex; align-items: center; gap: 0.3rem; background: #dcefd3; color: var(--forest); border-radius: 999px; padding: 0.25rem 0.3rem 0.25rem 0.75rem; font-size: 0.9rem; font-weight: 600; }
+    .acclist button { border: 0; background: rgba(255, 255, 255, 0.7); width: 26px; height: 26px; border-radius: 50%; cursor: pointer; color: var(--forest); }
     @media (max-width: 760px) { .xgrid { grid-template-columns: minmax(0, 1fr); padding: 0.8rem; } }
-    .vhint { margin-top: 0.6rem; background: #fff7dd; color: #5c4600; border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.88rem; line-height: 1.45; }
-    .vhint b { display: block; margin-bottom: 0.15rem; color: #3d2f00; }
+    .vhint { margin-top: 0.6rem; background: #fff7dd; color: #6b4a00; border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.9rem; line-height: 1.45; }
+    .vhint b { display: block; margin-bottom: 0.15rem; color: #6b4a00; }
     .vhint a { color: inherit; font-weight: 700; }
-    .cwarn { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.85rem; margin-top: 0.35rem; }
-    .help a { color: var(--forest); font-weight: 700; }
-    .okloc { color: var(--forest); font-weight: 700; font-size: 0.85rem; }
-    .phtake { border: 1px solid var(--forest); background: #fff; color: var(--forest); border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.2rem 0.7rem; margin-left: 0.3rem; cursor: pointer; min-height: 32px; }
-    .pricehint { font-size: 0.86rem; background: #f1f7ee; border-radius: 10px; padding: 0.5rem 0.7rem; color: var(--muted); }
+    .cwarn { background: #fff7dd; color: #6b4a00; border: 1px solid #f0dca0; border-radius: 12px; padding: 0.45rem 0.7rem; font-size: 0.9rem; margin-top: 0.35rem; }
+    .okloc { color: var(--forest); font-weight: 700; font-size: 0.9rem; }
+    .pricehint { font-size: 0.9rem; background: #f4f8f1; border-radius: 12px; padding: 0.5rem 0.7rem; color: var(--muted); }
     .pricehint + .pricehint { margin-top: 0.4rem; }
     .tplrow { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.45rem; }
-    .tplrow .phtake { margin-left: 0; }
-    .accsug { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
-    .accsug button { border: 1px dashed var(--leaf); background: #fff; color: var(--forest); border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.2rem 0.7rem; cursor: pointer; min-height: 32px; }
-    .accsug button:hover { background: #eef5ea; }
-    .camrow { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
-    .camrow .btn { flex: 1; }
     .pricehint b { color: var(--ink); }
-    .pricehint .hi { color: #8a5a00; font-weight: 700; }
-
-    .seg { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .seg label { display: inline-flex; align-items: center; gap: 0.45rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.55rem 1rem; cursor: pointer; background: #fff; font-weight: 600; min-height: 44px; }
-    .seg input { accent-color: var(--forest); width: 18px; height: 18px; margin: 0; }
-    .seg label:has(input:checked) { border-color: var(--forest); background: #eef5ea; }
-    .switch { display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; background: #f8fbf5; border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 1rem; }
-    .switch input { width: 20px; height: 20px; accent-color: var(--forest); flex: none; margin: 2px 0 0; }
-    .switch b { display: block; }
-    .switch small { color: var(--muted); }
+    .pricehint .hi { color: #6b4a00; font-weight: 700; }
 
     /* Qualität */
     .quality { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .quality .ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; flex: none; }
+    .quality .ring { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; flex: none; }
     .quality .ring span { width: 50px; height: 50px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
     .quality ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.9rem; flex: 1; min-width: 0; }
     .quality li { color: var(--muted); }
@@ -194,93 +143,37 @@
     .quality li.ok::before { content: '✓ '; font-weight: 800; }
     .quality li button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
     .quality li.ok button { text-decoration: none; cursor: default; }
-    .stats { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-    .stats a, .stats span { display: inline-flex; align-items: center; gap: 0.3rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.86rem; font-weight: 700; text-decoration: none; color: var(--forest-deep); }
-    .stats a:hover { background: #eaf3e4; }
-    .stats .hot { background: var(--forest); border-color: var(--forest); color: #fff; }
 
-    .suggest { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 34px rgba(18, 57, 42, 0.16); z-index: 30; overflow: hidden; }
-    .suggest div { padding: 0.7rem 1rem; cursor: pointer; border-bottom: 1px solid #f0f3ee; }
+    .suggest { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh-hover); z-index: 30; overflow: hidden; }
+    .suggest div { padding: 0.7rem 1rem; cursor: pointer; border-bottom: 1px solid #f4f8f1; }
     .suggest div:last-child { border-bottom: 0; }
-    .suggest div[aria-selected="true"], .suggest div:hover { background: #e8f2e2; }
+    .suggest div[aria-selected="true"], .suggest div:hover { background: #eaf3e4; }
     .suggest .none { color: var(--muted); cursor: default; }
 
-    .drop { border: 2px dashed rgba(30, 90, 58, 0.3); border-radius: var(--r-md); background: #f8fbf5; padding: 1.1rem; text-align: center; cursor: pointer; }
-    .drop.over, .drop:hover { border-color: var(--leaf); background: #eef6e8; }
-    .drop strong { display: block; font-family: var(--font-display); font-size: 1.05rem; }
-    .drop span { color: var(--muted); font-size: 0.9rem; }
-    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.9rem; }
-    .thumb { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 2px solid transparent; background: #e3ece0; }
-    .thumb.cover { border-color: var(--forest); }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .thumb .badge { position: absolute; left: 6px; top: 6px; background: var(--forest); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; }
-    .thumb .new { position: absolute; right: 40px; top: 6px; background: var(--lime); color: var(--forest-deep); font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 999px; }
-    .thumb .tb { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.65); color: #fff; cursor: pointer; font-size: 1rem; line-height: 1; }
-    .thumb .mv { position: absolute; bottom: 6px; display: flex; gap: 4px; right: 6px; }
-    .thumb .mv button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); cursor: pointer; font-weight: 800; line-height: 1; }
-    .thumb .mv button:disabled { opacity: 0.35; cursor: default; }
-    .thumb .mk { position: absolute; left: 6px; bottom: 6px; border: 0; background: rgba(255, 255, 255, 0.92); border-radius: 999px; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; cursor: pointer; }
-
-    .notice { background: #fff8e1; color: #5d4a00; border: 1px solid #f0e2a8; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1rem; }
+    .notice { background: #fff7dd; color: #6b4a00; border: 1px solid #f0dca0; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1rem; }
     .progress { color: var(--forest); font-weight: 700; margin: 0.5rem 0; text-align: right; }
-    .formactions { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; align-items: center; }
-    .formactions .state { margin-right: auto; color: var(--muted); font-size: 0.9rem; }
-    .formactions .state.dirty { color: #8a5a00; font-weight: 700; }
-    .stickybar { position: sticky; bottom: 0; z-index: 50; background: rgba(244, 247, 242, 0.95); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 0.8rem 0; margin: 0 -1.5rem 1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
-    .stickybar .formactions { margin: 0; }
     .dangerzone { border: 1px solid rgba(179, 38, 30, 0.3); background: #fffafa; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .dangerzone h2 { margin: 0 0 0.2rem; font-size: 1.1rem; }
+    .dangerzone h2 { margin: 0 0 0.2rem; font-size: 1.2rem; }
     .dangerzone p { margin: 0; color: var(--muted); }
 
-    .sk { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
+    .sk { background: linear-gradient(90deg, #e3ece0 25%, #eaf3e4 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-md); }
     @keyframes shimmer { to { background-position: -200% 0; } }
     .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: var(--r-lg); }
-    .empty strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.3rem; }
-
-    .modal { position: fixed; inset: 0; z-index: 400; background: rgba(8, 24, 17, 0.55); display: grid; place-items: center; padding: 1rem; }
-    .dialog { background: #fff; border-radius: var(--r-lg); padding: 1.6rem; max-width: 440px; width: 100%; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
-    .dialog h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.5rem; }
-    .dialog p { margin: 0 0 1.25rem; color: #3d4a40; }
-    .dialog .row { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
-
-    #toast { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+    .empty strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.3rem; }
 
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
       .grid2 { grid-template-columns: minmax(0, 1fr); }
       .panel { padding: 1.1rem; }
-      .stickybar { margin: 0 -1rem 1.5rem; padding-left: 1rem; padding-right: 1rem; }
-      .formactions .btn { flex: 1; }
-      .formactions .state { flex-basis: 100%; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
-    /* ---------- Endgame-Akzente ---------- */
-    a.crumb { display: none !important; }
-    h1.title { font-size: clamp(1.7rem, 3.4vw, 2.3rem) !important; font-weight: 800 !important; letter-spacing: -0.035em !important; line-height: 1.08 !important; }
-    #save-btn { background: #d8ff5c !important; border-color: #d8ff5c !important; color: #1e5a3a !important; font-weight: 800 !important; box-shadow: 0 8px 22px rgba(120, 160, 40, 0.28); }
-    #save-btn:hover { background: #e4ff86 !important; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lx-page lr-x">
+<body class="lx-page lx-form p-bearbeiten lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -310,32 +203,30 @@
       </nav><button type="button" id="nav-toggle"></button></div>
 
   <main id="main">
+    <section class="lx-head" aria-label="Seitenkopf">
+      <div class="lx-in">
+      <div class="lxh">
+        <span class="eyebrow">Mein Bereich</span>
+        <h1>Inserat <em>bearbeiten</em></h1>
+        <p class="lead">Änderungen sind nach dem Speichern sofort für alle sichtbar.</p>
+        <div class="lx-facts" id="head-facts" hidden><span class="fact st xf" id="status-pill">Aktiv</span><span class="lx-in-row" id="stats" hidden></span></div>
+        <div class="lx-acts" id="head-acts" hidden>
+          <a class="btn" id="view-link" href="#">Inserat ansehen</a>
+          <a class="btn" href="inserate.html">Meine Inserate</a>
+        </div>
+      </div>
+      </div>
+    </section>
     <div class="wrap">
-      <a class="crumb" href="inserate.html">← Meine Inserate</a>
 
       <div id="state"><div class="sk" style="height:420px"></div></div>
 
       <div id="editor" hidden>
-        <div class="lr-band page-head">
-          <div>
-            <h1 class="title">Inserat bearbeiten <span class="pill xf" id="status-pill">Aktiv</span></h1>
-            <p class="subtitle">Änderungen sind nach dem Speichern sofort für alle sichtbar.</p>
-            <div class="stats" id="stats" hidden></div>
-          </div>
-          <a class="btn" id="view-link" href="#">Inserat ansehen</a>
-        </div>
-
         <div class="notice" id="schema-notice" hidden>Hinweis: Die neuen Felder (Zustand, Kaution, Lieferung, Pausieren) sind in der Datenbank noch nicht angelegt und deshalb ausgeblendet.</div>
 
+        <div class="lx-cols">
+        <div class="lx-main">
         <form id="edit-form" novalidate>
-          <section class="panel" aria-labelledby="h-q">
-            <h2 id="h-q">Inserat-Qualität</h2>
-            <div class="quality">
-              <div class="ring" id="q-ring" aria-hidden="true"><span id="q-num">0 %</span></div>
-              <ul id="q-list" aria-label="Checkliste"></ul>
-            </div>
-          </section>
-
           <section class="panel" aria-labelledby="h-basic">
             <h2 id="h-basic">Basisdaten</h2>
             <div class="grid2">
@@ -406,15 +297,15 @@
 
               <div class="field" id="f-seller">
                 <div class="lab"><span class="lbl" id="seller-l">Anbieter</span></div>
-                <div class="seg" role="radiogroup" aria-labelledby="seller-l">
-                  <label><input type="radio" name="seller" value="privat" checked /> Privat</label>
-                  <label><input type="radio" name="seller" value="gewerblich" /> Gewerblich</label>
+                <div class="xchips" role="radiogroup" aria-labelledby="seller-l">
+                <label><input type="radio" name="seller" value="privat" checked /><span>Privat</span></label>
+                <label><input type="radio" name="seller" value="gewerblich" /><span>Gewerblich</span></label>
                 </div>
                 <div class="help" id="seller-help" hidden>Als gewerblicher Anbieter können für dich zusätzliche gesetzliche Pflichten gelten, etwa zu Impressum und Verbraucherinformationen. Mehr dazu in den <a href="agb.html#anbieter" target="_blank" rel="noopener">AGB</a>.</div>
               </div>
 
               <details class="field full xx extras" id="f-extras">
-                <summary><span class="xs-t">➕ Mehr Details <span class="opt">(optional)</span></span><span class="xs-s">Staffelpreise, Zubehör, Abholzeiten und mehr. Vollständige Inserate bekommen mehr Anfragen.</span></summary>
+                <summary><span class="xs-t">Mehr Details <span class="opt">(optional)</span></span><span class="xs-s">Staffelpreise, Zubehör, Abholzeiten und mehr. Vollständige Inserate bekommen mehr Anfragen.</span></summary>
                 <div class="xgrid">
                   <div class="xsub full">💶 Preise</div>
                   <div class="field" id="f-x-weekend">
@@ -429,7 +320,7 @@
                   </div>
                   <div class="field full xx2" id="f-x-hour">
                     <div class="lab"><label for="x-hour">Preis pro Stunde (€)</label></div>
-                    <input type="text" inputmode="decimal" id="x-hour" placeholder="z. B. 15, wenn auch stundenweise" autocomplete="off" />
+                    <input type="text" inputmode="decimal" id="x-hour" placeholder="z. B. 15" autocomplete="off" />
                     <div class="help">Praktisch für Räume, Beamer, Hüpfburg oder Fotobox.</div>
                     <div class="err" id="e-x-hour"></div>
                   </div>
@@ -454,7 +345,7 @@
                   <div class="xsub full">🧰 Lieferumfang</div>
                   <div class="field full">
                     <div class="lab"><label for="x-acc" id="l-x-acc">Was ist dabei?</label><span class="count" id="c-x-acc">0 / 15</span></div>
-                    <div class="accrow"><input type="text" id="x-acc" maxlength="40" placeholder="z. B. 2 Akkus, Ladegerät" autocomplete="off" /><button type="button" class="btn small" id="x-acc-add">Hinzufügen</button></div>
+                    <div class="accrow"><input type="text" id="x-acc" maxlength="40" placeholder="z. B. Akku" autocomplete="off" /><button type="button" class="btn small" id="x-acc-add">Hinzufügen</button></div>
                     <ul class="acclist" id="x-acclist"></ul>
                     <div class="accsug" id="x-accsug" aria-label="Vorschläge zum Antippen"></div>
                     <div class="help">Landet automatisch im Übergabeprotokoll zum Abhaken.</div>
@@ -541,14 +432,17 @@
           </section>
 
           <section class="panel" aria-labelledby="h-img">
-            <h2 id="h-img">Bilder <span class="count" id="c-images" style="font-family:var(--font-body);font-weight:500">0 / 3</span></h2>
+            <h2 id="h-img" class="with-count">Bilder <span class="count" id="c-images">0 / 3</span></h2>
             <div class="field" id="f-images">
-              <div class="drop" id="drop" tabindex="0" role="button" aria-label="Bilder hinzufügen">
-                <strong>Bilder hinzufügen</strong>
-                <span>Bis zu 3 Bilder. Ziehen oder tippen. Das erste Bild ist das Titelbild. Mit den Pfeilen änderst du die Reihenfolge.</span>
+              <div class="drop" id="drop" tabindex="0" role="button" aria-label="Bilder auswählen oder hierher ziehen">
+                <span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                <strong>Fotos hinzufügen</strong>
+                <span class="d-desk">Ziehe Bilder hierher oder <u>wähle sie aus</u>.</span>
+                <span class="d-touch">Tippe hier, um Fotos auszuwählen.</span>
+                <span class="d-more">Bis zu 3 Bilder, das erste ist dein Titelbild. Mit 3 Fotos bekommst du deutlich mehr Anfragen. Bildinfos wie der Aufnahmeort werden automatisch entfernt.</span>
                 <input type="file" id="images" accept="image/*" multiple class="sr" tabindex="-1" />
               </div>
-              <div class="camrow" id="camrow" hidden><button type="button" class="btn" id="cam-btn">📷 Foto aufnehmen</button><button type="button" class="btn" id="gal-btn">🖼 Aus Galerie</button><input type="file" id="cam" accept="image/*" capture="environment" class="sr" tabindex="-1" /></div>
+              <div class="camrow" id="camrow" hidden><button type="button" class="btn" id="cam-btn">📷 Kamera</button><button type="button" class="btn" id="gal-btn">🖼 Galerie</button><input type="file" id="cam" accept="image/*" capture="environment" class="sr" tabindex="-1" /></div>
               <div class="thumbs" id="thumbs"></div>
               <div class="err" id="e-images"></div>
             </div>
@@ -569,9 +463,18 @@
             </div>
           </div>
         </form>
+        </div>
+        <aside class="lx-aside">
+        <section class="panel lx-first" aria-labelledby="h-q">
+          <h2 id="h-q">Inserat-Qualität</h2>
+          <div class="quality">
+            <div class="ring" id="q-ring" aria-hidden="true"><span id="q-num">0 %</span></div>
+            <ul id="q-list" aria-label="Checkliste"></ul>
+          </div>
+        </section>
 
         <section class="panel" id="verfuegbarkeit" aria-labelledby="h-cal" hidden>
-          <h2 id="h-cal">📅 Verfügbarkeit</h2>
+          <h2 id="h-cal">Verfügbarkeit</h2>
           <p class="lead">Tippe die Tage an, an denen dein Artikel verliehen oder nicht da ist. Mieter sehen sie im Inserat als belegt. Nochmal tippen gibt den Tag wieder frei. Jede Änderung wird sofort gespeichert.</p>
           <div class="cal"><div id="cal-body"></div>
             <div class="cal-legend" aria-hidden="true"><span><i></i>Frei</span><span><i class="b"></i>Belegt</span></div>
@@ -589,15 +492,17 @@
           <div><h2>Inserat löschen</h2><p>Das Inserat und alle Bilder werden endgültig entfernt.<span class="xf"> Nur vorübergehend nicht verfügbar? Dann lieber pausieren.</span></p></div>
           <button type="button" class="btn danger-o" id="del-btn">Löschen …</button>
         </section>
+        </aside>
+        </div>
       </div>
     </div>
   </main>
 
-  <div class="modal" id="modal" hidden>
-    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
+  <div class="lx-ov" id="modal" hidden>
+    <div class="lx-dlg" role="alertdialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-text">
       <h2 id="m-title"></h2>
       <p id="m-text"></p>
-      <div class="row">
+      <div class="lx-dlg-row">
         <button type="button" class="btn" id="m-cancel">Abbrechen</button>
         <button type="button" class="btn danger" id="m-ok"></button>
       </div>
@@ -708,9 +613,9 @@
     const PLACEHOLDER_RE = /\[[^\]\n]{1,60}\]/;
     const money = (v) => { const n = Number(v); const whole = Math.abs(n - Math.round(n)) < 0.005; return n.toLocaleString('de-DE', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }); };
     function showState(title, text, withLink = true) {
-      $('editor').hidden = true;
+      $('editor').hidden = true; $('head-acts').hidden = $('head-facts').hidden = true;
       $('state').hidden = false;
-      $('state').innerHTML = `<div class="empty"><strong>${esc(title)}</strong>${esc(text)}${withLink ? '<br /><br /><a class="btn primary" href="inserate.html">Zu meinen Inseraten</a>' : ''}</div>`;
+      $('state').innerHTML = `<div class="empty"><strong>${esc(title)}</strong><p>${esc(text)}</p>${withLink ? '<a class="btn primary" href="inserate.html">Zu meinen Inseraten</a>' : ''}</div>`;
     }
 
     $('nav-toggle').addEventListener('click', () => {
@@ -1013,10 +918,10 @@
       $('thumbs').innerHTML = images.map((im, i) => `
         <div class="thumb${i === 0 ? ' cover' : ''}" data-id="${im.id}">
           <img src="${esc(im.kind === 'old' ? safeImg(im.url) : im.url)}" alt="Bild ${i + 1}" />
-          ${i === 0 ? '<span class="badge">Titelbild</span>' : '<button type="button" class="mk" data-act="cover">Titelbild</button>'}
+          ${i === 0 ? '<span class="badge">Titelbild</span>' : `<button type="button" class="mk" data-act="cover" aria-label="Bild ${i + 1} als Titelbild">Titelbild</button>`}
           ${im.kind === 'new' ? '<span class="new">neu</span>' : ''}
           <button type="button" class="tb" data-act="remove" aria-label="Bild ${i + 1} entfernen">×</button>
-          <div class="mv"><button type="button" data-act="left" aria-label="Bild ${i + 1} nach vorne" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-act="right" aria-label="Bild ${i + 1} nach hinten" ${i === n - 1 ? 'disabled' : ''}>›</button></div>
+          ${n > 1 ? `<div class="mv"><button type="button" data-act="left" aria-label="Bild ${i + 1} nach vorne"${i === 0 ? ' disabled' : ''}>‹</button><button type="button" data-act="right" aria-label="Bild ${i + 1} nach hinten"${i === n - 1 ? ' disabled' : ''}>›</button></div>` : ''}
         </div>`).join('');
       counters();
       // Zu viele Bilder (ältere Inserate): Hinweis zeigen, sobald es passt wieder ausblenden
@@ -1355,7 +1260,7 @@
       loadCal();
       $('view-link').href = `mietobjekt.html?id=${encodeURIComponent(data.id)}`;
       $('state').hidden = true;
-      $('editor').hidden = false;
+      $('editor').hidden = false; $('head-acts').hidden = $('head-facts').hidden = false;
       fill(data);
     }
 
@@ -1496,14 +1401,14 @@
     async function loadStats(data) {
       const parts = [];
       const v = Number(data.views);
-      if (Number.isFinite(v) && v > 0) parts.push(`<span>👁 ${v.toLocaleString('de-DE')} ${v === 1 ? 'Aufruf' : 'Aufrufe'}</span>`);
+      if (Number.isFinite(v) && v > 0) parts.push(`<span class="fact">👁 ${v.toLocaleString('de-DE')} ${v === 1 ? 'Aufruf' : 'Aufrufe'}</span>`);
       const t = Date.parse(data.created_at);
-      if (Number.isFinite(t)) parts.push(`<span>📅 online seit ${new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}</span>`);
+      if (Number.isFinite(t)) parts.push(`<span class="fact">📅 online seit ${new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}</span>`);
       try {
         const { data: msgs, error } = await sb.from('messages').select('sender_id,receiver_id').eq('listing_id', listingId).limit(1000);
         if (!error) {
           const partners = new Set((msgs || []).map(m => m.sender_id === user.id ? m.receiver_id : m.sender_id).filter(x => x && x !== user.id));
-          if (partners.size) parts.push(`<a class="hot" href="nachrichten-inbox.html?q=${encodeURIComponent(data.title || '')}">💬 ${partners.size} ${partners.size === 1 ? 'Anfrage' : 'Anfragen'}</a>`);
+          if (partners.size) parts.push(`<a class="fact hot" href="nachrichten-inbox.html?q=${encodeURIComponent(data.title || '')}">💬 ${partners.size} ${partners.size === 1 ? 'Anfrage' : 'Anfragen'}</a>`);
         }
       } catch (e) { console.warn(e); }
       $('stats').innerHTML = parts.join('');

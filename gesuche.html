@@ -34,10 +34,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --red: #b3261e;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1); --red: #b3261e;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -50,177 +50,96 @@
     button, input, select, textarea { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
     h1 { font-weight: 800; font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.05; letter-spacing: -0.035em; }
     h2 { font-size: clamp(1.35rem, 3.5vw, 1.8rem); line-height: 1.15; margin-bottom: 0.4rem; }
     p { margin: 0 0 1rem; }
     .muted { color: var(--muted); }
-    .small { font-size: 0.86rem; color: var(--muted); }
-    .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
-
-    .hero { padding: 2.6rem 0 1.2rem; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: end; }
-    .hero .lead { font-size: 1.1rem; color: var(--muted); max-width: 36em; margin: 0.9rem 0 1.2rem; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .eyebrow { display: inline-block; background: #dcefd3; color: var(--forest); font-weight: 700; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
     .how { background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 1.2rem 1.3rem; }
     .how b { color: var(--lime); }
-    .how ol { margin: 0.4rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; color: rgba(255, 255, 255, 0.88); font-size: 0.95rem; }
+    .how ol { margin: 0.4rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; color: rgba(255, 255, 255, 0.88); font-size: 1rem; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 46px; padding: 0.55rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
     .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
     .btn.primary:hover { background: var(--forest-deep); }
-    .btn.small { min-height: 38px; padding: 0.35rem 0.9rem; font-size: 0.88rem; }
+    .btn.small { min-height: 38px; padding: 0.35rem 0.9rem; font-size: 0.9rem; }
     .btn.danger { color: var(--red); }
     .btn:disabled { opacity: 0.6; cursor: wait; }
 
     /* Formular */
-    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.05); margin-top: 1.2rem; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: var(--sh-box); margin-top: 1.2rem; }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1rem; }
     .full { grid-column: 1 / -1; }
-    .f label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.35rem; }
-    .f label .opt { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
-    .f input, .f select, .f textarea { width: 100%; min-height: 48px; padding: 0.6rem 0.9rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink); }
-    .f textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
-    .f input:focus, .f select:focus, .f textarea:focus { border-color: var(--forest); outline: none; }
+    .f label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem; }
+    .f label .opt { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
     .f.bad input, .f.bad textarea { border-color: var(--red); }
-    .err { color: var(--red); font-size: 0.86rem; font-weight: 600; margin-top: 0.3rem; min-height: 0; }
-    .help { color: var(--muted); font-size: 0.84rem; margin-top: 0.3rem; }
+    .err { color: var(--red); font-size: 0.9rem; font-weight: 600; margin-top: 0.3rem; min-height: 0; }
     .budget { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
     .loc { position: relative; }
-    .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: 0 14px 30px rgba(18, 57, 42, 0.14); overflow: hidden; }
+    .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--sh-hover); overflow: hidden; }
     .suggest div { padding: 0.7rem 0.9rem; cursor: pointer; }
     .suggest div:hover, .suggest div[aria-selected="true"] { background: #eaf3e4; }
     .suggest .none { color: var(--muted); cursor: default; }
-    .cwarn { background: #fff7dd; color: #5c4600; border-radius: 12px; padding: 0.6rem 0.8rem; font-size: 0.86rem; margin-top: 0.4rem; }
-    .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.1rem; }
-    .gate { background: #f1f7ee; border-radius: var(--r-md); padding: 1rem 1.1rem; }
+    .cwarn { background: #fff7dd; color: #6b4a00; border-radius: 12px; padding: 0.6rem 0.8rem; font-size: 0.9rem; margin-top: 0.4rem; }
+    .gate { background: #f4f8f1; border-radius: var(--r-md); padding: 1rem 1.1rem; }
     .gate p { margin: 0 0 0.7rem; }
 
     /* Filter */
-    .tools { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 2rem 0 1rem; }
-    .tools .q { flex: 1 1 220px; position: relative; }
-    .tools input, .tools select { width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 1rem; background: #fff; color: var(--ink); }
-    .tools select { width: auto; max-width: 100%; font-weight: 600; }
-    .toggle { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 46px; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; color: var(--ink); }
-    .toggle[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
-    .count { color: var(--muted); margin: 0 0 0.8rem; }
 
     /* Karten */
-    .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
-    .g { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.05rem; display: flex; flex-direction: column; gap: 0.45rem; position: relative; }
     .g.hl { box-shadow: 0 0 0 3px var(--lime), 0 12px 30px rgba(18, 57, 42, 0.14); }
-    .g .cat { align-self: flex-start; background: #e3f0da; color: var(--forest-deep); border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.78rem; font-weight: 700; }
-    .g h3 { font-size: 1.08rem; line-height: 1.25; overflow-wrap: anywhere; }
-    .g .meta { display: grid; gap: 0.15rem; font-size: 0.88rem; color: var(--muted); }
-    .g .meta b { color: var(--ink); font-weight: 700; }
-    .g .desc { font-size: 0.9rem; color: #2f4337; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .g .foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid var(--line); flex-wrap: wrap; }
-    .g .who { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
-    .g .av { width: 28px; height: 28px; border-radius: 50%; background: #e3f0da; color: var(--forest); display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; overflow: hidden; flex: none; }
-    .g .av img { width: 100%; height: 100%; object-fit: cover; }
-    .g .mine { font-size: 0.8rem; font-weight: 700; color: var(--forest); background: #f1f7ee; border-radius: 999px; padding: 0.2rem 0.6rem; }
-    .g .report { position: absolute; top: 0.6rem; right: 0.7rem; font-size: 0.78rem; color: var(--muted); }
     .empty { grid-column: 1 / -1; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 2.4rem 1.2rem; color: var(--muted); }
-    .empty b { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 0.3rem; }
-    .sk { height: 190px; border-radius: var(--r-md); background: linear-gradient(90deg, #e9f0e5 25%, #f4f8f1 50%, #e9f0e5 75%); background-size: 200% 100%; animation: sh 1.2s infinite; }
+    .empty b { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.3rem; }
+    .sk { height: 190px; border-radius: var(--r-md); background: linear-gradient(90deg, #eaf3e4 25%, #f4f8f1 50%, #eaf3e4 75%); background-size: 200% 100%; animation: sh 1.2s infinite; }
     @keyframes sh { to { background-position: -200% 0; } }
 
     /* Meine Gesuche */
     .mine-list { display: grid; gap: 0.6rem; }
-    .mrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.75rem 0.9rem; }
-    .mrow .t { min-width: 0; flex: 1 1 220px; }
-    .mrow .t b { display: block; overflow-wrap: anywhere; }
-    .st { display: inline-block; font-size: 0.76rem; font-weight: 800; border-radius: 999px; padding: 0.1rem 0.55rem; margin-right: 0.3rem; }
-    .st.on { background: var(--lime); color: var(--forest-deep); }
+    .st { display: inline-block; font-size: 0.8rem; font-weight: 800; border-radius: 999px; padding: 0.1rem 0.55rem; margin-right: 0.3rem; }
+    .st.on { background: var(--lime); color: var(--forest); }
     .st.off { background: #e7ece8; color: var(--muted); }
-    .mrow .acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
     /* Dialog */
-    .modal { position: fixed; inset: 0; z-index: 700; background: rgba(10, 28, 18, 0.55); display: grid; place-items: center; padding: 1rem; }
-    .dlg { background: #fff; border-radius: var(--r-lg); width: min(520px, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: 1.4rem; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); }
-    .dlg h2 { font-size: 1.3rem; }
-    .dlg .x { float: right; border: 0; background: #f1f5ef; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
     .opts { display: grid; gap: 0.5rem; margin: 0.8rem 0 1rem; }
-    .opt { display: flex; align-items: center; gap: 0.7rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.55rem 0.7rem; cursor: pointer; }
-    .opt:has(input:checked) { border-color: var(--forest); background: #f1f7ee; }
-    .opt input { accent-color: var(--forest); width: 20px; height: 20px; flex: none; }
-    .opt img, .opt .ph { width: 52px; height: 40px; object-fit: cover; border-radius: 8px; background: #e9efe5; display: grid; place-items: center; flex: none; }
-    .opt span { min-width: 0; }
-    .opt b { display: block; font-size: 0.95rem; overflow-wrap: anywhere; }
-    .opt small { color: var(--muted); }
-    .or { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0.8rem 0; }
-
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 800; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    footer.site { margin-top: 3.5rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
+    .offopt { display: flex; align-items: center; gap: 0.7rem; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.55rem 0.7rem; cursor: pointer; }
+    .offopt:has(input:checked) { border-color: var(--forest); background: #f4f8f1; }
+    .offopt input { accent-color: var(--forest); width: 20px; height: 20px; flex: none; }
+    .offopt img, .offopt .ph { width: 52px; height: 40px; object-fit: cover; border-radius: 8px; background: #eaf3e4; display: grid; place-items: center; flex: none; }
+    .offopt span { min-width: 0; }
+    .offopt b { display: block; font-size: 1rem; overflow-wrap: anywhere; }
+    .offopt small { color: var(--muted); }
+    .or { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 0.8rem 0; }
 
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
-      .hero { grid-template-columns: minmax(0, 1fr); padding-top: 1.8rem; }
       .panel { padding: 1.1rem 1rem; }
       .grid2 { grid-template-columns: minmax(0, 1fr); }
-      .tools select, .toggle { flex: 1 1 auto; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
       /* Handy: zwei Spalten wie bei allen Kartenlisten */
-      .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-      .g { padding: 0.75rem 0.7rem; gap: 0.35rem; }
-      .g h3 { font-size: 0.98rem; }
-      .g .meta, .g .desc { font-size: 0.8rem; }
-      .g .cat { font-size: 0.7rem; padding: 0.1rem 0.45rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .g .report { position: static; order: 9; font-size: 0.72rem; align-self: flex-end; }
-      .g .foot { flex-direction: column; align-items: stretch; gap: 0.45rem; }
-      .g .foot .btn { width: 100%; padding: 0.35rem 0.5rem; font-size: 0.82rem; }
-      .g .who { font-size: 0.76rem; }
-      .g .mine { text-align: center; }
       .empty { grid-column: 1 / -1; }
     }
-    @media (max-width: 340px) { .list { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
     /* ---------- Umschalter und Suchleiste (Dezember 2026) ---------- */
-    .modeswitch { display: inline-flex; gap: 0.25rem; background: #fff; padding: 0.25rem; border-radius: 999px; margin: 0 0 0.9rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 4px 14px rgba(18, 57, 42, 0.08); }
+    .modeswitch { display: inline-flex; gap: 0.25rem; background: #fff; padding: 0.25rem; border-radius: 999px; margin: 0 0 0.9rem; box-shadow: var(--sh-s); }
     .modeswitch a { text-decoration: none; font-weight: 700; font-size: 0.9rem; padding: 0.5rem 1.1rem; border-radius: 999px; color: var(--muted); white-space: nowrap; }
-    .modeswitch a:hover { color: var(--ink); background: #f1f6ee; }
+    .modeswitch a:hover { color: var(--ink); background: #f4f8f1; }
     .modeswitch a[aria-current="page"] { background: #1f7a3a; color: #fff; }
-    .tools { background: #fff; border-radius: 18px; padding: 0.7rem; margin: 1.25rem 0 0.4rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 8px 24px rgba(18, 57, 42, 0.08); scroll-margin-top: 90px; }
-    .tools input, .tools select { border: 0 !important; background: #f4f7f2 !important; border-radius: 999px !important; min-height: 46px; }
-    .list-h { font-family: var(--font-display); font-size: 1.3rem; margin: 2rem 0 0; }
-    .list-h + .tools { margin-top: 0.7rem; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-gesuche lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -243,21 +162,20 @@
 
   <main id="main">
     <section class="lx-head" aria-label="Seitenkopf">
-      <div class="lx-in">
-      <section class="hero lxh">
-        <div>
+      <div class="lx-in lx-hero-grid">
+      <div class="lxh">
+        <span class="eyebrow">Gesuche</span>
+        <h1>Wer sucht gerade <em>was?</em></h1>
+        <p class="lead">Hier stehen Dinge, die Leute in deiner Nähe gerade suchen. Hast du so etwas im Keller? Dann biete es an und verdiene etwas dazu. Findest du selbst nichts Passendes, gib einfach ein Gesuch auf.</p>
+        <div class="lx-acts">
+          <button type="button" class="btn primary" id="open-form">＋ Gesuch aufgeben</button>
           <div class="modeswitch" role="navigation" aria-label="Was möchtest du durchsuchen?">
             <a href="search_results.html" id="to-offers">🔍 Angebote</a>
             <a href="gesuche.html" aria-current="page">🙋 Gesuche</a>
           </div>
-          <h1>Wer sucht gerade <em>was?</em></h1>
-          <p class="lead">Hier stehen Dinge, die Leute in deiner Nähe gerade suchen. Hast du so etwas im Keller? Dann biete es an und verdiene etwas dazu. Findest du selbst nichts Passendes, gib einfach ein Gesuch auf.</p>
-          <div class="hero-actions">
-            <button type="button" class="btn primary" id="open-form">＋ Gesuch aufgeben</button>
-            <a class="btn" href="search_results.html">Angebote durchsuchen</a>
-          </div>
         </div>
-        <aside class="how" aria-label="So funktioniert's">
+      </div>
+        <aside class="how dark" aria-label="So funktioniert's">
           <b>So funktioniert's</b>
           <ol>
             <li>Du schreibst, was du suchst, wo und wann.</li>
@@ -265,11 +183,9 @@
             <li>Ihr klärt alles im Locorent-Chat.</li>
           </ol>
         </aside>
-      </section>
       </div>
     </section>
     <div class="wrap">
-
 
       <!-- Gesuch aufgeben -->
       <section class="panel" id="neu" aria-labelledby="h-form" hidden>
@@ -280,7 +196,7 @@
           <div class="grid2">
             <div class="f full" id="f-title">
               <label for="g-title">Was suchst du?</label>
-              <input id="g-title" maxlength="80" placeholder="z. B. Autoanhänger mit Plane" autocomplete="off" />
+              <input type="text" id="g-title" maxlength="80" placeholder="z. B. Autoanhänger mit Plane" autocomplete="off" />
               <div class="err" id="e-title"></div>
             </div>
             <div class="f">
@@ -289,7 +205,7 @@
             </div>
             <div class="f loc" id="f-loc">
               <label for="g-loc">Wo?</label>
-              <input id="g-loc" maxlength="80" placeholder="Ort eingeben, z. B. Neuss" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" />
+              <input type="text" id="g-loc" maxlength="80" placeholder="Ort eingeben, z. B. Neuss" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" />
               <div class="suggest" id="suggest" role="listbox" hidden></div>
               <div class="help" id="loc-help">Angezeigt wird nur der Ort, keine Adresse.</div>
               <div class="err" id="e-loc"></div>
@@ -311,13 +227,12 @@
               </div>
             </div>
             <div class="f full">
-              <label for="g-desc">Details <span class="opt">(optional)</span></label>
+              <div class="lab"><label for="g-desc">Details <span class="opt">(optional)</span></label><span class="count"><span id="c-desc">0</span> / 600</span></div>
               <textarea id="g-desc" maxlength="600" placeholder="z. B. Brauche ihn für einen Umzug, Führerschein B, Abholung am Freitagabend wäre super."></textarea>
-              <div class="help"><span id="c-desc">0</span> / 600 Zeichen</div>
               <div class="cwarn" id="w-contact" hidden>⚠️ Bitte keine Telefonnummern oder E-Mail-Adressen. Vermieter melden sich bei dir über den Locorent-Chat. Das schützt dich vor Spam.</div>
             </div>
           </div>
-          <div class="form-actions">
+          <div class="actions">
             <button type="submit" class="btn primary" id="submit">Gesuch veröffentlichen</button>
             <button type="button" class="btn" id="cancel">Abbrechen</button>
           </div>
@@ -325,28 +240,30 @@
       </section>
 
       <!-- Meine Gesuche -->
-      <section id="mine-box" hidden aria-labelledby="h-mine" style="margin-top:2rem">
-        <h2 id="h-mine">Meine Gesuche</h2>
+      <section id="mine-box" class="block" hidden aria-labelledby="h-mine">
+        <span class="lx-kick">Mein Bereich</span>
+        <h2 id="h-mine">Meine <em>Gesuche</em></h2>
         <div class="mine-list" id="mine"></div>
       </section>
 
+      <section class="block" aria-labelledby="h-list">
       <span class="lx-kick">Live</span>
-      <h2 id="h-list" class="list-h">Aktuelle <em>Gesuche</em></h2>
+      <h2 id="h-list">Aktuelle <em>Gesuche</em></h2>
       <!-- Suche in den Gesuchen -->
-      <div class="tools" role="search" id="liste">
-        <div class="q"><label class="sr" for="q">Gesuche durchsuchen</label><input id="q" type="search" placeholder="Was wird gesucht? z. B. Anhänger, Beamer …" /></div>
-        <label class="sr" for="f-cat">Kategorie</label>
-        <select id="f-cat"><option value="">Alle Kategorien</option></select>
-        <button type="button" class="toggle" id="near" aria-pressed="false" hidden>📍 <span id="near-label">In meiner Nähe</span></button>
+      <div class="lx-bar" role="search" id="liste">
+        <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="q">Gesuche durchsuchen</label><input id="q" type="search" placeholder="Gesuche durchsuchen" /></div>
+        <div class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><label class="sr" for="f-cat">Kategorie</label><select id="f-cat"><option value="">Alle Kategorien</option></select></div>
+        <button type="button" class="chip" id="near" aria-pressed="false" hidden>📍 <span id="near-label">In meiner Nähe</span></button>
+        <span class="info push" id="count" aria-live="polite"></span>
       </div>
-      <p class="count" id="count" aria-live="polite"></p>
       <div class="list" id="list" aria-busy="true"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+      </section>
     </div>
   </main>
 
-  <div class="modal" id="modal" hidden>
-    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="m-title">
-      <button type="button" class="x" id="m-close" aria-label="Schließen">✕</button>
+  <div class="lx-ov" id="modal" hidden>
+    <div class="lx-dlg wide" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <button type="button" class="lx-dlg-x" id="m-close" aria-label="Schließen">✕</button>
       <h2 id="m-title">Anbieten</h2>
       <div id="m-body"></div>
     </div>
@@ -477,7 +394,7 @@
       } catch (e) {
         console.error(e);
         $('list').removeAttribute('aria-busy');
-        $('list').innerHTML = '<div class="empty"><b>Das hat nicht geklappt.</b>Die Gesuche konnten gerade nicht geladen werden.</div>';
+        $('list').innerHTML = '<div class="empty"><strong>Das hat nicht geklappt</strong><p>Die Gesuche konnten gerade nicht geladen werden.</p></div>';
         $('count').textContent = '';
         return;
       }
@@ -494,7 +411,7 @@
       const own = user && g.user_id === user.id;
       return `<article class="g" id="g-${esc(g.id)}">
         ${own ? '' : `<a class="report" href="kontakt.html?report=gesuch&amp;about=${encodeURIComponent(g.id)}" aria-label="Gesuch melden">Melden</a>`}
-        <span class="cat">${c ? `${c.emoji} ${esc(c.label)}` : '🔎 Gesuch'}</span>
+        <span class="oc-cat">${c ? esc(c.label) : 'Gesuch'}</span>
         <h3>${esc(g.title)}</h3>
         <div class="meta">
           <span>📍 ${esc(g.city)}${d !== null ? ` · ${d < 1 ? '< 1' : Math.round(d)} km` : ''}</span>
@@ -519,8 +436,8 @@
       $('list').removeAttribute('aria-busy');
       $('count').textContent = items.length ? `${list.length} ${list.length === 1 ? 'Gesuch' : 'Gesuche'}${filter.near ? ` im Umkreis von ${NEAR_KM} km` : ''}` : '';
       $('list').innerHTML = list.length ? list.map(cardHtml).join('')
-        : items.length ? '<div class="empty"><b>Keine passenden Gesuche</b>Ändere die Filter oder schau später noch mal vorbei.</div>'
-        : '<div class="empty"><b>Noch keine Gesuche</b>Du suchst etwas? Gib als Erste:r ein Gesuch auf. Vermieter in deiner Nähe sehen es hier.</div>';
+        : items.length ? '<div class="empty"><strong>Keine passenden Gesuche</strong><p>Ändere die Filter oder schau später noch mal vorbei.</p></div>'
+        : '<div class="empty"><strong>Noch keine Gesuche</strong><p>Du suchst etwas? Gib als Erste:r ein Gesuch auf. Vermieter in deiner Nähe sehen es hier.</p></div>';
       const h = location.hash.match(/^#g-(.+)$/);
       if (h) { const el = document.getElementById('g-' + decodeURIComponent(h[1])); if (el && !el.dataset.seen) { el.dataset.seen = '1'; el.classList.add('hl'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 100); } }
     }
@@ -566,7 +483,7 @@
       const opts = listings.map((l, i) => {
         const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
         const pr = Number(l.price_per_day);
-        return `<label class="opt"><input type="radio" name="offer" value="${esc(l.id)}"${i === 0 ? ' checked' : ''} />
+        return `<label class="offopt"><input type="radio" name="offer" value="${esc(l.id)}"${i === 0 ? ' checked' : ''} />
           ${img ? `<img src="${esc(img)}" alt="" />` : '<span class="ph" aria-hidden="true">📦</span>'}
           <span><b>${esc(l.title || 'Ohne Titel')}</b><small>${Number.isFinite(pr) && pr > 0 ? eur(pr) + ' / Tag' : 'Preis auf Anfrage'}${l.category === g.category ? ' · passt zur Kategorie' : ''}</small></span></label>`;
       }).join('');

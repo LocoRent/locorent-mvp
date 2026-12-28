@@ -32,10 +32,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --red: #b3261e;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1); --red: #b3261e;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -47,41 +47,28 @@
     button, input, select, textarea { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
-    .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
+    .eyebrow { display: inline-block; background: #dcefd3; color: var(--forest); font-weight: 700; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
     h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
     h1 { font-weight: 800; font-size: clamp(2.1rem, 6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.035em; max-width: 14em; }
     h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); line-height: 1.15; margin-bottom: 0.5rem; }
-    h3 { font-size: 1.12rem; margin-bottom: 0.3rem; }
+    h3 { font-size: 1.2rem; margin-bottom: 0.3rem; }
     p { margin: 0 0 1rem; }
     .muted { color: var(--muted); }
-    .small { font-size: 0.86rem; color: var(--muted); }
+    .small { font-size: 0.9rem; color: var(--muted); }
 
     .hero { padding: 3.2rem 0 1.5rem; }
-    .hero .lead { font-size: 1.15rem; color: var(--muted); max-width: 38em; margin: 1rem 0 1.4rem; }
-    .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .jump a { text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.95rem; font-weight: 600; font-size: 0.92rem; }
-    .jump a:hover { border-color: var(--forest); color: var(--forest); }
+    .hero .lead { font-size: 1.2rem; color: var(--muted); max-width: 38em; margin: 1rem 0 1.4rem; }
 
     section.block { padding: 3rem 0 0; }
-    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.05); }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; box-shadow: var(--sh-box); }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 48px; padding: 0.6rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
     .btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
@@ -97,81 +84,66 @@
 
     /* Protokoll */
     .proto-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-    .privacy { display: flex; gap: 0.6rem; align-items: flex-start; background: #f1f7ee; border-radius: var(--r-md); padding: 0.8rem 1rem; color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 1.2rem; }
+    .privacy { display: flex; gap: 0.6rem; align-items: flex-start; background: #f4f8f1; border-radius: var(--r-md); padding: 0.8rem 1rem; color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 1.2rem; }
     .seg { display: inline-flex; background: #eef3ea; border-radius: 999px; padding: 4px; gap: 4px; }
     .seg button { border: 0; background: transparent; border-radius: 999px; padding: 0.55rem 1.1rem; font-weight: 700; cursor: pointer; color: var(--muted); min-height: 44px; }
     .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
-    .prefill { background: #e3f0da; color: var(--forest-deep); border-radius: var(--r-md); padding: 0.7rem 1rem; font-weight: 600; font-size: 0.92rem; margin-bottom: 1rem; }
+    .prefill { background: #dcefd3; color: var(--forest); border-radius: var(--r-md); padding: 0.7rem 1rem; font-weight: 600; font-size: 0.9rem; margin-bottom: 1rem; }
     fieldset { border: 0; padding: 0; margin: 0 0 1.6rem; min-width: 0; }
-    legend { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; margin-bottom: 0.7rem; padding: 0; display: flex; align-items: center; gap: 0.55rem; }
-    legend .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lime); color: var(--forest-deep); font-size: 0.9rem; }
+    legend { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; margin-bottom: 0.7rem; padding: 0; display: flex; align-items: center; gap: 0.55rem; }
+    legend .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lime); color: var(--forest); font-size: 0.9rem; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1rem; }
     .grid .full { grid-column: 1 / -1; }
-    .f label, .lbl { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.35rem; }
-    .f label .opt { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+    .f label, .lbl { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem; }
+    .f label .opt { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
     input[type=text], input[type=number], input[type=date], input[type=datetime-local], select, textarea {
       width: 100%; min-height: 48px; padding: 0.6rem 0.9rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink);
     }
     textarea { min-height: 96px; line-height: 1.5; resize: vertical; }
     input:focus, select:focus, textarea:focus { border-color: var(--forest); }
     .f.bad input, .f.bad textarea { border-color: var(--red); }
-    .err { color: var(--red); font-size: 0.86rem; font-weight: 600; margin-top: 0.3rem; }
+    .err { color: var(--red); font-size: 0.9rem; font-weight: 600; margin-top: 0.3rem; }
     .money { position: relative; }
     .money input { padding-right: 2.2rem; }
     .money::after { content: '€'; position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; pointer-events: none; }
-    .check { display: flex; gap: 0.7rem; align-items: flex-start; background: #f7faf5; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.75rem 0.9rem; cursor: pointer; }
-    .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--forest); flex: none; }
-    .check small { display: block; color: var(--muted); font-size: 0.85rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .chips label { cursor: pointer; }
-    .chips input { position: absolute; opacity: 0; pointer-events: none; }
-    .chips span { display: inline-block; padding: 0.5rem 0.95rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 0.92rem; }
-    .chips input:checked + span { background: var(--forest); border-color: var(--forest); color: #fff; }
-    .chips input:focus-visible + span { outline: 3px solid var(--lime); outline-offset: 2px; }
-    .chips input[value="Beschädigt"]:checked + span { background: var(--red); border-color: var(--red); }
 
     .acc { list-style: none; margin: 0 0 0.7rem; padding: 0; display: grid; gap: 0.5rem; }
-    .acc li { display: flex; align-items: center; gap: 0.6rem; background: #f7faf5; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.4rem 0.5rem 0.4rem 0.8rem; }
+    .acc li { display: flex; align-items: center; gap: 0.6rem; background: #f4f8f1; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0.4rem 0.5rem 0.4rem 0.8rem; }
     .acc input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--forest); flex: none; margin: 0; }
     .acc input[type=text] { flex: 1; min-height: 40px; border: 0; background: transparent; padding: 0.3rem 0.2rem; }
-    .acc .x, .ph .x { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: var(--muted); font-size: 1.05rem; flex: none; }
-    .acc .x:hover { background: #fbe9e7; color: var(--red); }
-    .acc-empty { color: var(--muted); font-size: 0.92rem; margin: 0 0 0.7rem; }
-    .quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-    .quick button { border: 1px dashed rgba(30, 90, 58, 0.35); background: #fff; color: var(--forest); border-radius: 999px; padding: 0.35rem 0.8rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; min-height: 36px; }
-    .quick button:hover { background: #eaf3e4; }
+    .acc .x, .ph .x { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: var(--muted); font-size: 1rem; flex: none; }
+    .acc .x:hover { background: #fdeceb; color: var(--red); }
+    .acc-empty { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.7rem; }
 
     .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
-    .ph { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-sm); overflow: hidden; background: #e9efe5; }
+    .ph { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-sm); overflow: hidden; background: #eaf3e4; }
     .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ph .x { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; background: rgba(18, 57, 42, 0.8); color: #fff; font-size: 0.9rem; }
     .ph .t { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); color: #fff; font-size: 0.72rem; padding: 0.9rem 0.45rem 0.25rem; }
-    .addph { aspect-ratio: 4 / 3; border: 2px dashed rgba(30, 90, 58, 0.35); border-radius: var(--r-sm); background: #fbfdfa; color: var(--forest); font-weight: 700; cursor: pointer; display: grid; place-items: center; text-align: center; padding: 0.4rem; font-size: 0.92rem; }
+    .addph { aspect-ratio: 4 / 3; border: 2px dashed rgba(30, 90, 58, 0.35); border-radius: var(--r-sm); background: #f4f8f1; color: var(--forest); font-weight: 700; cursor: pointer; display: grid; place-items: center; text-align: center; padding: 0.4rem; font-size: 0.9rem; }
     .addph:hover { background: #eaf3e4; }
-    .addph span { display: block; font-size: 1.5rem; }
+    .addph span { display: block; font-size: 1.45rem; }
 
     .sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .sig .pad { position: relative; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; height: 170px; touch-action: none; }
     .sig.bad .pad { border-color: var(--red); }
     .sig canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
-    .sig .ph-text { position: absolute; inset: 0; display: grid; place-items: center; color: #a6b4aa; pointer-events: none; font-weight: 600; }
+    .sig .ph-text { position: absolute; inset: 0; display: grid; place-items: center; color: #6d7f74; pointer-events: none; font-weight: 600; }
     .sig .base { position: absolute; left: 14px; right: 14px; bottom: 34px; border-bottom: 1px dashed #c6d1c9; pointer-events: none; }
     .sig .row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.4rem; }
     .sig .who { font-size: 0.9rem; color: var(--muted); }
     .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0.4rem 0.2rem; text-decoration: underline; }
-    .confirm { color: var(--muted); font-size: 0.92rem; margin: 0 0 0.9rem; }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin-top: 0.4rem; }
-    .formerr { background: #fbe9e7; color: var(--red); border-radius: var(--r-md); padding: 0.8rem 1rem; font-weight: 600; margin-bottom: 1rem; }
-    .done { background: #e3f0da; border-radius: var(--r-md); padding: 1rem 1.1rem; margin-top: 1rem; }
-    .done b { color: var(--forest-deep); }
+    .confirm { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.9rem; }
+    .formerr { background: #fdeceb; color: var(--red); border-radius: var(--r-md); padding: 0.8rem 1rem; font-weight: 600; margin-bottom: 1rem; }
+    .done { background: #dcefd3; border-radius: var(--r-md); padding: 1rem 1.1rem; margin-top: 1rem; }
+    .done b { color: var(--forest); }
     .done p { margin: 0.3rem 0 0; color: var(--muted); }
 
     /* Tipps */
     .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; margin-top: 1.2rem; }
     .tip { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.3rem; }
-    .tip .icon { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.35rem; border-radius: 12px; background: #e3f0da; margin-bottom: 0.7rem; }
-    .tip.warn .icon { background: #fbe9e7; }
+    .tip .icon { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.45rem; border-radius: 12px; background: #dcefd3; margin-bottom: 0.7rem; }
+    .tip.warn .icon { background: #fdeceb; }
     .tip p { margin: 0; color: var(--muted); }
     .dodont { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
     .dodont li { display: flex; gap: 0.6rem; color: var(--muted); }
@@ -179,51 +151,33 @@
     .dodont.no li::before { content: '!'; color: var(--red); font-weight: 800; flex: none; width: 0.6em; text-align: center; }
     .help { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.7rem; counter-reset: h; }
     .help li { display: flex; gap: 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.1rem; counter-increment: h; }
-    .help li::before { content: counter(h); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #e3f0da; color: var(--forest); font-weight: 800; }
+    .help li::before { content: counter(h); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #dcefd3; color: var(--forest); font-weight: 800; }
     .help p { margin: 0.15rem 0 0; color: var(--muted); }
 
     .ctabox { margin-top: 3rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 2.2rem 1.6rem; text-align: center; }
     .ctabox h2 { color: #fff; }
     .ctabox p { color: rgba(255, 255, 255, 0.85); max-width: 34em; margin: 0 auto 1.3rem; }
     .ctabox .actions { justify-content: center; }
-    .ctabox .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
-    .ctabox .btn.primary:hover { background: #d8f08c; }
+    .ctabox .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--forest); }
+    .ctabox .btn.primary:hover { background: #d8ff5c; }
     .ctabox .btn:not(.primary) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
     .ctabox .btn:not(.primary):hover { background: rgba(255, 255, 255, 0.12); }
 
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    footer.site { margin-top: 3.5rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
-
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       .hero { padding-top: 2rem; }
       .panel { padding: 1.2rem 1rem; }
       .steps, .grid, .sigs { grid-template-columns: minmax(0, 1fr); }
       .seg { width: 100%; }
       .seg button { flex: 1; }
-      .actions .btn { flex: 1 1 auto; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-sicher lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -251,12 +205,12 @@
         <span class="eyebrow">Sicherheit</span>
         <h1>Sicher mieten und <em>vermieten</em></h1>
         <p class="lead">Die allermeisten Mitglieder sind ehrlich. Mit ein paar Handgriffen bist du trotzdem auf der sicheren Seite: klare Absprachen, ein Übergabeprotokoll und ein wacher Blick für Warnzeichen.</p>
-        <nav class="jump" aria-label="Auf dieser Seite">
-          <a href="#protokoll">📝 Übergabeprotokoll</a>
-          <a href="#mieter">🛒 Für Mieter</a>
-          <a href="#vermieter">🔑 Für Vermieter</a>
-          <a href="#betrug">🚩 Betrug erkennen</a>
-          <a href="#problem">🆘 Wenn etwas schiefgeht</a>
+        <nav class="lx-chips jump" aria-label="Auf dieser Seite">
+          <a class="chip" href="#protokoll">📝 Übergabeprotokoll</a>
+          <a class="chip" href="#mieter">🛒 Für Mieter</a>
+          <a class="chip" href="#vermieter">🔑 Für Vermieter</a>
+          <a class="chip" href="#betrug">🚩 Betrug erkennen</a>
+          <a class="chip" href="#problem">🆘 Wenn etwas schiefgeht</a>
         </nav>
       </section>
       </div>
@@ -267,10 +221,10 @@
       <section aria-labelledby="h-ablauf">
         <span class="lx-kick">Schritt für Schritt</span>
         <h2 id="h-ablauf">So läuft eine <em>sichere Miete</em></h2>
-        <ol class="steps">
-          <li><h3>Im Chat absprechen</h3><p>Preis, Zeitraum, Kaution und Treffpunkt im Locorent-Chat festhalten. Am einfachsten mit „📋 Absprache festhalten“.</p></li>
-          <li><h3>Übergabe mit Protokoll</h3><p>Zustand gemeinsam prüfen, Fotos machen, Zubehör abhaken und beide unterschreiben. Das PDF bekommt jeder.</p></li>
-          <li><h3>Rückgabe und Bewertung</h3><p>Bei der Rückgabe mit dem Protokoll vergleichen, Kaution klären und euch danach gegenseitig bewerten.</p></li>
+        <ol class="lx-steps three">
+          <li><span class="n" aria-hidden="true">01</span><span class="lx-chip" aria-hidden="true">💬</span><h3>Im Chat absprechen</h3><p>Preis, Zeitraum, Kaution und Treffpunkt im Locorent-Chat festhalten. Am einfachsten mit <span class="nb">„📋 Absprache festhalten“</span>.</p></li>
+          <li><span class="n" aria-hidden="true">02</span><span class="lx-chip" aria-hidden="true">📋</span><h3>Übergabe mit Protokoll</h3><p>Zustand gemeinsam prüfen, Fotos machen, Zubehör abhaken und beide unterschreiben. Das PDF bekommt jeder.</p></li>
+          <li><span class="n" aria-hidden="true">03</span><span class="lx-chip" aria-hidden="true">⭐</span><h3>Rückgabe und Bewertung</h3><p>Bei der Rückgabe mit dem Protokoll vergleichen, Kaution klären und euch danach gegenseitig bewerten.</p></li>
         </ol>
       </section>
 
@@ -279,7 +233,8 @@
         <div class="panel">
           <div class="proto-head">
             <div>
-              <h2 id="h-proto">📝 Übergabeprotokoll</h2>
+              <span class="lx-kick">Werkzeug</span>
+              <h2 id="h-proto">Übergabe<em>protokoll</em></h2>
               <p class="muted" style="margin:0">Gemeinsam beim Treffen ausfüllen, unterschreiben und als PDF speichern.</p>
             </div>
             <div class="seg" role="group" aria-label="Art des Protokolls">
@@ -298,7 +253,7 @@
               <div class="grid">
                 <div class="f full" id="f-title">
                   <label for="p-title">Mietobjekt</label>
-                  <input id="p-title" type="text" maxlength="120" placeholder="z. B. Bosch Akku-Bohrhammer mit 2 Akkus" autocomplete="off" />
+                  <input id="p-title" type="text" maxlength="120" placeholder="z. B. Bosch Akku-Bohrhammer" autocomplete="off" />
                 </div>
                 <div class="f" id="f-owner">
                   <label for="p-owner">Name Vermieter:in</label>
@@ -333,7 +288,7 @@
                   <div class="money"><input id="p-deposit" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></div>
                 </div>
                 <div class="full" data-show="uebergabe">
-                  <label class="check"><input type="checkbox" id="p-depgiven" /><span>Kaution wurde übergeben<small>Bar oder per Überweisung bei der Übergabe</small></span></label>
+                  <label class="switch"><input type="checkbox" id="p-depgiven" /><span><b>Kaution wurde übergeben</b><small>Bar oder per Überweisung bei der Übergabe</small></span></label>
                 </div>
                 <div class="f full" data-show="rueckgabe">
                   <label for="p-depret">Kaution bei der Rückgabe</label>
@@ -358,7 +313,7 @@
 
             <fieldset>
               <legend><span class="n">2</span>Zustand</legend>
-              <div class="chips" role="radiogroup" aria-label="Zustand des Mietobjekts" id="cond">
+              <div class="xchips" role="radiogroup" aria-label="Zustand des Mietobjekts" id="cond">
                 <label><input type="radio" name="cond" value="Neuwertig" /><span>Neuwertig</span></label>
                 <label><input type="radio" name="cond" value="Sehr gut" /><span>Sehr gut</span></label>
                 <label><input type="radio" name="cond" value="Gut" /><span>Gut</span></label>
@@ -366,7 +321,7 @@
                 <label><input type="radio" name="cond" value="Beschädigt" /><span>Beschädigt</span></label>
               </div>
               <div class="grid" style="margin-top:0.9rem">
-                <div class="full"><label class="check"><input type="checkbox" id="p-works" /><span>Funktioniert einwandfrei<small>Gemeinsam ausprobiert</small></span></label></div>
+                <div class="full"><label class="switch"><input type="checkbox" id="p-works" /><span><b>Funktioniert einwandfrei</b><small>Gemeinsam ausprobiert</small></span></label></div>
                 <div class="f full">
                   <label for="p-notes" id="l-notes">Vorhandene Macken, Kratzer, Besonderheiten <span class="opt">(optional)</span></label>
                   <textarea id="p-notes" maxlength="1000" placeholder="z. B. kleiner Kratzer links am Gehäuse, Akku 2 hält etwas kürzer"></textarea>
@@ -375,15 +330,15 @@
                   <label for="p-damage">Neue Schäden seit der Übergabe <span class="opt">(leer lassen, wenn keine)</span></label>
                   <textarea id="p-damage" maxlength="1000" placeholder="z. B. Riss im Griff, Ladekabel fehlt"></textarea>
                 </div>
-                <div class="full" data-show="uebergabe"><label class="check"><input type="checkbox" id="p-id" /><span>Ausweis wurde gezeigt<small>Nur ansehen und den Namen vergleichen, nicht abfotografieren oder kopieren</small></span></label></div>
-                <div class="full" data-show="uebergabe"><label class="check"><input type="checkbox" id="p-contract" /><span>📜 Mietvereinbarung mit ins PDF<small>Kurze Mustervereinbarung mit den wichtigsten Regeln zu Nutzung, Schäden, Rückgabe und Kaution. Gilt mit euren Unterschriften.</small></span></label></div>
+                <div class="full" data-show="uebergabe"><label class="switch"><input type="checkbox" id="p-id" /><span><b>Ausweis wurde gezeigt</b><small>Nur ansehen und den Namen vergleichen, nicht abfotografieren oder kopieren</small></span></label></div>
+                <div class="full" data-show="uebergabe"><label class="switch"><input type="checkbox" id="p-contract" /><span><b>📜 Mietvereinbarung mit ins PDF</b><small>Kurze Mustervereinbarung mit den wichtigsten Regeln zu Nutzung, Schäden, Rückgabe und Kaution. Gilt mit euren Unterschriften.</small></span></label></div>
               </div>
             </fieldset>
 
             <fieldset>
               <legend><span class="n">3</span><span id="l-acc">Zubehör – vollständig übergeben?</span></legend>
               <p class="acc-empty" id="acc-empty">Noch kein Zubehör eingetragen. Tipp unten auf einen Vorschlag oder füge eigenes hinzu.</p>
-              <ul class="acc" id="acc"></ul>
+              <ul class="acc lx-raw" id="acc"></ul>
               <button type="button" class="btn small" id="acc-add">＋ Zubehör hinzufügen</button>
               <div class="quick" id="acc-quick" aria-label="Vorschläge"></div>
             </fieldset>
@@ -415,7 +370,7 @@
             <div class="actions">
               <button type="submit" class="btn primary" id="btn-pdf">📄 PDF erstellen</button>
               <button type="button" class="btn" id="btn-share" hidden>📤 PDF teilen</button>
-              <button type="button" class="btn small" id="btn-new">Neues Protokoll</button>
+              <button type="button" class="btn" id="btn-new">Neues Protokoll</button>
             </div>
             <div class="done" id="done" role="status" hidden></div>
           </form>
@@ -471,20 +426,21 @@
 
       <!-- Problem -->
       <section class="block" id="problem" aria-labelledby="h-problem">
-        <h2 id="h-problem">🆘 Wenn etwas schiefgeht</h2>
-        <ol class="help">
-          <li><div><h3>Ruhig bleiben und schreiben</h3><p>Sag der anderen Person sofort im Chat Bescheid. Was im Locorent-Chat steht, ist später nachvollziehbar.</p></div></li>
-          <li><div><h3>Mit dem Protokoll vergleichen</h3><p>Die Fotos und Notizen von der Übergabe zeigen, was vorher schon da war und was neu ist.</p></div></li>
-          <li><div><h3>Fair einigen</h3><p>Oft reicht es, die Reparatur zu teilen oder einen Teil der Kaution einzubehalten. Haltet das Ergebnis im Rückgabeprotokoll fest.</p></div></li>
-          <li><div><h3>Versicherung fragen</h3><p>Viele private Haftpflichtversicherungen zahlen auch für Schäden an geliehenen oder gemieteten Sachen. Oft ist das ein Zusatzbaustein, ein Blick in den Vertrag lohnt sich.</p></div></li>
-          <li><div><h3>Uns Bescheid geben</h3><p>Kommt ihr nicht weiter oder vermutest du Betrug, <a href="kontakt.html?topic=melden">melde es uns</a>. Bei Betrug erstatte außerdem Anzeige bei der Polizei, das geht in jedem Bundesland auch online.</p></div></li>
+        <span class="lx-kick">Hilfe</span>
+        <h2 id="h-problem">Wenn etwas <em>schiefgeht</em></h2>
+        <ol class="lx-steps five">
+          <li><span class="n" aria-hidden="true">01</span><span class="lx-chip" aria-hidden="true">💬</span><h3>Ruhig bleiben und schreiben</h3><p>Sag der anderen Person sofort im Chat Bescheid. Was im Locorent-Chat steht, ist später nachvollziehbar.</p></li>
+          <li><span class="n" aria-hidden="true">02</span><span class="lx-chip" aria-hidden="true">📋</span><h3>Mit dem Protokoll vergleichen</h3><p>Die Fotos und Notizen von der Übergabe zeigen, was vorher schon da war und was neu ist.</p></li>
+          <li><span class="n" aria-hidden="true">03</span><span class="lx-chip" aria-hidden="true">🤝</span><h3>Fair einigen</h3><p>Oft reicht es, die Reparatur zu teilen oder einen Teil der Kaution einzubehalten. Haltet das Ergebnis im Rückgabeprotokoll fest.</p></li>
+          <li><span class="n" aria-hidden="true">04</span><span class="lx-chip" aria-hidden="true">📄</span><h3>Versicherung fragen</h3><p>Viele private Haftpflichtversicherungen zahlen auch für Schäden an geliehenen oder gemieteten Sachen. Oft ist das ein Zusatzbaustein, ein Blick in den Vertrag lohnt sich.</p></li>
+          <li><span class="n" aria-hidden="true">05</span><span class="lx-chip" aria-hidden="true">🚩</span><h3>Uns Bescheid geben</h3><p>Kommt ihr nicht weiter oder vermutest du Betrug, <a href="kontakt.html?topic=melden">melde es uns</a>. Bei Betrug erstatte außerdem Anzeige bei der Polizei, das geht in jedem Bundesland auch online.</p></li>
         </ol>
         <p class="small" style="margin-top:1rem">Weitere Antworten findest du in der <a href="hilfe-faq.html#schaden">Hilfe &amp; FAQ</a>.</p>
       </section>
 
       <section class="ctabox" aria-labelledby="cta-title">
-        <h2 id="cta-title">Bereit zum Mieten?</h2>
-        <p>Finde Dinge in deiner Nähe oder biete selbst etwas an. Mit Protokoll und klaren Absprachen ganz entspannt.</p>
+        <div><h2 id="cta-title">Bereit zum <em>Mieten?</em></h2>
+        <p>Finde Dinge in deiner Nähe oder biete selbst etwas an. Mit Protokoll und klaren Absprachen ganz entspannt.</p></div>
         <div class="actions">
           <a class="btn primary" href="search_results.html">Angebote entdecken</a>
           <a class="btn" href="vermieter-werden.html">Selbst vermieten</a>

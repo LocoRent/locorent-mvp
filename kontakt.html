@@ -32,11 +32,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
       --danger: #b3261e;
-      --line: rgba(20, 40, 28, 0.12);
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1);
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -48,96 +48,71 @@
     button, input, select, textarea { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .hero { padding: 2.75rem 0 1.5rem; }
-    .eyebrow { display: inline-block; background: #e3f0da; color: var(--forest); font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
+    .eyebrow { display: inline-block; background: #dcefd3; color: var(--forest); font-weight: 700; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.9rem; }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
-    .lead { color: var(--muted); max-width: 640px; margin: 0.7rem 0 0; font-size: 1.05rem; }
+    .lead { color: var(--muted); max-width: 640px; margin: 0.7rem 0 0; font-size: 1rem; }
 
     /* Themen-Kacheln */
-    .topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
-    .tcard { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.9rem 1rem; cursor: pointer; color: var(--ink); min-width: 0; transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
-    .tcard:hover { background: #f1f7ee; box-shadow: 0 6px 16px rgba(18, 57, 42, 0.08); }
-    .tcard[aria-pressed="true"] { border-color: var(--forest); background: #eef5ea; box-shadow: 0 0 0 2px var(--forest) inset; }
-    .tcard .ico { font-size: 1.4rem; line-height: 1; }
-    .tcard b { font-family: var(--font-display); font-size: 1rem; }
-    .tcard span { color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
-
-    .layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; box-shadow: 0 12px 30px rgba(18, 57, 42, 0.06); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.6rem; box-shadow: var(--sh-box); }
     .side { display: grid; gap: 1rem; }
     .side .card { padding: 1.25rem 1.3rem; border-radius: var(--r-md); box-shadow: none; }
-    .side h2 { font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 0.4rem; }
-    .side p { margin: 0 0 0.7rem; color: var(--muted); font-size: 0.95rem; }
+    .side h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 0.4rem; }
+    .side p { margin: 0 0 0.7rem; color: var(--muted); font-size: 1rem; }
     .side p:last-child { margin-bottom: 0; }
     .side ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
     .side li a { color: var(--forest); font-weight: 600; text-decoration: none; }
     .side li a:hover { text-decoration: underline; }
-    .side .plain li { color: var(--muted); font-size: 0.95rem; }
-    .side .plain li::before { content: '✓ '; color: var(--leaf); font-weight: 800; }
-    .mail { font-weight: 700; font-size: 1.05rem; color: var(--forest); overflow-wrap: anywhere; }
+    .mail { font-weight: 700; font-size: 1rem; color: var(--forest); overflow-wrap: anywhere; }
     .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-    .open { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 700; color: var(--forest-deep); background: #eef5ea; border-radius: 999px; padding: 0.15rem 0.65rem; margin-bottom: 0.5rem; }
+    .open { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 700; color: var(--forest); background: #eaf3e4; border-radius: 999px; padding: 0.15rem 0.65rem; margin-bottom: 0.5rem; }
     .open::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); }
     .open.later { background: #fff7dd; color: #6b5300; }
-    .open.later::before { background: #d9a31a; }
+    .open.later::before { background: #f2b01e; }
 
-    form h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 1.1rem; letter-spacing: -0.01em; }
+    form h2 { font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 1.1rem; letter-spacing: -0.01em; }
     .field { margin-bottom: 1.1rem; }
-    .field > label, .field > .lbl { display: block; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    .field > label, .field > .lbl { display: block; font-weight: 700; margin-bottom: 0.35rem; font-size: 1rem; }
     .opt { font-weight: 500; color: var(--muted); }
     .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
     input[type=text], input[type=email], select, textarea { width: 100%; min-height: 48px; padding: 0.7rem 0.95rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: #fff; color: var(--ink); }
     textarea { min-height: 160px; resize: vertical; line-height: 1.5; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
     .invalid { border-color: var(--danger) !important; }
-    .below { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.35rem; font-size: 0.86rem; color: var(--muted); }
-    .below .warn { color: #8a5a00; font-weight: 700; }
     .err { color: var(--danger); font-weight: 600; font-size: 0.9rem; margin-top: 0.3rem; }
-    .hint { color: var(--muted); font-size: 0.86rem; margin-top: 0.35rem; }
 
-    .context { display: flex; gap: 0.7rem; align-items: flex-start; background: #eef5ea; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.93rem; }
+    .context { display: flex; gap: 0.7rem; align-items: flex-start; background: #eaf3e4; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.9rem; }
     .context div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .context a { color: var(--forest); font-weight: 700; }
-    .notice { background: #fff7dd; border: 1px solid #ecd98c; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.93rem; }
+    .notice { background: #fff7dd; border: 1px solid #f0dca0; border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; font-size: 0.9rem; }
     .notice a { color: var(--forest); font-weight: 700; }
     .notice .row a.btn { font-weight: 700; }
     .notice .btn.primary { color: #fff; }
     .notice p { margin: 0.6rem 0 0; }
-    .sens { background: #fff7dd; border: 1px solid #ecd98c; color: #6b4a00; border-radius: var(--r-sm); padding: 0.5rem 0.75rem; font-size: 0.88rem; font-weight: 600; margin-top: 0.4rem; }
+    .sens { background: #fff7dd; border: 1px solid #f0dca0; color: #6b4a00; border-radius: var(--r-sm); padding: 0.5rem 0.75rem; font-size: 0.9rem; font-weight: 600; margin-top: 0.4rem; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.85rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 40px; }
     .chip:hover { background: #eaf3e4; }
     .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
 
-    .sugg { background: #f1f7ee; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; }
-    .sugg strong { display: block; margin-bottom: 0.3rem; font-size: 0.93rem; }
+    .sugg { background: #f4f8f1; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin-bottom: 1.1rem; }
+    .sugg strong { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; }
     .sugg ul { margin: 0; padding-left: 1.1rem; }
     .sugg a { color: var(--forest); font-weight: 600; }
 
-    .check { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.2rem 0; font-size: 0.93rem; color: var(--muted); cursor: pointer; }
+    .check { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.2rem 0; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
     .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--forest); flex: none; }
     .check a { color: var(--forest); font-weight: 700; }
-    .check.soft { margin: 0 0 1.1rem; background: #f8fbf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.9rem; }
-    .check.soft code { font-size: 0.82rem; color: var(--ink); overflow-wrap: anywhere; }
+    .check.soft { margin: 0 0 1.1rem; background: #f4f8f1; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.9rem; }
+    .check.soft code { font-size: 0.8rem; color: var(--ink); overflow-wrap: anywhere; }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.65rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
@@ -151,87 +126,49 @@
     .linkbtn { border: 0; background: none; color: var(--forest); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 
     .done { text-align: center; padding: 1rem 0.5rem; }
-    .done .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); color: var(--forest-deep); display: grid; place-items: center; font-size: 2rem; font-weight: 800; margin: 0 auto 1rem; }
+    .done .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--lime); color: var(--forest); display: grid; place-items: center; font-size: 2rem; font-weight: 800; margin: 0 auto 1rem; }
     .done h2 { font-family: var(--font-display); margin: 0 0 0.4rem; }
     .done p { color: var(--muted); margin: 0 auto 1rem; max-width: 460px; }
     .refrow { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; justify-content: center; }
-    .ref { display: inline-block; background: #eef5ea; border: 1px dashed var(--forest); border-radius: var(--r-sm); padding: 0.4rem 0.9rem; font-weight: 800; letter-spacing: 0.05em; }
-    .recap { text-align: left; background: #f8fbf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin: 0 auto 1.2rem; max-width: 520px; font-size: 0.9rem; color: var(--muted); }
+    .ref { display: inline-block; background: #eaf3e4; border: 1px dashed var(--forest); border-radius: var(--r-sm); padding: 0.4rem 0.9rem; font-weight: 800; letter-spacing: 0.05em; }
+    .recap { text-align: left; background: #f4f8f1; border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.8rem 1rem; margin: 0 auto 1.2rem; max-width: 520px; font-size: 0.9rem; color: var(--muted); }
     .recap b { color: var(--ink); }
     .recap p { margin: 0.2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); max-height: 7.5em; overflow: hidden; }
     .done .row { justify-content: center; }
     .fallback { background: #fdeceb; border: 1px solid #f3c4c1; border-radius: var(--r-md); padding: 1rem 1.1rem; margin-top: 1rem; }
     .fallback p { margin: 0 0 0.7rem; color: var(--danger); font-weight: 600; }
     .fallback .row { margin-top: 0; }
-
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: calc(100% - 2rem); text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
-
-    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       .hero { padding-top: 1.75rem; }
-      .topics { gap: 0.5rem; }
-      .tcard { padding: 0.75rem 0.8rem; }
-      .tcard span { font-size: 0.8rem; }
       .card { padding: 1.2rem; }
       .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
     /* ---------- Neues Design (Dezember 2026) ---------- */
     .ci { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-    .tcard { position: relative; padding: 1rem 2.4rem 1rem 1rem; border-radius: 20px; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.05), 0 8px 20px rgba(18, 57, 42, 0.06); }
-    .tcard .ico { width: 42px; height: 42px; border-radius: 12px; background: #e6f3dd; color: var(--forest); display: grid; place-items: center; margin-bottom: 0.45rem; }
-    .tcard .ico .ci { width: 22px; height: 22px; }
-    .tcard .tch { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); transition: transform 0.15s; }
-    .tcard:hover .tch { transform: translate(2px, -50%); color: var(--forest); }
-    .tcard[aria-pressed="true"] .ico { background: var(--forest); color: var(--lime); }
-    .supbox { display: flex; align-items: center; gap: 0.85rem; background: linear-gradient(180deg, #eef7e8, #e4f1dc); border: 1px solid #d3e7c6; border-radius: 20px; padding: 0.9rem 1rem; margin: -0.4rem 0 1.5rem; }
+    .supbox { display: flex; align-items: center; gap: 0.85rem; background: linear-gradient(180deg, #eaf3e4, #e4f1dc); border: 1px solid #d3e7c6; border-radius: 22px; padding: 0.9rem 1rem; margin: -0.4rem 0 1.5rem; }
     .sup-ic { width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--forest); display: grid; place-items: center; flex: none; }
     .sup-ic .ci { width: 24px; height: 24px; }
     .sup-tx { flex: 1; min-width: 0; display: grid; gap: 0.1rem; }
-    .sup-tx b { font-size: 0.98rem; }
-    .sup-tx small { color: var(--muted); font-size: 0.86rem; line-height: 1.4; }
-    .sup-badge { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; background: #fff; border-radius: 999px; padding: 0.3rem 0.8rem; font-weight: 800; font-size: 0.85rem; color: var(--forest-deep); white-space: nowrap; }
+    .sup-tx b { font-size: 1rem; }
+    .sup-tx small { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    .sup-badge { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; background: #fff; border-radius: 999px; padding: 0.3rem 0.8rem; font-weight: 800; font-size: 0.9rem; color: var(--forest); white-space: nowrap; }
     .sup-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); }
-    .sup-badge.later::before { background: #d9a31a; }
-    .field label .lb { width: 20px; height: 20px; color: var(--forest); margin-right: 0.45rem; vertical-align: -4px; }
-    .selw { position: relative; }
-    .selw select { appearance: none; -webkit-appearance: none; width: 100%; padding-right: 2.6rem; background: #fff; }
-    .selw .sdn { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--forest); }
-    .below { align-items: flex-start; }
-    .bsafe { display: flex; align-items: flex-start; gap: 0.45rem; }
-    .bsafe .sh { width: 20px; height: 20px; color: var(--leaf); }
-    #counter { color: var(--forest); font-weight: 700; white-space: nowrap; }
-    .submit { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 54px; font-size: 1.05rem; }
+    .sup-badge.later::before { background: #f2b01e; }
+    .submit { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 54px; font-size: 1rem; }
     .submit .sb { width: 22px; height: 22px; }
     @media (max-width: 600px) {
       .supbox { flex-wrap: wrap; }
       .sup-tx { flex-basis: calc(100% - 70px); }
       .sup-badge { margin-left: 60px; }
-      .tcard { padding-right: 2rem; }
-      .tcard .tch { right: 0.6rem; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-kontakt lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -268,11 +205,11 @@
     </section>
     <div class="wrap">
 
-      <div class="topics" role="group" aria-label="Häufige Anliegen">
-        <button type="button" class="tcard" data-pick="frage" aria-pressed="false"><span class="ico" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/></svg></span><b>Frage zur Nutzung</b><span>Wie funktioniert etwas auf Locorent?</span><svg class="ci tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button type="button" class="tcard" data-pick="problem" aria-pressed="false"><span class="ico" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><b>Problem bei einer Miete</b><span>Ärger mit Mieter oder Vermieter</span><svg class="ci tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button type="button" class="tcard" data-pick="melden" aria-pressed="false"><span class="ico" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></span><b>Etwas melden</b><span>Inserat, Profil, Chat oder Bewertung</span><svg class="ci tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button type="button" class="tcard" data-pick="bug" aria-pressed="false"><span class="ico" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M9 7.5a3 3 0 0 1 6 0M4 12h4M16 12h4M5 7l3 2M19 7l-3 2M5 18l3-2M19 18l-3-2M12 11v8"/></svg></span><b>Fehler auf der Seite</b><span>Etwas funktioniert nicht richtig</span><svg class="ci tch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="lx-tiles topics" role="group" aria-label="Häufige Anliegen">
+        <button type="button" class="lx-tile" data-pick="frage" aria-pressed="false"><span class="ic" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/></svg></span><b>Frage zur Nutzung</b><small>Wie funktioniert etwas auf Locorent?</small></button>
+        <button type="button" class="lx-tile" data-pick="problem" aria-pressed="false"><span class="ic" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><b>Problem bei einer Miete</b><small>Ärger mit Mieter oder Vermieter</small></button>
+        <button type="button" class="lx-tile" data-pick="melden" aria-pressed="false"><span class="ic" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></span><b>Etwas melden</b><small>Inserat, Profil, Chat oder Bewertung</small></button>
+        <button type="button" class="lx-tile" data-pick="bug" aria-pressed="false"><span class="ic" aria-hidden="true"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M9 7.5a3 3 0 0 1 6 0M4 12h4M16 12h4M5 7l3 2M19 7l-3 2M5 18l3-2M19 18l-3-2M12 11v8"/></svg></span><b>Fehler auf der Seite</b><small>Etwas funktioniert nicht richtig</small></button>
       </div>
 
       <div class="supbox" role="note">
@@ -281,8 +218,8 @@
         <span class="sup-badge" id="sup-badge">In 24 Std.</span>
       </div>
 
-      <div class="layout">
-        <div class="card" id="main-card">
+      <div class="lx-cols">
+        <div class="lx-main"><div class="card" id="main-card">
           <form id="form" novalidate>
             <h2>Nachricht schreiben</h2>
 
@@ -290,8 +227,8 @@
             <div id="context"></div>
 
             <div class="field">
-              <label for="topic"><svg class="ci lb" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Worum geht es?</label>
-              <div class="selw"><select id="topic" required>
+              <label for="topic">Worum geht es?</label>
+              <select id="topic" required>
                 <option value="">Bitte wählen …</option>
                 <option value="frage">Frage zur Nutzung</option>
                 <option value="problem">Problem mit einer Anfrage oder Vermietung</option>
@@ -301,7 +238,7 @@
                 <option value="feedback">Feedback oder Idee</option>
                 <option value="kooperation">Kooperation oder Presse</option>
                 <option value="sonstiges">Sonstiges</option>
-              </select><svg class="ci sdn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+              </select>
               <div class="err" id="err-topic" hidden></div>
             </div>
 
@@ -312,11 +249,11 @@
 
             <div class="two">
               <div class="field">
-                <label for="name"><svg class="ci lb" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/></svg>Name <span class="opt">(optional)</span></label>
+                <label for="name">Name <span class="opt">(optional)</span></label>
                 <input id="name" type="text" maxlength="100" autocomplete="name" />
               </div>
               <div class="field">
-                <label for="email"><svg class="ci lb" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>E-Mail-Adresse</label>
+                <label for="email">E-Mail-Adresse</label>
                 <input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required />
                 <div class="err" id="err-email" hidden></div>
                 <div class="hint" id="email-hint" hidden></div>
@@ -324,9 +261,9 @@
             </div>
 
             <div class="field">
-              <label for="message"><svg class="ci lb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Deine Nachricht</label>
+              <div class="lab"><label for="message">Deine Nachricht</label><span class="count" id="counter">0 / 2000</span></div>
               <textarea id="message" maxlength="2000" required placeholder="Beschreibe dein Anliegen so genau wie möglich. Bei Problemen helfen uns Links, Namen und was du schon versucht hast."></textarea>
-              <div class="below"><span class="bsafe"><svg class="ci sh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Mindestens 10 Zeichen. Bitte keine Passwörter oder Bankdaten.</span></span><span id="counter">0 / 2000</span></div>
+              <div class="help">Mindestens 10 Zeichen. Bitte keine Passwörter oder Bankdaten.</div>
               <div class="sens" id="sens-warn" hidden>🔒 Das sieht nach einem Passwort oder Bankdaten aus. Bitte schick uns so etwas nicht. Wir fragen nie danach.</div>
               <div class="err" id="err-message" hidden></div>
             </div>
@@ -346,31 +283,31 @@
             </label>
             <div class="err" id="err-consent" hidden style="margin-top:-0.8rem;margin-bottom:1rem"></div>
 
-            <button type="submit" class="btn primary submit" id="submit"><svg class="ci sb" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Nachricht senden</span></button>
+            <div class="actions"><button type="submit" class="btn primary" id="submit"><svg class="ci sb" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Nachricht senden</span></button></div>
             <div id="fallback"></div>
           </form>
           <div id="done" hidden></div>
-        </div>
+        </div></div>
 
-        <aside class="side" aria-label="Weitere Wege und Hilfe">
+        <aside class="lx-aside side" aria-label="Weitere Wege und Hilfe">
           <section class="card" hidden aria-hidden="true">
-            <h2>⏱️ Antwortzeit</h2>
+            <h2>Antwortzeit</h2>
             <span class="open" id="open-state">Wir antworten in der Regel innerhalb von 24 Stunden</span>
             <p id="open-text">An Wochenenden und Feiertagen kann es etwas länger dauern.</p>
           </section>
           <section class="card">
-            <h2>💡 Schnelle Antworten</h2>
+            <h2>Schnelle Antworten</h2>
             <ul id="quick"></ul>
             <p style="margin-top:0.7rem"><a href="hilfe-faq.html" class="linkbtn">Alle Fragen ansehen</a></p>
           </section>
           <section class="card">
-            <h2>📧 Direkt per E-Mail</h2>
+            <h2>Direkt per E-Mail</h2>
             <p><a class="mail" href="mailto:info@locorent.de" id="mail-link">info@locorent.de</a></p>
             <div class="row"><button type="button" class="btn small" id="copy-mail">Adresse kopieren</button></div>
           </section>
           <section class="card">
-            <h2>✅ Für schnellere Hilfe</h2>
-            <ul class="plain">
+            <h2>Für schnellere Hilfe</h2>
+            <ul class="dodont yes">
               <li>Nenne den Link zum Inserat oder Profil.</li>
               <li>Beschreibe kurz, was passiert ist und wann.</li>
               <li>Teile keine Passwörter oder Zahlungsdaten.</li>
@@ -669,7 +606,7 @@
       $('sens-warn').hidden = !SENSITIVE_RE.test($('message').value);
       const len = $('message').value.length;
       $('counter').textContent = `${len} / ${MAX}`;
-      $('counter').classList.toggle('warn', len > MAX - 150);
+      $('counter').classList.toggle('near', len > MAX - 150);
       if ($('message').classList.contains('invalid') && $('message').value.trim().length >= MIN) setErr('message', 'message', '');
       clearTimeout(suggTimer); suggTimer = setTimeout(suggest, 350);
     });

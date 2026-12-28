@@ -33,11 +33,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12);
+      --line: rgba(20, 40, 28, 0.1);
       --gold: #f2b01e; --silver: #b9c2bd; --bronze: #d08a4c;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -51,90 +51,51 @@
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .hero { padding: 2.5rem 0 1.25rem; }
-    .crumb { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-weight: 700; font-size: 0.92rem; color: var(--forest); margin-bottom: 0.9rem; }
-    .crumb:hover { text-decoration: underline; }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
     .lead { color: var(--muted); max-width: 680px; margin: 0.6rem 0 0; }
-
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin: 1.25rem 0 0.75rem; }
-    .count { color: var(--muted); font-size: 0.95rem; margin: 0; }
-    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-    .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem; }
-    .seg button { border: 0; background: none; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 700; color: var(--muted); cursor: pointer; min-height: 36px; white-space: nowrap; }
-    .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
-    .tools select { min-height: 42px; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; padding: 0.45rem 0.8rem; color: var(--ink); font-weight: 600; max-width: 100%; cursor: pointer; }
-    .chips { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: none; margin-bottom: 1rem; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--ink); min-height: 38px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
-    .chip:hover { background: #eaf3e4; }
-    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
-    .chip.link { border-style: dashed; color: var(--forest); font-weight: 700; }
-    .note { display: flex; gap: 0.6rem; align-items: flex-start; background: #fff7dd; color: #6b5200; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.95rem; }
+    .note { display: flex; gap: 0.6rem; align-items: flex-start; background: #fff7dd; color: #6b4a00; border-radius: var(--r-md); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 1rem; }
 
     /* Siegertreppchen */
-    .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
-    .podium .card { border-width: 2px; }
-    .podium .card[data-rank="1"] { border-color: var(--gold); }
-    .podium .card[data-rank="2"] { border-color: var(--silver); }
-    .podium .card[data-rank="3"] { border-color: var(--bronze); }
-    .podium h3 { font-size: 1.15rem; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 1.25rem; }
     .card { position: relative; background: var(--card); border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; transition: box-shadow 0.2s ease, transform 0.2s ease; min-width: 0; }
-    .card:hover { box-shadow: 0 14px 34px rgba(18, 57, 42, 0.14); transform: translateY(-2px); }
-    .card-img { position: relative; aspect-ratio: 1 / 1; background: #e3ece0; overflow: hidden; }
-    .card-img img { width: 100%; height: 100%; object-fit: cover; }
-    .card-tags { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
-    .ctag { background: rgba(255, 255, 255, 0.94); color: var(--forest-deep); font-size: 0.72rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
-    .ctag.new { background: var(--lime); }
-    .rank { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 1; min-width: 36px; height: 36px; padding: 0 0.6rem; border-radius: 999px; display: grid; place-items: center; background: rgba(18, 57, 42, 0.9); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; }
+    .card:hover { box-shadow: var(--sh-hover); transform: translateY(-2px); }
+    .rank { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 1; min-width: 36px; height: 36px; padding: 0 0.6rem; border-radius: 999px; display: grid; place-items: center; background: rgba(18, 57, 42, 0.9); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 1rem; }
     .rank.r1 { background: var(--gold); color: #3d2b00; }
     .rank.r2 { background: var(--silver); color: #1d2621; }
     .rank.r3 { background: var(--bronze); color: #2e1702; }
-    .card-body { padding: 0.9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
-    .card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; overflow-wrap: anywhere; }
+    .card h3 { margin: 0; font-size: 1rem; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; overflow-wrap: anywhere; }
     .card h3 a { text-decoration: none; }
     .card h3 a::after { content: ''; position: absolute; inset: 0; }
-    .card .loc { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
     .card .cat { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
-    .card .price { font-weight: 700; font-size: 1.05rem; color: var(--forest); }
-    .card .price small { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+    .card .price { font-weight: 700; font-size: 1rem; color: var(--forest); }
+    .card .price small { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
     .meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.25rem; flex-wrap: wrap; }
-    .views { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+    .views { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
     .heat { height: 4px; border-radius: 999px; background: #e3ece0; overflow: hidden; margin-top: 0.15rem; }
     .heat span { display: block; height: 100%; background: linear-gradient(90deg, var(--leaf), var(--lime)); border-radius: 999px; }
     .dep { font-size: 0.8rem; color: var(--muted); }
     .fav { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.94); cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
     .fav svg { width: 20px; height: 20px; fill: none; stroke: var(--forest-deep); stroke-width: 2; }
-    .fav[aria-pressed="true"] svg { fill: #d6455d; stroke: #d6455d; }
+    .fav[aria-pressed="true"] svg { fill: #e0445d; stroke: #e0445d; }
     .fav:disabled { cursor: wait; opacity: 0.75; }
     .fav:not(:disabled):hover { transform: scale(1.08); }
 
-    .skeleton .card-img, .skeleton .line { background: linear-gradient(90deg, #e3ece0 25%, #eef4ec 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    .skeleton .line { background: linear-gradient(90deg, #e3ece0 25%, #eaf3e4 50%, #e3ece0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
     .skeleton .line { height: 14px; border-radius: 6px; margin-top: 0.5rem; }
     .skeleton .line.s { width: 55%; }
     @keyframes shimmer { to { background-position: -200% 0; } }
 
     .state { grid-column: 1 / -1; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 3rem 1.5rem; }
-    .state h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 0.4rem; }
+    .state h2 { font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 0.4rem; }
     .state p { color: var(--muted); margin: 0 auto 1.25rem; max-width: 460px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.6rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
     .btn:hover { background: #eaf3e4; }
@@ -144,90 +105,39 @@
     .more { display: flex; justify-content: center; margin-top: 1.5rem; }
 
     /* Tipps für Vermieter */
-    .tips { margin-top: 2.5rem; background: var(--forest-deep); color: #fff; border-radius: var(--r-lg); padding: 1.8rem; }
+    .tips { margin-top: 2.5rem; background: var(--forest); color: #fff; border-radius: var(--r-lg); padding: 1.8rem; }
     .tips h2 { font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 1.8rem); margin: 0 0 0.3rem; line-height: 1.15; }
     .tips > p { margin: 0 0 1.2rem; color: rgba(255, 255, 255, 0.8); }
     .tips-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.3rem; }
     .tips-grid div { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--r-md); padding: 1rem; }
     .tips-grid b { display: block; margin-bottom: 0.2rem; }
-    .tips-grid span { color: rgba(255, 255, 255, 0.8); font-size: 0.93rem; }
+    .tips-grid span { color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; }
     .tips .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-    .tips .btn.lime { background: var(--lime); border-color: var(--lime); color: var(--forest-deep); }
+    .tips .btn.lime { background: var(--lime); border-color: var(--lime); color: var(--forest); }
     .tips .btn.ghost { background: transparent; border-color: rgba(255, 255, 255, 0.5); color: #fff; }
     .tips .btn.ghost:hover { background: rgba(255, 255, 255, 0.12); }
 
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    #toast a { color: var(--lime); margin-left: 0.5rem; }
-
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
-
     @media (max-width: 900px) {
-      .podium { grid-template-columns: minmax(0, 1fr); }
-      .podium .card { flex-direction: row; }
-      .podium .card-img { width: 42%; flex: none; aspect-ratio: auto; min-height: 150px; }
-      .podium .card-tags { display: none; }
       .tips-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       .hero { padding-top: 1.5rem; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-      .card-tags { left: 0.4rem; right: 0.4rem; bottom: 0.4rem; }
-      .tools { width: 100%; }
-      .tools select { flex: 1 1 160px; }
-      .podium h3 { font-size: 1rem; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 380px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
     /* ---------- Neues Design (Dezember 2026) ---------- */
     .lr-band.hero { padding-bottom: 0.2rem; }
-    .lead { font-size: 0.98rem; margin-top: 0.4rem; }
-    .fi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-    .fbar { display: flex; gap: 0.5rem; align-items: center; margin: 1.1rem 0 0.6rem; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 4px; }
-    .fbar::-webkit-scrollbar { display: none; }
-    .fbar .chip, .fsel { flex: none; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); background: #fff; border-radius: 999px; font-weight: 700; font-size: 0.92rem; color: var(--ink); text-decoration: none; cursor: pointer; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.05); }
-    .fbar .chip .fi, .fsel .fi { color: var(--forest); }
-    .fbar .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
-    .fbar .chip[aria-pressed="true"] .fi { color: var(--lime); }
-    .fbar .chip:hover, .fsel:hover { background: #f1f7ee; }
-    .fbar .chip[aria-pressed="true"]:hover { background: var(--forest); }
-    .fsel { position: relative; padding-right: 0.8rem; }
-    .fsel select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-weight: 700; color: inherit; padding: 0 1.4rem 0 0; margin: 0; min-height: 42px; cursor: pointer; max-width: 210px; text-overflow: ellipsis; }
-    .fsel select { width: auto !important; flex: 0 1 auto; min-width: 0; box-shadow: none !important; outline-offset: 2px; }
-    .fsel .dn { position: absolute; right: 0.8rem; pointer-events: none; color: var(--muted); }
-    .fbar .chip.more { color: var(--forest); margin: 0 !important; align-self: center; line-height: 1; }
-    .day, h2.sec2 { align-items: center !important; }
-    .day .fi, h2.sec2 .fi { width: 22px; height: 22px; color: var(--leaf, #3f8f5b); }
-    h2.sec2 .fi.star { fill: currentColor; stroke-width: 1.2; }
-    .day small::before, h2.sec2 small::before { content: "· "; }
-    h2.sec2 small:empty { display: none; }
-    h2.sec2 { display: flex; gap: 0.55rem; flex-wrap: wrap; font-family: var(--font-display); font-size: 1.25rem; margin: 1rem 0 0.8rem; }
-    h2.sec2 small { font-family: var(--font-body); font-size: 0.9rem; color: var(--muted); font-weight: 500; }
-    .card-body h3 a { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.35rem; }
-    .card-body h3 a .ch { width: 17px; height: 17px; margin-top: 0.15em; color: var(--muted); stroke-width: 2.2; transition: transform 0.15s; }
-    .card:hover .card-body h3 a .ch { transform: translateX(2px); color: var(--forest); }
-    .card .loc { display: flex; align-items: center; gap: 0.25rem; }
-    .card-body h3 a span { overflow-wrap: normal; word-break: normal; hyphens: auto; -webkit-hyphens: auto; min-width: 0; }
-    .card .loc .fi { width: 15px; height: 15px; color: var(--muted); }
+    .lead { font-size: 1rem; margin-top: 0.4rem; }
+    .day { align-items: center !important; }
+    .day small::before { content: "· "; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-beliebt lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -264,29 +174,24 @@
     </section>
     <div class="wrap">
 
-      <div class="toolbar">
-        <div class="tools">
-          <div class="seg" role="group" aria-label="Zeitraum">
-            <button type="button" data-period="" aria-pressed="true">Allzeit</button>
-            <button type="button" data-period="30" aria-pressed="false">30 Tage</button>
-            <button type="button" data-period="7" aria-pressed="false">7 Tage</button>
-          </div>
+      <div class="lx-bar" id="chips" role="group" aria-label="Filter">
+        <div class="seg" role="group" aria-label="Zeitraum">
+          <button type="button" data-period="" aria-pressed="true">Allzeit</button>
+          <button type="button" data-period="30" aria-pressed="false">30 Tage</button>
+          <button type="button" data-period="7" aria-pressed="false">7 Tage</button>
         </div>
+        <label class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span class="sr-only">Kategorie</span><select id="cat"><option value="">Alle Kategorien</option></select></label>
+        <button type="button" class="chip xf" data-flag="delivery" aria-pressed="false"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Lieferung</button>
+        <button type="button" class="chip xf" data-flag="nodeposit" aria-pressed="false"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Ohne Kaution</button>
+        <a class="chip" id="search-link" href="search_results.html"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Mehr Filter</a>
+        <span class="info push" id="count" aria-live="polite"></span>
       </div>
-
-      <div class="fbar chips" id="chips" role="group" aria-label="Filter">
-        <label class="fsel"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="sr-only">Kategorie</span><select id="cat"><option value="">Alle Kategorien</option></select><svg class="fi dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label><button type="button" class="chip xf" data-flag="delivery" aria-pressed="false"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Lieferung</button><button type="button" class="chip xf" data-flag="nodeposit" aria-pressed="false"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Ohne Kaution</button><a class="chip more" id="search-link" href="search_results.html"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Mehr Filter</a>
-      </div>
-      <h2 class="sec2"><svg class="fi star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>Beliebt <small id="count" aria-live="polite"></small></h2>
-
       <div class="note" id="note" hidden><span aria-hidden="true">💡</span><span>Hier gibt es noch kaum Aufrufe. Deshalb sind die Angebote vorerst nach Neuheit sortiert.</span></div>
 
-      <div class="podium" id="podium" hidden aria-label="Die drei beliebtesten Angebote"></div>
-      <div id="grid" class="grid" aria-busy="true"></div>
+      <div id="grid" class="ogrid" aria-busy="true"></div>
       <div class="more" id="more" hidden><button type="button" class="btn" id="more-btn">Mehr laden</button></div>
 
       <section class="tips" aria-labelledby="h-tips">
-        <span class="lx-kick">Tipps</span>
         <h2 id="h-tips">Was macht ein Inserat <em>beliebt?</em></h2>
         <p>Die Angebote oben haben eines gemeinsam: Sie machen es Mietern leicht.</p>
         <div class="tips-grid">
@@ -342,7 +247,7 @@
     $('year').textContent = new Date().getFullYear();
 
     const PAGE = 24;
-    const BASE_COLS = 'id,title,price_per_day,city,location,category,image_urls,views,created_at';
+    const BASE_COLS = 'id,user_id,title,price_per_day,city,location,category,image_urls,views,created_at';
     const NEW_COLS = 'delivery,deposit,condition,seller_type';
     const MIN_VIEWS = 5; // ab so vielen Aufrufen beim Spitzenreiter gilt die Rangliste als aussagekräftig
     const CATEGORY_LABELS = {
@@ -474,13 +379,11 @@
     function showSkeleton() {
       $('grid').setAttribute('aria-busy', 'true');
       $('more').hidden = true;
-      $('podium').hidden = true;
       $('note').hidden = true;
-      $('grid').innerHTML = Array.from({ length: 8 }, () =>
-        '<div class="card skeleton"><div class="card-img"></div><div class="card-body"><div class="line"></div><div class="line s"></div><div class="line s"></div></div></div>').join('');
+      $('grid').innerHTML = ocCard.skel(8);
     }
     function showState(title, text, label, href) {
-      $('more').hidden = true; $('count').textContent = ''; $('podium').hidden = true; $('note').hidden = true;
+      $('more').hidden = true; $('count').textContent = ''; $('note').hidden = true;
       $('grid').removeAttribute('aria-busy');
       $('grid').innerHTML = `<div class="state"><h2>${esc(title)}</h2><p>${esc(text)}</p>${label ? (href ? `<a class="btn primary" href="${esc(href)}">${esc(label)}</a>` : `<button type="button" class="btn primary" id="retry">${esc(label)}</button>`) : ''}</div>`;
       const r = $('retry');
@@ -560,59 +463,69 @@
     }
     const isNew = (it) => { const t = Date.parse(it.created_at); return Number.isFinite(t) && Date.now() - t < 7 * 86400000; };
 
-    function cardHtml(it, rank, maxViews) {
-      const place = String(it.city || it.location || '').split(',')[0].trim() || 'Ort nicht angegeben';
+    /* ---------- Angebots-Karte: auf allen Seiten genau gleich (Aussehen: site.css, „Angebots-Karten“) ---------- */
+    const ocCard = (() => {
+      const E = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const CAT = { 'audio-dj-equipment': 'Audio & DJ', 'auto-suv': 'Auto', 'baby-kind': 'Baby & Kind', 'basteln-diy': 'Basteln', 'beauty-wellness': 'Beauty', 'boote-wassersport': 'Wassersport', 'camping-wandern': 'Camping', 'computer-laptops': 'Computer', 'drohnen-modellbau': 'Drohnen', 'event-partyausstattung': 'Party & Event', 'fahrrad-ebike': 'Fahrrad', 'fitnessgeraete': 'Fitness', 'foto-film-kameraequipment': 'Foto & Film', 'gaming-unterhaltung': 'Gaming', 'garten-aussenbereich': 'Garten', 'haushalt-kueche': 'Haushalt', 'mode-accessoires': 'Mode', 'motorrad-roller': 'Motorrad', 'musikinstrumente': 'Musik', 'praesentation-workshop': 'Beamer & Co.', 'raeume-flaechen': 'Räume', 'reise-urlaub': 'Reise', 'smartphones-tablets': 'Smartphones', 'sonstiges': 'Sonstiges', 'spiele-buecher-filme': 'Spiele & Bücher', 'sport': 'Sport', 'tierbedarf': 'Tierbedarf', 'transport-umzug': 'Transport', 'werkzeuge-maschinen': 'Werkzeug', 'wintersport': 'Wintersport', 'wohnmobil-camper': 'Wohnmobil' };
+      const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.8-4.7-9.6-9.4C1.1 7.7 3 4.5 6.3 4.5c2.1 0 3.6 1.1 4.6 2.6h2.2c1-1.5 2.5-2.6 4.6-2.6 3.3 0 5.2 3.2 3.9 6.6-1.8 4.7-9.6 9.4-9.6 9.4z"/></svg>';
+      const BILD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M20.5 15.5l-5-5L5 19.5"/></svg>';
+      const eur = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
+      const price = (p) => { const n = Number(p); return p === null || p === undefined || p === '' || !Number.isFinite(n) ? '<small>Preis auf Anfrage</small>' : `${E(eur(n))} <small>/ Tag</small>`; };
+      const small = (u) => /\/listing-images\/.+\.jpg$/i.test(u) && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
+      // l = Inserat · o = { img, href, own, paused, tags, fav, badge, km, price, extra, dep, after, cls, attrs }
+      const card = (l, o = {}) => {
+        const town = String(l.city || l.location || '').split(',')[0].trim() || 'Ort nicht angegeben';
+        const t = [];
+        if (o.paused) t.push('<span class="otag warn">Pausiert</span>');
+        if (o.own) t.push('<span class="otag own">Dein Inserat</span>');
+        if (!o.paused && Date.now() - Date.parse(l.created_at) < 7 * 864e5) t.push('<span class="otag new">Neu</span>');
+        (o.tags || []).forEach(x => t.push(x));
+        if (l.delivery === true) t.push('<span class="otag">🚚 Lieferung</span>');
+        if (l.condition === 'neu') t.push('<span class="otag">Neuzustand</span>');
+        if (l.seller_type === 'gewerblich') t.push('<span class="otag">Gewerblich</span>');
+        const s = o.img ? small(o.img) : '', d = Number(l.deposit);
+        const dep = o.dep !== undefined ? o.dep : 'deposit' in l ? (d > 0 ? `+ ${E(eur(d))} Kaution` : 'Ohne Kaution') : '';
+        return `<article class="card ocard${o.paused ? ' paused' : ''}${o.cls ? ' ' + o.cls : ''}" data-id="${E(l.id)}"${o.attrs || ''}>
+          <div class="oc-img">${BILD}${s ? `<img src="${E(s)}"${s !== o.img ? ` data-full="${E(o.img)}"` : ''} alt="" loading="lazy" decoding="async" data-img />` : ''}${t.length ? `<div class="oc-tags">${t.slice(0, 3).join('')}</div>` : ''}</div>
+          ${o.badge || ''}${o.fav || ''}
+          <div class="oc-body">
+            ${CAT[l.category] ? `<span class="oc-cat">${E(CAT[l.category])}</span>` : ''}
+            <h3><a href="${E(o.href || 'mietobjekt.html?id=' + encodeURIComponent(l.id))}">${E(l.title || 'Ohne Titel')}</a></h3>
+            <div class="oc-loc">${PIN}<span>${E(town)}${o.km ? ` · ${o.km}` : ''}</span></div>
+            <div class="oc-row"><span class="oc-price">${o.price || price(l.price_per_day)}</span>${o.extra ? `<span class="oc-extra">${o.extra}</span>` : ''}</div>
+            ${dep ? `<div class="oc-dep">${dep}</div>` : ''}
+            ${o.after || ''}
+          </div>
+        </article>`;
+      };
+      card.eur = eur; card.heart = HEART; card.price = price;
+      card.skel = (n) => Array.from({ length: n }, () => '<div class="card ocard skeleton" aria-hidden="true"><div class="oc-img"></div><div class="oc-body"><div class="line s"></div><div class="line"></div><div class="line s"></div></div></div>').join('');
+      // Bild fehlt: Platzhalter-Symbol bleibt sichtbar (erst noch das große Bild versuchen)
+      card.fix = (box) => box.querySelectorAll('.oc-img img').forEach(i => i.addEventListener('error', () => { if (i.dataset.full) { const f = i.dataset.full; delete i.dataset.full; i.src = f; } else i.remove(); }));
+      return card;
+    })();
+
+    function cardHtml(it, rank, maxViews, medal) {
       const isFav = favoriteIds.has(String(it.id));
       const title = it.title || 'Angebot';
-      const img = safeImg(Array.isArray(it.image_urls) ? it.image_urls[0] : '') || PLACEHOLDER;
       const v = Number(it.views) || 0;
-
-      const tags = [];
-      if (isNew(it)) tags.push('<span class="ctag new">Neu</span>');
-      if (hasNewCols && it.delivery) tags.push('<span class="ctag">Lieferung</span>');
-      if (hasNewCols && it.condition === 'neu') tags.push('<span class="ctag">Neuzustand</span>');
-      if (hasNewCols && it.seller_type === 'gewerblich') tags.push('<span class="ctag">Gewerblich</span>');
-
-      let dep = '';
-      if (hasNewCols && 'deposit' in it) {
-        const d = Number(it.deposit);
-        dep = `<div class="dep">${d > 0 ? `+ ${esc(eur.format(d))} Kaution` : 'Ohne Kaution'}</div>`;
-      }
-
-      const rankBadge = ranked
-        ? `<span class="rank${rank <= 3 ? ' r' + rank : ''}" aria-label="Platz ${rank}">${rank <= 3 ? MEDALS[rank] + ' ' : '#'}${rank}</span>`
-        : '';
+      const badge = ranked ? `<span class="rank${rank <= 3 ? ' r' + rank : ''}" aria-label="Platz ${rank}">${rank <= 3 ? MEDALS[rank] + ' ' : '#'}${rank}</span>` : '';
       // Balken: Aufrufe im Verhältnis zum Spitzenreiter
       const heat = ranked && maxViews > 0 ? `<div class="heat" aria-hidden="true"><span style="width:${Math.max(4, Math.round(v / maxViews * 100))}%"></span></div>` : '';
-
-      const favBtn = user
-        ? `<button type="button" class="fav" data-fav="${esc(it.id)}" aria-pressed="${isFav}" aria-label="${esc(isFav ? `„${title}" aus Favoriten entfernen` : `„${title}" zu Favoriten hinzufügen`)}">${HEART}</button>`
-        : `<button type="button" class="fav" data-login aria-pressed="false" aria-label="Zum Merken bitte einloggen">${HEART}</button>`;
-
-      return `<article class="card" data-id="${esc(it.id)}" data-rank="${rank}">
-        <div class="card-img"><img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" loading="lazy" decoding="async" data-img />${tags.length ? `<div class="card-tags">${tags.slice(0, 3).join('')}</div>` : ''}</div>
-        ${rankBadge}
-        ${favBtn}
-        <div class="card-body">
-          <h3><a href="mietobjekt.html?id=${encodeURIComponent(it.id)}"><span>${esc(it.title || 'Ohne Titel')}</span><svg class="fi ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></h3>
-          <div class="loc"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(place)}</div>
-          ${!category && it.category ? `<div class="cat">${esc(catLabel(it.category))}</div>` : ''}
-          <div class="meta">${formatPrice(it.price_per_day)}${v > 0 ? `<span class="views">👁 ${v.toLocaleString('de-DE')} ${v === 1 ? 'Aufruf' : 'Aufrufe'}</span>` : ''}</div>
-          ${heat}
-          ${dep}
-        </div>
-      </article>`;
+      const fav = user
+        ? `<button type="button" class="fav oc-fav" data-fav="${esc(it.id)}" aria-pressed="${isFav}" aria-label="${esc(isFav ? `„${title}" aus Favoriten entfernen` : `„${title}" zu Favoriten hinzufügen`)}">${ocCard.heart}</button>`
+        : `<button type="button" class="fav oc-fav" data-login aria-pressed="false" aria-label="Zum Merken bitte einloggen">${ocCard.heart}</button>`;
+      return ocCard(it, { img: safeImg(Array.isArray(it.image_urls) ? it.image_urls[0] : ''), own: !!(user && it.user_id && String(it.user_id) === String(user.id)), badge, fav, attrs: medal ? ` data-rank="${rank}"` : '', extra: v > 0 ? `${v.toLocaleString('de-DE')} ${v === 1 ? 'Aufruf' : 'Aufrufe'}` : '', after: heat });
     }
 
     function render() {
       $('grid').removeAttribute('aria-busy');
       const maxViews = Number(items[0]?.views) || 0;
-      // Die ersten drei kommen aufs Treppchen, sofern es eine echte Rangliste gibt
-      const podiumCount = ranked && items.length >= 3 ? 3 : 0;
-      $('podium').innerHTML = items.slice(0, podiumCount).map((it, i) => cardHtml(it, i + 1, maxViews)).join('');
-      $('podium').hidden = !podiumCount;
-      $('grid').innerHTML = items.slice(podiumCount).map((it, i) => cardHtml(it, i + 1 + podiumCount, maxViews)).join('');
-      document.querySelectorAll('img[data-img]').forEach(img => img.addEventListener('error', () => { img.src = PLACEHOLDER; }, { once: true }));
+      // Gold, Silber und Bronze für die ersten drei, sofern es eine echte Rangliste gibt
+      const medals = ranked && items.length >= 3;
+      $('grid').innerHTML = items.map((it, i) => cardHtml(it, i + 1, maxViews, medals && i < 3)).join('');
+      ocCard.fix($('grid'));
       $('note').hidden = ranked;
 
       const parts = [];
@@ -659,7 +572,7 @@
       else toast('Gemerkt.', 'favoriten.html', 'Favoriten ansehen');
     }
 
-    // Ein Klick-Handler für Treppchen und Liste
+    // Ein Klick-Handler für die ganze Liste
     document.querySelector('main').addEventListener('click', (e) => {
       if (e.target.closest('[data-login]')) { toast('Zum Merken bitte einloggen.', loginHref(), 'Einloggen'); return; }
       const b = e.target.closest('[data-fav]');

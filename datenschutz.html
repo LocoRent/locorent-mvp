@@ -32,10 +32,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a; --danger: #b3261e;
-      --line: rgba(20, 40, 28, 0.12);
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1);
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -44,71 +44,43 @@
     html { scroll-behavior: smooth; scroll-padding-top: 90px; }
     body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.65; -webkit-font-smoothing: antialiased; }
     a { color: var(--forest); text-underline-offset: 3px; overflow-wrap: anywhere; }
-    a:hover { color: var(--forest-deep); }
+    a:hover { color: var(--forest); }
     button { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     .hero { padding: 2.5rem 0 1.5rem; }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.65rem, 7.2vw, 3.2rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; overflow-wrap: anywhere; }
     .lead { color: var(--muted); max-width: 680px; margin: 0.7rem 0 0; }
-    .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1rem; }
-    .stand { display: inline-block; background: #e2eddb; color: var(--forest-deep); font-weight: 700; font-size: 0.82rem; padding: 0.25rem 0.8rem; border-radius: 999px; }
-    .linkbtn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 0.3rem 0.85rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; min-height: 36px; }
-    .linkbtn:hover { background: #eaf3e4; }
-
-    .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0.9rem; margin-bottom: 1.75rem; }
-    .gl { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.1rem; }
-    .gl b { display: block; font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 0.2rem; }
-    .gl span { color: var(--muted); font-size: 0.92rem; }
 
     .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 2rem; align-items: start; padding-bottom: 1rem; }
-    .toc { position: sticky; top: 90px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.2rem; max-height: calc(100vh - 110px); overflow: auto; }
-    .toc h2 { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 0.6rem; }
-    .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
-    .toc a { display: block; text-decoration: none; color: var(--ink); font-size: 0.9rem; padding: 0.35rem 0.6rem; border-radius: 10px; border-left: 3px solid transparent; }
-    .toc a:hover { background: #eaf3e4; }
-    .toc a.active { background: #e2eddb; border-left-color: var(--forest); font-weight: 700; }
-    .toc-mobile { display: none; }
 
     .doc { min-width: 0; overflow-wrap: break-word; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(1.25rem, 4vw, 2.75rem); }
     .doc article + article { margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
-    .doc h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0 0 0.6rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .doc h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 0.6rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
     .doc h2 .num { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 50%; background: var(--forest); color: var(--lime); font-size: 0.9rem; }
-    .doc .copy { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; padding: 0.2rem 0.5rem; border-radius: 8px; opacity: 0; font-family: var(--font-body); font-weight: 500; }
-    .doc h2:hover .copy, .doc .copy:focus-visible { opacity: 1; }
-    .doc .copy:hover { background: #eaf3e4; color: var(--forest-deep); }
     .doc h3 { font-size: 1rem; margin: 1.1rem 0 0.3rem; }
-    .doc p, .doc ul { margin: 0 0 0.9rem; color: #2b4034; }
+    .doc p, .doc ul { margin: 0 0 0.9rem; color: #52675a; }
     .doc ul { padding-left: 1.3rem; }
     .doc li { margin-bottom: 0.35rem; }
-    .doc .contact { background: #f7faf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.2rem; }
+    .doc .contact { background: #f4f8f1; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.2rem; }
     .doc .contact p { margin: 0; }
-    .doc .note { background: #f1f7ec; border-left: 4px solid var(--leaf); border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 0.8rem 1rem; margin: 0 0 0.9rem; }
+    .doc .note { background: #f4f8f1; border-left: 4px solid var(--leaf); border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 0.8rem 1rem; margin: 0 0 0.9rem; }
     .doc .note p { margin: 0; }
-    .doc .note.strong { background: #fff8e6; border-left-color: #d9961a; }
+    .doc .note.strong { background: #fff7dd; border-left-color: #f2b01e; }
     .tablewrap { overflow-x: auto; margin: 0.5rem 0 1rem; border: 1px solid var(--line); border-radius: var(--r-md); }
-    table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.93rem; }
+    table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.9rem; }
     th, td { text-align: left; padding: 0.7rem 0.9rem; vertical-align: top; border-bottom: 1px solid var(--line); }
-    th { background: #eef4ec; font-family: var(--font-display); }
+    th { background: #eaf3e4; font-family: var(--font-display); }
     tr:last-child td { border-bottom: 0; }
-    code { background: #eef4ec; padding: 0.05rem 0.35rem; border-radius: 6px; font-size: 0.88em; overflow-wrap: anywhere; }
+    code { background: #eaf3e4; padding: 0.05rem 0.35rem; border-radius: 6px; font-size: 0.88em; overflow-wrap: anywhere; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
     .btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0.5rem 1.1rem; border-radius: 999px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
     .btn:hover { background: #eaf3e4; color: var(--ink); }
@@ -119,16 +91,12 @@
     .btn.danger:hover { background: #8f1e18; color: #fff; }
 
     /* Was ist neu */
-    .news { margin-top: 1rem; max-width: 680px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 1rem; }
-    .news summary { cursor: pointer; font-weight: 700; padding: 0.7rem 0; }
-    .news ul { margin: 0 0 0.9rem; padding-left: 1.2rem; color: #2b4034; }
-    .news li { margin-bottom: 0.3rem; }
 
     /* Lokale Daten */
-    .local { background: #f7faf5; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.2rem; margin: 0 0 0.9rem; }
+    .local { background: #f4f8f1; border: 1px solid var(--line); border-radius: var(--r-md); padding: 1rem 1.2rem; margin: 0 0 0.9rem; }
     .local h3 { margin-top: 0; }
     .local ul { margin: 0.3rem 0 0.8rem; }
-    .local .status { font-size: 0.92rem; color: var(--muted); margin: 0 0 0.6rem; }
+    .local .status { font-size: 0.9rem; color: var(--muted); margin: 0 0 0.6rem; }
 
     /* Glossar */
     .glossary { display: grid; gap: 0.5rem; }
@@ -138,36 +106,15 @@
 
     #top { position: fixed; right: 1.25rem; bottom: 1.25rem; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--forest); color: #fff; font-size: 1.2rem; cursor: pointer; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 90; }
     #top.show { opacity: 1; pointer-events: auto; }
-    #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: calc(100% - 2rem); text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
 
     @media (max-width: 920px) {
       .layout { grid-template-columns: minmax(0, 1fr); }
-      .toc { display: none; }
-      .toc-mobile { display: block; margin-bottom: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.2rem 1rem; }
-      .toc-mobile summary { cursor: pointer; font-weight: 700; padding: 0.8rem 0; }
-      .toc-mobile a { display: block; padding: 0.5rem 0; text-decoration: none; color: var(--ink); border-top: 1px solid var(--line); }
     }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
-      .doc .copy { opacity: 1; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media print {
-      header.site, footer.site, .toc, .toc-mobile, .glance, .news, #top, #toast, .copy, .actions, .skip, .linkbtn, .local .btn { display: none !important; }
+      .toc, #top, #toast, .copy, .actions, .skip, .local .btn { display: none !important; }
       body { background: #fff; }
       .layout { display: block; }
       .doc { border: 0; padding: 0; }
@@ -177,11 +124,11 @@
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-datenschutz lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -213,23 +160,8 @@
         <span class="eyebrow">Deine Daten</span>
         <h1><em>Datenschutz&shy;erklärung</em></h1>
         <p class="lead">Welche Daten wir verarbeiten, wofür wir sie brauchen, wer sie sieht und welche Rechte du hast. Klar formuliert, ohne Kleingedrucktes.</p>
-        <div class="hero-meta">
-          <span class="stand">Stand: Dezember 2026</span>
-          <button type="button" class="linkbtn" id="print">🖨 Drucken / als PDF speichern</button>
-        </div>
-        <details class="news">
-          <summary>Was ist neu in dieser Fassung?</summary>
-          <ul>
-            <li>Du kannst dein Konto jetzt selbst im Profil löschen. Wir beschreiben genau, was dabei entfernt wird (<a href="#speicherdauer">Abschnitt 15</a>).</li>
-            <li>Eine Kopie deiner Daten lädst du selbst im Profil herunter (<a href="#rechte">Abschnitt 16</a>).</li>
-            <li>Bewertungen gehören jetzt immer zu einer Buchung und bleiben verdeckt, bis beide bewertet haben (<a href="#bewertungen">Abschnitt 8</a>).</li>
-            <li>Neu: anonyme Besucherzählung ohne Cookies und ohne IP-Adresse (<a href="#lokal">Abschnitt 12</a>).</li>
-            <li>Neu: Suchbegriffe werden ohne Bezug zur Person gezählt, damit wir fehlende Angebote erkennen (<a href="#lokal">Abschnitt 12</a>).</li>
-            <li>Neu: automatische Betrugshinweise, Prüfung gemeldeter Chats und Tempo-Grenzen gegen Spam (<a href="#kontakt">Abschnitt 10</a>).</li>
-            <li>Die Liste der Einträge im Browser-Speicher ist vollständig, inklusive der Einträge, die nur bis zum Schließen des Tabs bleiben (<a href="#lokal">Abschnitt 12</a>).</li>
-            <li>Bei Fehlermeldungen über das Kontaktformular kannst du technische Infos mitsenden (<a href="#kontakt">Abschnitt 10</a>).</li>
-          </ul>
-        </details>
+        <div class="lx-facts"><span class="fact">Stand: <b>Dezember 2026</b></span></div>
+        <div class="lx-bar"><button type="button" class="chip" id="print">🖨️ Drucken / PDF</button></div>
       </div>
       </div>
     </section>
@@ -241,6 +173,20 @@
         <div class="gl"><b>Privat</b><span>E-Mail-Adresse, Passwort und Favoriten. Nachrichten sehen nur du und dein Gegenüber.</span></div>
         <div class="gl"><b>Deine Kontrolle</b><span>Profil, Inserate und Bewertungen selbst ändern, Daten herunterladen und dein Konto selbst löschen.</span></div>
       </div>
+
+      <details class="news">
+        <summary>Was ist neu in dieser Fassung?</summary>
+        <ul>
+          <li>Du kannst dein Konto jetzt selbst im Profil löschen. Wir beschreiben genau, was dabei entfernt wird (<a href="#speicherdauer">Abschnitt 15</a>).</li>
+          <li>Eine Kopie deiner Daten lädst du selbst im Profil herunter (<a href="#rechte">Abschnitt 16</a>).</li>
+          <li>Bewertungen gehören jetzt immer zu einer Buchung und bleiben verdeckt, bis beide bewertet haben (<a href="#bewertungen">Abschnitt 8</a>).</li>
+          <li>Neu: anonyme Besucherzählung ohne Cookies und ohne IP-Adresse (<a href="#lokal">Abschnitt 12</a>).</li>
+          <li>Neu: Suchbegriffe werden ohne Bezug zur Person gezählt, damit wir fehlende Angebote erkennen (<a href="#lokal">Abschnitt 12</a>).</li>
+          <li>Neu: automatische Betrugshinweise, Prüfung gemeldeter Chats und Tempo-Grenzen gegen Spam (<a href="#kontakt">Abschnitt 10</a>).</li>
+          <li>Die Liste der Einträge im Browser-Speicher ist vollständig, inklusive der Einträge, die nur bis zum Schließen des Tabs bleiben (<a href="#lokal">Abschnitt 12</a>).</li>
+          <li>Bei Fehlermeldungen über das Kontaktformular kannst du technische Infos mitsenden (<a href="#kontakt">Abschnitt 10</a>).</li>
+        </ul>
+      </details>
 
       <details class="toc-mobile">
         <summary>Inhaltsverzeichnis</summary>
@@ -633,17 +579,21 @@
     function spy() {
       if (!('IntersectionObserver' in window)) return;
       const links = [...document.querySelectorAll('#toc-list a')];
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          links.forEach(l => {
-            const on = l.dataset.id === en.target.id;
-            l.classList.toggle('active', on);
-            if (on) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
-          });
+      const box = document.querySelector('.toc');
+      const mark = (el) => {
+        links.forEach(l => {
+          const on = l.dataset.id === el.id;
+          if (on === l.classList.contains('active')) return;
+          l.classList.toggle('active', on);
+          if (on) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current');
+          // Aktiven Punkt im langen Inhaltsverzeichnis sichtbar halten
+          if (on && box && box.scrollHeight > box.clientHeight) box.scrollTop += l.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 2;
         });
-      }, { rootMargin: '-90px 0px -65% 0px', threshold: 0 });
+      };
+      const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) mark(en.target); }), { rootMargin: '-90px 0px -65% 0px', threshold: 0 });
       articles.forEach(a => io.observe(a));
+      // Ganz oben ist immer der erste Abschnitt dran
+      window.addEventListener('scroll', () => { if (window.scrollY < 200 && articles[0]) mark(articles[0]); }, { passive: true });
     }
 
     /* ---------- Lokale Daten anzeigen und löschen ---------- */

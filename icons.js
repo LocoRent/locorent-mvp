@@ -97,6 +97,9 @@
     grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17.5v.01"/>',
     logout: '<path d="M14.5 4h3.5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5M9.5 16l4-4-4-4M13.5 12H4"/>',
+    copy2: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
+    pause: '<circle cx="12" cy="12" r="9"/><path d="M9.8 8.8v6.4M14.2 8.8v6.4"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="M10.2 8.6l5.3 3.4-5.3 3.4z"/>',
     heli: '<path d="M3 4.5h18M12 4.5v3"/><path d="M5 12.5a4.5 4.5 0 0 1 4.5-5h4.5a5 5 0 0 1 5 5v1.5H9.5A4.5 4.5 0 0 1 5 12.5z"/><path d="M18.5 12.5h3M7 18.5h10M10 14v4.5M15 14v4.5"/>'
   };
   // Emoji → Icon. Emojis ohne Eintrag bleiben stehen; Einträge mit '' werden still entfernt.
@@ -111,7 +114,7 @@
     '📄': 'file', '🧾': 'file', '📜': 'file', '🖼': 'image', '➕': 'plus', '🖨': 'printer', '🎁': 'gift', '🛒': 'cart', '📤': 'share',
     '🌍': 'globe', '🗑': 'trash', '📊': 'chart', '📉': 'chart', '⚙': 'settings', '🎛': 'settings', '👍': 'thumb', '👎': 'thumbdown',
     '🚫': 'ban', '🐞': 'bug', '❤': 'heart', '🔥': 'flame', '🔁': 'repeat', '🏷': 'tag', '🗂': 'folder', '🌙': 'moon', '📱': 'phone',
-    '💻': 'laptop', '🎒': 'bag', '⚪': '',
+    '⧉': 'copy2', '⏸': 'pause', '▶': 'play', '⏱': 'clock', 'ℹ': 'info', '💻': 'laptop', '🎒': 'bag', '⚪': '',
     // Kategorien
     '⛺': 'tent', '🚗': 'car', '🎧': 'headphones', '🛶': 'wave', '🚲': 'bike', '🎮': 'game', '🍼': 'baby', '✂': 'scissors', '💆': 'spa',
     '🚁': 'drone', '🏋': 'dumbbell', '🍳': 'pan', '👗': 'shirt', '🏍': 'bikeMotor', '🎸': 'guitar', '🧳': 'suitcase', '🎲': 'dice',
@@ -121,7 +124,7 @@
   const RE = new RegExp('(' + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\uFE0F?', 'g');
   const TEST = new RegExp(RE.source);
   // Hier stehen Texte von Nutzern – nichts anfassen
-  const SKIP = '.bubble, .preview, #quick, .desc, .bio, .bnote, .reply, .review p, .rcomment, .qcomment, [data-noicons], textarea, input, select, option, script, style, svg, code, pre, title, noscript';
+  const SKIP = '.bubble, .preview, .p-chat #quick, .desc, .bio, .bnote, .reply, .review p, .rcomment, .qcomment, [data-noicons], textarea, input, select, option, script, style, svg, code, pre, title, noscript';
   const svg = (name) => `<svg class="lri lri-${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[name]}</svg>`;
 
   function fixText(node) {

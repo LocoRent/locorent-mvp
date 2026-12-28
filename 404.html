@@ -33,10 +33,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12);
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1);
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -47,118 +47,57 @@
     button, input { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
-
-    header.site { position: sticky; top: 0; z-index: 100; background: rgba(244, 247, 242, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
     .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
     .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
     .lr-o-leaf { fill: currentColor; }
     .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    nav#nav-links { display: flex; align-items: center; gap: 0.25rem; }
-    nav#nav-links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.85rem; border-radius: 999px; color: var(--ink); }
-    nav#nav-links a:hover { background: rgba(30, 90, 58, 0.08); }
-    nav#nav-links a.cta { background: var(--forest); color: #fff; }
-    nav#nav-links a.cta:hover { background: var(--forest-deep); }
-    #nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 1.3rem; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
 
     main { padding: 2.5rem 0 1rem; }
-    .hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #2a7048 0%, var(--forest) 45%, var(--forest-deep) 100%); color: #fff; border-radius: var(--r-lg); padding: 3rem 2.5rem; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
-    .eyebrow { display: inline-block; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime); margin-bottom: 0.8rem; }
-    .hero h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 1rem; }
-    .hero h1 span { color: var(--lime); }
-    .hero p { margin: 0 0 1.5rem; color: #dbe9df; font-size: 1.08rem; max-width: 34em; }
-    .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(6rem, 18vw, 11rem); line-height: 0.9; letter-spacing: -0.06em; color: rgba(200, 234, 106, 0.18); text-align: center; user-select: none; }
-    .big img { display: inline-block; width: 0.62em; height: 0.62em; border-radius: 22%; vertical-align: -0.04em; margin: 0 -0.02em; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); }
-
-    .search { display: flex; gap: 0.5rem; background: #fff; border-radius: 999px; padding: 0.35rem; max-width: 520px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); }
-    .search input { flex: 1; min-width: 0; border: 0; background: none; padding: 0.7rem 1rem; color: var(--ink); font-size: 1rem; }
-    .search input:focus { outline: none; }
-    .search button { border: 0; border-radius: 999px; background: var(--lime); color: var(--forest-deep); font-weight: 700; padding: 0.7rem 1.3rem; cursor: pointer; white-space: nowrap; }
-    .search button:hover { background: #d6f182; }
 
     .guess { margin: 1.2rem 0 0; color: #dbe9df; }
     .guess a { color: var(--lime); font-weight: 700; }
 
     h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 2.2rem 0 1rem; }
-    .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
-    .tile { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 1.1rem 1.1rem 1rem; transition: transform 0.15s ease, box-shadow 0.15s ease; min-width: 0; }
-    .tile:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(18, 57, 42, 0.12); }
-    .tile .ic { font-size: 1.6rem; display: block; margin-bottom: 0.4rem; }
-    .tile b { display: block; font-size: 1.02rem; }
-    .tile small { color: var(--muted); }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .chips a { text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.95rem; font-weight: 600; }
-    .chips a:hover { background: #eaf3e4; }
-
-    footer.site { margin-top: 3rem; background: var(--forest-deep); color: #fff; padding: 3rem 0 1.5rem; }
-    .foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-    footer h4 { font-family: var(--font-display); margin: 0 0 0.75rem; font-size: 1.05rem; }
-    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-    footer a { color: rgba(255, 255, 255, 0.82); text-decoration: none; }
-    footer a:hover { color: var(--lime); text-decoration: underline; }
-    footer small { display: block; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.7); }
-
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: minmax(0, 1fr); padding: 2rem 1.4rem; }
-      .big { order: -1; text-align: left; font-size: 5.5rem; }
-      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
     @media (max-width: 760px) {
       .wrap { padding: 0 1rem; }
-      .bar { padding: 0.75rem 1rem; flex-wrap: wrap; }
-      #nav-toggle { display: block; }
-      nav#nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
-      nav#nav-links.show { display: flex; }
-      nav#nav-links a { padding: 0.75rem 1rem; }
       main { padding-top: 1.25rem; }
-      .search button { padding: 0.7rem 1rem; }
-      .foot-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     /* Kacheln wie auf den anderen Seiten: Icon im Kästchen, Pfeil rechts */
-    .tile { position: relative; padding-right: 2.3rem !important; }
-    .tile .ic { width: 42px; height: 42px; border-radius: 12px; background: #e6f3dd; color: #1e5a3a; display: grid !important; place-items: center; margin-bottom: 0.5rem; font-size: 1.2rem; }
-    .tile .ic .lri { width: 22px; height: 22px; }
-    .tile::after { content: ''; position: absolute; right: 1rem; top: 50%; width: 8px; height: 8px; border-right: 2.2px solid #8a9a90; border-bottom: 2.2px solid #8a9a90; transform: translateY(-50%) rotate(-45deg); transition: transform 0.15s; }
-    .tile:hover::after { transform: translate(2px, -50%) rotate(-45deg); border-color: #1e5a3a; }
     /* ---------- 404 im neuen Stil ---------- */
     main { padding-top: 0; }
-    .e4-hero .search { display: flex; align-items: center; gap: 0.4rem; background: #fff; border-radius: 999px; padding: 0.35rem 0.35rem 0.35rem 1rem; max-width: 540px; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 12px 30px rgba(18, 57, 42, 0.12); }
+    .e4-hero .search { display: flex; align-items: center; gap: 0.4rem; background: #fff; border-radius: 999px; padding: 0.35rem 0.35rem 0.35rem 1rem; max-width: 540px; box-shadow: var(--sh-hover); }
     .e4-hero .search .lx-ic { color: #52675a; }
     .e4-hero .search input { padding: 0.75rem 0.5rem; }
     .e4-hero .search button { background: #d8ff5c; color: #1e5a3a; font-weight: 800; padding: 0.8rem 1.4rem; }
     .e4-hero .search button:hover { background: #e4ff86; }
-    .e4-hero .guess { color: #52675a; font-size: 1.05rem; }
+    .e4-hero .guess { color: #52675a; font-size: 1rem; }
     .e4-hero .guess a { color: #1e5a3a; }
     .e4-card { max-width: 470px; justify-self: end; width: 100%; transform: rotate(2deg); }
     .e4-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-    .e4-no { font-family: var(--font-display); font-weight: 800; color: rgba(255, 255, 255, 0.4); letter-spacing: 0.08em; font-size: 0.85rem; }
+    .e4-no { font-family: var(--font-display); font-weight: 800; color: rgba(255, 255, 255, 0.4); letter-spacing: 0.08em; font-size: 0.9rem; }
     .e4-dl { margin: 1.2rem 0 0; display: grid; gap: 0.45rem; }
     .e4-dl div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dashed rgba(255, 255, 255, 0.14); padding: 0.35rem 0; }
     .e4-dl dt { color: rgba(255, 255, 255, 0.6); font-weight: 600; font-size: 0.9rem; }
-    .e4-dl dd { margin: 0; font-weight: 700; color: #fff; text-align: right; overflow-wrap: anywhere; font-size: 0.95rem; }
-    #e4-path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; color: #d8ff5c; }
+    .e4-dl dd { margin: 0; font-weight: 700; color: #fff; text-align: right; overflow-wrap: anywhere; font-size: 1rem; }
+    #e4-path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; color: #d8ff5c; }
     .e4-late { background: #e8a23a; color: #2a1800; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.8rem; font-weight: 800; }
     .e4-cut { position: relative; border-top: 2px dashed rgba(255, 255, 255, 0.22); margin: 1.2rem -1.7rem 0.6rem; }
     .e4-big { font-family: var(--font-display); font-weight: 800; font-size: clamp(5.5rem, 12vw, 8.5rem); line-height: 0.9; letter-spacing: -0.07em; color: transparent; -webkit-text-stroke: 2px rgba(216, 255, 92, 0.85); text-align: center; }
     .e4-big span { color: #d8ff5c; -webkit-text-stroke: 0; text-shadow: 0 0 40px rgba(216, 255, 92, 0.45); }
-    .e4-stamp { position: absolute; right: 1.2rem; bottom: 1.6rem; transform: rotate(-14deg); border: 3px solid #ff6b57; color: #ff6b57; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 0.2rem 0.7rem; border-radius: 10px; }
-    .e4-h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1; letter-spacing: -0.04em; margin: 0 0 1.2rem; }
-    .e4-h2 em { font-style: normal; color: #3f8f5b; }
+    .e4-stamp { position: absolute; right: 1.2rem; bottom: 1.6rem; transform: rotate(-14deg); border: 3px solid #ff6b57; color: #ff6b57; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 0.2rem 0.7rem; border-radius: 12px; }
     .wrap > .lx-kick:first-child { margin-top: clamp(2.5rem, 6vw, 4rem); }
-    .e4-k2 { margin-top: 2.6rem; }
     @media (max-width: 1024px) { .e4-card { justify-self: start; transform: rotate(1.5deg); } }
     @media (max-width: 760px) { .e4-card { transform: none; } .e4-cut { margin: 1.1rem -1.3rem 0.5rem; } .e4-hero .search button { padding: 0.75rem 1.1rem; } }
   </style>
 
-  <link rel="stylesheet" href="site.css?v=2026122808" />
-  <script src="site.js?v=2026122808" defer></script>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lr-x lx-page">
+<body class="lx-page p-404 lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
@@ -190,9 +129,9 @@
           <span class="lx-pill"><i aria-hidden="true"></i>Fehler 404</span>
           <h1 class="lx-h1" id="h1">Diese Seite ist <em>gerade verliehen.</em></h1>
           <p class="lx-lead">Und leider nicht zurückgegeben. Vielleicht wurde der Link falsch abgetippt oder die Seite ist umgezogen. Such einfach direkt, was du brauchst:</p>
-          <form class="search" id="search" action="search_results.html" method="get" role="search">
+          <form class="lx-find lx-raw" id="search" action="search_results.html" method="get" role="search">
             <svg class="lx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-            <input type="search" id="q" name="title" placeholder="z. B. Bohrmaschine, Zelt, Beamer" autocomplete="off" aria-label="Was möchtest du mieten?" />
+            <input type="search" id="q" name="title" placeholder="z. B. Bohrmaschine" autocomplete="off" aria-label="Was möchtest du mieten?" />
             <button type="submit">Suchen</button>
           </form>
           <p class="guess" id="guess" hidden></p>
@@ -217,25 +156,30 @@
     </section>
 
     <div class="wrap">
+      <section class="block" aria-labelledby="h-w">
       <span class="lx-kick">Weiter geht&#39;s</span>
-      <h2 class="e4-h2">Hier wirst du <em>fündig</em></h2>
-      <div class="tiles">
-        <a class="tile" href="index.html"><span class="ic" aria-hidden="true">🏠</span><b>Startseite</b><small>Angebote in deiner Nähe</small></a>
-        <a class="tile" href="kategorien.html"><span class="ic" aria-hidden="true">🗂️</span><b>Kategorien</b><small>Alles auf einen Blick</small></a>
-        <a class="tile" href="angebote_neueste.html"><span class="ic" aria-hidden="true">✨</span><b>Neueste Angebote</b><small>Frisch eingestellt</small></a>
-        <a class="tile" href="hilfe-faq.html"><span class="ic" aria-hidden="true">💬</span><b>Hilfe &amp; FAQ</b><small>Antworten auf häufige Fragen</small></a>
+      <h2 id="h-w">Hier wirst du <em>fündig</em></h2>
+      <div class="lx-tiles">
+        <a class="lx-tile" href="index.html"><span class="ic" aria-hidden="true">🏠</span><b>Startseite</b><small>Angebote in deiner Nähe</small></a>
+        <a class="lx-tile" href="kategorien.html"><span class="ic" aria-hidden="true">🗂️</span><b>Kategorien</b><small>Alles auf einen Blick</small></a>
+        <a class="lx-tile" href="angebote_neueste.html"><span class="ic" aria-hidden="true">✨</span><b>Neueste Angebote</b><small>Frisch eingestellt</small></a>
+        <a class="lx-tile" href="hilfe-faq.html"><span class="ic" aria-hidden="true">💬</span><b>Hilfe &amp; FAQ</b><small>Antworten auf häufige Fragen</small></a>
       </div>
 
-      <span class="lx-kick e4-k2">Beliebt</span>
-      <h2 class="e4-h2">Oft gemietet</h2>
-      <div class="chips">
-        <a href="search_results.html?category=werkzeuge-maschinen">🔧 Werkzeug</a>
-        <a href="search_results.html?category=camping-wandern">⛺ Camping</a>
-        <a href="search_results.html?category=event-partyausstattung">🎉 Party</a>
-        <a href="search_results.html?category=fahrrad-ebike">🚲 E-Bike</a>
-        <a href="search_results.html?category=garten-aussenbereich">🌿 Garten</a>
-        <a href="search_results.html?category=foto-film-kameraequipment">📷 Kamera</a>
+      </section>
+
+      <section class="block" aria-labelledby="h-b">
+      <span class="lx-kick">Beliebt</span>
+      <h2 id="h-b">Oft <em>gemietet</em></h2>
+      <div class="lx-chips wrapped">
+        <a class="chip" href="search_results.html?category=werkzeuge-maschinen">🔧 Werkzeug</a>
+        <a class="chip" href="search_results.html?category=camping-wandern">⛺ Camping</a>
+        <a class="chip" href="search_results.html?category=event-partyausstattung">🎉 Party</a>
+        <a class="chip" href="search_results.html?category=fahrrad-ebike">🚲 E-Bike</a>
+        <a class="chip" href="search_results.html?category=garten-aussenbereich">🌿 Garten</a>
+        <a class="chip" href="search_results.html?category=foto-film-kameraequipment">📷 Kamera</a>
       </div>
+      </section>
     </div>
   </main>
 

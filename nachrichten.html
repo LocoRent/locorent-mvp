@@ -36,10 +36,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #c8ea6a;
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
       --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a;
-      --line: rgba(20, 40, 28, 0.12); --danger: #b3261e;
-      --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+      --line: rgba(20, 40, 28, 0.1); --danger: #b3261e;
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
       --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
       --font-body: 'Figtree', system-ui, sans-serif;
     }
@@ -52,280 +52,191 @@
     button { font: inherit; }
     :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest-deep); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
     .skip:focus { top: 1rem; }
 
-    header.site { flex: 0 0 auto; background: rgba(255, 255, 255, 0.97); border-bottom: 0; box-shadow: 0 1px 0 rgba(20, 40, 28, 0.1); position: relative; z-index: 5; }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1.5rem; max-width: 1280px; margin: 0 auto; }
-    .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: var(--forest); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-    .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
-    .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
-    .lr-o-leaf { fill: currentColor; }
-    .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-    .back { text-decoration: none; font-weight: 700; font-size: 0.92rem; padding: 0.55rem 1.1rem; border-radius: 999px; border: 0; background: #eef6ea; color: #1f7a3a; white-space: nowrap; }
-    .back:hover { background: #dcefd3; }
-    .bar { min-height: 60px; }
-    header.site .logo { text-decoration: none; color: var(--forest); display: flex; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1; font-size: 1.75rem; letter-spacing: -0.035em; }
-    header.site .logo .tag { font-family: var(--font-body); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.01em; color: var(--ink); margin-top: 0.2rem; }
-    @media (max-width: 640px) { header.site .logo .tag { display: none; } header.site .logo { font-size: 1.55rem; } }
+    /* Aufbau: ein Kasten mit Kopf, Verlauf und Eingabe */
+    main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: min(980px, calc(100% - 3rem)); margin: 1.1rem auto 1.4rem; overflow: hidden; background: #f7faf5; }
+    .chat-top { flex: none; display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 1rem; background: #fff; border-bottom: 1px solid var(--line); }
+    .chat-top .who { display: flex; align-items: center; gap: 0.7rem; min-width: 0; padding: 0.2rem 0.6rem 0.2rem 0.2rem; border-radius: 999px; text-decoration: none; }
+    .chat-top .head-actions { flex: none; margin-left: auto; }
+    .chat-top .head-actions .sm { display: none; }
+    .chat-top .who:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+    .meta { display: grid; min-width: 0; line-height: 1.35; }
+    .meta strong { font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta small { font-size: 0.9rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    main { flex: 1 1 auto; min-height: 0; width: min(900px, 100%); margin: 1rem auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); display: flex; flex-direction: column; overflow: hidden; }
-
-    .chat-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; flex-wrap: wrap; padding: 0.7rem 0.8rem; background: #eef5ea; border-bottom: 1px solid var(--line); }
-    .who, .what { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; padding: 0.3rem 0.5rem; border-radius: 14px; min-width: 0; max-width: 100%; }
-    a.who:hover, a.what:hover { background: rgba(30, 90, 58, 0.08); }
-    .what .pic { width: 50px; height: 50px; border-radius: 12px; overflow: hidden; background: #dbe6d6; flex: 0 0 auto; display: grid; place-items: center; font-size: 1.3rem; }
+    /* Inserat und Buchung */
+    .chat-head { flex: none; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 0.8rem 1rem 0; }
+    .chat-head .what { flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.9rem 0.55rem 0.55rem; text-decoration: none; }
+    .what .pic { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; background: #eaf3e4; flex: none; display: grid; place-items: center; font-size: 1.2rem; }
     .what .pic img { width: 100%; height: 100%; object-fit: cover; }
     .what.off .pic { filter: grayscale(0.8); opacity: 0.7; }
-    .who img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #dbe6d6; flex: 0 0 auto; }
-    .meta { display: grid; min-width: 0; }
-    .meta strong { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .meta small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.05rem 0.5rem; border-radius: 999px; background: #e0e4df; color: #3d4a40; margin-left: 0.3rem; vertical-align: 1px; }
-    .head-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .hbtn { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-weight: 700; font-size: 0.88rem; padding: 0.45rem 0.85rem; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--forest-deep); min-height: 38px; }
-    .hbtn:hover { background: #e2eddb; }
-
-    .log { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.25rem; background: #fafcf8; overscroll-behavior: contain; }
-    .state { margin: auto; text-align: center; color: var(--muted); max-width: 360px; padding: 1.5rem 1rem; }
-    .state.error { color: var(--danger); }
-    .state strong { display: block; font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); margin-bottom: 0.3rem; }
-    .state a.btn, .state button.btn { display: inline-block; margin-top: 1rem; background: var(--forest); color: #fff; border: 0; padding: 0.7rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; }
-
-    .day { align-self: center; margin: 0.9rem 0 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); background: #e9f0e5; padding: 0.2rem 0.8rem; border-radius: 999px; }
-    .row { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 0.1rem; }
-    .row.first { margin-top: 0.55rem; }
-    .row.me { flex-direction: row-reverse; }
-    .row .av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #dbe6d6; flex: 0 0 auto; visibility: hidden; }
-    .row.show-av .av { visibility: visible; }
-    .row.me .av { display: none; }
-    .bubble { max-width: min(75%, 520px); padding: 0.55rem 0.9rem; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.97rem; }
-    .row:not(.me) .bubble { background: #eceee9; border-bottom-left-radius: 6px; }
-    .row.me .bubble { background: var(--forest); color: #fff; border-bottom-right-radius: 6px; }
-    .row.pending .bubble { opacity: 0.6; }
-    .bk-inline { white-space: normal; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid rgba(20, 40, 28, 0.1); display: grid; gap: 0.5rem; }
-    .row.me .bk-inline { border-top-color: rgba(255, 255, 255, 0.25); }
-    .bki-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .bki-acts .bk-btn { min-height: 36px; padding: 0.35rem 0.9rem; font-size: 0.86rem; }
-    .row.me .bki-acts .bk-btn:not(.primary) { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
-    .row.me .bki-acts .bk-btn.danger-text { color: #ffd9d2; }
-    .row.failed .bubble { background: #fbe9e7; color: var(--danger); border: 1px solid var(--danger); }
-    .stamp { display: block; font-size: 0.7rem; margin-top: 0.15rem; opacity: 0.75; text-align: right; }
-    .retry { border: 0; background: none; color: var(--danger); font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
-    .seen { align-self: flex-end; font-size: 0.72rem; color: var(--muted); margin: 0.15rem 0.3rem 0; }
-
-    #jump { position: sticky; bottom: 0.5rem; align-self: center; background: var(--forest-deep); color: #fff; border: 0; border-radius: 999px; padding: 0.5rem 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
-
-    .notice { flex: 0 0 auto; margin: 0; padding: 0.55rem 1rem; font-size: 0.85rem; background: #fff8e1; color: #5d4a00; border-top: 1px solid #f0e2a8; display: flex; gap: 0.5rem; align-items: flex-start; }
-    .notice a { font-weight: 700; }
-    .notice .x { margin-left: auto; border: 0; background: none; cursor: pointer; color: inherit; font-size: 1rem; line-height: 1; padding: 0.1rem 0.3rem; }
-    .notice.warn { background: #fbe9e7; color: var(--danger); border-top-color: #f3c5be; }
-    .notice.info { background: #eef1f6; color: #34405a; border-top-color: #d5dbe6; }
-
-    .composer { flex: 0 0 auto; padding: 0.6rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
-    .quick { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; }
-    .quick::-webkit-scrollbar { display: none; }
-    .quick button { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink); min-height: 34px; }
-    .quick button:hover { background: #eaf3e4; }
-    .compose-row { display: flex; gap: 0.6rem; align-items: flex-end; }
-    .composer textarea { flex: 1; min-width: 0; font: inherit; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: 20px; resize: none; min-height: 48px; max-height: 150px; color: var(--ink); background: #fff; }
-    .composer textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
-    .composer textarea:disabled { background: #f3f5f2; }
-    #send { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--forest); color: #fff; cursor: pointer; display: grid; place-items: center; }
-    #send:hover:not(:disabled) { background: var(--forest-deep); }
-    #send:disabled { opacity: 0.4; cursor: default; }
-    #send svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0.5rem 0; font-size: 0.78rem; color: var(--muted); }
-    .hint .count { flex: none; white-space: nowrap; }
-    .hint .count.near { color: var(--danger); font-weight: 700; }
-    .hint .left { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; min-width: 0; }
-    .tplbtn { border: 0; background: none; padding: 0; color: var(--forest); font-weight: 700; font-size: 0.78rem; cursor: pointer; text-decoration: underline; }
-    .tplbtn:disabled { color: var(--muted); cursor: default; text-decoration: none; }
-
-    #toast { position: fixed; left: 50%; bottom: 7rem; transform: translateX(-50%) translateY(20px); background: var(--forest-deep); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 600; max-width: 92vw; text-align: center; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* Buchungen */
-    .bk-pill { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 0.12rem 0.6rem; border-radius: 999px; white-space: nowrap; }
-    .bk-pill.wait { background: #fff4d8; color: #6b4a00; }
-    .bk-pill.ok { background: #dcf0d5; color: #1d4a2c; }
-    .bk-pill.done { background: var(--lime); color: var(--forest-deep); }
-    .bk-pill.off { background: #e6e9e5; color: #4a554d; }
-    .bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 40px; padding: 0.45rem 1rem; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; }
-    .bk-btn:hover { background: #eaf3e4; }
-    .bk-btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
-    .bk-btn.primary:hover { background: var(--forest-deep); }
-    .bk-btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .bk-btn.danger-text { color: var(--danger); border-color: transparent; background: none; }
-    .bk-btn.danger-text:hover { background: rgba(179, 38, 30, 0.08); }
-    .bk-btn:disabled { opacity: 0.55; cursor: default; }
-    .bk-modal-bg { position: fixed; inset: 0; background: rgba(10, 25, 17, 0.55); display: grid; place-items: center; z-index: 900; padding: 1rem; }
-    .bk-modal { background: #fff; border-radius: var(--r-lg); padding: 1.4rem; max-width: 440px; width: 100%; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); max-height: calc(100dvh - 2rem); overflow-y: auto; }
-    .bk-modal h2 { font-family: var(--font-display); margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.2; }
-    .bk-modal p { margin: 0 0 1rem; color: var(--muted); }
-    .bk-lab { display: block; font-weight: 700; font-size: 0.9rem; margin: 0.2rem 0 0.3rem; }
-    .bk-modal textarea, .bk-modal input, .bk-modal select { width: 100%; font: inherit; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); background: #fff; min-height: 44px; }
-    .bk-modal textarea { resize: vertical; min-height: 64px; }
-    .bk-modal textarea:focus, .bk-modal input:focus, .bk-modal select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
-    .bk-row { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }
-    .bkpanel { flex: 0 0 auto; display: grid; gap: 0.55rem; padding: 0.6rem 0.9rem; background: #fff; border-bottom: 1px solid var(--line); max-height: 42vh; overflow-y: auto; }
-    .bkitem { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.75rem; }
-    .bkinfo { flex: 1 1 240px; min-width: 0; font-size: 0.92rem; }
-    .bkinfo small { display: block; color: var(--muted); }
+    .what .meta { flex: 1; }
+    .what .meta small { color: #1f7a3a; font-weight: 700; }
+    .what .pill { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.55rem; border-radius: 999px; background: #fff7dd; color: #6b4a00; font-size: 0.8rem; font-weight: 700; vertical-align: 1px; }
+    .chev { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .bkpanel { flex: none; display: grid; gap: 0.7rem; margin: 0.6rem 1rem 0; padding: 0.8rem 0.9rem; max-height: 38vh; overflow-y: auto; }
+    .bkitem { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; }
+    .bkitem + .bkitem { padding-top: 0.7rem; border-top: 1px solid var(--line); }
+    .bkinfo { flex: 1 1 240px; min-width: 0; font-size: 1rem; line-height: 1.5; }
+    .bkinfo small { display: block; font-size: 0.9rem; color: var(--muted); }
     .bkinfo small.bkhint { color: var(--ink); font-weight: 600; }
-    .bkacts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .bkacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
     .bkgo { display: none !important; }
     .bkitem.inl .bkacts .bk-btn[data-act] { display: none; }
-    .bkitem.inl .bkacts .bkgo { display: inline-flex !important; background: none; border-color: transparent; color: var(--forest); text-decoration: underline; padding-left: 0.4rem; padding-right: 0.4rem; }
-    @keyframes bkflash { 0%, 100% { box-shadow: 0 1px 2px rgba(18, 57, 42, 0.08); } 30% { box-shadow: 0 0 0 4px rgba(124, 193, 66, 0.55); } }
-    .bubble.flash { animation: bkflash 1.4s ease 2; }
-    .bkacts .bk-btn { min-height: 38px; padding: 0.35rem 0.85rem; font-size: 0.86rem; }
-    .bkall { font-size: 0.82rem; font-weight: 700; color: var(--forest); justify-self: end; }
-    .bks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.4rem; }
-    .bks-sum { margin-top: 0.75rem; font-size: 0.92rem; }
-    .bks-sum p { margin: 0 0 0.35rem; color: var(--ink); }
-    .bks-sum .bks-warn { color: var(--danger); font-weight: 600; }
+    .bkitem.inl .bkacts .bkgo { display: inline-flex !important; }
+    .bkall { margin-left: auto; padding: 0.5rem 0; font-size: 0.9rem; font-weight: 700; color: var(--forest); text-underline-offset: 3px; }
 
-    @media (max-width: 720px) {
-      .bar { padding: 0.55rem 1rem; }
-      .logo { font-size: 1.3rem; }
-      main { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }
-      .chat-head { padding: 0.5rem; }
-      .what .pic { width: 42px; height: 42px; }
-      .who img { width: 36px; height: 36px; }
-      .bubble { max-width: 84%; }
-      .hint .keys { display: none; }
-    }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
-    /* ---------- Chat im neuen Design (Dezember 2026) ---------- */
-    body { background: #f4f7f2; }
-    header.site { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(20, 40, 28, 0.08); }
-    header.site .bar { justify-content: flex-start; gap: 0.6rem; padding-top: calc(0.55rem + env(safe-area-inset-top, 0px)); }
-    header.site .logo { order: 3; margin-left: auto; }
-    .back { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.95rem 0.5rem 0.7rem; position: relative; }
-    .back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-    .back .lr-badge { position: absolute; top: -4px; right: -4px; margin: 0; }
-    header.site .who { padding: 0.2rem 0.4rem; }
-    header.site .who img { width: 40px; height: 40px; }
-    header.site .who .meta strong { font-size: 1.02rem; }
-    header.site .who .meta small { font-size: 0.8rem; }
-    main { background: transparent; border: 0; }
-    .chat-head { background: transparent; border: 0; padding: 0.7rem 0.8rem 0.2rem; }
-    .chat-head .what { flex: 1 1 320px; background: #fff; border-radius: 18px; padding: 0.55rem 0.8rem 0.55rem 0.55rem; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.06), 0 6px 18px rgba(18, 57, 42, 0.07); }
-    .chat-head .what:hover { background: #fff; }
-    .chat-head .what .meta { flex: 1; }
-    .chat-head .what .meta strong { font-size: 0.98rem; }
-    .chat-head .what .meta small { color: #1f7a3a; font-weight: 800; font-size: 0.9rem; }
-    .chat-head .what .pic { width: 54px; height: 54px; border-radius: 13px; }
-    .chev { width: 20px; height: 20px; flex: none; fill: none; stroke: #6b7d70; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-    .log { background: transparent; padding: 0.6rem 0.9rem 1rem; }
-    .row .av { display: none; }
-    .row:not(.me) .bubble { background: #fff; box-shadow: 0 1px 2px rgba(18, 57, 42, 0.08); }
-    .row.me .bubble { background: #1f7a3a; }
-    .bubble { border-radius: 20px; padding: 0.6rem 0.95rem; }
-    .day { background: #e3f1db; color: #1f5c32; }
-    .safecard { position: relative; display: flex; gap: 0.75rem; align-items: flex-start; background: #e7f3df; border-radius: 18px; padding: 0.85rem 2.4rem 0.85rem 0.9rem; margin: 0.4rem 0 0.6rem; color: #23402e; font-size: 0.86rem; }
-    .safecard > svg { width: 30px; height: 30px; flex: none; fill: #1f7a3a; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .safecard > svg path:first-child { stroke: #1f7a3a; }
-    .safecard b { display: block; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.15rem; }
-    .safecard p { margin: 0 0 0.3rem; line-height: 1.45; }
-    .safecard a { color: #1f7a3a; font-weight: 700; }
-    .safecard .x { position: absolute; top: 0.5rem; right: 0.5rem; border: 0; background: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: #1f5c32; font-size: 1rem; }
+    /* Verlauf */
+    .log { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0.8rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; overscroll-behavior: contain; }
+    .log .state { margin: auto; max-width: 460px; width: 100%; }
+    .log .load { margin: auto; color: var(--muted); }
+    .day { align-self: center; margin: 0.9rem 0 0.4rem; padding: 0.25rem 0.9rem; border-radius: 999px; background: #eaf3e4; color: #1e5a3a; font-size: 0.8rem; font-weight: 700; }
+    .msg { display: flex; align-items: flex-end; margin-top: 0.1rem; }
+    .msg.first { margin-top: 0.55rem; }
+    .msg.me { flex-direction: row-reverse; }
+    .bubble { max-width: min(75%, 520px); padding: 0.6rem 0.95rem; border-radius: 20px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; }
+    .msg:not(.me) .bubble { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+    .msg.me .bubble { background: var(--forest); color: #fff; border-bottom-right-radius: 6px; }
+    .msg.pending .bubble { opacity: 0.6; }
+    .msg.failed .bubble { background: #fdeceb; color: #8a2a1c; border: 1px solid #f3c4c1; }
+    .stamp { display: block; margin-top: 0.15rem; font-size: 0.72rem; opacity: 0.75; text-align: right; }
+    .retry { border: 0; background: none; padding: 0; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .bk-inline { white-space: normal; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--line); display: grid; gap: 0.5rem; }
+    .msg.me .bk-inline { border-top-color: rgba(255, 255, 255, 0.25); }
+    .bki-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .bubble.flash { animation: bkflash 1.4s ease 2; }
+    @keyframes bkflash { 30% { box-shadow: 0 0 0 4px rgba(200, 234, 106, 0.8); } }
+    .safecard { position: relative; display: flex; gap: 0.8rem; align-items: flex-start; margin: 0 0 0.4rem; padding: 0.9rem 2.8rem 0.9rem 0.95rem; font-size: 0.9rem; }
+    .safecard > svg { width: 30px; height: 30px; flex: none; fill: var(--forest); stroke: #d8ff5c; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .safecard > svg path:first-child { stroke: var(--forest); }
+    .safecard b { display: block; margin-bottom: 0.15rem; font-size: 1rem; color: var(--ink); }
+    .safecard p { margin: 0 0 0.3rem; line-height: 1.5; }
+    .safecard a { color: var(--forest); font-weight: 700; text-underline-offset: 3px; }
+    .safecard .x { position: absolute; top: 0.35rem; right: 0.35rem; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--forest); font-size: 1rem; cursor: pointer; }
     .safecard .x:hover { background: rgba(31, 122, 58, 0.1); }
-    .composer { position: relative; background: rgba(255, 255, 255, 0.97); border-top: 1px solid rgba(20, 40, 28, 0.07); padding-top: 0.65rem; }
-    .compose-row { align-items: flex-end; }
-    .inbox-field { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 0.1rem; background: #fff; border: 1px solid rgba(20, 40, 28, 0.14); border-radius: 26px; padding: 0.25rem 0.35rem 0.25rem 0.3rem; }
-    .inbox-field:focus-within { border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.18); }
-    .composer .inbox-field textarea { border: 0; box-shadow: none !important; padding: 0.6rem 0.4rem; min-height: 42px; background: transparent; border-radius: 0; }
-    .cbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: #4b5f52; display: grid; place-items: center; cursor: pointer; }
-    .cbtn:hover, .cbtn.on { background: #eaf5e3; color: #1f7a3a; }
+    #jump { position: sticky; bottom: 0.4rem; align-self: center; min-height: 40px; padding: 0.4rem 1.1rem; border: 0; border-radius: 999px; background: var(--forest); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; box-shadow: 0 8px 20px rgba(10, 30, 20, 0.25); }
+
+    /* Hinweise über der Eingabe */
+    .notice { flex: none; margin: 0 1rem 0.6rem; padding: 0.7rem 0.9rem; font-size: 0.9rem; line-height: 1.5; }
+    .notice a { font-weight: 700; }
+
+    /* Eingabe */
+    .composer { position: relative; flex: none; padding: 0.7rem 1rem calc(0.8rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+    .quick { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.1rem 0 0.7rem; scrollbar-width: none; animation: qIn 0.18s ease; }
+    .quick::-webkit-scrollbar { display: none; }
+    @keyframes qIn { from { opacity: 0; transform: translateY(6px); } }
+    .compose-row { display: flex; gap: 0.6rem; align-items: flex-end; }
+    .inbox-field { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 0.1rem; padding: 0.25rem 0.5rem 0.25rem 0.3rem; background: #fff; border: 1px solid rgba(20, 40, 28, 0.16); border-radius: 26px; }
+    .inbox-field:focus-within { border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.2); }
+    .composer textarea { flex: 1; min-width: 0; min-height: 42px; max-height: 150px; padding: 0.6rem 0.4rem; border: 0; outline: none !important; box-shadow: none !important; resize: none; background: transparent; color: var(--ink); font: inherit; }
+    .composer textarea::placeholder { color: #6d7f74; opacity: 1; }
+    .cbtn { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; color: var(--forest); cursor: pointer; }
+    .cbtn:hover, .cbtn.on { background: #eaf3e4; }
     .cbtn:disabled { opacity: 0.4; cursor: default; }
     .cbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-    #quick-btn.on svg { fill: #c8ea6a; }
-    #send { width: 50px; height: 50px; background: #1f7a3a; box-shadow: 0 6px 16px rgba(31, 122, 58, 0.3); }
-    #send:disabled { opacity: 1; background: #a9c4b1; box-shadow: none; }
-    .quick { padding: 0.1rem 0 0.6rem; animation: qIn 0.18s ease; }
-    @keyframes qIn { from { opacity: 0; transform: translateY(6px); } }
-    .quick button { border: 1.5px solid rgba(31, 122, 58, 0.25); color: #1f5c32; font-weight: 700; min-height: 40px; padding: 0.4rem 1rem; }
-    .plusmenu { position: absolute; left: 0.9rem; bottom: calc(100% - 0.3rem); z-index: 20; width: min(320px, calc(100% - 1.8rem)); background: #fff; border-radius: 18px; padding: 0.35rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 18px 44px rgba(18, 57, 42, 0.22); animation: qIn 0.15s ease; }
-    .plusmenu button { display: flex; align-items: center; gap: 0.75rem; width: 100%; border: 0; background: none; text-align: left; padding: 0.65rem 0.75rem; border-radius: 12px; cursor: pointer; color: var(--ink); }
-    .plusmenu button:hover, .plusmenu button:focus-visible { background: #f1f6ee; outline: none; box-shadow: none; }
-    .plusmenu .pi { width: 38px; height: 38px; border-radius: 12px; background: #eef6ea; display: grid; place-items: center; font-size: 1.15rem; flex: none; }
-    .plusmenu b { display: block; font-size: 0.95rem; }
-    .plusmenu small { color: var(--muted); font-size: 0.8rem; }
-    .hint .left { display: none; }
-    .hint { justify-content: flex-end; margin-top: 0.2rem; }
-    .hint .count:empty, .hint .count[hidden] { display: none; }
-    @media (min-width: 721px) {
-      .hint .left { display: flex; }
-      .hint .left .tplbtn { display: none; }
-      .hint { justify-content: space-between; }
-    }
+    #quick-btn.on svg { fill: #d8ff5c; }
+    #send { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #d8ff5c; color: var(--forest); cursor: pointer; box-shadow: 0 6px 18px rgba(120, 160, 40, 0.28); }
+    #send:hover:not(:disabled) { background: #e4ff86; }
+    #send:disabled { background: #dfe7d6; color: #7a8a7f; box-shadow: none; cursor: default; }
+    #send svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0.5rem 0; }
+    .hint .count { margin-left: auto; flex: none; white-space: nowrap; }
+    .hint .count.near { color: var(--danger); font-weight: 700; }
+    .hint .count:empty { display: none; }
+    .hint .tplbtn { display: none; }
+    .plusmenu { position: absolute; left: 1rem; bottom: calc(100% - 0.3rem); z-index: 20; width: min(330px, calc(100% - 2rem)); padding: 0.4rem; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(18, 57, 42, 0.22); animation: qIn 0.15s ease; }
+    .plusmenu button { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.6rem 0.7rem; border: 0; border-radius: 12px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+    .plusmenu button:hover, .plusmenu button:focus-visible { background: #f1f7ec; outline: none; box-shadow: none; }
+    .plusmenu .pi { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #eaf3e4; font-size: 1.2rem; }
+    .plusmenu b { display: block; font-size: 1rem; }
+    .plusmenu small { color: var(--muted); font-size: 0.9rem; }
+
+    /* Fenster „Buchung anfragen“ */
+    .bks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-bottom: 0.7rem; }
+    .bks-sum { margin-top: 0.8rem; }
+    .lx-dlg .bks-sum p { margin: 0 0 0.35rem; color: var(--ink); }
+    .lx-dlg .bks-sum .bks-warn { color: var(--danger); font-weight: 600; }
+
     @media (max-width: 720px) {
-      header.site .logo { display: none; }
-      .back .bt { display: none; }
-      .back { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; flex: none; }
-      header.site .bar { padding-left: 0.7rem; padding-right: 0.7rem; }
-      .chat-head { padding: 0.55rem 0.6rem 0.1rem; }
-      .chat-head .what .pic { width: 48px; height: 48px; }
-      .log { padding: 0.4rem 0.7rem 0.8rem; }
-      .composer { padding-left: 0.7rem; padding-right: 0.7rem; }
-      .plusmenu { left: 0.7rem; }
+      .lr-head { display: none; }
+      main { width: 100%; margin: 0; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+      .chat-top { padding: 0.55rem 0.8rem; padding-top: calc(0.55rem + env(safe-area-inset-top)); }
+          .chat-top .head-actions .lg { display: none; }
+      .chat-top .head-actions .sm { display: inline; }
+      .chat-head { padding: 0.6rem 0.8rem 0; }
+      .bkinfo .bk-pill { display: table; margin-bottom: 0.25rem; }
+      .what .pic { width: 46px; height: 46px; }
+      .bkpanel { margin: 0.5rem 0.8rem 0; padding: 0.7rem 0.8rem; }
+      .log { padding: 0.7rem 0.8rem 0.8rem; }
+      .bubble { max-width: 84%; }
+      .notice { margin: 0 0.8rem 0.5rem; }
+      .composer { padding-left: 0.8rem; padding-right: 0.8rem; }
+      .plusmenu { left: 0.8rem; width: min(330px, calc(100% - 1.6rem)); }
+      .hint .keys { display: none; }
     }
-    /* ---------- Eingebettet in die Nachrichten-Übersicht (PC) ---------- */
+    /* Eingebettet in die Nachrichten-Übersicht (PC) */
+    .embed .lr-head, .embed .chat-top .lx-back { display: none; }
     .embed body { background: #fff; }
-    .embed header.site { position: static; border-radius: 0; box-shadow: 0 1px 0 rgba(20, 40, 28, 0.08); background: #fff; }
-    .embed header.site .back, .embed header.site .logo { display: none !important; }
-    .embed header.site .bar { padding-top: 0.6rem; }
-    .embed .chat-head { padding-top: 0.6rem; }
-    /* ---------- Endgame-Akzente ---------- */
-    #send { background: #d8ff5c !important; color: #1e5a3a !important; box-shadow: 0 6px 16px rgba(120, 160, 40, 0.35) !important; }
-    #send:hover:not(:disabled) { background: #e4ff86 !important; }
-    #send:disabled { background: #dfe7d6 !important; color: #8a9a8f !important; box-shadow: none !important; }
-    #send svg { stroke-width: 2.4; }
-    .bk-btn.primary, .bk-inline .bk-btn.primary, .row .bk-btn.primary, .bkitem .bk-btn.primary, .bks .bk-btn.primary { background: #d8ff5c !important; border-color: #d8ff5c !important; color: #1e5a3a !important; font-weight: 800 !important; }
-    .bk-btn.primary:hover, .bk-inline .bk-btn.primary:hover { background: #e4ff86 !important; }
-    .bk-inline { border-radius: 14px; }
+    .embed main { width: 100%; margin: 0; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <script src="icons.js?v=2026122808" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122809" />
+  <script src="site.js?v=2026122809" defer></script>
+  <script src="icons.js?v=2026122809" defer></script>
 </head>
-<body class="lx-page">
+<body class="lx-page p-chat">
   <a class="skip" href="#input">Zum Eingabefeld springen</a>
-  <header class="site">
-    <div class="bar">
-      <a class="logo" href="index.html" aria-label="Locorent Startseite"><span class="lr-mark" aria-hidden="true">l<svg class="lr-o" viewBox="0 0 100 100" focusable="false"><path class="lr-o-leaf" d="M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z"/><path class="lr-o-vein" d="M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56"/></svg>corent</span><span class="tag" aria-hidden="true">Mieten statt kaufen. Gemeinsam nachhaltig.</span></a>
-      <a class="back" href="nachrichten-inbox.html" id="back" aria-label="Alle Nachrichten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="bt">Alle Nachrichten</span></a>
-      <a class="who" id="partner-link" href="#">
-        <img id="partner-avatar" src="" alt="" />
-        <span class="meta"><strong id="partner-name">Name</strong><small id="partner-role">Dein Chatpartner</small></span>
-      </a>
+  <header class="lr-head">
+    <div class="lr-bar">
+      <a class="lr-logo" href="index.html" aria-label="Locorent Startseite"><span class="lr-mark" aria-hidden="true">l<svg class="lr-o" viewBox="0 0 100 100" focusable="false"><path class="lr-o-leaf" d="M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z"/><path class="lr-o-vein" d="M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56"/></svg>corent</span><span class="lr-tag" aria-hidden="true">Mieten statt kaufen. Gemeinsam nachhaltig.</span></a>
+      <nav class="lr-nav" id="lr-nav" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="kategorien.html">Kategorien</a>
+        <a href="so-funktionierts.html">So funktioniert's</a>
+        <a href="gesuche.html">Gesuche</a>
+      </nav>
+      <div class="lr-act">
+        <a class="lr-icon" href="search_results.html" aria-label="Suchen"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+        <a class="lr-cta" id="lr-cta" href="vermieter-werden.html">Inserat aufgeben</a>
+        <a class="lr-avatar" id="lr-avatar" href="login.html" aria-label="Einloggen"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+        <button type="button" class="lr-icon" id="lr-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="lr-nav"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
     </div>
   </header>
 
-  <main>
+  <main id="main">
+    <header class="chat-top">
+      <a class="lx-back" href="nachrichten-inbox.html" id="back" aria-label="Alle Nachrichten" title="Alle Nachrichten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="who" id="partner-link" href="#">
+        <span class="rv-av" id="partner-avatar" aria-hidden="true"></span>
+        <span class="meta"><strong id="partner-name">Name</strong><small id="partner-role">Dein Chatpartner</small></span>
+      </a>
+      <div class="head-actions" id="head-actions" hidden></div>
+    </header>
     <div class="chat-head">
       <a class="what" id="listing-link" href="#">
         <span class="pic" id="listing-pic" aria-hidden="true">📦</span>
         <span class="meta"><strong id="listing-title">Inserat</strong><small id="listing-price">–</small></span>
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </a>
-      <div class="head-actions" id="head-actions" hidden></div>
     </div>
     <div class="bkpanel" id="bk" aria-label="Buchungen" hidden></div>
 
     <div class="log" id="log" role="log" aria-live="polite" aria-label="Unterhaltung">
-      <div class="state" id="state">Lade Nachrichten …</div>
+      <p class="load" id="state">Lade Nachrichten …</p>
     </div>
 
-    <p class="notice info" id="listing-note" hidden></p>
-    <p class="notice warn" id="scam-warn" hidden><span>⚠️ <b>Vorsicht:</b> In dieser Unterhaltung geht es um Vorkasse, Überweisungen ins Ausland oder Links nach außen. Zahle nie vorab an Unbekannte und gib keine Codes oder Zugangsdaten weiter. <a href="sicher-mieten.html#betrug">Sicher mieten</a></span></p>
-    <p class="notice warn" id="profile-warn" hidden><span>Bitte ergänze Name und Wohnort in deinem <a href="profil.html">Profil</a>, damit du schreiben kannst.</span></p>
+    <p class="notice" id="listing-note" hidden></p>
+    <p class="notice err" id="scam-warn" hidden><span>⚠️ <b>Vorsicht:</b> In dieser Unterhaltung geht es um Vorkasse, Überweisungen ins Ausland oder Links nach außen. Zahle nie vorab an Unbekannte und gib keine Codes oder Zugangsdaten weiter. <a href="sicher-mieten.html#betrug">Sicher mieten</a></span></p>
+    <p class="notice" id="profile-warn" hidden><span>Bitte ergänze Name und Wohnort in deinem <a href="profil.html">Profil</a>, damit du schreiben kannst.</span></p>
 
     <form class="composer" id="composer" autocomplete="off">
       <div class="quick" id="quick" role="group" aria-label="Schnellantworten" hidden></div>
       <div class="plusmenu" id="plusmenu" role="menu" hidden></div>
       <div class="compose-row">
-        <div class="inbox-field">
+        <div class="inbox-field lx-raw">
         <button type="button" class="cbtn" id="plus-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Mehr: Buchung, Absprache, Übergabeprotokoll" title="Mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button type="button" class="cbtn" id="quick-btn" aria-expanded="false" aria-controls="quick" aria-label="Schnellantworten" title="Schnellantworten" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
         <label class="sr" for="input">Nachricht schreiben</label>
@@ -387,12 +298,7 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
     }
     // Initialen-Bild direkt im Browser, ohne externen Dienst
-    function avatarFallback(name) {
-      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-      const ini = (parts.length ? (parts[0][0] + (parts[1] ? parts[1][0] : '')) : '?').toUpperCase().replace(/[&<>"']/g, '');
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e5a3a"/><text x="32" y="32" dy=".35em" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#c8ea6a">' + ini + '</text></svg>';
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-    }
+    function initials(name) { return (String(name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase(); }
     function fmtTime(iso) {
       const d = new Date(iso);
       return isNaN(d) ? '' : d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -427,7 +333,8 @@
       </div>`;
     }
     function setState(kind, title, text, extra) {
-      $('log').innerHTML = `<div class="state ${kind === 'error' ? 'error' : ''}" id="state">${title ? `<strong>${esc(title)}</strong>` : ''}${esc(text || '')}${extra || ''}</div>`;
+      $('log').innerHTML = !title ? `<p class="load" id="state">${esc(text || '')}</p>`
+        : `<div class="state" id="state"><strong>${esc(title)}</strong><p>${esc(text || '')}</p>${extra ? `<div class="row">${extra}</div>` : ''}</div>`;
     }
 
     /* ---------- Rendering ---------- */
@@ -446,18 +353,16 @@
         const dk = dayKey(m.created_at);
         if (dk !== lastDay) { html += `<div class="day">${esc(dayLabel(m.created_at))}</div>`; lastDay = dk; }
         const mine = m.sender_id === me.id;
-        const prev = msgs[i - 1], next = msgs[i + 1];
+        const prev = msgs[i - 1];
         const first = !prev || prev.sender_id !== m.sender_id || dayKey(prev.created_at) !== dk;
-        const last = !next || next.sender_id !== m.sender_id || dayKey(next.created_at) !== dk;
-        const cls = ['row', mine ? 'me' : '', first ? 'first' : '', !mine && last ? 'show-av' : '', m.status === 'pending' ? 'pending' : '', m.status === 'failed' ? 'failed' : ''].filter(Boolean).join(' ');
+        const cls = ['msg', mine ? 'me' : '', first ? 'first' : '', m.status === 'pending' ? 'pending' : '', m.status === 'failed' ? 'failed' : ''].filter(Boolean).join(' ');
         const stamp = m.status === 'failed'
           ? `Nicht gesendet · <button type="button" class="retry" data-tmp="${esc(m.tmp)}">Erneut versuchen</button>`
           : m.status === 'pending' ? 'Wird gesendet …' : esc(fmtTime(m.created_at));
-        html += `<div class="${cls}">${mine ? '' : `<img class="av" src="${esc(partner.avatar)}" alt="" />`}<div class="bubble">${esc(m.content)}${/^📅 Buchungsanfrage/.test(m.content || '') && !m.tmp ? `<div class="bk-inline" data-bkmsg="${i}" hidden></div>` : ''}<span class="stamp">${stamp}</span></div></div>`;
+        html += `<div class="${cls}"><div class="bubble">${esc(m.content)}${/^📅 Buchungsanfrage/.test(m.content || '') && !m.tmp ? `<div class="bk-inline" data-bkmsg="${i}" hidden></div>` : ''}<span class="stamp">${stamp}</span></div></div>`;
       });
       html += '<button type="button" id="jump" hidden>Neue Nachricht ↓</button>';
       log.innerHTML = html;
-      log.querySelectorAll('img.av').forEach(i => i.addEventListener('error', () => { i.src = avatarFallback(partner.name); }, { once: true }));
       $('jump').addEventListener('click', () => { scrollBottom(); $('jump').hidden = true; });
       checkScam();
       updateQuick();
@@ -520,7 +425,7 @@
     function updateQuick() {
       const box = $('quick');
       const list = $('input').value.trim() ? [] : quickReplies();
-      box.innerHTML = list.map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+      box.innerHTML = list.map(q => `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
       $('quick-btn').hidden = !list.length;
       setQuickOpen(quickOpen && list.length);
     }
@@ -597,7 +502,7 @@
       box.hidden = !ro;
       const first = esc(partner.name.split(' ')[0]);
       box.innerHTML = !ro ? ''
-        : `<a class="hbtn" href="bewertung-schreiben.html?id=${encodeURIComponent(chatWith)}&amp;buchung=${encodeURIComponent(ro.booking_id)}">⭐ ${first} als ${ro.role === 'mieter' ? 'Mieter' : 'Vermieter'} bewerten</a>`;
+        : `<a class="btn small" aria-label="${first} bewerten" href="bewertung-schreiben.html?id=${encodeURIComponent(chatWith)}&amp;buchung=${encodeURIComponent(ro.booking_id)}">⭐ <span class="lg">${first} als ${ro.role === 'mieter' ? 'Mieter' : 'Vermieter'} bewerten</span><span class="sm">Bewerten</span></a>`;
     }
 
     // Günstigster Gesamtpreis für einen Zeitraum mit Tages-, Wochenend- und Wochenpreis (beide Tage zählen mit)
@@ -697,7 +602,7 @@
       const a = bkDate(b.date_from), z = bkDate(b.date_to);
       const f = (d, y) => d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', ...(y ? { year: 'numeric' } : {}) });
       const n = bkDays(b);
-      return (b.date_from === b.date_to ? f(a, true) : `${f(a, a.getFullYear() !== z.getFullYear())} – ${f(z, true)}`) + ` · ${n} ${n === 1 ? 'Tag' : 'Tage'}`;
+      return (b.date_from === b.date_to ? f(a, true) : `${f(a, a.getFullYear() !== z.getFullYear())} – ${f(z, true)}`) + ` · ${n}\u00a0${n === 1 ? 'Tag' : 'Tage'}`;
     }
     const bkEur = (v) => { const n = Math.round(Number(v) * 100) / 100; return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; };
     function bkMoney(b) {
@@ -739,13 +644,13 @@
         if (!bg) {
           bg = document.createElement('div');
           bg.id = 'bk-dialog';
-          bg.className = 'bk-modal-bg';
+          bg.className = 'lx-ov';
           document.body.appendChild(bg);
         }
-        bg.innerHTML = `<div class="bk-modal" role="dialog" aria-modal="true" aria-labelledby="bkd-t">
+        bg.innerHTML = `<div class="lx-dlg" role="dialog" aria-modal="true" aria-labelledby="bkd-t">
           <h2 id="bkd-t">${esc(title)}</h2><p>${esc(text)}</p>
-          ${reason ? `<label class="bk-lab" for="bkd-r">${esc(reason)}</label><textarea id="bkd-r" rows="2" maxlength="200"></textarea>` : ''}
-          <div class="bk-row"><button type="button" class="bk-btn" data-x="0">Abbrechen</button><button type="button" class="bk-btn ${danger ? 'danger' : 'primary'}" data-x="1">${esc(ok)}</button></div></div>`;
+          ${reason ? `<label for="bkd-r">${esc(reason)}</label><textarea id="bkd-r" rows="2" maxlength="200"></textarea>` : ''}
+          <div class="lx-dlg-row"><button type="button" class="btn" data-x="0">Abbrechen</button><button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-x="1">${esc(ok)}</button></div></div>`;
         bg.hidden = false;
         const prev = document.activeElement;
         const done = (v) => { bg.hidden = true; document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); resolve(v); };
@@ -806,8 +711,10 @@
         if (bkMissing(error)) hasBookings = false;
         console.warn('Buchungen nicht verfügbar:', error.message || error);
       } else bookings = data || [];
+      const stick = nearBottom();        // Kasten oben ändert die Höhe: neueste Nachricht im Blick behalten
       renderBookings();
       paintInlineBk();
+      if (stick && msgs.length) scrollBottom();
     }
     function loadBookingsSoon() { clearTimeout(bkTimer); bkTimer = setTimeout(loadBookings, 400); }
     const myOpenRequest = () => bookings.find(b => b.renter_id === me.id && bkState(b) === 'angefragt');
@@ -817,7 +724,7 @@
       const box = $('bk');
       const recent = bookings.filter(b => bkActive(b) || (bkState(b) === 'zurueckgegeben' && Date.now() - new Date(b.updated_at || b.created_at) < 7 * 86400000));
       box.hidden = !recent.length;
-      box.innerHTML = recent.slice(0, 3).map(b => {
+      box.innerHTML = recent.slice(0, 3).map((b, i, arr) => {
         const st = bkState(b), own = b.owner_id === me.id;
         const hint = st === 'angefragt' ? (own ? 'Neue Anfrage. Bitte annehmen oder ablehnen.' : `Warte auf Antwort von ${partner.name.replace(/\.$/, "")}.`)
           : st === 'bestaetigt' ? 'Sprecht Übergabe und Kaution im Chat ab.'
@@ -825,8 +732,8 @@
           : st === 'zurueckgegeben' ? 'Abgeschlossen. Bewertet euch gern gegenseitig.' : '';
         const money = bkMoney(b);
         const ics = st === 'bestaetigt' || st === 'uebergeben' ? `<button type="button" class="bk-btn" data-ics="${esc(b.id)}">📅 In Kalender</button>` : '';
-        return `<div class="bkitem" data-id="${esc(b.id)}"><div class="bkinfo">${bkPill(b)} <b>${esc(bkRange(b))}</b>${b.qty > 1 ? ` · ${b.qty} Stück` : ''}${money ? `<small>${esc(money)}</small>` : ''}${hint ? `<small class="bkhint">${esc(hint)}</small>` : ''}</div><div class="bkacts">${bkButtons(b, me.id)}${ics}<button type="button" class="bk-btn bkgo" data-go="${esc(b.id)}">Zur Anfrage ↓</button></div></div>`;
-      }).join('') + (recent.length ? '<a class="bkall" href="buchungen.html">Alle Buchungen →</a>' : '');
+        return `<div class="bkitem" data-id="${esc(b.id)}"><div class="bkinfo">${bkPill(b)} <b>${esc(bkRange(b))}</b>${b.qty > 1 ? ` · ${b.qty} Stück` : ''}${money ? `<small>${esc(money)}</small>` : ''}${hint ? `<small class="bkhint">${esc(hint)}</small>` : ''}</div><div class="bkacts">${bkButtons(b, me.id)}${ics}<button type="button" class="bk-btn bkgo" data-go="${esc(b.id)}">Zur Anfrage ↓</button>${i === arr.length - 1 ? '<a class="bkall" href="buchungen.html">Alle Buchungen →</a>' : ''}</div></div>`;
+      }).join('');
       // Übergabeprotokoll mit den Daten der bestätigten Buchung vorausfüllen
       const conf = recent.find(b => ['bestaetigt', 'uebergeben', 'zurueckgegeben'].includes(bkState(b)));
       if (conf && listing) $('proto-link').href = 'sicher-mieten.html?' + new URLSearchParams({ id: listingId, with: chatWith, from: conf.date_from, to: conf.date_to }).toString() + '#protokoll';
@@ -865,19 +772,19 @@
       const t0 = f0 && validDate(params.get('to')) && params.get('to') >= f0 ? params.get('to') : '';
       const q0 = Math.min(cap, Math.max(1, parseInt(params.get('qty'), 10) || 1));
       let bg = $('bk-sheet');
-      if (!bg) { bg = document.createElement('div'); bg.id = 'bk-sheet'; bg.className = 'bk-modal-bg'; document.body.appendChild(bg); }
-      bg.innerHTML = `<form class="bk-modal" role="dialog" aria-modal="true" aria-labelledby="bks-t" id="bks-form" novalidate>
+      if (!bg) { bg = document.createElement('div'); bg.id = 'bk-sheet'; bg.className = 'lx-ov'; document.body.appendChild(bg); }
+      bg.innerHTML = `<form class="lx-dlg" role="dialog" aria-modal="true" aria-labelledby="bks-t" id="bks-form" novalidate>
         <h2 id="bks-t">📅 Buchung anfragen</h2>
         <p>${esc(partner.name)} kann annehmen oder ablehnen. Bezahlt wird nicht über Locorent, sondern direkt bei der Übergabe.</p>
         <div class="bks-grid">
-          <div><label class="bk-lab" for="bks-from">Von</label><input type="date" id="bks-from" min="${bkToday()}" value="${f0}" required /></div>
-          <div><label class="bk-lab" for="bks-to">Bis</label><input type="date" id="bks-to" min="${f0 || bkToday()}" value="${t0}" required /></div>
+          <div><label for="bks-from">Von</label><input type="date" id="bks-from" min="${bkToday()}" value="${f0}" required /></div>
+          <div><label for="bks-to">Bis</label><input type="date" id="bks-to" min="${f0 || bkToday()}" value="${t0}" required /></div>
         </div>
-        ${cap > 1 ? `<label class="bk-lab" for="bks-qty">Anzahl</label><select id="bks-qty">${Array.from({ length: Math.min(cap, 50) }, (_, i) => `<option value="${i + 1}"${i + 1 === q0 ? ' selected' : ''}>${i + 1} Stück</option>`).join('')}</select>` : ''}
-        <label class="bk-lab" for="bks-note">Nachricht (freiwillig)</label>
+        ${cap > 1 ? `<label for="bks-qty">Anzahl</label><select id="bks-qty">${Array.from({ length: Math.min(cap, 50) }, (_, i) => `<option value="${i + 1}"${i + 1 === q0 ? ' selected' : ''}>${i + 1} Stück</option>`).join('')}</select>` : ''}
+        <label for="bks-note">Nachricht (freiwillig)</label>
         <textarea id="bks-note" rows="2" maxlength="300" placeholder="Wofür brauchst du es? Wann möchtest du es abholen?"></textarea>
         <div class="bks-sum" id="bks-sum" aria-live="polite"></div>
-        <div class="bk-row"><button type="button" class="bk-btn" id="bks-x">${fromParams ? 'Erst eine Frage stellen' : 'Abbrechen'}</button><button type="submit" class="bk-btn primary" id="bks-go">Anfrage senden</button></div>
+        <div class="lx-dlg-row"><button type="button" class="btn" id="bks-x">${fromParams ? 'Erst eine Frage stellen' : 'Abbrechen'}</button><button type="submit" class="btn primary" id="bks-go">Anfrage senden</button></div>
       </form>`;
       bg.hidden = false;
       const sum = () => {
@@ -943,17 +850,22 @@
       return 'login.html?redirect=' + encodeURIComponent('nachrichten.html?' + p.toString());
     }
 
+    // Chat lässt sich nicht öffnen: nur die Meldung zeigen, ohne leeren Kopf und ohne Eingabefeld
+    function closed(title, text) {
+      ['partner-link', 'listing-link', 'composer'].forEach(id => { $(id).hidden = true; });
+      setState('error', title, text, '<a class="btn primary" href="nachrichten-inbox.html">Zu deinen Nachrichten</a>');
+    }
     async function init() {
       $('keys').hidden = !fineMouse;
       if ((!listingId && !noListing) || !chatWith) {
-        setState('error', 'Ungültiger Link', 'Dieser Chat konnte nicht geöffnet werden.', '<br /><a class="btn" href="nachrichten-inbox.html">Zu deinen Nachrichten</a>');
+        closed('Ungültiger Link', 'Dieser Chat konnte nicht geöffnet werden.');
         return;
       }
       let session = null;
       try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { console.error(e); }
       if (!session?.user) { location.href = loginTarget(); return; }
       me = session.user;
-      if (me.id === chatWith) { setState('error', 'Nicht möglich', 'Du kannst dir nicht selbst schreiben.', '<br /><a class="btn" href="nachrichten-inbox.html">Zu deinen Nachrichten</a>'); return; }
+      if (me.id === chatWith) { closed('Nicht möglich', 'Du kannst dir nicht selbst schreiben.'); return; }
 
       const [p, l, mine, revs] = await Promise.all([
         sb.from('profiles').select('name, avatar_url').eq('id', chatWith).maybeSingle(),
@@ -966,12 +878,13 @@
       myProfile = mine.data;
       iAmOwner = !!listing && listing.user_id === me.id;
       partner.name = p.data?.name || 'Locorent-Mitglied';
-      partner.avatar = safeImg(p.data?.avatar_url || '') || avatarFallback(partner.name);
+      partner.avatar = safeImg(p.data?.avatar_url || '');
 
       $('partner-name').textContent = partner.name;
       $('partner-role').textContent = !listing ? 'Chatpartner' : iAmOwner ? 'Interessiert an deinem Inserat' : 'Vermieter';
-      $('partner-avatar').src = partner.avatar;
-      $('partner-avatar').addEventListener('error', () => { $('partner-avatar').src = avatarFallback(partner.name); }, { once: true });
+      $('partner-avatar').innerHTML = esc(initials(partner.name)) + (partner.avatar ? `<img src="${esc(partner.avatar)}" alt="" />` : '');
+      const pav = $('partner-avatar').querySelector('img');
+      if (pav) pav.addEventListener('error', () => pav.remove(), { once: true });
       $('partner-link').href = `vermieter-profil.html?id=${encodeURIComponent(chatWith)}`;
       $('partner-link').setAttribute('aria-label', `Profil von ${partner.name}`);
 
@@ -980,6 +893,7 @@
       const price = Number(listing?.price_per_day);
       const hasPrice = listing && listing.price_per_day !== null && listing.price_per_day !== '' && Number.isFinite(price);
       $('listing-title').innerHTML = esc(listing?.title || 'Inserat gelöscht') + (paused ? '<span class="pill">Pausiert</span>' : '');
+      $('listing-price').classList.toggle('gone', !listing);
       $('listing-price').textContent = !listing ? 'Nicht mehr verfügbar' : hasPrice ? `${eur.format(price)} / Tag` : 'Preis auf Anfrage';
       const img = safeImg(Array.isArray(listing?.image_urls) ? listing.image_urls[0] : '');
       if (img) {
@@ -1020,7 +934,7 @@
         else if (params.get('gesuch') || !validDate(params.get('from')) || !(await openRequest(true))) prefillRequest();
       }
       subscribe();
-      if (canWrite && fineMouse) $('input').focus();
+      if (canWrite && fineMouse) $('input').focus({ preventScroll: true });
     }
 
     async function loadMessages({ keepScroll = false } = {}) {
@@ -1035,7 +949,7 @@
       if (error) {
         console.error(error);
         if (keepScroll && msgs.length) return; // alte Ansicht stehen lassen
-        setState('error', 'Das hat nicht geklappt', 'Die Nachrichten konnten nicht geladen werden.', '<br /><button type="button" class="btn" id="reload">Erneut versuchen</button>');
+        setState('error', 'Das hat nicht geklappt', 'Die Nachrichten konnten nicht geladen werden.', '<button type="button" class="btn primary" id="reload">Erneut versuchen</button>');
         $('reload').addEventListener('click', async () => { setState('', '', 'Lade Nachrichten …'); await loadMessages(); });
         return;
       }
