@@ -130,9 +130,9 @@
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122809" />
-  <script src="site.js?v=2026122809" defer></script>
-  <script src="icons.js?v=2026122809" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122810" />
+  <script src="site.js?v=2026122810" defer></script>
+  <script src="icons.js?v=2026122810" defer></script>
 </head>
 <body class="lx-page p-tipps lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -253,6 +253,7 @@
             <p>Ein vollständiges <a href="profil.html">Profil</a> mit Foto und ein paar Sätzen über dich wirkt seriös. Bitte zufriedene Mieter um eine Bewertung als Vermieter, das bringt dir die nächsten Anfragen. Bewerte sie umgekehrt auch als Mieter, den Knopf dafür findest du direkt im Chat.</p>
           </article>
         </div>
+        <a class="lx-next" href="aushang.html"><span class="ic" aria-hidden="true">🔳</span><span><b>Mach dein Inserat in der Nachbarschaft bekannt</b><small>Ein fertiger Aushang mit Foto, Preis und QR-Code zum Ausdrucken.</small></span><span class="go" aria-hidden="true"><svg class="lx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
       </section>
 
       <!-- Vorlage -->
@@ -297,7 +298,7 @@
             </ul>
           </div>
         </div>
-        <p class="small" style="margin-top:1rem">Eine Checkliste zum Abhaken bei der Übergabe findest du unter <a href="so-funktionierts.html#h-check">So funktioniert's</a>. Prüfe außerdem, ob deine private Haftpflicht- oder Hausratversicherung verliehene Gegenstände abdeckt. Bei Fragen zu Schäden hilft unsere <a href="hilfe-faq.html#schaden">FAQ</a>.</p>
+        <p class="small" style="margin-top:1rem">Eine Checkliste zum Abhaken bei der Übergabe findest du unter <a href="so-funktionierts.html#h-check">So funktioniert's</a>. Welche Versicherung im Schadensfall zahlt, steht unter <a href="steuern-versicherung.html#versicherung">Steuern und Versicherung</a>. Bei Fragen zu Schäden hilft unsere <a href="hilfe-faq.html#schaden">FAQ</a>.</p>
       </section>
 
       <section class="ctabox" aria-labelledby="cta-title">
@@ -320,10 +321,14 @@
         <nav aria-label="Fußzeile">
           <a href="so-funktionierts.html">So funktioniert's</a>
           <a href="vermieter-werden.html">Werde zum Vermieter</a>
+          <a href="verleiher.html">Für Verleiher und Vereine</a>
           <a href="kategorien.html">Beliebte Kategorien</a>
-          <a href="mieten.html">Mieten in deiner Stadt</a>
+          <a href="mieten.html">Angebote in deiner Stadt</a>
+          <a href="anlaesse.html">Was hast du vor?</a>
           <a href="gesuche.html">Gesuche</a>
           <a href="vermieter-tipps.html" aria-current="page">Tipps &amp; Tricks für Vermieter</a>
+          <a href="aushang.html">Aushang mit QR-Code</a>
+          <a href="steuern-versicherung.html">Steuern und Versicherung</a>
           <a href="sicher-mieten.html">Sicher mieten</a>
           <a href="hilfe-faq.html">Hilfe und FAQ</a>
           <a href="agb.html">AGB &amp; Impressum</a>
@@ -533,13 +538,16 @@ Abholung: [z. B. Köln-Ehrenfeld, werktags ab 18 Uhr, am Wochenende nach Absprac
 Schreib mir gern bei Fragen!`;
     const TPL_KEY = 'locorent_vorlage';
     $('tpl').value = store.get(TPL_KEY) || TEMPLATE;
+    // Feld so hoch wie der Text, damit die ganze Vorlage zu sehen ist
+    const growTpl = () => { const t = $('tpl'); t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; };
+    growTpl(); $('tpl').addEventListener('input', growTpl); window.addEventListener('resize', growTpl); if (document.fonts) document.fonts.ready.then(growTpl);
     let tplTimer;
     $('tpl').addEventListener('input', () => { clearTimeout(tplTimer); tplTimer = setTimeout(() => store.set(TPL_KEY, $('tpl').value), 400); });
     $('tpl-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('tpl').value); toast('Text kopiert. Jetzt in dein Inserat einfügen.'); }
       catch (e) { $('tpl').select(); toast('Bitte markierten Text mit Strg+C kopieren.'); }
     });
-    $('tpl-reset').addEventListener('click', () => { $('tpl').value = TEMPLATE; store.set(TPL_KEY, null); toast('Vorlage wiederhergestellt.'); });
+    $('tpl-reset').addEventListener('click', () => { $('tpl').value = TEMPLATE; growTpl(); store.set(TPL_KEY, null); toast('Vorlage wiederhergestellt.'); });
 
     /* ---------- Start ---------- */
     async function init() {

@@ -143,9 +143,9 @@
     /* Gleiches Grün wie die anderen Kästen */
     .ctabox { background: #1e5a3a !important; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122809" />
-  <script src="site.js?v=2026122809" defer></script>
-  <script src="icons.js?v=2026122809" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122810" />
+  <script src="site.js?v=2026122810" defer></script>
+  <script src="icons.js?v=2026122810" defer></script>
 </head>
 <body class="lx-page p-kategorien lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -202,6 +202,8 @@
 
       <div id="content"></div>
 
+      <a class="lx-next far" href="anlaesse.html"><span class="ic" aria-hidden="true">📋</span><span><b>Du hast etwas Größeres vor?</b><small>Checklisten für Umzug, Gartenparty, Renovieren und mehr. Mit passenden Angeboten zum Leihen.</small></span><span class="go" aria-hidden="true"><svg class="lx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+
       <section class="ctabox">
         <div>
           <h2 id="cta-title">Du hast etwas, das <em>andere brauchen?</em></h2>
@@ -219,10 +221,14 @@
         <nav aria-label="Fußzeile">
           <a href="so-funktionierts.html">So funktioniert's</a>
           <a href="vermieter-werden.html">Werde zum Vermieter</a>
+          <a href="verleiher.html">Für Verleiher und Vereine</a>
           <a href="kategorien.html" aria-current="page">Beliebte Kategorien</a>
-          <a href="mieten.html">Mieten in deiner Stadt</a>
+          <a href="mieten.html">Angebote in deiner Stadt</a>
+          <a href="anlaesse.html">Was hast du vor?</a>
           <a href="gesuche.html">Gesuche</a>
           <a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a>
+          <a href="aushang.html">Aushang mit QR-Code</a>
+          <a href="steuern-versicherung.html">Steuern und Versicherung</a>
           <a href="sicher-mieten.html">Sicher mieten</a>
           <a href="hilfe-faq.html">Hilfe und FAQ</a>
           <a href="agb.html">AGB &amp; Impressum</a>
@@ -421,6 +427,8 @@
       return words.reduce((s, w) => s + (name.includes(w) ? 3 : keys.includes(w) ? 2 : 1), 0);
     }
 
+    // Gesamtzahl erst ab so vielen Angeboten zeigen (in der Umkreis-Ansicht immer)
+    const AB_ZAHLEN = 50;
     function render() {
       const raw = query.trim();
       const words = norm(raw).split(/\s+/).filter(w => w.length > 1);
@@ -434,7 +442,7 @@
       $('summary').innerHTML = words.length
         ? `<span class="fact"><b>${list.length}</b> von ${CATS.length} Kategorien passen zu „${esc(raw)}“</span>`
         : `<span class="fact">${KI('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>')}<b>${CATS.length}</b> Kategorien</span>
-            ${S ? `<span class="fact">${KI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>')}<b>${total.toLocaleString('de-DE')}</b> Angebote${esc(where)}</span>
+            ${S && (nearMode || total >= AB_ZAHLEN) ? `<span class="fact">${KI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>')}<b>${total.toLocaleString('de-DE')}</b> Angebote${esc(where)}</span>
             <span class="fact">${KI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<b>${fresh}</b> neu in ${NEW_DAYS} Tagen</span>` : ''}`;
       $('near-toggle').hidden = !nearStats;
       $('near-toggle').setAttribute('aria-pressed', String(nearMode));
@@ -468,7 +476,8 @@
       const emptyCats = S ? CATS.filter(c => n(c) === 0 && c.slug !== 'sonstiges') : [];
       if (emptyCats.length && !words.length) {
         $('cta-title').innerHTML = nearMode ? `In der Nähe von ${esc(placeShort)} fehlt noch etwas. <em>Vielleicht von dir?</em>` : 'Hier fehlt noch etwas. <em>Vielleicht von dir?</em>';
-        $('cta-text').textContent = `In ${emptyCats.length === 1 ? 'der Kategorie' : emptyCats.length + ' Kategorien, zum Beispiel'} ${emptyCats.slice(0, 3).map(c => c.label).join(', ')}, gibt es ${nearMode ? 'hier ' : ''}noch keine Angebote. Wer zuerst inseriert, wird zuerst gefunden.`;
+        const ec = emptyCats.slice(0, 3).map(c => '„' + c.label + '“');
+        $('cta-text').textContent = `${ec.length > 1 ? ec.slice(0, -1).join(', ') + ' oder ' + ec[ec.length - 1] : ec[0]}: Hier kannst du ${nearMode ? 'in deiner Nähe ' : ''}der Erste sein. Wer zuerst inseriert, wird zuerst gefunden.`;
       } else {
         $('cta-title').innerHTML = 'Du hast etwas, das <em>andere brauchen?</em>';
         $('cta-text').textContent = 'Vermiete, was bei dir ungenutzt herumsteht, und verdiene dabei. Das schont Ressourcen und die Umwelt.';

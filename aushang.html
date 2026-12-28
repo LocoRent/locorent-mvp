@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aushang mit QR-Code zum Ausdrucken – Locorent</title>
+  <meta name="description" content="Mach aus deinem Inserat einen fertigen Aushang im Format A4: mit Foto, Preis, QR-Code und Abreißzetteln. Kostenlos drucken oder als PDF speichern." />
+  <link rel="canonical" href="https://www.locorent.de/aushang.html" />
+  <meta property="og:title" content="Aushang mit QR-Code zum Ausdrucken – Locorent" />
+  <meta property="og:description" content="Aus deinem Inserat wird ein fertiger Aushang mit Foto, Preis und QR-Code." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.locorent.de/aushang.html" />
+  <!-- Vorschau beim Teilen (WhatsApp, Facebook, Instagram, X …) -->
+  <meta property="og:site_name" content="Locorent" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Locorent – Mieten statt kaufen. Von Nachbarn, für Nachbarn." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.locorent.de/og-image.jpg" />
+  <meta name="theme-color" content="#1e5a3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Locorent" />
+  <script src="pwa.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forest: #1e5a3a; --forest-deep: #12392a; --leaf: #3f8f5b; --lime: #d8ff5c;
+      --paper: #f4f7f2; --card: #ffffff; --ink: #14281c; --muted: #52675a; --danger: #b3261e;
+      --line: rgba(20, 40, 28, 0.1);
+      --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
+      --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+      --font-body: 'Figtree', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--paper); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    button, input, select, textarea { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; box-shadow: 0 0 0 5px var(--forest-deep); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+    .skip { position: absolute; left: 1rem; top: -100px; z-index: 2000; background: var(--lime); color: var(--forest); padding: 0.6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+    .skip:focus { top: 1rem; }
+    .lr-mark { display: inline-flex; align-items: baseline; letter-spacing: -0.035em; }
+    .lr-o { width: 0.7em; height: 0.7em; flex: none; margin: 0 -0.035em 0 -0.015em; transform: translateY(0.07em); }
+    .lr-o-leaf { fill: currentColor; }
+    .lr-o-vein { fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
+    h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); line-height: 1.15; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.2rem; margin-bottom: 0.3rem; }
+    p { margin: 0 0 1rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .small a, .txt a, .faq a { color: var(--forest); font-weight: 700; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 50px; padding: 0.65rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); text-align: center; }
+    .btn:hover { background: #eaf3e4; }
+    .btn .lx-ic, .btn svg { width: 19px; height: 19px; flex: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+    .card p, .feat p { margin: 0; }
+    .feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .feat { display: flex; gap: 1rem; min-width: 0; }
+    .feat > div:last-child { min-width: 0; }
+    @media (max-width: 960px) { .feats { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 760px) { .wrap { padding: 0 1rem; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+    /* Werkzeug: links Einstellungen, rechts Vorschau. Am Handy steht die Vorschau zwischen Auswahl und Text */
+    .au-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    .au-panel h2 { margin-bottom: 0.8rem; }
+    .au-panel .field { margin-bottom: 1.1rem; }
+    .au-panel .field > label { display: block; margin-bottom: 0.35rem; }
+    .au-panel .lab { margin-bottom: 0.35rem; }
+    .au-panel > :last-child { margin-bottom: 0 !important; }
+    .au-side { order: 1; } .au-b { order: 2; }
+    .au-sw { display: grid; gap: 0.6rem; }
+    .au-note { margin: 0 0 1.1rem; padding: 0.9rem 1.1rem; }
+    .au-note a { color: var(--forest); font-weight: 700; }
+    .au-paper { position: relative; background: #fff; border: 1px solid rgba(20, 40, 28, 0.14); border-radius: 10px; overflow: hidden; box-shadow: 0 18px 44px rgba(18, 57, 42, 0.16); }
+    .au-paper canvas { display: block; width: 100%; height: auto; aspect-ratio: 1654 / 2339; }
+    .au-side { display: grid; gap: 1rem; }
+    .au-btns { display: grid; gap: 0.6rem; }
+    .au-btns .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+    .au-btns .btn { width: 100%; padding-left: 0.8rem; padding-right: 0.8rem; }
+    #au-print { display: none; }
+    @media (min-width: 1025px) {
+      .au-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); grid-template-rows: auto 1fr; gap: 1.5rem; }
+      .au-side { grid-column: 2; grid-row: 1 / span 2; order: 0; position: sticky; top: 96px; }
+      .au-a { grid-column: 1; grid-row: 1; } .au-b { grid-column: 1; grid-row: 2; }
+    }
+    @media (min-width: 761px) and (max-width: 1024px) { .au-side { max-width: 560px; width: 100%; margin: 0 auto; } }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      body > *:not(#au-print) { display: none !important; }
+      #au-print { display: block !important; width: 100%; height: auto; max-height: 100vh; object-fit: contain; }
+    }
+  </style>
+  <link rel="stylesheet" href="site.css?v=2026122810" />
+  <script src="site.js?v=2026122810" defer></script>
+  <script src="icons.js?v=2026122810" defer></script>
+</head>
+<body class="lx-page p-aushang lr-x">
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="lr-head">
+    <div class="lr-bar">
+      <a class="lr-logo" href="index.html" aria-label="Locorent Startseite"><span class="lr-mark" aria-hidden="true">l<svg class="lr-o" viewBox="0 0 100 100" focusable="false"><path class="lr-o-leaf" d="M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z"/><path class="lr-o-vein" d="M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56"/></svg>corent</span><span class="lr-tag" aria-hidden="true">Mieten statt kaufen. Gemeinsam nachhaltig.</span></a>
+      <nav class="lr-nav" id="lr-nav" aria-label="Hauptnavigation">
+        <a href="index.html">Start</a>
+        <a href="kategorien.html">Kategorien</a>
+        <a href="so-funktionierts.html">So funktioniert's</a>
+        <a href="gesuche.html">Gesuche</a>
+      </nav>
+      <div class="lr-act">
+        <a class="lr-icon" href="search_results.html" aria-label="Suchen"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+        <a class="lr-cta" id="lr-cta" href="vermieter-werden.html">Inserat aufgeben</a>
+        <a class="lr-avatar" id="lr-avatar" href="login.html" aria-label="Einloggen"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+        <button type="button" class="lr-icon" id="lr-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="lr-nav"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div hidden aria-hidden="true"><nav id="nav-links" aria-label="Hauptnavigation"></nav><button type="button" id="nav-toggle"></button></div>
+
+  <main id="main">
+    <section class="lx-head" aria-label="Seitenkopf"><div class="lx-in">
+      <section class="hero lxh">
+        <span class="eyebrow">Zum Ausdrucken</span>
+        <h1>Aushang mit <em>QR-Code</em></h1>
+        <p class="lead">Häng dein Angebot dort auf, wo die Nachbarschaft vorbeikommt. Wer den Code scannt, landet direkt bei deinem Inserat.</p>
+      </section>
+    </div></section>
+
+    <div class="wrap">
+      <div class="au-cols" id="werkzeug">
+          <div class="panel au-panel au-a">
+            <h2>1. Was soll drauf?</h2>
+            <div class="field">
+              <div class="xchips" role="radiogroup" aria-label="Was soll auf den Aushang?">
+                <label><input type="radio" name="mode" value="one" /><span>📦 Ein Inserat</span></label>
+                <label><input type="radio" name="mode" value="all" /><span>🗂️ Alle meine Angebote</span></label>
+                <label><input type="radio" name="mode" value="loco" checked /><span>🌱 Locorent allgemein</span></label>
+              </div>
+            </div>
+            <div class="notice ok au-note" id="gate" hidden></div>
+            <div class="field" id="f-list" hidden>
+              <label for="listing">Dein Inserat</label>
+              <select id="listing"></select>
+            </div>
+          </div>
+          <div class="panel au-panel au-b">
+            <h2>2. Text anpassen</h2>
+            <div class="field">
+              <div class="lab"><label for="t-kick">Kleine Zeile oben</label><span class="count" id="c-kick"></span></div>
+              <input type="text" id="t-kick" maxlength="28" autocomplete="off" />
+            </div>
+            <div class="field">
+              <div class="lab"><label for="t-title">Große Überschrift</label><span class="count" id="c-title"></span></div>
+              <input type="text" id="t-title" maxlength="60" autocomplete="off" />
+            </div>
+            <div class="field">
+              <div class="lab"><label for="t-text">Zusatz <span class="opt">(optional)</span></label><span class="count" id="c-text"></span></div>
+              <input type="text" id="t-text" maxlength="90" autocomplete="off" placeholder="z. B. Lieferung nach Absprache" />
+            </div>
+            <div class="au-sw">
+              <label class="switch" id="w-photo"><input type="checkbox" id="s-photo" checked /><span><b>Fotos zeigen</b><small>Mit Bild fällt der Aushang mehr auf.</small></span></label>
+              <label class="switch" id="w-price"><input type="checkbox" id="s-price" checked /><span><b>Preis zeigen</b><small>Der Preis kommt aus deinem Inserat.</small></span></label>
+              <label class="switch"><input type="checkbox" id="s-strips" checked /><span><b>Abreißzettel unten</b><small>Sieben Zettel mit QR-Code zum Mitnehmen.</small></span></label>
+            </div>
+          </div>
+          <aside class="au-side" aria-label="Vorschau">
+            <div class="au-paper"><canvas id="paper" width="1654" height="2339" role="img" aria-label="Vorschau des Aushangs"></canvas></div>
+            <div class="au-btns">
+              <button type="button" class="btn primary" id="b-print">🖨️ Drucken</button>
+              <div class="row">
+                <button type="button" class="btn" id="b-pdf">📄 PDF</button>
+                <button type="button" class="btn" id="b-img">🖼️ Bild</button>
+              </div>
+            </div>
+            <p class="small" id="au-hint" style="margin:0">Format A4, viel weißer Hintergrund. So sparst du Farbe beim Drucken.</p>
+          </aside>
+      </div>
+
+      <section class="block" aria-labelledby="h-where">
+        <span class="lx-kick">Gute Plätze</span>
+        <h2 class="lx-h2" id="h-where">Wo hängst du ihn <em>am besten auf?</em></h2>
+        <p>Dort, wo Leute kurz stehen bleiben. Frag vorher immer nach, ob du ihn aufhängen darfst.</p>
+        <div class="grid">
+          <article class="card"><div class="icon" aria-hidden="true">🛒</div><h3>Supermarkt</h3><p>Viele Märkte haben am Ausgang ein schwarzes Brett für die Nachbarschaft.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">🏠</div><h3>Hausflur</h3><p>Frag kurz die Hausverwaltung. Hier sind die Wege am kürzesten.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">🤝</div><h3>Verein und Sporthalle</h3><p>Partyzelt, Beamer und Musikanlage werden dort oft gebraucht.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">📚</div><h3>Bücherei und Café</h3><p>Viele legen Aushänge gern aus, wenn sie aus dem Ort kommen.</p></article>
+        </div>
+        <p class="small" style="margin-top:1rem">An Laternen, Bäumen und Stromkästen ist Aufhängen meist verboten und kann ein Bußgeld kosten.</p>
+      </section>
+
+      <section class="block" aria-labelledby="h-how">
+        <span class="lx-kick">So geht's</span>
+        <h2 class="lx-h2" id="h-how">In 3 Schritten <em>aufgehängt</em></h2>
+        <div class="lx-steps three">
+          <div class="step"><span class="n" aria-hidden="true">01</span><span class="lx-chip" aria-hidden="true">📱</span><h3>Aussuchen und testen</h3><p>Wähl oben dein Inserat. Scanne den Code auf dem Bildschirm einmal mit einem zweiten Handy.</p></div>
+          <div class="step"><span class="n" aria-hidden="true">02</span><span class="lx-chip" aria-hidden="true">🖨️</span><h3>Drucken</h3><p>Auf normalem Papier in A4. Kein Drucker? Speicher das PDF und druck es im Copyshop oder Drogeriemarkt.</p></div>
+          <div class="step"><span class="n" aria-hidden="true">03</span><span class="lx-chip" aria-hidden="true">✂️</span><h3>Einschneiden und aufhängen</h3><p>Schneide die Zettel unten an den gestrichelten Linien ein. Häng den Aushang nach ein paar Wochen wieder ab.</p></div>
+        </div>
+      </section>
+
+      <section class="lx-final" aria-labelledby="h-end">
+        <div>
+          <h2 id="h-end">Noch kein <em>Inserat?</em></h2>
+          <p>Stell erst etwas ein, dann passt der Aushang genau zu deinem Angebot. Das kostet nichts.</p>
+        </div>
+        <div class="lx-acts">
+          <a class="lx-btn lime" href="inserate.html#neu">Inserat aufgeben</a>
+          <a class="lx-btn ghost" href="vermieter-tipps.html">Tipps für Vermieter</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="lr-foot">
+    <div class="lr-wrap">
+      <div class="lr-frow">
+        <a class="lr-logo" href="index.html" aria-label="Locorent Startseite"><span class="lr-mark" aria-hidden="true">l<svg class="lr-o" viewBox="0 0 100 100" focusable="false"><path class="lr-o-leaf" d="M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z"/><path class="lr-o-vein" d="M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56"/></svg>corent</span></a>
+        <nav aria-label="Fußzeile">
+          <a href="so-funktionierts.html">So funktioniert's</a>
+          <a href="vermieter-werden.html">Werde zum Vermieter</a>
+          <a href="verleiher.html">Für Verleiher und Vereine</a>
+          <a href="kategorien.html">Beliebte Kategorien</a>
+          <a href="mieten.html">Angebote in deiner Stadt</a>
+          <a href="anlaesse.html">Was hast du vor?</a>
+          <a href="gesuche.html">Gesuche</a>
+          <a href="vermieter-tipps.html">Tipps &amp; Tricks für Vermieter</a>
+          <a href="aushang.html" aria-current="page">Aushang mit QR-Code</a>
+          <a href="steuern-versicherung.html">Steuern und Versicherung</a>
+          <a href="sicher-mieten.html">Sicher mieten</a>
+          <a href="hilfe-faq.html">Hilfe und FAQ</a>
+          <a href="agb.html">AGB &amp; Impressum</a>
+          <a href="datenschutz.html">Datenschutz</a>
+          <a href="kontakt.html">Kontakt</a>
+          <a href="social-media.html">Folge uns</a>
+          <a href="mission.html">Unsere Mission</a>
+        </nav>
+        <div class="lr-social">
+          <a href="https://www.instagram.com/locorent.de/" target="_blank" rel="noopener" aria-label="Locorent auf Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.7 15 3.6 14.7 3.6 12s0-3 .1-4.1c.1-2.7 1.4-4 4.1-4.1C8.9 3.7 9.3 3.6 12 3.6zM12 2c-2.7 0-3.1 0-4.1.1C4.2 2.3 2.3 4.2 2.1 7.9 2 9 2 9.3 2 12s0 3.1.1 4.1c.2 3.7 2.1 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.7-.2 5.6-2.1 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.7-2.1-5.6-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg></a>
+          <a href="https://www.facebook.com/share/1BBGN4gr13/" target="_blank" rel="noopener" aria-label="Locorent auf Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg></a>
+          <a href="https://www.tiktok.com/@locorent" target="_blank" rel="noopener" aria-label="Locorent auf TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.1-2.8V9.1a6.2 6.2 0 1 0 5.4 6.2V8.6a8 8 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7z"/></svg></a>
+        </div>
+      </div>
+      <small>© <span id="year">2026</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <img id="au-print" alt="" />
+  <script>
+    const sb = supabase.createClient(
+      'https://flnjalgqtkqycsaymmbd.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbmphbGdxdGtxeWNzYXltbWJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg4NTkwOTAsImV4cCI6MjA2NDQzNTA5MH0.pPDeWCrjDrOGeHVJy5YmMQFYUGl7nvAyx3uxhQYNH_Q'
+    );
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let user = null, toastTimer;
+    function toast(msg) {
+      const t = $('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    async function copyText(t, ok) {
+      try { await navigator.clipboard.writeText(t); toast(ok); return true; } catch { /* Ersatzweg für alte Browser */ }
+      const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(a); a.select();
+      let done = false; try { done = document.execCommand('copy'); } catch { /* egal */ } a.remove();
+      toast(done ? ok : 'Kopieren hat nicht geklappt.'); return done;
+    }
+
+    /* ---------- Navigation (gleiche Reihenfolge wie auf allen anderen Seiten) ---------- */
+    function renderNav() {
+      $('nav-links').innerHTML = user ? `
+        <a href="index.html">Start</a>
+        <a href="favoriten.html">Favoriten</a>
+        <a href="nachrichten-inbox.html">Nachrichten</a>
+        <a href="buchungen.html">Buchungen</a>
+        <a href="inserate.html">Meine Inserate</a>
+        <a href="profil.html">Profil</a>
+        <a href="#" id="logout-link">Logout</a>` : `
+        <a href="index.html">Start</a>
+        <a href="login.html?redirect=aushang.html">Einloggen</a>
+        <a href="register.html" class="cta">Registrieren</a>`;
+      const lo = $('logout-link');
+      if (lo) lo.addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+    }
+
+    /* ---------- QR-Code (eigener kleiner Encoder: Bytes, Fehlerkorrektur M oder L, Version 1–10) ---------- */
+    const QR = (() => {
+      const ECC = { L: [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18], M: [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26] };  // Korrektur-Bytes je Block
+      const BLK = { L: [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4], M: [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5] };                    // Zahl der Blöcke
+      const raw = (v) => { let r = (16 * v + 128) * v + 64; if (v > 1) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v > 6) r -= 36; } return r >> 3; };
+      const cap = (v, l) => raw(v) - ECC[l][v] * BLK[l][v];
+      // Rechnen im Galois-Feld 256
+      const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z; };
+      function divisor(n) { const r = new Array(n).fill(0); r[n - 1] = 1; let root = 1; for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) { r[j] = mul(r[j], root); if (j + 1 < n) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+      function rest(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; }
+
+      function make(text, level = 'M') {
+        const bytes = [...new TextEncoder().encode(text)];
+        let v = 1; const head = () => 4 + (v < 10 ? 8 : 16);
+        while (v <= 10 && head() + bytes.length * 8 > cap(v, level) * 8) v++;
+        if (v > 10) throw new Error('Text zu lang für den QR-Code');
+        // Bits: Modus „Bytes“, Länge, Inhalt, Auffüllen
+        const bits = []; const put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push((x >>> i) & 1); };
+        put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+        const max = cap(v, level) * 8; put(0, Math.min(4, max - bits.length)); while (bits.length % 8) bits.push(0);
+        const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+        for (let p = 0xec; data.length < max / 8; p ^= 0xec ^ 0x11) data.push(p);
+        // In Blöcke teilen, Fehlerkorrektur anhängen, verschränken
+        const nb = BLK[level][v], ec = ECC[level][v], total = raw(v), short = nb - total % nb, len = Math.floor(total / nb), div = divisor(ec), blocks = [];
+        for (let i = 0, k = 0; i < nb; i++) { const d = data.slice(k, k + len - ec + (i < short ? 0 : 1)); k += d.length; const e = rest(d, div); if (i < short) d.push(null); blocks.push(d.concat(e)); }
+        const out = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach(b => { if (b[i] !== null) out.push(b[i]); });
+        // Muster zeichnen
+        const n = v * 4 + 17, M = Array.from({ length: n }, () => new Array(n).fill(false)), F = Array.from({ length: n }, () => new Array(n).fill(false));
+        const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+        for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+        const finder = (cx, cy) => { for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.max(Math.abs(x), Math.abs(y)), a = cx + x, b = cy + y; if (a >= 0 && a < n && b >= 0 && b < n) set(a, b, d !== 2 && d !== 4); } };
+        finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+        const pos = []; if (v > 1) { const a = Math.floor(v / 7) + 2, step = Math.ceil((n - 13) / (a * 2 - 2)) * 2; pos.push(6); for (let p = n - 7; pos.length < a; p -= step) pos.splice(1, 0, p); }
+        pos.forEach((x, i) => pos.forEach((y, j) => { const e = pos.length - 1; if ((i === 0 && j === 0) || (i === 0 && j === e) || (i === e && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+        const format = (mask) => {
+          const d = ((level === 'L' ? 1 : 0) << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+          const b = ((d << 10) | r) ^ 0x5412, bit = (i) => ((b >>> i) & 1) !== 0;
+          for (let i = 0; i <= 5; i++) set(8, i, bit(i)); set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+          for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i)); for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i)); set(8, n - 8, true);
+        };
+        format(0);
+        if (v > 6) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25); const b = (v << 12) | r; for (let i = 0; i < 18; i++) { const d = ((b >>> i) & 1) !== 0, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, d); set(c, a, d); } }
+        // Daten im Zickzack eintragen
+        let k = 0;
+        for (let right = n - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let t = 0; t < n; t++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - t : t; if (!F[y][x] && k < out.length * 8) { M[y][x] = ((out[k >>> 3] >>> (7 - (k & 7))) & 1) !== 0; k++; } } }
+        // Beste Maske suchen
+        const MASK = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+        const flip = (m) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && MASK[m](x, y)) M[y][x] = !M[y][x]; };
+        const penalty = () => {
+          let p = 0, dark = 0;
+          for (const line of [(a, b) => M[a][b], (a, b) => M[b][a]]) for (let a = 0; a < n; a++) {
+            let run = 0, last = null, s = '';
+            for (let b = 0; b < n; b++) { const c = line(a, b); s += c ? '1' : '0'; if (c === last) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else { run = 1; last = c; } }
+            for (let i = s.indexOf('1011101'); i >= 0; i = s.indexOf('1011101', i + 1)) { if (/^0*$/.test(s.slice(Math.max(0, i - 4), i)) || /^0*$/.test(s.slice(i + 7, i + 11))) p += 40; }
+          }
+          for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (M[y][x]) dark++; if (x < n - 1 && y < n - 1 && M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3; }
+          return p + Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+        };
+        let best = 0, low = Infinity;
+        for (let m = 0; m < 8; m++) { flip(m); format(m); const p = penalty(); if (p < low) { low = p; best = m; } flip(m); }
+        flip(best); format(best);
+        return { n, on: (x, y) => M[y][x], version: v };
+      }
+      // Auf eine Zeichenfläche malen: helle Ruhezone gehört dazu
+      function draw(ctx, text, x, y, size, { level = 'M', dark = '#12392a', quiet = 3 } = {}) {
+        const q = make(text, level), c = Math.max(1, Math.floor(size / (q.n + 2 * quiet))), off = Math.floor((size - q.n * c) / 2);
+        x = Math.round(x); y = Math.round(y);   // ganze Bildpunkte je Kästchen, damit der Code auch klein gedruckt lesbar bleibt
+        ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size); ctx.fillStyle = dark;
+        for (let r = 0; r < q.n; r++) for (let i = 0; i < q.n; i++) if (q.on(i, r)) ctx.fillRect(x + off + i * c, y + off + r * c, c, c);
+        return q;
+      }
+      return { make, draw };
+    })();
+
+    /* ---------- Aushang zeichnen (A4 mit 200 Punkten pro Zoll) ---------- */
+    const W = 1654, H = 2339, M = 104;
+    const INK = '#14281c', MUTED = '#52675a', FOREST = '#1e5a3a', GREEN = '#1f7a3a', LIME = '#d8ff5c';
+    const DIS = "'Bricolage Grotesque', Figtree, Arial, sans-serif", TXT = 'Figtree, Arial, sans-serif';
+    function font(x, weight, size, fam) { x.font = `${weight} ${size}px ${fam}`; if ('letterSpacing' in x) x.letterSpacing = (fam === DIS ? -0.03 * size : 0) + 'px'; }
+    function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+    // Text umbrechen, höchstens n Zeilen; zu lange Wörter werden getrennt
+    function lines(x, text, max, n) {
+      const out = []; let cur = '', broken = false;
+      for (let w of String(text).replace(/(\d) (?=\S)/g, '$1\u00a0').split(/[ \t\n]+/).filter(Boolean)) {   // „4 Personen“ bleibt zusammen
+        if (x.measureText(cur ? cur + ' ' + w : w).width <= max) { cur = cur ? cur + ' ' + w : w; continue; }
+        if (cur) out.push(cur);
+        while (x.measureText(w).width > max && w.length > 2) { let i = w.length - 1; while (i > 1 && x.measureText(w.slice(0, i) + '-').width > max) i--; out.push(w.slice(0, i) + '-'); w = w.slice(i); broken = true; }
+        cur = w;
+      }
+      if (cur) out.push(cur);
+      // Kein einzelner Rest wie „m“ in der letzten Zeile
+      if (out.length > 1 && out[out.length - 1].length < 4) { const p = out[out.length - 2].split(' '); if (p.length > 1) { const t = p[p.length - 1] + ' ' + out[out.length - 1]; if (x.measureText(t).width <= max) { p.pop(); out[out.length - 2] = p.join(' '); out[out.length - 1] = t; } } }
+      if (out.length > n) { broken = true; out.length = n; let s = out[n - 1]; while (s && x.measureText(s + ' …').width > max) s = s.slice(0, -1); out[n - 1] = s.trim() + ' …'; }
+      out.broken = broken; return out;
+    }
+    // Größte Schrift, bei der der Text in n Zeilen passt
+    function fit(x, text, max, n, from, to, weight, fam) {
+      for (let s = from; s >= to; s -= 4) { font(x, weight, s, fam); const l = lines(x, text, max, n); if (!l.broken) return { s, l }; }
+      font(x, weight, to, fam); return { s: to, l: lines(x, text, max, n) };
+    }
+    function logo(x, px, base, fs) {
+      font(x, 800, fs, DIS); if ('letterSpacing' in x) x.letterSpacing = (-0.035 * fs) + 'px';
+      const leaf = 0.7 * fs, lx = px + x.measureText('l').width - 0.015 * fs;
+      x.fillStyle = FOREST; x.fillText('l', px, base); x.fillText('corent', lx + leaf - 0.035 * fs, base);
+      x.save(); x.translate(lx, base - leaf + 0.07 * fs); x.scale(leaf / 100, leaf / 100);
+      x.fill(new Path2D('M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z'));
+      x.strokeStyle = LIME; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D('M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56')); x.restore();
+    }
+    function photo(x, im, a, b, w, h, r) {
+      x.save(); rr(x, a, b, w, h, r); x.clip();
+      const iw = im.naturalWidth, ih = im.naturalHeight, k = Math.max(w / iw, h / ih);
+      x.fillStyle = '#e3ece0'; x.fillRect(a, b, w, h); x.drawImage(im, a + (w - iw * k) / 2, b + (h - ih * k) / 2, iw * k, ih * k); x.restore();
+    }
+    /* s: kick, title, text, photos[], price, unit, extra, place, rows[], url, strips, stripTitle, stripSub */
+    function poster(x, s) {
+      x.save(); x.setLineDash([]); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+      const CW = W - 2 * M, SH = 372, bottom = s.strips ? H - SH - 52 : H - 190;
+      logo(x, M, 156, 84);
+      font(x, 600, 38, TXT); x.fillStyle = MUTED; x.textAlign = 'right'; x.fillText('Mieten statt kaufen', W - M, 150); x.textAlign = 'left';
+      let y = 232;
+      if (s.kick) { font(x, 800, 42, TXT); const kw = Math.min(CW, x.measureText(s.kick).width + 72); x.fillStyle = LIME; rr(x, M, y, kw, 82, 41); x.fill(); x.fillStyle = FOREST; x.fillText(s.kick, M + 36, y + 56, CW - 72); y += 82; }
+      const t = fit(x, s.title || ' ', CW, 2, s.photos.length ? 176 : 216, 92, 800, DIS);
+      font(x, 800, t.s, DIS); x.fillStyle = INK; y += 34; t.l.forEach(l => { y += t.s * 0.98; x.fillText(l, M, y); }); y += t.s * 0.24;
+      if (s.text) { let f = fit(x, s.text, CW, 1, 50, 42, 500, TXT); if (f.l.broken) f = fit(x, s.text, CW, 2, 50, 42, 500, TXT); x.fillStyle = MUTED; y += 12; f.l.forEach(l => { y += f.s * 1.24; x.fillText(l, M, y); }); y += 18; }
+      y += 34;
+      // Untere Reihe: links Preis oder Liste, rechts der QR-Code
+      const QS = s.photos.length ? 500 : 720, LAB = 92, rowH = QS + LAB, top = Math.max(y, bottom - rowH);
+      if (s.photos.length) {
+        const ph = top - 48 - y, g = 24, n = s.photos.length;
+        if (ph > 160) { const pw = (CW - g * (n - 1)) / n; s.photos.forEach((im, i) => photo(x, im, M + i * (pw + g), y, pw, ph, 44)); }
+      }
+      const qx = W - M - QS, qy = s.photos.length ? top : Math.max(y, top - (top - y) / 2);
+      x.fillStyle = LIME; rr(x, qx, qy, QS, rowH, 46); x.fill();
+      x.fillStyle = '#fff'; rr(x, qx + 16, qy + 16, QS - 32, QS - 32, 32); x.fill();
+      QR.draw(x, s.url, qx + 30, qy + 30, QS - 60, { level: 'M' });
+      font(x, 800, 42, TXT); x.fillStyle = FOREST; x.textAlign = 'center'; x.fillText('Scannen und ansehen', qx + QS / 2, qy + QS + 52, QS - 40); x.textAlign = 'left';
+      const lw = qx - M - 64; let ly = qy;
+      if (s.price) {
+        const p = fit(x, s.price, lw, 1, 250, 120, 800, DIS); font(x, 800, p.s, DIS); x.fillStyle = GREEN; ly += p.s * 0.8; x.fillText(s.price, M, ly, lw);
+        font(x, 700, 60, TXT); x.fillStyle = INK; ly += 78; x.fillText(s.unit, M, ly, lw);
+        if (s.extra) { font(x, 500, 44, TXT); x.fillStyle = MUTED; lines(x, s.extra, lw, 2).forEach(l => { ly += 60; x.fillText(l, M, ly); }); }
+        ly += 34;
+      }
+      if (s.rows.length) {
+        const max = Math.floor((rowH + 10) / 98), rows = s.rows.slice(0, max);
+        rows.forEach((r, i) => {
+          if (i) { x.strokeStyle = 'rgba(20,40,28,.16)'; x.lineWidth = 3; x.beginPath(); x.moveTo(M, ly); x.lineTo(M + lw, ly); x.stroke(); }
+          let pw = 0; if (r.p) { font(x, 800, 46, DIS); x.fillStyle = GREEN; pw = x.measureText(r.p).width + 28; x.textAlign = 'right'; x.fillText(r.p, M + lw, ly + 64); x.textAlign = 'left'; }
+          else { x.fillStyle = LIME; x.beginPath(); x.arc(M + 24, ly + 50, 24, 0, 7); x.fill(); x.strokeStyle = FOREST; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(M + 13, ly + 51); x.lineTo(M + 21, ly + 59); x.lineTo(M + 36, ly + 42); x.stroke(); }
+          const off = r.p ? 0 : 70; font(x, 600, 44, TXT); x.fillStyle = INK; x.fillText(lines(x, r.t, lw - pw - off, 1)[0] || '', M + off, ly + 64); ly += 98;
+        });
+      }
+      if (s.place && ly + 70 < qy + rowH) {
+        ly = Math.max(ly + 56, s.price ? qy + rowH - 26 : ly + 56);
+        x.save(); x.translate(M, ly - 46); x.scale(2.4, 2.4); x.strokeStyle = FOREST; x.lineWidth = 2; x.lineJoin = 'round'; x.stroke(new Path2D('M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z')); x.beginPath(); x.arc(12, 9.5, 2.5, 0, 7); x.stroke(); x.restore();
+        font(x, 700, 48, TXT); x.fillStyle = INK; x.fillText(lines(x, s.place, lw - 72, 1)[0] || '', M + 66, ly);
+      }
+      // Unten: Abreißzettel oder Adresse
+      if (s.strips) {
+        const y0 = H - SH, n = 7, w = W / n;
+        x.strokeStyle = '#8fa396'; x.lineWidth = 3; x.lineCap = 'butt'; x.setLineDash([16, 12]);
+        x.beginPath(); x.moveTo(0, y0); x.lineTo(W, y0); for (let i = 1; i < n; i++) { x.moveTo(i * w, y0); x.lineTo(i * w, H); } x.stroke(); x.setLineDash([]);
+        x.textAlign = 'center';
+        for (let i = 0; i < n; i++) {
+          const cx = i * w + w / 2, edge = (i === 0 ? 1 : i === n - 1 ? -1 : 0) * 8; let b = y0 + 8;
+          QR.draw(x, s.url, cx + edge - 104, b, 208, { level: 'L', quiet: 2 }); b += 204;
+          const f = fit(x, s.stripTitle, w - 34, 2, 25, 19, 700, TXT); x.fillStyle = INK; f.l.forEach(l => { b += 28; x.fillText(l, cx + edge, b); });
+          if (s.stripSub) { font(x, 800, 25, TXT); x.fillStyle = GREEN; b += 32; x.fillText(s.stripSub, cx + edge, b, w - 28); }
+          font(x, 600, 22, TXT); x.fillStyle = MUTED; b += 31; x.fillText('locorent.de', cx + edge, b);
+        }
+      } else {
+        x.fillStyle = FOREST; rr(x, M, H - 160, CW, 96, 48); x.fill(); const a = 'Kostenlos anfragen auf ', c = 'www.locorent.de'; font(x, 800, 44, TXT); const wc = x.measureText(c).width; font(x, 600, 44, TXT); const wa = x.measureText(a).width, x0 = (W - wa - wc) / 2; x.fillStyle = '#fff'; x.fillText(a, x0, H - 97); font(x, 800, 44, TXT); x.fillStyle = LIME; x.fillText(c, x0 + wa, H - 97);
+      }
+      x.restore();
+    }
+
+    /* ---------- Daten ---------- */
+    const SITE = 'https://www.locorent.de/';
+    let mine = [], mode = 'loco', seq = 0, drawT;
+    const nf = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(+n) ? 0 : 2 }).format(n);
+    const town = (l) => String(l.city || l.location || '').split(',')[0].trim();
+    const cache = new Map();
+    // Fremde Bilder nur mit Freigabe laden, sonst ließe sich das Blatt nicht speichern
+    function img(src) {
+      if (!cache.has(src)) cache.set(src, new Promise((res) => {
+        const i = new Image(); const far = /^https?:/.test(src);
+        if (far) i.crossOrigin = 'anonymous';
+        i.onload = () => res(i); i.onerror = () => res(null);
+        i.src = far ? src + (src.includes('?') ? '&' : '?') + 'aushang=1' : src;
+      }));
+      return cache.get(src);
+    }
+    const shot = (l) => { const u = (Array.isArray(l.image_urls) ? l.image_urls : [])[0]; try { return u && new URL(u).protocol === 'https:' ? u : ''; } catch { return ''; } };
+    const one = () => mine.find(l => String(l.id) === $('listing').value) || null;
+
+    function defaults() {
+      const l = one();
+      const d = mode === 'one' && l ? ['Zu vermieten', l.title || '', ''] : mode === 'all' ? ['Aus der Nachbarschaft', 'Das kannst du bei mir leihen', ''] : ['Für die Nachbarschaft', 'Brauchst du etwas nur kurz?', 'Leih es dir bei Leuten aus deiner Nähe, statt es zu kaufen.'];
+      ['kick', 'title', 'text'].forEach((k, i) => { $('t-' + k).value = d[i].slice(0, $('t-' + k).maxLength); }); counters();
+    }
+    function counters() { ['kick', 'title', 'text'].forEach(k => { $('c-' + k).textContent = `${$('t-' + k).value.length} / ${$('t-' + k).maxLength}`; }); }
+
+    async function spec() {
+      const l = one(), s = { kick: $('t-kick').value.trim(), title: $('t-title').value.trim(), text: $('t-text').value.trim(), photos: [], rows: [], strips: $('s-strips').checked, url: SITE + '?quelle=aushang', stripTitle: 'Mieten statt kaufen', stripSub: '' };
+      let pics = [];
+      if (mode === 'one' && l) {
+        s.url = `${SITE}mietobjekt.html?id=${encodeURIComponent(l.id)}&quelle=aushang`; pics = [shot(l)];
+        s.stripTitle = s.title || l.title; s.place = town(l) ? 'Abholung in ' + town(l) : '';
+        if ($('s-price').checked && l.price_per_day > 0) {
+          s.price = nf(l.price_per_day); s.unit = 'pro Tag'; s.stripSub = nf(l.price_per_day) + ' / Tag';
+          s.extra = [l.price_weekend > 0 ? 'Wochenende ' + nf(l.price_weekend) : '', l.price_week > 0 ? 'Woche ' + nf(l.price_week) : ''].filter(Boolean).join(' · ');
+        }
+      } else if (mode === 'all') {
+        const act = mine.filter(m => m.is_available !== false);
+        s.url = `${SITE}vermieter-profil.html?id=${encodeURIComponent(user.id)}&quelle=aushang`; s.stripTitle = 'Leihen in der Nachbarschaft';
+        pics = act.map(shot).filter(Boolean).slice(0, 3);
+        const room = $('s-photo').checked && pics.length ? 6 : 8, more = act.length - room;
+        s.rows = act.slice(0, more > 0 ? room - 1 : room).map(m => ({ t: m.title, p: $('s-price').checked && m.price_per_day > 0 ? nf(m.price_per_day) : '' }));
+        if (more > 0) s.rows.push({ t: `und ${more + 1} weitere Angebote`, p: '' });
+        s.place = '';
+      } else {
+        pics = ['kat-werkzeug.jpg', 'kat-party.jpg', 'kat-camping.jpg'];
+        s.rows = ['Bohrmaschine, Partyzelt, Zelt …', 'Direkt beim Nachbarn abholen', 'Anmelden und suchen kostenlos', 'Selbst vermieten geht auch'].map(t => ({ t, p: '' }));
+        s.stripTitle = 'Leihen in der Nachbarschaft';
+      }
+      if ($('s-photo').checked) s.photos = (await Promise.all(pics.filter(Boolean).map(img))).filter(Boolean);
+      return s;
+    }
+    // Fertiges Bild liegt nach jedem Zeichnen bereit: iPhones öffnen das Teilen-Menü nur direkt beim Antippen
+    let busy = Promise.resolve(), out = null;
+    async function render() {
+      out = null;
+      const n = ++seq;
+      try { await Promise.all([document.fonts.load("800 100px 'Bricolage Grotesque'"), document.fonts.load('700 40px Figtree'), document.fonts.load('500 40px Figtree')]); } catch { /* Ersatzschrift */ }
+      const s = await spec(); if (n !== seq) return;
+      const x = $('paper').getContext('2d'); poster(x, s);
+      window.auSpec = { url: s.url, photos: s.photos.length };
+      const b = await blob('image/jpeg', 0.92); if (n !== seq || !b) return;
+      const bytes = new Uint8Array(await b.arrayBuffer()); if (n !== seq) return;
+      out = { jpg: b, bytes };
+      const p = $('au-print'); if (p.src.startsWith('blob:')) URL.revokeObjectURL(p.src); p.src = URL.createObjectURL(b);
+    }
+    const draw = () => { clearTimeout(drawT); drawT = setTimeout(() => { drawT = 0; busy = render().catch(e => console.error(e)); }, 60); };
+    const ready = async () => { if (drawT) { clearTimeout(drawT); drawT = 0; busy = render().catch(e => console.error(e)); } await busy; };
+    const blob = (type, q) => new Promise((r) => { try { $('paper').toBlob(r, type, q); } catch (e) { console.error(e); r(null); } });
+
+    /* ---------- Einstellungen ---------- */
+    function gate(html) { $('gate').innerHTML = html; $('gate').hidden = !html; }
+    function setMode(m, keep) {
+      mode = m;
+      document.querySelectorAll('input[name=mode]').forEach(r => { r.checked = r.value === m; });
+      $('f-list').hidden = !(m === 'one' && mine.length);
+      $('w-price').hidden = m === 'loco';
+      const back = encodeURIComponent('aushang.html' + location.search);
+      if (m !== 'loco' && !user) gate(`Für deine eigenen Inserate <a href="login.html?redirect=${back}">logg dich bitte ein</a>. Bis dahin siehst du ein Muster.`);
+      else if (m !== 'loco' && !mine.length) gate('Du hast noch kein Inserat. <a href="inserate.html#neu">Stell zuerst etwas ein</a>, dann kannst du es hier ausdrucken.');
+      else if (m === 'one' && one() && one().is_available === false) gate('Dieses Inserat ist gerade pausiert. <a href="inserate.html">Schalte es frei</a>, bevor du den Aushang aufhängst.');
+      else gate('');
+      if (m !== 'loco' && !mine.length) mode = 'loco';
+      if (!keep) defaults();
+      draw();
+    }
+    document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => setMode(r.value)));
+    $('listing').addEventListener('change', () => setMode('one'));
+    ['kick', 'title', 'text'].forEach(k => $('t-' + k).addEventListener('input', () => { counters(); draw(); }));
+    ['s-photo', 's-price', 's-strips'].forEach(id => $(id).addEventListener('change', draw));
+
+    /* ---------- Drucken, PDF, Bild ---------- */
+    const fileName = (ext) => 'locorent-aushang' + (mode === 'one' && one() ? '-' + String(one().title).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) : '') + '.' + ext;
+    // Eine A4-Seite mit dem Bild darin
+    function pdf(bytes, w, h) {
+      const enc = (s) => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; };
+      const parts = [], off = []; let len = 0; const push = (p) => { const b = typeof p === 'string' ? enc(p) : p; parts.push(b); len += b.length; };
+      const obj = (n, ...p) => { off[n] = len; push(`${n} 0 obj\n`); p.forEach(push); push('\nendobj\n'); };
+      const c = 'q 595.28 0 0 841.89 0 0 cm /I Do Q';
+      push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /I 4 0 R >> >> /Contents 5 0 R >>');
+      obj(4, `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`, bytes, '\nendstream');
+      obj(5, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`); obj(6, '<< /Title (Locorent Aushang) /Producer (www.locorent.de) >>');
+      const at = len; push('xref\n0 7\n0000000000 65535 f \n' + [1, 2, 3, 4, 5, 6].map(n => String(off[n]).padStart(10, '0') + ' 00000 n \n').join(''));
+      push(`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${at}\n%%EOF`);
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+    // Am Handy über das Teilen-Menü (dort gibt es auch „Drucken“ und „In Dateien sichern“), am PC als Download
+    async function give(b, name) {
+      const f = new File([b], name, { type: b.type });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], title: 'Aushang' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Gespeichert.');
+    }
+    const fail = () => toast('Das hat nicht geklappt. Versuch es ohne Fotos.');
+    $('b-print').addEventListener('click', async () => { await ready(); try { await $('au-print').decode(); } catch { /* egal */ } window.print(); });
+    const make = (kind) => { if (!out) return fail(); give(kind === 'pdf' ? pdf(out.bytes, W, H) : out.jpg, fileName(kind)); };
+    ['pdf', 'jpg'].forEach(kind => $(kind === 'pdf' ? 'b-pdf' : 'b-img').addEventListener('click', () => { if (out && !drawT) make(kind); else ready().then(() => make(kind)); }));
+
+    /* ---------- Start ---------- */
+    if (matchMedia('(pointer: coarse)').matches) $('au-hint').textContent += ' Öffnet sich am Handy kein Druckfenster, tippe auf „PDF“ und wähle dort „Drucken“.';
+    async function init() {
+      defaults(); draw();
+      const want = new URLSearchParams(location.search).get('id');
+      try {
+        const { data } = await sb.auth.getSession(); user = data?.session?.user || null;
+        if (user) {
+          const base = 'id,title,price_per_day,city,image_urls,is_available';
+          const q = (c) => sb.from('listings').select(c).eq('user_id', user.id).order('created_at', { ascending: false }).limit(200);
+          let r = await q(base + ',price_weekend,price_week'); if (r.error) r = await q(base);
+          mine = r.data || [];
+          mine.forEach(l => { const o = document.createElement('option'); o.value = l.id; o.textContent = (l.title || 'Ohne Titel') + (l.is_available === false ? ' (pausiert)' : ''); $('listing').appendChild(o); });
+        }
+      } catch (e) { console.error(e); }
+      renderNav();
+      if (want && mine.some(l => String(l.id) === want)) $('listing').value = want;
+      if (mine.length) setMode('one'); else if (want) setMode('one');
+    }
+    init();
+  </script>
+  <nav class="lr-tabbar" aria-label="Schnellnavigation">
+    <a href="index.html"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Start</a>
+    <a href="favoriten.html"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg>Favoriten</a>
+    <a href="vermieter-werden.html" id="lr-tab-add" class="lr-add" aria-label="Inserat aufgeben"><span class="lr-pl"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Inserieren</a>
+    <a href="nachrichten-inbox.html" id="lr-tab-msg"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Nachrichten</a>
+    <a href="login.html" id="lr-tab-profile"><svg class="lr-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</a>
+  </nav>
+</body>
+</html>

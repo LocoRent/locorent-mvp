@@ -6,6 +6,8 @@
 (() => {
   'use strict';
   const P = {
+    qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v2.5M14 20h2.5M20 20h-1"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20"/>',
     package: '<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9M7.8 5.3l8.4 4.5"/>',
     pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     truck: '<path d="M2.5 6h11v10h-11z"/><path d="M13.5 9.5h4l3 3.5v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
@@ -104,7 +106,7 @@
   };
   // Emoji → Icon. Emojis ohne Eintrag bleiben stehen; Einträge mit '' werden still entfernt.
   const MAP = {
-    '📦': 'package', '📍': 'pin', '🚚': 'truck', '🚛': 'truck', '💶': 'euro', '💸': 'euro', '💳': 'card', '✅': 'check',
+    '🔳': 'qr', '📚': 'book', '📖': 'book', '📦': 'package', '📍': 'pin', '🚚': 'truck', '🚛': 'truck', '💶': 'euro', '💸': 'euro', '💳': 'card', '✅': 'check',
     '📅': 'calendar', '💬': 'chat', '🤝': 'handshake', '📷': 'camera', '📸': 'camera', '📝': 'pencil', '✏': 'pencil', '✍': 'pencil',
     '⏳': 'hourglass', '⌛': 'hourglass', '🕒': 'clock', '⏰': 'clock', '🎉': 'party', '💡': 'bulb', '⚡': 'zap', '👁': 'eye', '🙈': 'eyeoff',
     '🔗': 'link', '⚠': 'alert', '🏠': 'home', '⭐': 'star', '📋': 'clipboard', '🌿': 'leaf', '🌱': 'leaf', '♻': 'repeat', '💚': 'heart',

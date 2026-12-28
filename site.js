@@ -49,7 +49,7 @@
     document.body.classList.add('lr-has-band');
   }
   // Listen-Seiten: am PC volle Breite
-  if (['favoriten.html', 'kategorien.html', 'search_results.html', 'gesuche.html', 'inserate.html', 'angebote_neueste.html', 'angebote_beliebte.html', 'mieten.html', 'vermieter-profil.html', 'agb.html', 'datenschutz.html', 'kontakt.html', 'hilfe-faq.html', 'mission.html', 'sicher-mieten.html', 'so-funktionierts.html', 'social-media.html', 'vermieter-tipps.html', 'vermieter-werden.html', 'gewinnspiel.html', 'buchungen.html', 'bewertungen.html', 'bewertung-schreiben.html', 'bearbeiten.html', '404.html'].includes(page)) document.body.classList.add('lr-wide');
+  if (['favoriten.html', 'kategorien.html', 'search_results.html', 'gesuche.html', 'inserate.html', 'angebote_neueste.html', 'angebote_beliebte.html', 'mieten.html', 'vermieter-profil.html', 'agb.html', 'datenschutz.html', 'kontakt.html', 'hilfe-faq.html', 'mission.html', 'sicher-mieten.html', 'so-funktionierts.html', 'social-media.html', 'vermieter-tipps.html', 'vermieter-werden.html', 'verleiher.html', 'anlaesse.html', 'aushang.html', 'steuern-versicherung.html', 'gewinnspiel.html', 'buchungen.html', 'bewertungen.html', 'bewertung-schreiben.html', 'bearbeiten.html', '404.html'].includes(page)) document.body.classList.add('lr-wide');
   // Seiten mit eigener Suchleiste brauchen die Lupe oben nicht
   if (page === 'index.html' || page === '' || page === 'search_results.html') document.body.classList.add('lr-own-search');
 
@@ -113,12 +113,13 @@
     const main = loggedIn
       ? `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('nachrichten-inbox.html', 'chat', 'Nachrichten')}${row('favoriten.html', 'heart', 'Favoriten')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`
       : `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`;
-    const discover = `<div class="lr-sh-g"><h4>Entdecken</h4>${row('kategorien.html', 'grid', 'Kategorien')}${row('gesuche.html', 'search', 'Gesuche')}${row('angebote_neueste.html', 'sparkles', 'Neu eingestellt')}${row('angebote_beliebte.html', 'star', 'Beliebt')}${window.lrGw && window.lrGw.active() ? row('gewinnspiel.html', 'gift', 'Gewinnspiel <em class="lr-sh-new">Live</em>') : ''}</div>`;
+    const discover = `<div class="lr-sh-g"><h4>Entdecken</h4>${row('kategorien.html', 'grid', 'Kategorien')}${row('anlaesse.html', 'clipboard', 'Was hast du vor?')}${row('gesuche.html', 'search', 'Gesuche')}${row('angebote_neueste.html', 'sparkles', 'Neu eingestellt')}${row('angebote_beliebte.html', 'star', 'Beliebt')}${window.lrGw && window.lrGw.active() ? row('gewinnspiel.html', 'gift', 'Gewinnspiel <em class="lr-sh-new">Live</em>') : ''}</div>`;
     const mine = loggedIn ? `<div class="lr-sh-g"><h4>Mein Bereich</h4>${row('buchungen.html', 'calendar', 'Meine Buchungen')}${row('profil.html#statistik', 'award', 'Statistik &amp; Abzeichen')}${row('profil.html#einstellungen', 'settings', 'Einstellungen')}</div>` : '';
+    const rent = `<div class="lr-sh-g"><h4>Vermieten</h4>${row('vermieter-tipps.html', 'bulb', 'Tipps für Vermieter')}${row('aushang.html', 'qr', 'Aushang mit QR-Code')}${row('verleiher.html', 'building', 'Für Verleiher &amp; Vereine')}${row('steuern-versicherung.html', 'file', 'Steuern &amp; Versicherung')}</div>`;
     const help = `<div class="lr-sh-g"><h4>Hilfe &amp; Infos</h4>${row('so-funktionierts.html', 'info', 'So funktioniert’s')}${row('sicher-mieten.html', 'shield', 'Sicher mieten')}${row('hilfe-faq.html', 'help', 'Hilfe &amp; FAQ')}${row('kontakt.html', 'mail', 'Kontakt')}</div>`;
     const appRow = (window.lrInstalled && window.lrInstalled()) ? '' : `<button type="button" class="lr-sh-app" id="lr-sh-app"><span class="lr-sh-ic">${I('phone')}</span><span><b>Locorent als App installieren</b><small id="lr-sh-app-t">Mit Push-Mitteilungen bei neuen Nachrichten</small></span></button>`;
     const out = loggedIn ? `<a href="#" class="lr-sh-out" id="lr-logout">${I('logout')}Abmelden</a>` : '';
-    box.innerHTML = head + main + discover + mine + help + appRow + out;
+    box.innerHTML = head + main + discover + mine + rent + help + appRow + out;
     box.querySelectorAll('a[href]').forEach(a => {
       const h = (a.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
       if (h && h === page && !a.classList.contains('lr-sh-me') && !(a.getAttribute('href') || '').includes('#')) a.setAttribute('aria-current', 'page');
@@ -245,7 +246,7 @@
       mega = document.createElement('div');
       mega.className = 'lr-mega'; mega.id = 'lr-mega'; mega.hidden = true;
       mega.innerHTML = `<div class="lr-mega-grid">${CATS.map(([k, l, i]) => `<a href="search_results.html?category=${k}">${window.lrIcon ? window.lrIcon(i) : ''}<span>${l.replace(/&/g, '&amp;')}</span></a>`).join('')}</div>
-        <div class="lr-mega-foot"><a href="kategorien.html">Alle Kategorien mit Fotos ansehen →</a><a href="gesuche.html">Nichts dabei? Gesuch aufgeben →</a></div>`;
+        <div class="lr-mega-foot"><a href="kategorien.html">Alle Kategorien mit Fotos →</a><a href="anlaesse.html">Checklisten: Was hast du vor? →</a><a href="gesuche.html">Nichts dabei? Gesuch aufgeben →</a></div>`;
       bar.appendChild(mega);
       mega.addEventListener('mouseenter', () => clearTimeout(tClose));
       mega.addEventListener('mouseleave', () => { tClose = setTimeout(close, 220); });
