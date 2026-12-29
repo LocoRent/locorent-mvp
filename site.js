@@ -129,6 +129,64 @@
     } catch { /* nur Komfort */ }
   });
 
+  /* ---------- Fotos füllen ihr Feld ganz aus und sind trotzdem vollständig zu sehen ---------- */
+  // Hat ein Foto eine andere Form als das Feld, läuft es am Rand einfach weiter: Der äußerste Streifen wird gespiegelt, auf den
+  // freien Platz gezogen und nach außen immer weicher. Gezeichnet wird klein (120 bis 240 Punkte breit), das geht schnell.
+  const FOTO = '.oc-img img, .stage .main-img, .p-inserate .thumb img, .p-bearbeiten .thumb img';
+  const leinwand = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; };
+  const STUFEN = [[35, -0.12, 0.02], [18, 0.02, 0.3], [9, 0.2, 0.7]]; // [Breite der weichen Fassung in Punkten, ab wo, ab wo voll] – gezählt von der Foto-Kante nach außen, minus = innen
+  const fKlein = STUFEN.map(leinwand), fWeich = leinwand(); // Hilfsflächen, werden wiederverwendet
+  // Platz des ganzen Fotos im Feld W × H, unten = Streifen, den am Handy das weiße Blatt verdeckt
+  const fotoPlatz = (r, W, H, unten = 0) => { const h0 = H - unten, w = Math.min(W, h0 * r), h = Math.min(h0, W / r); return [(W - w) / 2, (h0 - h) / 2, w, h]; };
+  function fotoGrund(img, W, H, [l, t, w, h], c) {
+    c = c || document.createElement('canvas'); c.width = W; c.height = H;
+    w = Math.min(W, Math.ceil(l + w) - (l = Math.floor(l))); h = Math.min(H, Math.ceil(t + h) - (t = Math.floor(t))); // ganze Punkte, sonst bleibt an der Kante ein heller Strich
+    const x = c.getContext('2d'), re = W - l - w, u = H - t - h, streifen = (n) => Math.max(1, n * 0.25), fein = W > 200 ? 'high' : 'medium'; x.imageSmoothingQuality = 'high';
+    x.drawImage(img, l, t, w, h); x.imageSmoothingQuality = fein;
+    // links, rechts, dann oben und unten: jeweils den äußersten Streifen des Fotos gespiegelt nach außen ziehen
+    if (l) { const p = streifen(l); x.setTransform(-1, 0, 0, 1, l, 0); x.drawImage(c, l + 1, t, p, h, 0, t, l, h); }
+    if (re) { const p = streifen(re); x.setTransform(-1, 0, 0, 1, W, 0); x.drawImage(c, l + w - 1 - p, t, p, h, 0, t, re, h); }
+    if (t) { const p = streifen(t); x.setTransform(1, 0, 0, -1, 0, t); x.drawImage(c, 0, t + 1, W, p, 0, 0, W, t); }
+    if (u) { const p = streifen(u); x.setTransform(1, 0, 0, -1, 0, H); x.drawImage(c, 0, t + h - 1 - p, W, p, 0, 0, W, u); }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    let vor = c; // jede weichere Fassung entsteht aus der vorigen
+    STUFEN.forEach(([k, a, b], i) => {
+      const [s, sx] = fKlein[i]; s.width = k; s.height = Math.max(3, Math.round(k * H / W)); sx.imageSmoothingQuality = fein; sx.drawImage(vor, 0, 0, k, s.height); vor = s;
+      [[l, re, W, 0], [t, u, 0, H]].forEach(([v, n, bw, bh]) => { // erst links und rechts, dann oben und unten
+        if (!v && !n) return; const L = bw || bh, [f, fx] = fWeich; f.width = W; f.height = H; fx.imageSmoothingQuality = fein; fx.drawImage(s, 0, 0, W, H);
+        const g = fx.createLinearGradient(0, 0, bw, bh); [[0, v ? 1 : 0], [v * (1 - b), v ? 1 : 0], [v * (1 - a), 0], [L - n * (1 - a), 0], [L - n * (1 - b), n ? 1 : 0], [L, n ? 1 : 0]].forEach(([d, o]) => g.addColorStop(Math.max(0, Math.min(1, d / L)), `rgba(0,0,0,${o})`));
+        fx.globalCompositeOperation = 'destination-in'; fx.fillStyle = g; fx.fillRect(0, 0, W, H); x.drawImage(f, 0, 0);
+      });
+    });
+    return c;
+  }
+  // Beim Scrollen kommen oft mehrere Fotos auf einmal: pro Bild nur eins zeichnen, dann ruckelt nichts
+  const fotoReihe = []; let fotoLaeuft = false;
+  const fotoWeiter = () => { const j = fotoReihe.shift(); fotoLaeuft = !!j; if (!j) return; try { fotoGrund(...j); } catch { /* dann bleibt die helle Fläche */ } requestAnimationFrame(fotoWeiter); };
+  // Jedes Feld wird beobachtet: Handy gedreht, Fenster schmaler oder Karte höher geworden → das Foto wird neu eingepasst
+  const fotoStand = new WeakMap(); // Feld → zuletzt gezeichneter Stand
+  const fotoAuge = 'ResizeObserver' in window ? new ResizeObserver((l) => l.forEach((e) => { const i = e.target.querySelector(':scope > img'); if (i && i.complete) ganzesFoto(i); })) : null;
+  function ganzesFoto(img) {
+    try {
+      const box = img.parentElement, r = img.naturalWidth / img.naturalHeight, bh = box.clientHeight, bw = box.clientWidth;
+      if (!(r > 0) || img.currentSrc.startsWith('data:image/svg')) return; // noch nicht geladen oder nur das Platzhalter-Bild
+      const zu = parseFloat(getComputedStyle(box).getPropertyValue('--blatt')) || 0; // so viel verdeckt am Handy das weiße Blatt unten
+      const f = bw / bh, q = f > 0 && f < 20 ? f : 0.8, stand = `${img.currentSrc}|${q.toFixed(3)}|${zu}`;
+      if (fotoAuge && !fotoStand.has(box)) fotoAuge.observe(box);
+      if (fotoStand.get(box) === stand) return;
+      fotoStand.set(box, stand);
+      const W = bw > 420 ? 240 : 120, H = Math.round(W / q), Z = zu && bh ? zu / bh * H : 0, P = fotoPlatz(r, W, H, Z); let c = box.querySelector('canvas.fg');
+      if (P[2] > W * 0.985 && P[3] > (H - Z) * 0.985) { box.classList.remove('ganz'); if (c) c.remove(); return; } // passt (fast) genau
+      if (!c) { c = document.createElement('canvas'); c.className = 'fg'; c.setAttribute('aria-hidden', 'true'); box.insertBefore(c, img); }
+      const quer = P[0] > P[1], frei = quer ? P[0] / W : P[1] / (H - Z); // freier Rand je Seite; die Foto-Kante geht auf den letzten Punkten sanft über
+      box.style.setProperty('--rand', (frei * 100).toFixed(2) + '%'); box.style.setProperty('--zu', quer ? 'to right' : 'to bottom'); box.style.setProperty('--sanft', Math.min(18, frei * (quer ? bw : bh - zu) * 0.12).toFixed(1) + 'px');
+      box.classList.add('ganz'); fotoReihe.push([img, W, H, P, c]); if (!fotoLaeuft) fotoWeiter();
+    } catch { /* dann bleibt das Foto wie bisher */ }
+  }
+  window.lrFoto = { platz: fotoPlatz, grund: fotoGrund };
+  document.addEventListener('load', (e) => { if (e.target.matches && e.target.matches(FOTO)) ganzesFoto(e.target); }, true);
+  document.querySelectorAll(FOTO).forEach((i) => { if (i.complete) ganzesFoto(i); });
+
   const HEART = '<svg class="lr-i lr-hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg>';
 
   // ---------- Gewinnspiel: nur im Aktionszeitraum sichtbar ----------

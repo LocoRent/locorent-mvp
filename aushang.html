@@ -27,7 +27,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026123002"></script>
+  <script src="fehler.js?v=2026123003"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -105,15 +105,15 @@
       #au-print { display: block !important; width: 100%; height: auto; max-height: 100vh; object-fit: contain; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123002" />
-  <script src="site.js?v=2026123002" defer></script>
-  <script src="icons.js?v=2026123002" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123003" />
+  <script src="site.js?v=2026123003" defer></script>
+  <script src="icons.js?v=2026123003" defer></script>
 </head>
 <body class="lx-page p-aushang lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="lr-head">
     <div class="lr-bar">
-      <a class="lr-logo" href="index.html" aria-label="Locorent Startseite"><span class="lr-mark" aria-hidden="true">l<svg class="lr-o" viewBox="0 0 100 100" focusable="false"><path class="lr-o-leaf" d="M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z"/><path class="lr-o-vein" d="M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56"/></svg>corent</span><span class="lr-tag" aria-hidden="true">Mieten statt kaufen. Gemeinsam nachhaltig.</span></a>
+      <a class="lr-logo" href="index.html" aria-label="Locorent Startseite"><span class="lr-mark" aria-hidden="true">l<svg class="lr-o" viewBox="0 0 100 100" focusable="false"><path class="lr-o-leaf" d="M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z"/><path class="lr-o-vein" d="M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56"/></svg>corent</span><span class="lr-tag" aria-hidden="true">Mieten statt kaufen. Eine Sache für viele.</span></a>
       <nav class="lr-nav" id="lr-nav" aria-label="Hauptnavigation">
         <a href="index.html">Start</a>
         <a href="kategorien.html">Kategorien</a>
@@ -254,7 +254,7 @@
           <a href="https://www.tiktok.com/@locorent" target="_blank" rel="noopener" aria-label="Locorent auf TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.1-2.8V9.1a6.2 6.2 0 1 0 5.4 6.2V8.6a8 8 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7z"/></svg></a>
         </div>
       </div>
-      <small>© <span id="year">2026</span> Locorent – Mieten statt kaufen. Gemeinsam nachhaltig.</small>
+      <small>© <span id="year">2026</span> Locorent – Mieten statt kaufen. Eine Sache für viele.</small>
     </div>
   </footer>
 
@@ -406,12 +406,19 @@
       x.fill(new Path2D('M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z'));
       x.strokeStyle = LIME; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D('M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56')); x.restore();
     }
-    function photo(x, im, a, b, w, h, r, voll) { // voll = Beispielbild füllt das Feld; eigene Fotos sind immer ganz zu sehen, auf heller Fläche wie auf den Karten
-      const iw = im.naturalWidth, ih = im.naturalHeight, p = voll ? 0 : 18;
+    function photo(x, im, a, b, w, h, r, voll) { // voll = Beispielbild wird passend zugeschnitten; eigene Fotos füllen das Feld und sind trotzdem ganz zu sehen (wie auf den Karten, siehe site.js)
+      const iw = im.naturalWidth, ih = im.naturalHeight, F = voll ? null : window.lrFoto;
       x.save(); rr(x, a, b, w, h, r); x.clip(); x.fillStyle = '#eaf3e4'; x.fillRect(a, b, w, h); x.imageSmoothingQuality = 'high';
-      const k = voll ? Math.max(w / iw, h / ih) : Math.min((w - 2 * p) / iw, (h - 2 * p) / ih), fw = iw * k, fh = ih * k, l = a + (w - fw) / 2, o = b + (h - fh) / 2;
-      if (!voll) { rr(x, l, o, fw, fh, r - p); x.clip(); }
-      x.drawImage(im, l, o, fw, fh); x.restore();
+      if (!F) { const k = Math.max(w / iw, h / ih); x.drawImage(im, a + (w - iw * k) / 2, b + (h - ih * k) / 2, iw * k, ih * k); x.restore(); return; }
+      const W = Math.round(Math.min(w, 600)), H = Math.round(W * h / w); x.drawImage(F.grund(im, W, H, F.platz(iw / ih, W, H)), a, b, w, h);
+      // Darüber das scharfe Foto, die Kante geht auf den letzten Punkten sanft über
+      const [l, o, fw, fh] = F.platz(iw / ih, w, h), c = document.createElement('canvas'), y = (c.width = Math.round(fw), c.height = Math.round(fh), c.getContext('2d')), quer = l > o, frei = quer ? l : o;
+      y.imageSmoothingQuality = 'high'; y.drawImage(im, 0, 0, c.width, c.height);
+      if (frei > 4) {
+        const v = quer ? y.createLinearGradient(0, 0, c.width, 0) : y.createLinearGradient(0, 0, 0, c.height), s = Math.min(40, frei * 0.12) / (quer ? c.width : c.height);
+        [[0, 0], [s, 1], [1 - s, 1], [1, 0]].forEach(([p, d]) => v.addColorStop(p, `rgba(0,0,0,${d})`)); y.globalCompositeOperation = 'destination-in'; y.fillStyle = v; y.fillRect(0, 0, c.width, c.height);
+      }
+      x.drawImage(c, a + l, b + o, fw, fh); x.restore();
     }
     /* s: kick, title, text, photos[], price, unit, extra, place, rows[], url, strips, stripTitle, stripSub */
     function poster(x, s) {
