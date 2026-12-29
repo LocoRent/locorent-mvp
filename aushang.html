@@ -27,7 +27,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026122901"></script>
+  <script src="fehler.js?v=2026123001"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -105,9 +105,9 @@
       #au-print { display: block !important; width: 100%; height: auto; max-height: 100vh; object-fit: contain; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122901" />
-  <script src="site.js?v=2026122901" defer></script>
-  <script src="icons.js?v=2026122901" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123001" />
+  <script src="site.js?v=2026123001" defer></script>
+  <script src="icons.js?v=2026123001" defer></script>
 </head>
 <body class="lx-page p-aushang lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -406,10 +406,19 @@
       x.fill(new Path2D('M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z'));
       x.strokeStyle = LIME; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D('M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56')); x.restore();
     }
-    function photo(x, im, a, b, w, h, r) {
+    function photo(x, im, a, b, w, h, r, voll) { // voll = Beispielbild füllt das Feld; eigene Fotos sind immer ganz zu sehen
       x.save(); rr(x, a, b, w, h, r); x.clip();
-      const iw = im.naturalWidth, ih = im.naturalHeight, k = Math.max(w / iw, h / ih);
-      x.fillStyle = '#e3ece0'; x.fillRect(a, b, w, h); x.drawImage(im, a + (w - iw * k) / 2, b + (h - ih * k) / 2, iw * k, ih * k); x.restore();
+      const iw = im.naturalWidth, ih = im.naturalHeight, F = window.lrFoto, rand = F && !voll ? F.rand(iw / ih, w / h) : 0;
+      x.fillStyle = '#e3ece0'; x.fillRect(a, b, w, h);
+      if (rand < 0.015) { const k = Math.max(w / iw, h / ih); x.drawImage(im, a + (w - iw * k) / 2, b + (h - ih * k) / 2, iw * k, ih * k); x.restore(); return; }
+      // Ganzes Foto in der Mitte, dahinter weich weitergeführt (wie auf den Karten, siehe site.js)
+      x.imageSmoothingQuality = 'high'; x.drawImage(F.grund(im, w / h), a, b, w, h);
+      const k = Math.min(w / iw, h / ih), fw = Math.round(iw * k), fh = Math.round(ih * k), c = document.createElement('canvas'), y = (c.width = fw, c.height = fh, c.getContext('2d')), hoch = fw < w - 1;
+      y.imageSmoothingQuality = 'high'; y.drawImage(im, 0, 0, fw, fh);
+      const v = hoch ? y.createLinearGradient(0, 0, fw, 0) : y.createLinearGradient(0, 0, 0, fh), s = Math.min(0.08, 60 / (hoch ? fw : fh));
+      [[0, 0], [s, 1], [1 - s, 1], [1, 0]].forEach(([p, o]) => v.addColorStop(p, `rgba(0,0,0,${o})`));
+      y.globalCompositeOperation = 'destination-in'; y.fillStyle = v; y.fillRect(0, 0, fw, fh);
+      x.drawImage(c, a + (w - fw) / 2, b + (h - fh) / 2); x.restore();
     }
     /* s: kick, title, text, photos[], price, unit, extra, place, rows[], url, strips, stripTitle, stripSub */
     function poster(x, s) {
@@ -427,7 +436,7 @@
       const QS = s.photos.length ? 500 : 720, LAB = 92, rowH = QS + LAB, top = Math.max(y, bottom - rowH);
       if (s.photos.length) {
         const ph = top - 48 - y, g = 24, n = s.photos.length;
-        if (ph > 160) { const pw = (CW - g * (n - 1)) / n; s.photos.forEach((im, i) => photo(x, im, M + i * (pw + g), y, pw, ph, 44)); }
+        if (ph > 160) { const pw = (CW - g * (n - 1)) / n; s.photos.forEach((im, i) => photo(x, im, M + i * (pw + g), y, pw, ph, 44, s.stock)); }
       }
       const qx = W - M - QS, qy = s.photos.length ? top : Math.max(y, top - (top - y) / 2);
       x.fillStyle = LIME; rr(x, qx, qy, QS, rowH, 46); x.fill();
@@ -490,7 +499,8 @@
       }));
       return cache.get(src);
     }
-    const shot = (l) => { const u = (Array.isArray(l.image_urls) ? l.image_urls : [])[0]; try { return u && new URL(u).protocol === 'https:' ? u : ''; } catch { return ''; } };
+    const shots = (l) => (Array.isArray(l.image_urls) ? l.image_urls : []).map(u => { try { return u && new URL(u).protocol === 'https:' ? u : ''; } catch { return ''; } });
+    const shot = (l) => shots(l)[0] || '';
     const one = () => mine.find(l => String(l.id) === $('listing').value) || null;
 
     function defaults() {
@@ -519,9 +529,14 @@
         if (more > 0) s.rows.push({ t: `und ${more + 1} weitere Angebote`, p: '' });
         s.place = '';
       } else {
-        pics = ['kat-werkzeug.jpg', 'kat-party.jpg', 'kat-camping.jpg'];
+        pics = ['kat-werkzeug.jpg', 'kat-party.jpg', 'kat-camping.jpg']; s.stock = true;
         s.rows = ['Bohrmaschine, Partyzelt, Zelt …', 'Direkt beim Nachbarn abholen', 'Anmelden und suchen kostenlos', 'Selbst vermieten geht auch'].map(t => ({ t, p: '' }));
         s.stripTitle = 'Leihen in der Nachbarschaft';
+      }
+      if ($('s-photo').checked && mode === 'one' && pics[0]) {
+        // Ein hohes Foto allein bleibt im breiten Feld klein: dann stehen bis zu drei Fotos nebeneinander
+        const erst = await img(pics[0]);
+        if (erst && erst.naturalWidth / erst.naturalHeight < 1.2) pics = shots(l).slice(0, 3);
       }
       if ($('s-photo').checked) s.photos = (await Promise.all(pics.filter(Boolean).map(img))).filter(Boolean);
       return s;

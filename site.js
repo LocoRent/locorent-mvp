@@ -129,6 +129,49 @@
     } catch { /* nur Komfort */ }
   });
 
+  /* ---------- Fotos ganz zeigen: nichts wird mehr abgeschnitten ---------- */
+  // Passt ein Foto nicht ins Feld, steht es vollständig in der Mitte. Dahinter liegt dasselbe Foto, an den Rändern gespiegelt
+  // weitergeführt und weich. Dafür wird es winzig gezeichnet und wieder vergrößert, das kostet fast keine Rechenzeit.
+  const FOTO = '.oc-img img, .stage .main-img, .p-inserate .thumb img, .p-bearbeiten .thumb img';
+  const fotoMini = document.createElement('canvas');
+  const fotoRand = (r, q) => (1 - Math.min(r / q, q / r)) / 2; // freier Rand je Seite als Anteil des Feldes (r = Foto, q = Feld, jeweils Breite / Höhe)
+  function fotoGrund(img, q, c, mehr = 0) { // mehr = zusätzlicher Streifen unten, als Anteil der Höhe
+    const r = img.naturalWidth / img.naturalHeight, rand = fotoRand(r, q), hoch = r < q, W = 48, H = Math.max(8, Math.round(48 / q)), Z = Math.round(H * mehr);
+    c = c || document.createElement('canvas'); c.width = W; c.height = H + Z;
+    const x = c.getContext('2d'), w = hoch ? W * (1 - 2 * rand) : W, h = hoch ? H : H * (1 - 2 * rand), l = (W - w) / 2, t = (H - h) / 2;
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, W, H);
+    (hoch ? [[-1, 1, 2 * l, 0], [-1, 1, 2 * (l + w), 0], [1, 1, 0, 0]] : [[1, -1, 0, 2 * t], [1, -1, 0, 2 * (t + h)], [1, 1, 0, 0]])
+      .forEach(([a, d, e, f]) => { x.setTransform(a, 0, 0, d, e, f); x.drawImage(img, l, t, w, h); });
+    if (Z) { x.setTransform(1, 0, 0, -1, 0, 2 * H); x.drawImage(c, 0, 0, W, H, 0, 0, W, H); }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    fotoMini.width = 14; fotoMini.height = Math.max(3, Math.round(14 * (H + Z) / W));
+    const m = fotoMini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.drawImage(c, 0, 0, fotoMini.width, fotoMini.height);
+    x.drawImage(fotoMini, 0, 0, W, H + Z);
+    return c;
+  }
+  // Jedes Feld wird beobachtet: Handy gedreht, Fenster schmaler oder Karte höher geworden → das Foto wird neu eingepasst
+  const fotoStand = new WeakMap(); // Feld → zuletzt gezeichneter Stand
+  const fotoAuge = 'ResizeObserver' in window ? new ResizeObserver((l) => l.forEach((e) => { const i = e.target.querySelector(':scope > img'); if (i && i.complete) ganzesFoto(i); })) : null;
+  function ganzesFoto(img) {
+    try {
+      const box = img.parentElement, r = img.naturalWidth / img.naturalHeight, bh = box.clientHeight;
+      if (!(r > 0) || img.currentSrc.startsWith('data:image/svg')) return; // noch nicht geladen oder nur das Platzhalter-Bild
+      const zu = parseFloat(getComputedStyle(box).getPropertyValue('--unten')) || 0; // so viel verdeckt am Handy das weiße Blatt unten
+      const f = box.clientWidth / (bh - zu), q = f > 0 && f < 20 ? f : 1, stand = `${img.currentSrc}|${q.toFixed(3)}|${zu}`;
+      if (fotoAuge && !fotoStand.has(box)) fotoAuge.observe(box);
+      if (fotoStand.get(box) === stand) return;
+      fotoStand.set(box, stand);
+      const rand = fotoRand(r, q); let c = box.querySelector('canvas.fg');
+      if (rand < 0.015) { box.classList.remove('ganz'); if (c) c.remove(); return; } // passt (fast) genau
+      if (!c) { c = document.createElement('canvas'); c.className = 'fg'; c.setAttribute('aria-hidden', 'true'); box.insertBefore(c, img); }
+      box.style.setProperty('--rand', (rand * 100).toFixed(2) + '%'); box.style.setProperty('--zu', r < q ? 'to right' : 'to bottom'); box.classList.add('ganz');
+      fotoGrund(img, q, c, zu / (bh - zu) || 0);
+    } catch { /* dann bleibt das Foto wie bisher */ }
+  }
+  window.lrFoto = { rand: fotoRand, grund: fotoGrund };
+  document.addEventListener('load', (e) => { if (e.target.matches && e.target.matches(FOTO)) ganzesFoto(e.target); }, true);
+  document.querySelectorAll(FOTO).forEach((i) => { if (i.complete) ganzesFoto(i); });
+
   const HEART = '<svg class="lr-i lr-hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg>';
 
   // ---------- Gewinnspiel: nur im Aktionszeitraum sichtbar ----------
