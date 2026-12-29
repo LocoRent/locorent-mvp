@@ -580,8 +580,9 @@ body.lx-page main .ogrid { display: grid; grid-template-columns: repeat(auto-fil
 @media (max-width: 760px) { body.lx-page main .ogrid.vorschau > :nth-child(n+7) { display: none; } }
 body.lx-page main .ocard { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; padding: 0 !important; transition: transform 0.2s ease, box-shadow 0.2s ease; }
 body.lx-page main .ocard:hover { transform: translateY(-2px); box-shadow: var(--sh-hover) !important; }
-body.lx-page main .oc-img { position: relative; aspect-ratio: 1 / 1; background: #e3ece0; overflow: hidden; display: grid; place-items: center; color: #3f8f5b; }
-body.lx-page main .oc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+/* Fotos sind immer ganz zu sehen: mit runden Ecken auf heller Fläche. --rahmen ist der Abstand zum Rand */
+body.lx-page main .oc-img { --rahmen: 8px; position: relative; aspect-ratio: 1 / 1; background: var(--c-tint); overflow: hidden; display: grid; place-items: center; color: #3f8f5b; }
+body.lx-page main .oc-img img { position: absolute; inset: 0; margin: auto; width: auto; height: auto; min-width: 1px; min-height: 1px; max-width: calc(100% - 2 * var(--rahmen)); max-height: calc(100% - 2 * var(--rahmen)); border-radius: 12px; transition: transform 0.45s ease; }
 body.lx-page main .ocard:hover .oc-img img { transform: scale(1.03); }
 body.lx-page main .oc-img svg { width: 44px; height: 44px; }
 body.lx-page main .oc-tags { position: absolute; left: 0.55rem; right: 0.55rem; bottom: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.3rem; z-index: 1; }
@@ -612,7 +613,7 @@ body.lx-page main .oc-note { margin: 0.25rem 0 0; color: var(--c-text); font-siz
 body.lx-page main .oc-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 body.lx-page main .oc-foot .btn { flex: 1 1 auto; min-height: 38px; padding: 0.35rem 0.8rem; }
 body.lx-page main .ocard :is(.heat) { height: 4px; margin-top: 0.3rem; border-radius: 999px; background: #e3ece0; overflow: hidden; }
-body.lx-page main .ocard.paused .oc-img :is(img, canvas) { filter: grayscale(0.8) contrast(0.75) brightness(1.15); } /* nicht durchsichtig, sonst scheint das Platzhalter-Symbol durch */
+body.lx-page main .ocard.paused .oc-img img { filter: grayscale(0.8) contrast(0.75) brightness(1.15); } /* nicht durchsichtig, sonst scheint das Platzhalter-Symbol durch */
 body.lx-page main .ocard.gone .oc-img { filter: grayscale(0.8); opacity: 0.75; }
 body.lx-page main .ocard h3 { min-height: 0; }
 body.lx-page main .ocard.skeleton:hover { transform: none; }
@@ -809,7 +810,8 @@ body.lx-page main .pvcard { width: 100%; max-width: 250px; }
   /* Links das ganze Foto als Quadrat, rechts Titel und Preis, darunter über die volle Breite Zahlen und Knöpfe */
   body.p-inserate main #listings .lcard { --in: 0.85rem; display: grid; grid-template-columns: min(40%, 170px) minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; gap: 0.2rem var(--in); }
   body.p-inserate main #listings .lcard .oc-body { display: contents; }
-  body.p-inserate main #listings .lcard .oc-img { grid-column: 1; grid-row: 1 / span 5; align-self: start; margin: var(--in) 0 0 var(--in); border-radius: 14px; }
+  body.p-inserate main #listings .lcard .oc-img { --rahmen: 5px; grid-column: 1; grid-row: 1 / span 5; align-self: start; margin: var(--in) 0 0 var(--in); border-radius: 14px; }
+  body.p-inserate main #listings .lcard .oc-img img { border-radius: 10px; }
   body.p-inserate main #listings .lcard .oc-tags > :nth-child(n + 2) { display: none; }
   body.p-inserate main #listings .lcard .oc-body > * { grid-column: 2; margin-right: var(--in); }
   body.p-inserate main #listings .lcard .oc-body > :first-child { margin-top: var(--in); }
@@ -1266,7 +1268,7 @@ body:is(.p-inserate, .p-bearbeiten) main .thumbs { display: grid; grid-template-
 body:is(.p-inserate, .p-bearbeiten) main .thumbs:empty { display: none; }
 body:is(.p-inserate, .p-bearbeiten) main .thumb { position: relative; aspect-ratio: 1; overflow: hidden; border: 2px solid transparent; border-radius: var(--r-field); background: var(--c-tint); }
 body:is(.p-inserate, .p-bearbeiten) main .thumb.cover { border-color: var(--c-forest); }
-body:is(.p-inserate, .p-bearbeiten) main .thumb img { width: 100%; height: 100%; object-fit: cover; }
+body:is(.p-inserate, .p-bearbeiten) main .thumb img { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: calc(100% - 10px); max-height: calc(100% - 10px); border-radius: 9px; }
 body:is(.p-inserate, .p-bearbeiten) main .thumb :is(.badge, .new, .mk) { position: absolute; padding: 0.3rem 0.6rem; border: 0; border-radius: 999px; font: 700 var(--t-xs)/1.2 var(--f-txt); }
 body:is(.p-inserate, .p-bearbeiten) main .thumb .badge { left: 7px; top: 7px; background: var(--c-forest); color: #fff; }
 body:is(.p-inserate, .p-bearbeiten) main .thumb .new { left: 7px; bottom: 7px; background: var(--c-lime); color: var(--c-forest); }
@@ -1560,10 +1562,33 @@ body.lx-page main .so-box p { margin: 0; max-width: 78ch; }
 body.lx-page .so-note { margin: 0.8rem 0 0; color: var(--c-text); font-size: var(--t-s); line-height: 1.5; }
 body.lx-page :is(.so-box, .so-note) a { color: var(--c-forest); font-weight: 700; }
 
-/* ---------- Fotos ganz zeigen (site.js, „ganzesFoto“): Foto vollständig in der Mitte, Rand läuft weich aus ---------- */
-canvas.fg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-body.lx-page main .ganz > img { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--unten, 0px)); object-fit: contain;
-  --weich: min(5%, 20px); --maske: linear-gradient(var(--zu), transparent var(--rand), #000 calc(var(--rand) + var(--weich)), #000 calc(100% - var(--rand) - var(--weich)), transparent calc(100% - var(--rand)));
-  -webkit-mask-image: var(--maske); mask-image: var(--maske); }
-body.lx-page main .stage.paused canvas.fg { filter: grayscale(0.6); }
-@media (max-width: 720px) { body.p-objekt main .stage { --unten: 26px; } } /* so weit liegt das weiße Blatt über dem Foto */
+/* ---------- Zwei gute Gründe: selten gebraucht / erst testen (Startseite) ---------- */
+body.lx-page main .lx-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-box); }
+body.lx-page main .lx-why-c { --in: 1.25rem; display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 1rem 1.25rem; padding: var(--in); background: #fff; border: 1px solid var(--c-line); border-radius: var(--r-box); box-shadow: var(--sh-box); color: var(--c-ink); text-decoration: none; transition: border-color 0.2s, box-shadow 0.2s; }
+body.lx-page main .lx-why-c:hover { border-color: rgba(31, 122, 58, 0.35); box-shadow: var(--sh-hover); }
+body.lx-page main .lx-why-c > img { align-self: center; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
+body.lx-page main .lx-why-c .tx { align-self: center; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+body.lx-page main .lx-why-c .h { margin: 0.8rem 0 0.35rem; font: 800 var(--t-h3)/1.2 var(--f-dis); letter-spacing: -0.02em; }
+body.lx-page main .lx-why-c .p { color: var(--c-text); font-size: 1rem; line-height: 1.5; }
+body.lx-page main .lx-why-c :is(.vs, .go) { grid-column: 1 / -1; }
+body.lx-page main .lx-why-c .vs { display: flex; align-items: center; gap: 0.7rem; }
+body.lx-page main .lx-why-c .vs > span { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.6rem; min-width: 0; padding: 0.65rem 0.95rem; border-radius: var(--r-in); background: var(--c-soft); border: 1px solid var(--c-soft-line); }
+body.lx-page main .lx-why-c .vs > .hot { background: var(--c-lime); border-color: transparent; }
+body.lx-page main .lx-why-c .vs small { color: var(--c-text); font: 600 var(--t-s)/1.35 var(--f-txt); }
+body.lx-page main .lx-why-c .vs .hot small { color: var(--c-forest); }
+body.lx-page main .lx-why-c .vs :is(b, s) { font: 800 1.35rem/1.2 var(--f-dis); letter-spacing: -0.03em; white-space: nowrap; }
+body.lx-page main .lx-why-c .vs s { color: var(--c-text); text-decoration-thickness: 2px; text-decoration-color: rgba(82, 103, 90, 0.55); }
+body.lx-page main .lx-why-c .vs > i { flex: none; display: grid; color: var(--c-green); }
+body.lx-page main .lx-why-c .vs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+body.lx-page main .lx-why-c .go { color: var(--c-forest); font-weight: 700; }
+body.lx-page main .lx-why-c .go::after { content: ' →'; }
+body.lx-page main .lx-why-n { margin: 0.8rem 0 0; color: var(--c-text); font-size: var(--t-s); }
+@media (max-width: 1100px) {
+  body.lx-page main .lx-why-c { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; }
+  body.lx-page main .lx-why-c .vs > span { display: block; padding: 0.55rem 0.8rem; }
+  body.lx-page main .lx-why-c .vs small { display: block; }
+}
+@media (max-width: 760px) {
+  body.lx-page main .lx-why { grid-template-columns: minmax(0, 1fr); }
+  body.lx-page main .lx-why-c { --in: 0.9rem; gap: 0.9rem; }
+}

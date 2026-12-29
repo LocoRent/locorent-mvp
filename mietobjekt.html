@@ -25,7 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026123001"></script>
+  <script src="fehler.js?v=2026123002"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -71,9 +71,10 @@
     .area-info { grid-area: info; min-width: 0; }
 
     /* Galerie */
-    .stage { position: relative; background: #e3ece0; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 4 / 3; max-height: 620px; width: 100%; }
+    .stage { --rahmen: 12px; --blatt: 0px; position: relative; background: #eaf3e4; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 4 / 3; max-height: min(620px, max(280px, calc(100vh - 150px))); width: 100%; } /* --blatt: so weit liegt am Handy das weiße Blatt über dem Foto */
     .stage.paused .main-img { filter: grayscale(0.6); }
-    .main-img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
+    .main-img { position: absolute; inset: 0 0 var(--blatt); margin: auto; width: auto; height: auto; max-width: calc(100% - 2 * var(--rahmen)); max-height: calc(100% - var(--blatt) - 2 * var(--rahmen)); border-radius: 14px; cursor: zoom-in; user-select: none; -webkit-user-drag: none; } /* Foto immer ganz zu sehen */
+    .stage.leer .main-img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; cursor: default; }
     .stage .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); font-size: 1.45rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); color: var(--ink); }
     .stage .nav:hover { background: #fff; }
     .stage .prev { left: 0.75rem; }
@@ -289,7 +290,7 @@
       body:not(.no-listing) .lr-head { display: none !important; }
       body:not(.no-listing) #page { padding-top: 0 !important; }
       .area-gallery { margin: 0 -1rem; }
-      .stage { aspect-ratio: 4 / 3.5; border-radius: 0; }
+      .stage { --rahmen: 10px; --blatt: 26px; aspect-ratio: 1 / 1; border-radius: 0; }
       .stage .count { display: none; }
       .stage .nav { display: none; }
       .stage .zoom { display: none; }
@@ -298,8 +299,8 @@
       .ovb { pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.94); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); display: grid; place-items: center; color: var(--ink); cursor: pointer; text-decoration: none; }
       .ovb svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
       .ovheart[aria-pressed="true"] svg { fill: #e0445d; stroke: #e0445d; }
-      .dots { display: flex; gap: 6px; position: absolute; left: 50%; transform: translateX(-50%); bottom: 36px; z-index: 3; }
-      .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25); transition: width 0.2s ease; }
+      .dots { display: flex; gap: 6px; position: absolute; left: 50%; transform: translateX(-50%); bottom: 44px; z-index: 3; padding: 6px 9px; border-radius: 99px; background: rgba(18, 57, 42, 0.62); }
+      .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); transition: width 0.2s ease; }
       .dots i.on { width: 18px; border-radius: 4px; background: #fff; }
       .area-head { position: relative; z-index: 4; background: #fff; margin: -26px -1rem 0; padding: 1.2rem 1rem 1.1rem; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06); }
       .area-head .head-top, .area-head .sub { display: none; }
@@ -331,9 +332,9 @@
     /* ---------- Endgame-Akzente ---------- */
     .price-line strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 4vw, 2.8rem); letter-spacing: -0.05em; line-height: 1; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123001" />
-  <script src="site.js?v=2026123001" defer></script>
-  <script src="icons.js?v=2026123001" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123002" />
+  <script src="site.js?v=2026123002" defer></script>
+  <script src="icons.js?v=2026123002" defer></script>
 </head>
 <body class="lx-page p-objekt lr-x lx-plain">
   <a class="skip" href="#page">Zum Inhalt springen</a>
@@ -749,7 +750,9 @@
       const tiers = [Number(L.price_hour) > 0 ? `Stunde ${eur.format(Number(L.price_hour))}` : '', Number(L.price_weekend) > 0 ? `Wochenende ${eur.format(Number(L.price_weekend))}` : '', Number(L.price_week) > 0 ? `Woche ${eur.format(Number(L.price_week))}` : ''].filter(Boolean).join(' · ');
       const qtyMax = Math.min(50, Number(L.quantity) || 1);
       const npv = Number(L.new_price);
-      const priceLine = `<div class="price-line"><strong>${esc(priceText)}</strong>${hasPrice ? '<span>/ Tag</span>' : ''}${tiers ? `<span class="tiers">💶 ${esc(tiers)}</span>` : ''}${'deposit' in L ? `<span class="dep">${dep ? 'zzgl. ' + esc(eur.format(dep)) + ' Kaution (bekommst du bei Rückgabe zurück)' : 'Keine Kaution'}</span>` : ''}${npv > 0 ? `<span class="np">Neupreis ca. ${esc(eur.format(npv))}. Mieten statt kaufen spart Geld und Ressourcen.</span>` : ''}</div>`;
+      // Dinge, die viele vor dem Kauf ausprobieren wollen
+      const TESTBAR = ['auto-suv', 'wohnmobil-camper', 'motorrad-roller', 'fahrrad-ebike', 'werkzeuge-maschinen', 'baby-kind', 'haushalt-kueche', 'audio-dj-equipment', 'foto-film-kameraequipment', 'musikinstrumente', 'gaming-unterhaltung', 'boote-wassersport', 'camping-wandern', 'wintersport', 'garten-aussenbereich', 'computer-laptops', 'smartphones-tablets', 'drohnen-modellbau', 'sport', 'fitnessgeraete', 'praesentation-workshop', 'beauty-wellness'];
+      const priceLine = `<div class="price-line"><strong>${esc(priceText)}</strong>${hasPrice ? '<span>/ Tag</span>' : ''}${tiers ? `<span class="tiers">💶 ${esc(tiers)}</span>` : ''}${'deposit' in L ? `<span class="dep">${dep ? 'zzgl. ' + esc(eur.format(dep)) + ' Kaution (bekommst du bei Rückgabe zurück)' : 'Keine Kaution'}</span>` : ''}${npv > 0 || TESTBAR.includes(L.category) ? `<span class="np">${npv > 0 ? `Neupreis ca. ${esc(eur.format(npv))}. ` : ''}${TESTBAR.includes(L.category) ? 'Du willst so etwas kaufen? Hier kannst du es erst testen.' : 'Selten gebraucht? Leihen ist günstiger als kaufen.'}</span>` : ''}</div>`;
 
       const bookingCard = isOwner ? `
         <div class="card">
@@ -829,7 +832,7 @@
         ${banner}
         <div class="layout">
           <section class="area-gallery" aria-label="Bilder">
-            <div class="stage${isPaused ? ' paused' : ''}" id="stage">
+            <div class="stage${isPaused ? ' paused' : ''}${hasRealImages ? '' : ' leer'}" id="stage">
               <img class="main-img" id="main-img" src="${esc(images[0])}" alt="${esc(L.title || 'Bild des Mietobjekts')}" />
               ${multi ? `<button type="button" class="nav prev" id="g-prev" aria-label="Vorheriges Bild">‹</button>
                          <button type="button" class="nav next" id="g-next" aria-label="Nächstes Bild">›</button>
