@@ -580,13 +580,11 @@ body.lx-page main .ogrid { display: grid; grid-template-columns: repeat(auto-fil
 @media (max-width: 760px) { body.lx-page main .ogrid.vorschau > :nth-child(n+7) { display: none; } }
 body.lx-page main .ocard { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; padding: 0 !important; transition: transform 0.2s ease, box-shadow 0.2s ease; }
 body.lx-page main .ocard:hover { transform: translateY(-2px); box-shadow: var(--sh-hover) !important; }
-/* Fotos füllen das Feld ganz aus und sind voll zu sehen (site.js, „ganzesFoto“). Das Format 4:5 passt zu Handyfotos im Hochformat */
-body.lx-page main .oc-img { position: relative; aspect-ratio: 4 / 5; background: var(--c-tint); overflow: hidden; display: grid; place-items: center; color: #3f8f5b; }
+/* Fotos füllen ihr Feld immer ganz aus. Welcher Teil zu sehen ist, wählt man beim Einstellen selbst (ausschnitt.js). 3:4 ist genau das Format von Handyfotos im Hochformat, die sind also komplett zu sehen */
+body.lx-page main .oc-img { position: relative; aspect-ratio: 3 / 4; background: var(--c-tint); overflow: hidden; display: grid; place-items: center; color: #3f8f5b; }
 body.lx-page main .oc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-body.lx-page main .ganz.ganz > img { object-fit: contain; --m: linear-gradient(var(--zu), transparent var(--rand), #000 calc(var(--rand) + var(--sanft)), #000 calc(100% - var(--rand) - var(--sanft)), transparent calc(100% - var(--rand))); -webkit-mask-image: var(--m); mask-image: var(--m); }
-canvas.fg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-body.lx-page main .oc-img :is(img, canvas) { transition: transform 0.45s ease; }
-body.lx-page main .ocard:hover .oc-img :is(img, canvas) { transform: scale(1.03); }
+body.lx-page main .oc-img img { transition: transform 0.45s ease; }
+body.lx-page main .ocard:hover .oc-img img { transform: scale(1.03); }
 body.lx-page main .oc-img svg { width: 44px; height: 44px; }
 body.lx-page main .oc-tags { position: absolute; left: 0.55rem; right: 0.55rem; bottom: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.3rem; z-index: 1; }
 body.lx-page main .otag { display: inline-flex; align-items: center; gap: 0.25rem; background: rgba(255, 255, 255, 0.95); color: var(--c-forest); font: 700 var(--t-xxs)/1.3 var(--f-txt); padding: 0.2rem 0.55rem; border-radius: 999px; white-space: nowrap; }
@@ -616,7 +614,7 @@ body.lx-page main .oc-note { margin: 0.25rem 0 0; color: var(--c-text); font-siz
 body.lx-page main .oc-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 body.lx-page main .oc-foot .btn { flex: 1 1 auto; min-height: 38px; padding: 0.35rem 0.8rem; }
 body.lx-page main .ocard :is(.heat) { height: 4px; margin-top: 0.3rem; border-radius: 999px; background: #e3ece0; overflow: hidden; }
-body.lx-page main .ocard.paused .oc-img :is(img, canvas) { filter: grayscale(0.8) contrast(0.75) brightness(1.15); } /* nicht durchsichtig, sonst scheint das Platzhalter-Symbol durch */
+body.lx-page main .ocard.paused .oc-img img { filter: grayscale(0.8) contrast(0.75) brightness(1.15); } /* nicht durchsichtig, sonst scheint das Platzhalter-Symbol durch */
 body.lx-page main .ocard.gone .oc-img { filter: grayscale(0.8); opacity: 0.75; }
 body.lx-page main .ocard h3 { min-height: 0; }
 body.lx-page main .ocard.skeleton:hover { transform: none; }
@@ -810,7 +808,7 @@ body.lx-page main .lcard .lmore .del .lri { color: inherit; }
 body.lx-page main .pvcard { width: 100%; max-width: 250px; }
 @media (max-width: 760px) {
   body.p-inserate main #listings.ogrid { grid-template-columns: minmax(0, 1fr); }
-  /* Links das ganze Foto als Quadrat, rechts Titel und Preis, darunter über die volle Breite Zahlen und Knöpfe */
+  /* Links das Foto, rechts Titel und Preis, darunter über die volle Breite Zahlen und Knöpfe */
   body.p-inserate main #listings .lcard { --in: 0.85rem; display: grid; grid-template-columns: min(40%, 170px) minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; gap: 0.2rem var(--in); }
   body.p-inserate main #listings .lcard .oc-body { display: contents; }
   body.p-inserate main #listings .lcard .oc-img { grid-column: 1; grid-row: 1 / span 5; align-self: start; margin: var(--in) 0 0 var(--in); border-radius: 14px; }
@@ -1061,7 +1059,7 @@ body.p-objekt main h1.title { margin: 0 0 0.4rem; font: 800 var(--t-h2)/1.1 var(
 body.p-objekt main .price-line strong { font: 800 clamp(2.2rem, 4vw, 2.8rem)/1 var(--f-dis); letter-spacing: -0.05em; }
 
 body.p-objekt main .head-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin: 0 0 1rem; }
-body.p-objekt main :is(.chips, .icons, .presets) { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+body.p-objekt main :is(.chips, .presets) { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
 body.p-objekt main .presets { margin-top: 0.75rem; }
 body.p-objekt main .btn.primary { min-height: 54px; }
 body.p-objekt main .area-aside .btn.primary { width: 100%; margin-top: 0.8rem; }
@@ -1157,7 +1155,7 @@ body.p-objekt main details.block > summary h2 { margin: 0; }
 body.p-objekt main .rating { flex-wrap: wrap; }
 body.p-objekt main .rating > * { white-space: nowrap; }
 @media (min-width: 901px) { body.p-objekt main.wrap { padding-top: 2rem !important; } }
-@media (max-width: 900px) { body.p-objekt main .head-top { display: none; } }
+@media (max-width: 720px) { body.p-objekt main .head-top { display: none; } }
 /* Handy: keine einzelne Karte in der letzten Reihe der Vorschau */
 @media (max-width: 760px) { body.lx-page main .ogrid.vorschau > :nth-child(odd):last-child:not(:first-child) { display: none; } }
 
@@ -1268,17 +1266,22 @@ body.lx-page main .wnav .btn.primary { min-width: 150px; }
 /* ---------- Bilder im Inserat (anlegen und bearbeiten) ---------- */
 body:is(.p-inserate, .p-bearbeiten) main .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 0.75rem; margin-top: 0.9rem; }
 body:is(.p-inserate, .p-bearbeiten) main .thumbs:empty { display: none; }
-body:is(.p-inserate, .p-bearbeiten) main .thumb { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid transparent; border-radius: var(--r-field); background: var(--c-tint); }
+body:is(.p-inserate, .p-bearbeiten) main .thumb { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border: 2px solid transparent; border-radius: var(--r-field); background: var(--c-tint); }
 body:is(.p-inserate, .p-bearbeiten) main .thumb.cover { border-color: var(--c-forest); }
-body:is(.p-inserate, .p-bearbeiten) main .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-body:is(.p-inserate, .p-bearbeiten) main .thumb :is(.badge, .new, .mk) { position: absolute; padding: 0.3rem 0.6rem; border: 0; border-radius: 999px; font: 700 var(--t-xs)/1.2 var(--f-txt); }
+body:is(.p-inserate, .p-bearbeiten) main .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+body:is(.p-inserate, .p-bearbeiten) main .thumb :is(.badge, .mk) { position: absolute; padding: 0.3rem 0.6rem; border: 0; border-radius: 999px; font: 700 var(--t-xs)/1.2 var(--f-txt); }
 body:is(.p-inserate, .p-bearbeiten) main .thumb .badge { left: 7px; top: 7px; background: var(--c-forest); color: #fff; }
-body:is(.p-inserate, .p-bearbeiten) main .thumb .new { left: 7px; bottom: 7px; background: var(--c-lime); color: var(--c-forest); }
 body:is(.p-inserate, .p-bearbeiten) main .thumb .mk { left: 7px; top: 7px; min-height: 32px; background: #fff; color: var(--c-ink); cursor: pointer; }
 body:is(.p-inserate, .p-bearbeiten) main .thumb :is(.tb, .mv button) { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--c-ink); font: 800 1rem/1 var(--f-txt); cursor: pointer; }
 body:is(.p-inserate, .p-bearbeiten) main .thumb .tb { position: absolute; right: 7px; top: 7px; background: rgba(18, 57, 42, 0.78); color: #fff; }
 body:is(.p-inserate, .p-bearbeiten) main .thumb .mv { position: absolute; right: 7px; bottom: 7px; display: flex; gap: 5px; }
 body:is(.p-inserate, .p-bearbeiten) main .thumb .mv button:disabled { opacity: 0.45; cursor: default; }
+/* Ausschnitt wählen: kleiner Knopf unten links, ohne Auswahl auffällig in Lime */
+body:is(.p-inserate, .p-bearbeiten) main .thumb .sn { position: absolute; left: 7px; bottom: 7px; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px; background: #fff; color: var(--c-ink); font: 700 var(--t-xs)/1.1 var(--f-txt); cursor: pointer; }
+body:is(.p-inserate, .p-bearbeiten) main .thumb .sn svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+body:is(.p-inserate, .p-bearbeiten) main .thumb .sn.offen { right: 7px; bottom: 46px; min-height: 36px; height: auto; padding: 0.4rem 0.5rem; background: var(--c-lime); color: var(--c-forest); box-shadow: 0 3px 12px rgba(18, 57, 42, 0.25); }
+body:is(.p-inserate, .p-bearbeiten) main .thumb:only-child .sn.offen { bottom: 7px; }
+body:is(.p-inserate, .p-bearbeiten) main .th-help { margin: 0.6rem 0 0; }
 body.lx-page main .drop { padding: 1.6rem 1.2rem; border: 1.5px dashed rgba(30, 90, 58, 0.35); border-radius: var(--r-in); background: #f4f8f1; text-align: center; cursor: pointer; }
 body.lx-page main .drop:is(.over, :hover) { border-color: var(--c-forest); background: var(--c-soft); }
 body.lx-page main .drop .dic { display: inline-grid; place-items: center; width: 54px; height: 54px; margin-bottom: 0.5rem; border-radius: var(--r-in); background: #fff; box-shadow: 0 2px 8px rgba(18, 57, 42, 0.08); }

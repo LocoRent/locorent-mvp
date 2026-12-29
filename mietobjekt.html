@@ -25,7 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026123003"></script>
+  <script src="fehler.js?v=2026123004"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -61,38 +61,46 @@
     #page { padding-top: 1.25rem; padding-bottom: 1rem; min-height: 60vh; }
 
     .layout {
-      display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 0 2.5rem;
-      grid-template-areas: "gallery aside" "head aside" "info aside";
-      grid-template-rows: auto auto 1fr;
+      /* PC: links das Foto (bleibt beim Scrollen stehen), in der Mitte Titel und Infos, rechts Preis und Anfrage */
+      --foto: min(34%, max(300px, (100vh - 330px) * 0.75)); /* so breit, dass Foto, kleine Fotos und Knöpfe zusammen auf den Bildschirm passen */
+      display: grid; grid-template-columns: var(--foto) minmax(0, 1fr) 380px; gap: 0 1.8rem;
+      grid-template-areas: "gallery head aside" "gallery info aside";
+      grid-template-rows: auto 1fr;
     }
-    .area-gallery { grid-area: gallery; min-width: 0; }
-    .area-head { grid-area: head; min-width: 0; padding-top: 1.25rem; }
+    .area-gallery { grid-area: gallery; min-width: 0; align-self: start; position: sticky; top: 92px; }
+    .area-head { grid-area: head; min-width: 0; }
     .area-aside { grid-area: aside; min-width: 0; align-self: start; position: sticky; top: 92px; display: grid; gap: 1rem; }
     .area-info { grid-area: info; min-width: 0; }
 
     /* Galerie */
-    .stage { --blatt: 0px; position: relative; background: #eaf3e4; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 4 / 3; max-height: min(620px, max(280px, calc(100vh - 150px))); width: 100%; } /* --blatt: so weit liegt am Handy das weiße Blatt über dem Foto */
-    .stage.paused :is(.main-img, canvas.fg) { filter: grayscale(0.6); }
-    .main-img { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--blatt)); object-fit: cover; cursor: zoom-in; user-select: none; -webkit-user-drag: none; } /* Foto füllt die Fläche und ist ganz zu sehen: site.js, „ganzesFoto“ */
-    .stage.leer .main-img { height: 100%; cursor: default; }
+    /* Das Foto hat immer die Form 3:4 und zeigt genau den Teil, den der Vermieter ausgewählt hat (ausschnitt.js). Antippen zeigt das ganze Foto */
+    .stage { position: relative; background: #eaf3e4; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 3 / 4; width: 100%; }
+    .bild { position: absolute; inset: 0; background: center / 100% 100% no-repeat; } /* sofort da: das kleine Vorschaubild, darüber das scharfe Foto */
+    .bild > span { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+    .bild.alt { background-size: cover; }
+    .stage.paused .bild { filter: grayscale(0.6); }
+    .main-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
+    .stage.leer .main-img { cursor: default; }
     .stage .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); font-size: 1.45rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); color: var(--ink); }
     .stage .nav:hover { background: #fff; }
     .stage .prev { left: 0.75rem; }
     .stage .next { right: 0.75rem; }
     .stage .count { position: absolute; left: 0.75rem; bottom: 0.75rem; background: rgba(18, 57, 42, 0.8); color: #fff; font-size: 0.9rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; }
     .stage .zoom { position: absolute; right: 0.75rem; bottom: 0.75rem; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); cursor: pointer; font-size: 1.2rem; color: var(--ink); }
-    .thumbs { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.75rem 0 0.25rem; scroll-snap-type: x mandatory; }
-    .thumb { flex: 0 0 auto; width: 88px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; cursor: pointer; background: #e3ece0; scroll-snap-align: start; opacity: 0.75; }
+    .thumbs { display: flex; gap: 0.6rem; overflow-x: auto; padding: 0.75rem 0 0.25rem; }
+    .thumb { flex: 0 0 auto; width: 84px; height: 112px; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; cursor: pointer; background: #e3ece0; scroll-snap-align: start; opacity: 0.75; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .thumb.active { border-color: var(--forest); opacity: 1; }
 
     /* Kopf */
     .head-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-    .icons { display: flex; gap: 0.5rem; }
+    .icons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; } /* Merken und Teilen unter dem Foto */
+    .icons .chip { justify-content: center; }
     .sub { margin: 0.5rem 0 0; color: var(--muted); font-size: 1rem; }
 
     /* Eckdaten-Kacheln */
     .keyfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 0.6rem; margin-top: 1.1rem; }
+    @media (max-width: 900px), (min-width: 1240px) and (max-width: 1619px) { .keyfacts > :last-child:nth-child(odd) { grid-column: 1 / -1; } } /* zwei nebeneinander: eine einzelne letzte Kachel geht über die ganze Breite */
     .kf { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.7rem 0.85rem; display: flex; gap: 0.6rem; align-items: center; min-width: 0; }
     .kf .ic { font-size: 1.2rem; flex: none; }
     .kf b { display: block; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
@@ -215,8 +223,18 @@
     /* Mobile Leiste */
     .mbar { display: none; }
 
+    /* Kleiner PC: Foto und Preis nebeneinander, Titel und Infos darunter; weitere Fotos stehen rechts neben dem großen */
+    @media (min-width: 901px) and (max-width: 1239px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 370px; gap: 0 2rem; grid-template-areas: "gallery aside" "head aside" "info aside"; grid-template-rows: auto auto 1fr; }
+      .area-gallery { position: static; display: grid; grid-template-columns: minmax(0, min(480px, max(300px, (100vh - 190px) * 0.75))) auto; justify-content: start; align-items: start; gap: 0 0.75rem; }
+      .thumbs { flex-direction: column; padding: 0; }
+      .icons { grid-column: 1; }
+      .area-head { padding-top: 1.25rem; }
+    }
     @media (max-width: 900px) {
-      .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "gallery" "head" "aside" "info"; grid-template-rows: none; }
+      /* Tablet: Foto links, Titel und Infos daneben */
+      .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1.5rem; grid-template-areas: "gallery head" "aside aside" "info info"; grid-template-rows: none; }
+      .area-gallery { position: static; }
       .area-aside { position: static; margin-top: 1.25rem; }
       .stage { border-radius: var(--r-md); }
       .mbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #fff; border-top: 1px solid var(--line); padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08); }
@@ -229,7 +247,6 @@
     @media (max-width: 720px) {
       .wrap { padding: 0 1rem; }
       .stage .nav { display: none; }
-      .thumb { width: 72px; height: 54px; }
       dl.facts { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
       dl.facts dd { margin-bottom: 0.6rem; }
       .mapbox iframe { height: 260px; }
@@ -261,8 +278,7 @@
     @media (max-width: 720px) {
       /* Bild randlos wie in Apps */
       .area-gallery { margin: 0 -1rem; }
-      .stage { border-radius: 0; aspect-ratio: 4 / 3.2; }
-      .thumbs { display: none; }   /* am Handy wird gewischt, oben steht „1 / 3“ */
+      .thumbs, .icons { display: none; }   /* am Handy wird gewischt, Merken und Teilen liegen auf dem Foto */
       .area-head { padding-top: 0.9rem; }
       .head-top { margin-bottom: 0.5rem; }
       .sub { font-size: 0.9rem; }
@@ -289,8 +305,13 @@
     @media (max-width: 720px) {
       body:not(.no-listing) .lr-head { display: none !important; }
       body:not(.no-listing) #page { padding-top: 0 !important; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 0; grid-template-areas: "gallery" "head" "aside" "info"; }
       .area-gallery { margin: 0 -1rem; }
-      .stage { --blatt: 26px; aspect-ratio: 4 / 5; max-height: max(320px, 66vh); border-radius: 0; }
+      .stage { aspect-ratio: auto; height: min(133.33vw + 26px, max(420px, 80vh)); border-radius: 0; } /* unten liegt das weiße Blatt 26px über dem Foto, der Ausschnitt endet genau darüber */
+      .bild > span { height: calc(100% - 26px); }
+      .bild { background-position: top, bottom; background-size: 100% calc(100% - 26px), 100% 100%; } /* deckungsgleich mit dem scharfen Foto; die zweite Lage füllt nur die Ecken am weißen Blatt */
+      .bild.alt { background-size: cover; }
+      .bild.alt > span { height: 100%; }
       .stage .count { display: none; }
       .stage .nav { display: none; }
       .stage .zoom { display: none; }
@@ -332,9 +353,9 @@
     /* ---------- Endgame-Akzente ---------- */
     .price-line strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 4vw, 2.8rem); letter-spacing: -0.05em; line-height: 1; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123003" />
-  <script src="site.js?v=2026123003" defer></script>
-  <script src="icons.js?v=2026123003" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123004" />
+  <script src="site.js?v=2026123004" defer></script>
+  <script src="icons.js?v=2026123004" defer></script>
 </head>
 <body class="lx-page p-objekt lr-x lx-plain">
   <a class="skip" href="#page">Zum Inhalt springen</a>
@@ -833,11 +854,11 @@
         <div class="layout">
           <section class="area-gallery" aria-label="Bilder">
             <div class="stage${isPaused ? ' paused' : ''}${hasRealImages ? '' : ' leer'}" id="stage">
-              <img class="main-img" id="main-img" src="${esc(images[0])}" alt="${esc(L.title || 'Bild des Mietobjekts')}" />
+              <div class="bild" id="bild"><span><img class="main-img" id="main-img" src="${esc(images[0])}" alt="${esc(L.title || 'Bild des Mietobjekts')}" fetchpriority="high" /></span></div>
               ${multi ? `<button type="button" class="nav prev" id="g-prev" aria-label="Vorheriges Bild">‹</button>
                          <button type="button" class="nav next" id="g-next" aria-label="Nächstes Bild">›</button>
                          <span class="count" id="g-count">1 / ${images.length}</span>` : ''}
-              ${hasRealImages ? '<button type="button" class="zoom" id="g-zoom" aria-label="Bild vergrößern">⤢</button>' : ''}
+              ${hasRealImages ? '<button type="button" class="zoom" id="g-zoom" aria-label="Ganzes Foto ansehen" title="Ganzes Foto ansehen">⤢</button>' : ''}
               <div class="ovl">
                 <a class="ovb" id="ovl-back" href="${esc(back.href)}" aria-label="${esc(back.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
                 <span class="ovr">
@@ -848,18 +869,18 @@
               ${multi ? `<div class="dots" id="g-dots" aria-hidden="true">${images.slice(0, 8).map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}
             </div>
             ${thumbs}
+            <div class="icons">
+              <button type="button" class="chip" id="btn-fav" aria-pressed="${isFavorite}">${heart}<span id="fav-label">${isFavorite ? 'Gemerkt' : 'Merken'}</span></button>
+              <button type="button" class="chip" id="btn-share">${shareIcon}Teilen</button>
+            </div>
           </section>
 
           <section class="area-head">
             <div class="head-top">
               <div class="chips">
                 <a class="chip" href="search_results.html?category=${encodeURIComponent(L.category || '')}">📦 ${esc(categoryText)}</a>
-                ${locShort ? `<span class="chip">📍 ${esc(locShort)}</span>` : ''}
+                ${locShort ? `<span class="chip">📍 ${esc(String(locShort).split(',')[0])}</span>` : ''}
                 ${distanceChip}
-              </div>
-              <div class="icons">
-                <button type="button" class="chip" id="btn-fav" aria-pressed="${isFavorite}">${heart}<span id="fav-label">${isFavorite ? 'Gemerkt' : 'Merken'}</span></button>
-                <button type="button" class="chip" id="btn-share">${shareIcon}Teilen</button>
               </div>
             </div>
             <h1 class="title">${esc(L.title || 'Ohne Titel')}</h1>
@@ -1104,10 +1125,21 @@
       toast('Dein Inserat ist wieder sichtbar.');
     }
 
+    // Das Foto so legen, dass genau der gewählte Ausschnitt zu sehen ist. Er steht im Dateinamen: …_a<links>x<oben>x<Breite>x<Höhe>.jpg (in Zehntausendsteln)
+    const schnittVon = (u) => { const m = /_a(-?\d{1,5})x(-?\d{1,5})x(\d{1,5})x(\d{1,5})\.jpg/i.exec(u || ''); return m && +m[3] && +m[4] ? m.slice(1).map(n => n / 1e4) : null; };
+    function zeigeFoto(u) {
+      const img = $('main-img'), box = $('bild'), c = schnittVon(u), klein = thumbOf(u), pr = (v) => (v * 100).toFixed(3) + '%';
+      box.classList.toggle('alt', !c);   // älteres Foto ohne Auswahl: Mitte zeigen
+      box.style.backgroundImage = hasRealImages && klein !== u ? `url("${klein}"), url("${klein}")` : '';
+      Object.assign(img.style, c ? { left: pr(-c[0] / c[2]), top: pr(-c[1] / c[3]), width: pr(1 / c[2]), height: pr(1 / c[3]), objectFit: 'fill' } : { left: '', top: '', width: '', height: '', objectFit: '' });
+      if (img.getAttribute('src') !== u) img.src = u;
+      // Bis das große Foto da ist, bleibt das kleine stehen (sonst läge kurz das vorige Foto mit falschem Ausschnitt da)
+      img.style.opacity = img.complete ? '' : '0';
+      if (!img.complete) { img.onload = () => { img.style.opacity = ''; }; img.onerror = () => { img.removeAttribute('style'); }; }
+    }
     function showImage(i) {
       gi = (i + images.length) % images.length;
-      const img = $('main-img');
-      img.src = images[gi];
+      zeigeFoto(images[gi]);
       const count = $('g-count');
       if (count) count.textContent = `${gi + 1} / ${images.length}`;
       document.querySelectorAll('#g-dots i').forEach((d, k) => d.classList.toggle('on', k === Math.min(gi, 7)));

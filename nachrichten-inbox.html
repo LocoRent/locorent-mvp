@@ -25,7 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026123003"></script>
+  <script src="fehler.js?v=2026123004"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -264,9 +264,9 @@
     .pa-x { flex: none; border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; }
     @media (max-width: 480px) { .pushask { flex-wrap: wrap; } .pa-tx { flex-basis: calc(100% - 100px); } .pa-go { margin-left: 52px; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123003" />
-  <script src="site.js?v=2026123003" defer></script>
-  <script src="icons.js?v=2026123003" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123004" />
+  <script src="site.js?v=2026123004" defer></script>
+  <script src="icons.js?v=2026123004" defer></script>
 </head>
 <body class="lx-page p-inbox lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -716,7 +716,7 @@
         const gone = !c.listing;
         const paused = c.listing && c.listing.is_available === false;
         const title = c.listing?.title || 'Inserat gelöscht';
-        const img = safeImg(Array.isArray(c.listing?.image_urls) ? c.listing.image_urls[0] : '');
+        const img = safeImg(Array.isArray(c.listing?.image_urls) ? c.listing.image_urls[0] : ''), kl = ((u) => /\/listing-images\/.+\.jpg$/i.test(u) && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u)(img);   // kl zeigt den gewählten Ausschnitt
         const avatar = safeImg(c.profile?.avatar_url || '');
         const own = c.last.sender_id === me.id;
         const text = (c.last.content || '').slice(0, 160);
@@ -734,7 +734,7 @@
           <article class="chat${c.unread ? ' unread' : ''}${gone || paused ? ' gone' : ''}" data-key="${esc(c.key)}">
             <label class="sel"><input type="checkbox" class="selbox" data-key="${esc(c.key)}"${selected.has(c.key) ? ' checked' : ''} /><span class="sr">Chat mit ${esc(name)} auswählen</span></label>
             <div class="thumbwrap">
-              <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}</div>
+              <div class="thumb">${img ? `<img src="${esc(kl)}"${kl !== img ? ` data-full="${esc(img)}"` : ''} alt="" loading="lazy" />` : '<span aria-hidden="true">📦</span>'}</div>
               <div class="avatar" aria-hidden="true">${avatar ? `<img src="${esc(avatar)}" alt="" />` : esc(name.charAt(0).toUpperCase())}</div>
             </div>
             <div class="body">

@@ -27,7 +27,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026123003"></script>
+  <script src="fehler.js?v=2026123004"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -105,9 +105,9 @@
       #au-print { display: block !important; width: 100%; height: auto; max-height: 100vh; object-fit: contain; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123003" />
-  <script src="site.js?v=2026123003" defer></script>
-  <script src="icons.js?v=2026123003" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123004" />
+  <script src="site.js?v=2026123004" defer></script>
+  <script src="icons.js?v=2026123004" defer></script>
 </head>
 <body class="lx-page p-aushang lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -406,21 +406,21 @@
       x.fill(new Path2D('M50 8A42 42 0 0 1 92 50A42 42 0 0 1 50 92H16A8 8 0 0 1 8 84V50A42 42 0 0 1 50 8Z'));
       x.strokeStyle = LIME; x.lineWidth = 9; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D('M27 73L69 31M42 58Q45 45 44 37M42 58Q55 55 63 56')); x.restore();
     }
-    function photo(x, im, a, b, w, h, r, voll) { // voll = Beispielbild wird passend zugeschnitten; eigene Fotos füllen das Feld und sind trotzdem ganz zu sehen (wie auf den Karten, siehe site.js)
-      const iw = im.naturalWidth, ih = im.naturalHeight, F = voll ? null : window.lrFoto;
-      x.save(); rr(x, a, b, w, h, r); x.clip(); x.fillStyle = '#eaf3e4'; x.fillRect(a, b, w, h); x.imageSmoothingQuality = 'high';
-      if (!F) { const k = Math.max(w / iw, h / ih); x.drawImage(im, a + (w - iw * k) / 2, b + (h - ih * k) / 2, iw * k, ih * k); x.restore(); return; }
-      const W = Math.round(Math.min(w, 600)), H = Math.round(W * h / w); x.drawImage(F.grund(im, W, H, F.platz(iw / ih, W, H)), a, b, w, h);
-      // Darüber das scharfe Foto, die Kante geht auf den letzten Punkten sanft über
-      const [l, o, fw, fh] = F.platz(iw / ih, w, h), c = document.createElement('canvas'), y = (c.width = Math.round(fw), c.height = Math.round(fh), c.getContext('2d')), quer = l > o, frei = quer ? l : o;
-      y.imageSmoothingQuality = 'high'; y.drawImage(im, 0, 0, c.width, c.height);
-      if (frei > 4) {
-        const v = quer ? y.createLinearGradient(0, 0, c.width, 0) : y.createLinearGradient(0, 0, 0, c.height), s = Math.min(40, frei * 0.12) / (quer ? c.width : c.height);
-        [[0, 0], [s, 1], [1 - s, 1], [1, 0]].forEach(([p, d]) => v.addColorStop(p, `rgba(0,0,0,${d})`)); y.globalCompositeOperation = 'destination-in'; y.fillStyle = v; y.fillRect(0, 0, c.width, c.height);
-      }
-      x.drawImage(c, a + l, b + o, fw, fh); x.restore();
+    // Gezeigt wird genau der Teil vom Foto, den man beim Einstellen gewählt hat. Er steht im Dateinamen: …_a<links>x<oben>x<Breite>x<Höhe>.jpg (in Zehntausendsteln)
+    const schnitt = (u) => { const m = /_a(-?\d{1,5})x(-?\d{1,5})x(\d{1,5})x(\d{1,5})\.jpg/i.exec(u || ''); return m && +m[3] && +m[4] ? m.slice(1).map(n => n / 1e4) : null; };
+    const ton = (im, a, b, w, h) => { try { const c = document.createElement('canvas'); c.width = c.height = 8; const y = c.getContext('2d'); y.drawImage(im, a, b, w, h, 0, 0, 8, 8); const d = y.getImageData(0, 0, 8, 8).data, f = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) f.forEach((_, k) => { f[k] += d[i + k] / 64; }); return `rgb(${f.map(Math.round)})`; } catch { return '#eaf3e4'; } };
+    function photo(x, f, a, b, w, h, r) { // f = { im: Foto, c: gewählter Ausschnitt oder null }
+      const im = f.im, iw = im.naturalWidth, ih = im.naturalHeight, R = iw / ih, q = w / h; let [l, o, cw, ch] = f.c || [0, 0, 1, 1];
+      // Hat das Feld eine andere Form, wird erst mehr vom Foto gezeigt; ist keins mehr da, fällt am Rand gleich viel weg
+      if (cw * R / ch < q * 0.995) { const n = ch * q / R; if (n <= 1) { l = Math.max(0, Math.min(1 - n, l - (n - cw) / 2)); cw = n; } else { const m = cw * R / q; o += (ch - m) / 2; ch = m; } }
+      else if (cw * R / ch > q * 1.005) { const n = cw * R / q; if (n <= 1) { o = Math.max(0, Math.min(1 - n, o - (n - ch) / 2)); ch = n; } else { const m = ch * q / R; l += (cw - m) / 2; cw = m; } }
+      x.save(); rr(x, a, b, w, h, r); x.clip(); x.imageSmoothingQuality = 'high'; x.fillStyle = '#eaf3e4'; x.fillRect(a, b, w, h);
+      // Ganzes Foto mit Rand: Rand in der Farbe vom Foto
+      if (ch > 1.001) { x.fillStyle = ton(im, 0, 0, iw, ih * 0.05); x.fillRect(a, b, w, h); x.fillStyle = ton(im, 0, ih * 0.95, iw, ih * 0.05); x.fillRect(a, b + h / 2, w, h / 2); }
+      else if (cw > 1.001) { x.fillStyle = ton(im, 0, 0, iw * 0.05, ih); x.fillRect(a, b, w, h); x.fillStyle = ton(im, iw * 0.95, 0, iw * 0.05, ih); x.fillRect(a + w / 2, b, w / 2, h); }
+      x.drawImage(im, a - l / cw * w, b - o / ch * h, w / cw, h / ch); x.restore();
     }
-    /* s: kick, title, text, photos[], price, unit, extra, place, rows[], url, strips, stripTitle, stripSub */
+    /* s: kick, title, text, photos[], einzel, price, unit, extra[], place, rows[], url, strips, stripTitle, stripSub */
     function poster(x, s) {
       x.save(); x.setLineDash([]); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
       const CW = W - 2 * M, SH = 372, bottom = s.strips ? H - SH - 52 : H - 190;
@@ -432,39 +432,56 @@
       font(x, 800, t.s, DIS); x.fillStyle = INK; y += 34; t.l.forEach(l => { y += t.s * 0.98; x.fillText(l, M, y); }); y += t.s * 0.24;
       if (s.text) { let f = fit(x, s.text, CW, 1, 50, 42, 500, TXT); if (f.l.broken) f = fit(x, s.text, CW, 2, 50, 42, 500, TXT); x.fillStyle = MUTED; y += 12; f.l.forEach(l => { y += f.s * 1.24; x.fillText(l, M, y); }); y += 18; }
       y += 34;
-      // Untere Reihe: links Preis oder Liste, rechts der QR-Code
-      const QS = s.photos.length ? 500 : 720, LAB = 92, rowH = QS + LAB, top = Math.max(y, bottom - rowH);
-      if (s.photos.length) {
-        const ph = top - 48 - y, g = 24; let n = s.photos.length;
-        // Ein Angebot mit mehreren Fotos: so viele nebeneinander, dass das erste dabei nicht kleiner wird
-        if (s.mehr) { const f = s.photos[0], hoch = (k) => Math.min((CW - g * (k - 1)) / k * f.naturalHeight / f.naturalWidth, ph); while (n > 1 && hoch(n) < 0.9 * hoch(1)) n--; }
-        if (ph > 160) { const pw = (CW - g * (n - 1)) / n; s.photos.slice(0, n).forEach((im, i) => photo(x, im, M + i * (pw + g), y, pw, ph, 44, s.stock)); }
-      }
-      const qx = W - M - QS, qy = s.photos.length ? top : Math.max(y, top - (top - y) / 2);
-      x.fillStyle = LIME; rr(x, qx, qy, QS, rowH, 46); x.fill();
-      x.fillStyle = '#fff'; rr(x, qx + 16, qy + 16, QS - 32, QS - 32, 32); x.fill();
-      QR.draw(x, s.url, qx + 30, qy + 30, QS - 60, { level: 'M' });
-      font(x, 800, 42, TXT); x.fillStyle = FOREST; x.textAlign = 'center'; x.fillText('Scannen und ansehen', qx + QS / 2, qy + QS + 52, QS - 40); x.textAlign = 'left';
-      const lw = qx - M - 64; let ly = qy;
-      if (s.price) {
-        const p = fit(x, s.price, lw, 1, 250, 120, 800, DIS); font(x, 800, p.s, DIS); x.fillStyle = GREEN; ly += p.s * 0.8; x.fillText(s.price, M, ly, lw);
-        font(x, 700, 60, TXT); x.fillStyle = INK; ly += 78; x.fillText(s.unit, M, ly, lw);
-        if (s.extra) { font(x, 500, 44, TXT); x.fillStyle = MUTED; lines(x, s.extra, lw, 2).forEach(l => { ly += 60; x.fillText(l, M, ly); }); }
-        ly += 34;
-      }
-      if (s.rows.length) {
-        const max = Math.floor((rowH + 10) / 98), rows = s.rows.slice(0, max);
-        rows.forEach((r, i) => {
-          if (i) { x.strokeStyle = 'rgba(20,40,28,.16)'; x.lineWidth = 3; x.beginPath(); x.moveTo(M, ly); x.lineTo(M + lw, ly); x.stroke(); }
-          let pw = 0; if (r.p) { font(x, 800, 46, DIS); x.fillStyle = GREEN; pw = x.measureText(r.p).width + 28; x.textAlign = 'right'; x.fillText(r.p, M + lw, ly + 64); x.textAlign = 'left'; }
-          else { x.fillStyle = LIME; x.beginPath(); x.arc(M + 24, ly + 50, 24, 0, 7); x.fill(); x.strokeStyle = FOREST; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(M + 13, ly + 51); x.lineTo(M + 21, ly + 59); x.lineTo(M + 36, ly + 42); x.stroke(); }
-          const off = r.p ? 0 : 70; font(x, 600, 44, TXT); x.fillStyle = INK; x.fillText(lines(x, r.t, lw - pw - off, 1)[0] || '', M + off, ly + 64); ly += 98;
+      const LAB = 92, n = s.photos.length, platz = bottom - y;
+      // Lime-Kasten mit dem QR-Code, darunter der Hinweis
+      const code = (qx, qy, bw, bh) => {
+        const q = Math.min(bw, bh - LAB), qa = qx + (bw - q) / 2;
+        x.fillStyle = LIME; rr(x, qx, qy, bw, bh, 46); x.fill(); x.fillStyle = '#fff'; rr(x, qa + 16, qy + 16, q - 32, q - 32, 32); x.fill();
+        QR.draw(x, s.url, qa + 30, qy + 30, q - 60, { level: 'M' });
+        font(x, 800, 42, TXT); x.fillStyle = FOREST; x.textAlign = 'center'; x.fillText('Scannen und ansehen', qx + bw / 2, qy + bh - 40, bw - 40); x.textAlign = 'left';
+      };
+      // Liste mit Haken oder Preisen
+      const liste = (rows, a, b, w, h) => {
+        const st = Math.max(80, Math.min(98, (h + 10) / Math.max(1, rows.length))), mal = rows.slice(0, Math.max(1, Math.floor((h + 14) / st)));
+        mal.forEach((r, i) => {
+          if (i) { x.strokeStyle = 'rgba(20,40,28,.16)'; x.lineWidth = 3; x.beginPath(); x.moveTo(a, b); x.lineTo(a + w, b); x.stroke(); }
+          const g = b + st / 2 + 15; let pw = 0; if (r.p) { font(x, 800, 46, DIS); x.fillStyle = GREEN; pw = x.measureText(r.p).width + 28; x.textAlign = 'right'; x.fillText(r.p, a + w, g); x.textAlign = 'left'; }
+          else { x.fillStyle = LIME; x.beginPath(); x.arc(a + 24, g - 14, 24, 0, 7); x.fill(); x.strokeStyle = FOREST; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(a + 13, g - 13); x.lineTo(a + 21, g - 5); x.lineTo(a + 36, g - 22); x.stroke(); }
+          const off = r.p ? 0 : 70; font(x, 600, 44, TXT); x.fillStyle = INK; x.fillText(lines(x, r.t, w - pw - off, 1)[0] || '', a + off, g); b += st;
         });
-      }
-      if (s.place && ly + 70 < qy + rowH) {
-        ly = Math.max(ly + 56, s.price ? qy + rowH - 26 : ly + 56);
-        x.save(); x.translate(M, ly - 46); x.scale(2.4, 2.4); x.strokeStyle = FOREST; x.lineWidth = 2; x.lineJoin = 'round'; x.stroke(new Path2D('M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z')); x.beginPath(); x.arc(12, 9.5, 2.5, 0, 7); x.stroke(); x.restore();
-        font(x, 700, 48, TXT); x.fillStyle = INK; x.fillText(lines(x, s.place, lw - 72, 1)[0] || '', M + 66, ly);
+        return b;
+      };
+      const preis = (a, b, w) => {
+        const p = fit(x, s.price, w, 1, 230, 100, 800, DIS); font(x, 800, p.s, DIS); x.fillStyle = GREEN; b += p.s * 0.75; x.fillText(s.price, a - p.s * 0.02, b, w);
+        font(x, 700, 58, TXT); x.fillStyle = INK; b += 78; x.fillText(s.unit, a, b, w);
+        font(x, 500, 44, TXT); x.fillStyle = MUTED; b += 10; s.extra.forEach(l => { b += 58; x.fillText(l, a, b, w); }); return b;
+      };
+      const ort = (a, b, w) => { // Stecknadel, „Abholung in“ und der Ort
+        const o = fit(x, s.place, w - 66, 2, 52, 36, 700, TXT);
+        x.save(); x.translate(a - 8, b + 4); x.scale(2.4, 2.4); x.strokeStyle = FOREST; x.lineWidth = 2; x.lineJoin = 'round'; x.stroke(new Path2D('M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z')); x.beginPath(); x.arc(12, 9.5, 2.5, 0, 7); x.stroke(); x.restore();
+        font(x, 500, 40, TXT); x.fillStyle = MUTED; x.fillText('Abholung in', a + 60, b + 32); b += 32; font(x, 700, o.s, TXT); x.fillStyle = INK; o.l.forEach(l => { b += o.s * 1.14; x.fillText(l, a + 60, b); }); return b;
+      };
+      if (n && (s.einzel || n === 1)) {
+        // Ein Foto: links groß und vollständig im gewählten Ausschnitt, rechts Preis, Ort und QR-Code
+        const pw = Math.min(platz * 0.75, 912), ph = pw / 0.75, a = M + pw + 58, w = W - M - a, oben = y + (platz - ph) / 2; let b = oben;
+        photo(x, s.photos[0], M, oben, pw, ph, 44);
+        if (s.price) b = preis(a, b, w) + 46; else if (s.rows.length) b = liste(s.rows, a, b - 10, w, ph * 0.45) + 30;
+        if (s.place) b = ort(a, b, w) + 46;
+        const h = Math.min(w + LAB, oben + ph - b); code(a, oben + ph - h, w, h);
+      } else if (n) {
+        // Mehrere Angebote: Fotos nebeneinander. Bei zweien steht der QR-Code daneben und die Liste geht über die ganze Breite
+        const ph = Math.min((CW - 48) / 3 / 0.75, platz - 48 - (n > 2 ? 400 + LAB : 392)), pw = s.stock ? (CW - 48) / 3 : Math.min((CW - 48) / 3, ph * (ph < 540 ? 0.86 : 0.75)), g = n > 2 ? (CW - 3 * pw) / 2 : 24;
+        s.photos.slice(0, 3).forEach((f, i) => photo(x, f, M + i * (pw + g), y, pw, ph, 44));
+        const u = y + ph + 48, h = bottom - u;
+        if (n > 2) { const q = Math.min(560, h - LAB); code(W - M - q, u, q, q + LAB); liste(s.rows, M, u, CW - q - 64, q + LAB); }
+        else { const a = M + 2 * (pw + 24); code(a, y, W - M - a, ph); liste(s.rows, M, u, CW, h); }
+      } else {
+        // Ohne Fotos: großer QR-Code, links Preis oder Liste
+        const q = 720, h = q + LAB, top = Math.max(y, bottom - h), qy = Math.max(y, top - (top - y) / 2), a = W - M - q, w = a - M - 64; let b = qy;
+        code(a, qy, q, h);
+        if (s.price) b = preis(M, b, w) + 60;
+        if (s.rows.length) b = liste(s.rows, M, b, w, qy + h - b) + 40;
+        if (s.place && b + 120 < qy + h) ort(M, s.price ? qy + h - 100 : b, w);
       }
       // Unten: Abreißzettel oder Adresse
       if (s.strips) {
@@ -501,8 +518,7 @@
       }));
       return cache.get(src);
     }
-    const shots = (l) => (Array.isArray(l.image_urls) ? l.image_urls : []).map(u => { try { return u && new URL(u).protocol === 'https:' ? u : ''; } catch { return ''; } });
-    const shot = (l) => shots(l)[0] || '';
+    const shot = (l) => { const u = Array.isArray(l.image_urls) ? l.image_urls[0] : ''; try { return u && new URL(u).protocol === 'https:' ? u : ''; } catch { return ''; } };
     const one = () => mine.find(l => String(l.id) === $('listing').value) || null;
 
     function defaults() {
@@ -513,30 +529,33 @@
     function counters() { ['kick', 'title', 'text'].forEach(k => { $('c-' + k).textContent = `${$('t-' + k).value.length} / ${$('t-' + k).maxLength}`; }); }
 
     async function spec() {
-      const l = one(), s = { kick: $('t-kick').value.trim(), title: $('t-title').value.trim(), text: $('t-text').value.trim(), photos: [], rows: [], strips: $('s-strips').checked, url: SITE + '?quelle=aushang', stripTitle: 'Mieten statt kaufen', stripSub: '' };
+      const l = one(), s = { kick: $('t-kick').value.trim(), title: $('t-title').value.trim(), text: $('t-text').value.trim(), photos: [], rows: [], extra: [], strips: $('s-strips').checked, url: SITE + '?quelle=aushang', stripTitle: 'Mieten statt kaufen', stripSub: '' };
       let pics = [];
       if (mode === 'one' && l) {
-        s.url = `${SITE}mietobjekt.html?id=${encodeURIComponent(l.id)}&quelle=aushang`; pics = [shot(l)];
-        s.stripTitle = s.title || l.title; s.place = town(l) ? 'Abholung in ' + town(l) : '';
+        s.url = `${SITE}mietobjekt.html?id=${encodeURIComponent(l.id)}&quelle=aushang`; pics = [shot(l)]; s.einzel = true;
+        s.stripTitle = s.title || l.title; s.place = town(l);
         if ($('s-price').checked && l.price_per_day > 0) {
           s.price = nf(l.price_per_day); s.unit = 'pro Tag'; s.stripSub = nf(l.price_per_day) + ' / Tag';
-          s.extra = [l.price_weekend > 0 ? 'Wochenende ' + nf(l.price_weekend) : '', l.price_week > 0 ? 'Woche ' + nf(l.price_week) : ''].filter(Boolean).join(' · ');
-        }
+          s.extra = [l.price_weekend > 0 ? 'Wochenende ' + nf(l.price_weekend) : '', l.price_week > 0 ? 'Woche ' + nf(l.price_week) : ''].filter(Boolean);
+        } else s.rows = ['Code scannen', 'Zeitraum aussuchen', 'Kostenlos anfragen'].map(t => ({ t, p: '' }));
       } else if (mode === 'all') {
         const act = mine.filter(m => m.is_available !== false);
         s.url = `${SITE}vermieter-profil.html?id=${encodeURIComponent(user.id)}&quelle=aushang`; s.stripTitle = 'Leihen in der Nachbarschaft';
         pics = act.map(shot).filter(Boolean).slice(0, 3);
+        if (act.length === 1) { // nur ein Angebot: wie beim einzelnen Inserat, der Name steht unter der Überschrift
+          const o = act[0]; s.einzel = true; s.place = town(o); s.text = s.text || o.title || '';
+          if ($('s-price').checked && o.price_per_day > 0) { s.price = nf(o.price_per_day); s.unit = 'pro Tag'; s.stripSub = s.price + ' / Tag'; }
+        }
         const room = $('s-photo').checked && pics.length ? 6 : 8, more = act.length - room;
-        s.rows = act.slice(0, more > 0 ? room - 1 : room).map(m => ({ t: m.title, p: $('s-price').checked && m.price_per_day > 0 ? nf(m.price_per_day) : '' }));
+        s.rows = act.length === 1 ? [] : act.slice(0, more > 0 ? room - 1 : room).map(m => ({ t: m.title, p: $('s-price').checked && m.price_per_day > 0 ? nf(m.price_per_day) : '' }));
         if (more > 0) s.rows.push({ t: `und ${more + 1} weitere Angebote`, p: '' });
-        s.place = '';
+        if (act.length === 2 || act.length === 3) s.rows.push({ t: 'Code scannen und kostenlos anfragen', p: '' });
       } else {
         pics = ['kat-werkzeug.jpg', 'kat-party.jpg', 'kat-camping.jpg']; s.stock = true;
         s.rows = ['Bohrmaschine, Partyzelt, Zelt …', 'Direkt beim Nachbarn abholen', 'Anmelden und suchen kostenlos', 'Selbst vermieten geht auch'].map(t => ({ t, p: '' }));
         s.stripTitle = 'Leihen in der Nachbarschaft';
       }
-      if (mode === 'one' && l) { pics = shots(l).slice(0, 3); s.mehr = true; }
-      if ($('s-photo').checked) s.photos = (await Promise.all(pics.filter(Boolean).map(img))).filter(Boolean);
+      if ($('s-photo').checked) s.photos = (await Promise.all(pics.filter(Boolean).map(async u => ({ im: await img(u), c: schnitt(u) })))).filter(f => f.im);
       return s;
     }
     // Fertiges Bild liegt nach jedem Zeichnen bereit: iPhones öffnen das Teilen-Menü nur direkt beim Antippen

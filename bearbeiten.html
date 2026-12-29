@@ -26,7 +26,7 @@
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
   <script src="schutz.js" defer></script>
-  <script src="fehler.js?v=2026123003"></script>
+  <script src="fehler.js?v=2026123004"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -169,9 +169,10 @@
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123003" />
-  <script src="site.js?v=2026123003" defer></script>
-  <script src="icons.js?v=2026123003" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123004" />
+  <script src="site.js?v=2026123004" defer></script>
+  <script src="icons.js?v=2026123004" defer></script>
+  <script src="ausschnitt.js?v=2026123004" defer></script>
 </head>
 <body class="lx-page lx-form p-bearbeiten lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -439,11 +440,12 @@
                 <strong>Fotos hinzufügen</strong>
                 <span class="d-desk">Ziehe Bilder hierher oder <u>wähle sie aus</u>.</span>
                 <span class="d-touch">Tippe hier, um Fotos auszuwählen.</span>
-                <span class="d-more">Bis zu 3 Bilder, das erste ist dein Titelbild. Mit 3 Fotos bekommst du deutlich mehr Anfragen. Bildinfos wie der Aufnahmeort werden automatisch entfernt.</span>
+                <span class="d-more">Bis zu 3 Bilder, das erste ist dein Titelbild. Halte das Handy am besten hochkant. Danach wählst du aus, welcher Teil vom Foto gezeigt wird. Bildinfos wie der Aufnahmeort werden automatisch entfernt.</span>
                 <input type="file" id="images" accept="image/*" multiple class="sr" tabindex="-1" />
               </div>
               <div class="camrow" id="camrow" hidden><button type="button" class="btn" id="cam-btn">📷 Kamera</button><button type="button" class="btn" id="gal-btn">🖼 Galerie</button><input type="file" id="cam" accept="image/*" capture="environment" class="sr" tabindex="-1" /></div>
               <div class="thumbs" id="thumbs"></div>
+              <p class="help th-help" id="th-help" hidden>Tippe auf ein Foto, um den gezeigten Ausschnitt zu ändern.</p>
               <div class="err" id="e-images"></div>
             </div>
           </section>
@@ -907,26 +909,56 @@
 
     function addFiles(fileList) {
       let skipped = 0, over = 0;
+      const neue = [];
       for (const f of Array.from(fileList || [])) {
         if (images.length >= MAX_IMAGES) { over++; continue; }
         if (!f.type.startsWith('image/') || f.size > MAX_BYTES) { skipped++; continue; }
         const im = { id: ++imgId, kind: 'new', url: URL.createObjectURL(f), file: f };
-        images.push(im);
+        images.push(im); neue.push(im);
       }
       if (over) toast(`Maximal ${MAX_IMAGES} Bilder pro Inserat. ${over} ${over === 1 ? 'Bild wurde' : 'Bilder wurden'} nicht übernommen.`);
       else if (skipped) toast(`${skipped} Datei(en) übersprungen (kein Bild oder größer als 15 MB).`);
       setErr('images', ''); renderThumbs(); markChanged();
+      zuschneiden(neue);
     }
+    // Nach dem Hinzufügen (oder beim Tippen auf ein Foto) wählt man, welcher Teil gezeigt wird (ausschnitt.js)
+    async function zuschneiden(liste) {
+      const A = window.lrAusschnitt;
+      if (!A || !liste.length) return;
+      const erg = await A.waehlen(liste.map(im => ({ src: im.kind === 'new' ? im.url : '', c: im.c, titel: $('title').value.trim(), hole: () => holen(im) })));
+      liste.forEach((im, k) => {
+        const e = erg[k];
+        if (!e || !images.includes(im)) return;
+        if (im.c && !e.file && e.c.every((v, j) => Math.abs(v - im.c[j]) < 0.002)) { if (e.klein) URL.revokeObjectURL(e.klein); return; }   // nichts geändert
+        if (im.klein) URL.revokeObjectURL(im.klein);
+        im.c = e.c; im.klein = e.klein;
+        if (im.kind === 'old') { im.kind = 'new'; im.war = im.url; im.url = im.voll; im.voll = ''; im.roh = im.file.type === 'image/jpeg'; }
+        if (e.file) { if (im.url.startsWith('blob:')) URL.revokeObjectURL(im.url); im.file = e.file; im.url = e.src; im.roh = false; }
+      });
+      renderThumbs(); markChanged();
+    }
+    // Gespeichertes Foto zum Zuschneiden holen. Geht das nicht, bleibt alles, wie es ist
+    async function holen(im) {
+      if (im.voll) return im.voll;
+      const a = safeImg(im.url), r = await fetch(a + (a.includes('?') ? '&' : '?') + 'schnitt=1'); if (!r.ok) throw new Error(String(r.status));
+      const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('kein Bild');
+      im.file = new File([b], 'foto.jpg', { type: b.type }); return im.voll = URL.createObjectURL(b);
+    }
+    const kleinVon = (u) => /\/listing-images\/.+\.jpg$/i.test(u) && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u;
     function renderThumbs() {
       const n = images.length;
       $('thumbs').innerHTML = images.map((im, i) => `
         <div class="thumb${i === 0 ? ' cover' : ''}" data-id="${im.id}">
-          <img src="${esc(im.kind === 'old' ? safeImg(im.url) : im.url)}" alt="Bild ${i + 1}" />
+          <img src="${esc(im.klein || (im.kind === 'old' ? kleinVon(safeImg(im.url)) : im.url))}"${im.kind === 'old' ? ` data-full="${esc(safeImg(im.url))}"` : ''} alt="Bild ${i + 1}" data-act="schnitt" />
           ${i === 0 ? '<span class="badge">Titelbild</span>' : `<button type="button" class="mk" data-act="cover" aria-label="Bild ${i + 1} als Titelbild">Titelbild</button>`}
-          ${im.kind === 'new' ? '<span class="new">neu</span>' : ''}
           <button type="button" class="tb" data-act="remove" aria-label="Bild ${i + 1} entfernen">×</button>
           ${n > 1 ? `<div class="mv"><button type="button" data-act="left" aria-label="Bild ${i + 1} nach vorne"${i === 0 ? ' disabled' : ''}>‹</button><button type="button" data-act="right" aria-label="Bild ${i + 1} nach hinten"${i === n - 1 ? ' disabled' : ''}>›</button></div>` : ''}
+          ${window.lrAusschnitt ? `<button type="button" class="sn${im.c ? '' : ' offen'}" data-act="schnitt" aria-label="Bild ${i + 1}: Ausschnitt wählen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5V17h14.5M2.5 7H17v14.5"/></svg>${im.c ? '' : '<span>Ausschnitt wählen</span>'}</button>` : ''}
         </div>`).join('');
+      $('thumbs').querySelectorAll('img[data-full]').forEach(b => b.addEventListener('error', () => { if (b.src !== b.dataset.full) b.src = b.dataset.full; }));   // ältere Fotos ohne kleines Vorschaubild
+      $('th-help').hidden = !n || !window.lrAusschnitt;
+      // Fotos im Format 3:4 passen genau, da muss niemand etwas auswählen: nur der kleine Knopf bleibt
+      $('thumbs').querySelectorAll('.sn.offen').forEach(k => { const b = k.parentElement.querySelector('img'), f = () => { if (b.naturalWidth && Math.abs(b.naturalWidth / b.naturalHeight / 0.75 - 1) < 0.04) { k.classList.remove('offen'); k.querySelector('span')?.remove(); } }; if (b.complete) f(); b.addEventListener('load', f); });
       counters();
       // Zu viele Bilder (ältere Inserate): Hinweis zeigen, sobald es passt wieder ausblenden
       if (images.length > MAX_IMAGES) setErr('images', tooMany());
@@ -939,7 +971,8 @@
       const i = images.findIndex(x => x.id === id);
       if (i < 0) return;
       const act = btn.dataset.act;
-      if (act === 'remove') { if (images[i].kind === 'new') URL.revokeObjectURL(images[i].url); images.splice(i, 1); }
+      if (act === 'schnitt') { zuschneiden([images[i]]); return; }
+      if (act === 'remove') { freigeben(images[i]); images.splice(i, 1); }
       else if (act === 'cover') { const [im] = images.splice(i, 1); images.unshift(im); }
       else if (act === 'left' && i > 0) { [images[i - 1], images[i]] = [images[i], images[i - 1]]; }
       else if (act === 'right' && i < images.length - 1) { [images[i + 1], images[i]] = [images[i], images[i + 1]]; }
@@ -947,6 +980,10 @@
       const again = $('thumbs').querySelector(`[data-id="${id}"] [data-act="${act}"]:not([disabled])`);
       if (again && (act === 'left' || act === 'right')) again.focus();
     });
+
+    const freigeben = (im) => [im.kind === 'new' && im.url, im.klein, im.voll].forEach(u => u && URL.revokeObjectURL(u));
+    // Der gewählte Ausschnitt steht im Dateinamen (…_a<links>x<oben>x<Breite>x<Höhe>.jpg)
+    const schnittVon = (u) => { const m = /_a(-?\d{1,5})x(-?\d{1,5})x(\d{1,5})x(\d{1,5})\.jpg/i.exec(u || ''); return m ? m.slice(1).map(n => n / 1e4) : undefined; };
 
     async function compress(file) {
       // Handyfotos gerade drehen (EXIF-Ausrichtung), ältere Browser kennen die Option nicht
@@ -965,9 +1002,14 @@
       if (!blob) throw new Error('Komprimierung fehlgeschlagen');
       return blob;
     }
-    // Kleines Vorschaubild für Karten (max. 640 px, etwa 40–60 KB). Schlägt es fehl, zeigen die Karten einfach das große Bild.
-    async function uploadThumb(blob, path) {
+    // Kleines Vorschaubild für Karten (etwa 40–80 KB), mit gewähltem Ausschnitt schon fertig zugeschnitten. Schlägt es fehl, zeigen die Karten einfach das große Bild.
+    async function uploadThumb(blob, path, c) {
       try {
+        if (c) {
+          const { error } = await sb.storage.from(BUCKET).upload(path.replace(/\.jpg$/, '_t.jpg'), await window.lrAusschnitt.vorschau(blob, c), { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+          if (error) console.warn('Vorschaubild nicht gespeichert:', error.message);
+          return;
+        }
         const bmp = await createImageBitmap(blob);
         const scale = Math.min(1, 640 / Math.max(bmp.width, bmp.height));
         const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
@@ -1145,8 +1187,8 @@
       } else {
         $('active').checked = true;
       }
-      images.forEach(i => { if (i.kind === 'new') URL.revokeObjectURL(i.url); });
-      images = (Array.isArray(data.image_urls) ? data.image_urls : []).map(u => ({ id: ++imgId, kind: 'old', url: u }));
+      images.forEach(freigeben);
+      images = (Array.isArray(data.image_urls) ? data.image_urls : []).map(u => ({ id: ++imgId, kind: 'old', url: u, c: schnittVon(u) }));
       place = null;
       if (data.latitude == null || data.longitude == null) {
         $('loc-ok').hidden = true;
@@ -1463,13 +1505,14 @@
           n++;
           $('progress').textContent = `Bild ${n} von ${total} wird hochgeladen …`;
           let blob;
-          try { blob = await compress(im.file); }
+          const A = window.lrAusschnitt, c = A && im.c;   // gewählter Ausschnitt: steht im Dateinamen, das kleine Vorschaubild ist fertig zugeschnitten
+          try { blob = im.roh ? im.file : A ? await A.verkleinern(im.file, c) : await compress(im.file); }
           catch { throw new Error(`„${im.file.name}" konnte nicht gelesen werden. Bitte nutze JPG oder PNG.`); }
-          const path = `${user.id}/${Date.now()}-${n}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+          const path = `${user.id}/${Date.now()}-${n}-${Math.random().toString(36).slice(2, 8)}${c ? A.code(c) : ''}.jpg`;
           const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
           if (error) { console.error(error); throw new Error('Ein Bild konnte nicht hochgeladen werden.'); }
           uploaded.push(path);
-          await uploadThumb(blob, path);
+          await uploadThumb(blob, path, c);
           finalUrls.push(publicUrl(path));
         }
 

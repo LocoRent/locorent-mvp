@@ -28,7 +28,7 @@
   <script src="pwa.js" defer></script>
   <script src="schutz.js" defer></script>
   <link rel="canonical" href="https://www.locorent.de/gesuche.html" />
-  <script src="fehler.js?v=2026123003"></script>
+  <script src="fehler.js?v=2026123004"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -135,9 +135,9 @@
     .modeswitch a:hover { color: var(--ink); background: #f4f8f1; }
     .modeswitch a[aria-current="page"] { background: #1f7a3a; color: #fff; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123003" />
-  <script src="site.js?v=2026123003" defer></script>
-  <script src="icons.js?v=2026123003" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123004" />
+  <script src="site.js?v=2026123004" defer></script>
+  <script src="icons.js?v=2026123004" defer></script>
 </head>
 <body class="lx-page p-gesuche lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -485,10 +485,10 @@
       listings.sort((a, b) => (b.category === g.category) - (a.category === g.category));
       const newHref = `inserate.html?neu=1&gesuch=${encodeURIComponent(g.id)}`;
       const opts = listings.map((l, i) => {
-        const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : '');
+        const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : ''), kl = ((u) => /\/listing-images\/.+\.jpg$/i.test(u) && !/_t\.jpg$/i.test(u) ? u.replace(/\.jpg$/i, '_t.jpg') : u)(img);   // kl zeigt den gewählten Ausschnitt
         const pr = Number(l.price_per_day);
         return `<label class="offopt"><input type="radio" name="offer" value="${esc(l.id)}"${i === 0 ? ' checked' : ''} />
-          ${img ? `<img src="${esc(img)}" alt="" />` : '<span class="ph" aria-hidden="true">📦</span>'}
+          ${img ? `<img src="${esc(kl)}"${kl !== img ? ` data-full="${esc(img)}"` : ''} alt="" />` : '<span class="ph" aria-hidden="true">📦</span>'}
           <span><b>${esc(l.title || 'Ohne Titel')}</b><small>${Number.isFinite(pr) && pr > 0 ? eur(pr) + ' / Tag' : 'Preis auf Anfrage'}${l.category === g.category ? ' · passt zur Kategorie' : ''}</small></span></label>`;
       }).join('');
       $('m-body').innerHTML = `<p>Gesucht: <b>„${esc(g.title)}“</b> in ${esc(g.city)}.</p>` + (listings.length
