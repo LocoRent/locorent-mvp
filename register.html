@@ -26,7 +26,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -79,6 +79,16 @@
     .eye:hover { background: rgba(30, 90, 58, 0.08); }
     .hint.warn { color: #6b4a00; font-weight: 600; }
     .err { color: var(--danger); font-weight: 600; font-size: 0.9rem; margin-top: 0.3rem; }
+    .duo { display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); gap: 0 1rem; }
+    #f-city { position: relative; }
+    .suggest { position: absolute; top: 5.35rem; left: 0; right: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh-hover); z-index: 30; overflow: hidden; }
+    .suggest div { padding: 0.75rem 1rem; cursor: pointer; border-bottom: 1px solid #f4f8f1; line-height: 1.35; }
+    .suggest div:last-child { border-bottom: 0; }
+    .suggest div[aria-selected="true"], .suggest div:hover { background: #eaf3e4; }
+    .suggest .none { color: var(--muted); cursor: default; }
+    .hint.good { color: var(--forest); font-weight: 700; }
+    #pub-help { margin: -0.55rem 0 1.1rem; }
+    @media (max-width: 520px) { .duo { grid-template-columns: minmax(0, 1fr); } }
     .typo { margin-top: 0.35rem; font-size: 0.9rem; }
 
     .meter { height: 6px; border-radius: 99px; background: #dfe7d6; overflow: hidden; margin-top: 0.6rem; }
@@ -125,9 +135,10 @@
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="schutz.js" defer></script>
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-register lr-x lx-authl">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -158,8 +169,8 @@
     <div class="layout">
       <section class="pitch">
         <span class="eyebrow">Registrierung</span>
-        <h1>Konto erstellen. <em>Kostenlos.</em></h1>
-        <p class="lead">Miete Dinge in deiner Nähe oder verdiene mit Sachen, die sonst nur herumstehen.</p>
+        <h1 id="reg-h1">Konto erstellen. <em>Kostenlos.</em></h1>
+        <p class="lead" id="reg-lead">Miete Dinge in deiner Nähe oder verdiene mit Sachen, die sonst nur herumstehen.</p>
         <ul class="perks">
           <li><span class="ic" aria-hidden="true">📍</span><div><b>Lokal mieten</b><span>Finde Werkzeug, Technik und mehr bei Leuten in deiner Umgebung.</span></div></li>
           <li><span class="ic" aria-hidden="true">💶</span><div><b>Selbst vermieten</b><span>Stelle eigene Sachen ein und bestimme Preis und Übergabe selbst.</span></div></li>
@@ -179,10 +190,26 @@
 
         <!-- Formular -->
         <section id="register">
-          <h2>Deine Zugangsdaten</h2>
+          <h2 id="reg-h2">Dein Konto</h2>
+          <div id="merk"></div>
           <div id="notice" role="status" aria-live="polite"></div>
 
           <form id="form" novalidate>
+            <div class="duo">
+              <div class="field">
+                <label for="name">Vorname</label>
+                <input id="name" type="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="z. B. Anna" maxlength="40" required aria-describedby="pub-help" />
+                <div class="err" id="err-name" hidden></div>
+              </div>
+              <div class="field" id="f-city">
+                <label for="city">Ort</label>
+                <input id="city" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. Neuss" maxlength="80" required role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" aria-describedby="pub-help" />
+                <div class="suggest" id="suggest" role="listbox" aria-label="Orte" hidden></div>
+                <div class="err" id="err-city" hidden></div>
+              </div>
+            </div>
+            <div class="hint" id="pub-help">Vorname und Ort sehen auch andere Mitglieder.</div>
+
             <div class="field">
               <label for="email">E-Mail</label>
               <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="deine@email.de" maxlength="200" required />
@@ -197,26 +224,10 @@
                 <button type="button" class="eye" data-for="password" aria-label="Passwort anzeigen" aria-pressed="false">👁️</button>
               </div>
               <div class="meter" aria-hidden="true"><i id="meter"></i></div>
-              <ul class="rules" id="rules" aria-label="Passwortregeln">
-                <li data-rule="length">8 Zeichen</li>
-                <li data-rule="upper">1 Großbuchstabe</li>
-                <li data-rule="lower">1 Kleinbuchstabe</li>
-                <li data-rule="number">1 Zahl</li>
-                <li data-rule="special">1 Sonderzeichen</li>
-              </ul>
+              <div class="hint" id="rules" role="status">Mit Groß- und Kleinbuchstaben, Zahl und Sonderzeichen.</div>
               <div class="hint warn" id="caps" hidden>⚠️ Feststelltaste ist aktiv.</div>
               <div class="hint warn" id="pw-warn" hidden></div>
               <div class="err" id="err-password" hidden></div>
-            </div>
-
-            <div class="field">
-              <label for="password2">Passwort wiederholen</label>
-              <div class="pw">
-                <input id="password2" type="password" autocomplete="new-password" placeholder="Noch einmal eingeben" maxlength="72" required />
-                <button type="button" class="eye" data-for="password2" aria-label="Passwort anzeigen" aria-pressed="false">👁️</button>
-              </div>
-              <div class="hint" id="match" hidden></div>
-              <div class="err" id="err-password2" hidden></div>
             </div>
 
             <div class="hp" aria-hidden="true"><label>Bitte leer lassen<input id="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
@@ -241,7 +252,7 @@
           <ol class="steps">
             <li>Öffne die E-Mail von Locorent.</li>
             <li>Klicke auf den Bestätigungslink.</li>
-            <li>Danach bist du eingeloggt. Fülle zuerst dein Profil aus, dann kannst du loslegen.</li>
+            <li id="done-next">Danach bist du eingeloggt und kannst loslegen.</li>
           </ol>
           <a class="btn mailapp" id="mailapp" href="#" target="_blank" rel="noopener" hidden></a>
           <p class="hint">Keine Mail da? Schau im Spam- oder Werbung-Ordner nach. Die Zustellung kann ein paar Minuten dauern.</p>
@@ -319,8 +330,11 @@
     const target = safeTarget(params.get('redirect'));
     // Einladungslink (register.html?ref=…): merken, im Profil wird es beim ersten Speichern übernommen
     try { const ref = params.get('ref'); if (/^[0-9a-f-]{36}$/i.test(ref || '')) localStorage.setItem('lr_ref', ref.toLowerCase()); } catch { /* egal */ }
-    // Neue Nutzer landen nach der Bestätigung im Profil, weil es vor dem ersten Inserat ausgefüllt sein muss
+    // Nach der Bestätigung geht es dort weiter, wo der Besucher gerade war, sonst im Profil
     const AFTER_CONFIRM = target || 'profil.html';
+    // Fester Link für die Mail: ohne #…, weil Supabase dort das Login anhängt (site.js springt danach an die richtige Stelle)
+    const mailLink = () => new URL(window.lrKonto ? window.lrKonto.mailZiel(AFTER_CONFIRM) : AFTER_CONFIRM.split('#')[0], location.href).href;
+    const inviteRef = () => { try { const r = localStorage.getItem('lr_ref'); return /^[0-9a-f-]{36}$/.test(r || '') ? r : ''; } catch { return ''; } };
 
     /* ---------- Navigation ---------- */
     function renderNav() {
@@ -364,7 +378,7 @@
       btn.setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort anzeigen');
       btn.setAttribute('aria-pressed', show);
     }));
-    ['password', 'password2'].forEach(id => {
+    ['password'].forEach(id => {
       ['keydown', 'keyup'].forEach(ev => $(id).addEventListener(ev, e => { if (e.getModifierState) $('caps').hidden = !e.getModifierState('CapsLock'); }));
       $(id).addEventListener('blur', () => { $('caps').hidden = true; });
     });
@@ -410,6 +424,7 @@
         special: /[^\p{L}\p{N}\s]/u.test(pw)
       };
     }
+    const RULES = [['length', 'mindestens 8 Zeichen', '8 Zeichen'], ['upper', 'einen Großbuchstaben', 'Großbuchstabe'], ['lower', 'einen Kleinbuchstaben', 'Kleinbuchstabe'], ['number', 'eine Zahl', 'Zahl'], ['special', 'ein Sonderzeichen', 'Sonderzeichen wie !']];
     function weakReason(pw) {
       const low = pw.toLowerCase();
       const local = ($('email').value.split('@')[0] || '').toLowerCase();
@@ -421,7 +436,9 @@
     function updatePw() {
       const pw = $('password').value;
       const r = rules(pw);
-      document.querySelectorAll('#rules li').forEach(li => li.classList.toggle('ok', r[li.dataset.rule]));
+      const fehlt = RULES.filter(([k]) => !r[k]).map(([, , kurz]) => kurz), hint = $('rules');
+      hint.textContent = !pw ? 'Mit Groß- und Kleinbuchstaben, Zahl und Sonderzeichen.' : fehlt.length ? 'Es fehlt noch: ' + fehlt.join(', ') : '✓ Alles dabei';
+      hint.classList.toggle('good', !!pw && !fehlt.length);
       const met = Object.values(r).filter(Boolean).length;
       const weak = pw ? weakReason(pw) : '';
       let score = met * 20;
@@ -434,26 +451,58 @@
       const warn = tooLong ? 'Das Passwort ist zu lang. Umlaute und Emojis zählen doppelt oder mehr.' : weak;
       $('pw-warn').hidden = !warn; $('pw-warn').textContent = warn;
       fieldErr('password', '');
-      updateMatch();
-    }
-    function updateMatch() {
-      const a = $('password').value, b = $('password2').value, el = $('match');
-      if (!b) { el.hidden = true; return; }
-      el.hidden = false;
-      const same = a === b;
-      el.textContent = same ? '✓ Passwörter stimmen überein' : 'Die Passwörter stimmen noch nicht überein';
-      el.style.color = same ? 'var(--forest)' : 'var(--muted)';
-      if (same) fieldErr('password2', '');
     }
     $('password').addEventListener('input', updatePw);
     $('email').addEventListener('change', updatePw);
-    $('password2').addEventListener('input', updateMatch);
     $('terms').addEventListener('change', () => fieldErr('terms', ''));
+
+    /* ---------- Ort: Vorschläge beim Tippen (Photon, wie im Profil), gespeichert wird „Neuss, Nordrhein-Westfalen“ ---------- */
+    let sug = [], sugI = -1, cityOk = false, geoDown = false, geoTimer = null, geoTok = 0;
+    function toPlace(f) {
+      const q = f.properties || {};
+      if ((q.osm_key !== 'place' && q.osm_key !== 'boundary') || q.countrycode !== 'DE') return null;
+      const nm = q.name || q.city; if (!nm) return null;
+      const town = q.city && q.city !== nm ? `${nm} (${q.city})` : nm, land = q.state && q.state !== nm && q.state !== q.city ? q.state : '';
+      return [town, land].filter(Boolean).join(', ').slice(0, 80);
+    }
+    async function places(q) {
+      const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lang=de&bbox=5.8,47.2,15.1,55.1`);
+      if (!res.ok) throw new Error('Photon ' + res.status);
+      return [...new Set(((await res.json()).features || []).map(toPlace).filter(Boolean))].slice(0, 5);
+    }
+    function closeSug() { $('suggest').hidden = true; $('city').setAttribute('aria-expanded', 'false'); $('city').removeAttribute('aria-activedescendant'); sugI = -1; }
+    function paintSug(msg) {
+      $('suggest').innerHTML = sug.length ? sug.map((p, i) => `<div role="option" id="sg-${i}" data-i="${i}" aria-selected="false">📍 ${esc(p)}</div>`).join('') : `<div class="none">${esc(msg || 'Kein Ort gefunden. Prüfe die Schreibweise.')}</div>`;
+      $('suggest').hidden = false; $('city').setAttribute('aria-expanded', 'true'); sugI = -1;
+    }
+    function setCity(p) { $('city').value = p; cityOk = true; closeSug(); fieldErr('city', ''); }
+    // Genau so getippt wie ein Vorschlag („neuss“)? Dann gilt er auch ohne Antippen
+    const match = (q) => sug.find(p => p.toLowerCase() === q.toLowerCase()) || sug.find(p => p.split(',')[0].toLowerCase() === q.split(',')[0].trim().toLowerCase());
+    async function searchCity(show = true) {
+      const q = $('city').value.trim(), tok = ++geoTok;
+      if (q.length < 2) { closeSug(); return; }
+      try { const l = await places(q); if (tok !== geoTok) return; sug = l; geoDown = false; if (show) paintSug(); }
+      catch (e) { console.error(e); if (tok !== geoTok) return; sug = []; geoDown = true; closeSug(); }
+    }
+    $('city').addEventListener('input', () => { cityOk = false; fieldErr('city', ''); clearTimeout(geoTimer); geoTimer = setTimeout(searchCity, 250); });
+    $('city').addEventListener('blur', () => setTimeout(() => { if (!cityOk) { const m = match($('city').value.trim()); if (m) setCity(m); } closeSug(); }, 120));
+    $('city').addEventListener('keydown', (e) => {
+      if ($('suggest').hidden || !sug.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + sug.length) % sug.length;
+        [...$('suggest').children].forEach((el, i) => el.setAttribute('aria-selected', String(i === sugI))); $('city').setAttribute('aria-activedescendant', 'sg-' + sugI);
+      } else if (e.key === 'Enter') { e.preventDefault(); setCity(sug[sugI >= 0 ? sugI : 0]); $('email').focus(); }
+      else if (e.key === 'Escape') closeSug();
+    });
+    $('suggest').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); setCity(sug[+d.dataset.i]); } });
+    const CONTACT_RE = /(?:\+\d|\b0\d)[\d\s/().-]{6,}\d|[\w.+-]+@[\w-]+\.[\w.]{2,}/;
+    $('name').addEventListener('input', () => fieldErr('name', ''));
 
     /* ---------- Fehlertexte ---------- */
     function mapError(err) {
       const m = String(err?.message || '').toLowerCase();
       const code = String(err?.code || '').toLowerCase();
+      if (/email rate limit/.test(m)) return 'Gerade melden sich sehr viele Leute an. Bitte versuch es in einer Stunde noch einmal.';
       if (err?.status === 429 || m.includes('rate limit') || m.includes('too many') || code.includes('rate')) return 'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es erneut.';
       if (m.includes('already registered') || code === 'user_already_exists') return 'ALREADY';
       if (code === 'weak_password' || m.includes('password should') || m.includes('weak')) return 'Dieses Passwort wird nicht akzeptiert. Bitte wähle ein längeres oder weniger übliches Passwort.';
@@ -471,20 +520,24 @@
       e.preventDefault();
       notice('', '');
       const email = $('email').value.trim();
-      const pw = $('password').value, pw2 = $('password2').value;
+      const pw = $('password').value, name = $('name').value.trim().replace(/\s+/g, ' ');
 
       if ($('website').value) { showDone(email); return; } // Bot: so tun, als hätte es geklappt
 
       let first = null;
       const fail = (id, msg) => { fieldErr(id, msg); if (!first) first = $(id); };
+      if (name.length < 2) fail('name', 'Bitte gib deinen Vornamen ein.');
+      else if (CONTACT_RE.test(name)) fail('name', 'Bitte keine Telefonnummer oder E-Mail im Namen.');
+      else if (window.lrSchutz && !window.lrSchutz.textOk(name)) fail('name', window.lrSchutz.TEXT_MSG);
+      if (!cityOk && !geoDown && $('city').value.trim().length > 1) { clearTimeout(geoTimer); await searchCity(false); const m = match($('city').value.trim()); if (m) setCity(m); }
+      if ($('city').value.trim().length < 2) fail('city', 'Bitte gib deinen Ort ein.');
+      else if (!cityOk && !geoDown) { fail('city', sug.length ? 'Bitte wähle deinen Ort aus der Liste.' : 'Diesen Ort finden wir nicht. Prüfe bitte die Schreibweise.'); if (sug.length) paintSug(); }
       if (!EMAIL_RE.test(email)) fail('email', 'Bitte gib eine gültige E-Mail-Adresse ein.');
       const r = rules(pw);
-      const missing = [['length', 'mindestens 8 Zeichen'], ['upper', 'einen Großbuchstaben'], ['lower', 'einen Kleinbuchstaben'], ['number', 'eine Zahl'], ['special', 'ein Sonderzeichen']].filter(([k]) => !r[k]).map(([, t]) => t);
+      const missing = RULES.filter(([k]) => !r[k]).map(([, t]) => t);
       if (!pw) fail('password', 'Bitte wähle ein Passwort.');
       else if (pwBytes(pw) > 72) fail('password', 'Das Passwort ist zu lang. Umlaute und Emojis zählen doppelt oder mehr, bitte kürze es etwas.');
       else if (missing.length) fail('password', 'Es fehlt noch: ' + missing.join(', ') + '.');
-      if (!pw2) fail('password2', 'Bitte wiederhole dein Passwort.');
-      else if (pw && pw !== pw2) fail('password2', 'Die Passwörter stimmen nicht überein.');
       if (!$('terms').checked) fail('terms', 'Bitte akzeptiere die AGB und die Datenschutzerklärung.');
       if (first) { first.focus(); return; }
 
@@ -505,8 +558,9 @@
           email,
           password: pw,
           options: {
-            emailRedirectTo: new URL(AFTER_CONFIRM, location.href).href,
-            data: { terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION }
+            emailRedirectTo: mailLink(),
+            // Name und Ort kommen nach dem Bestätigen ins Profil (site.js), „weiter“ hilft, falls der Link woanders landet
+            data: { name, city: $('city').value.trim(), ...(target ? { weiter: target } : {}), ...(inviteRef() ? { ref: inviteRef() } : {}), terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION }
           }
         });
       } catch (err) { res = { error: err }; }
@@ -570,7 +624,7 @@
     $('resend').addEventListener('click', async () => {
       if (!sentTo) return;
       $('resend').disabled = true;
-      const { error } = await sb.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: new URL(AFTER_CONFIRM, location.href).href } });
+      const { error } = await sb.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: mailLink() } });
       $('done-msg').innerHTML = error
         ? `<div class="msg error">${esc(mapError(error) === 'ALREADY' ? 'Diese Adresse ist bereits bestätigt. Du kannst dich einloggen.' : mapError(error))}</div>`
         : '<div class="msg ok">Wir haben die Bestätigungsmail erneut geschickt.</div>';
@@ -578,12 +632,36 @@
     });
     $('change').addEventListener('click', () => {
       $('done').hidden = true; $('register').hidden = false;
-      $('password').value = ''; $('password2').value = ''; updatePw();
+      $('password').value = ''; updatePw();
       $('email').focus(); $('email').select();
     });
 
     /* ---------- Login-Link mit E-Mail und Ziel ---------- */
     $('login-link').addEventListener('click', () => { $('login-link').href = loginHref($('email').value.trim()); });
+
+    /* ---------- Passende Texte: Was wollte der Besucher gerade tun? ---------- */
+    const WARUM = {
+      anfrage: ['Danach schickst du deine Anfrage mit einem Klick ab.', 'Danach bist du eingeloggt und schickst deine Anfrage ab.'],
+      nachricht: ['Danach kannst du direkt schreiben.', 'Danach bist du eingeloggt und kannst direkt schreiben.'],
+      merken: ['Danach ist das Angebot in deinen Favoriten.', 'Danach bist du eingeloggt, und das Angebot ist gemerkt.'],
+      anbieten: ['Danach bietest du deine Sache direkt im Chat an.', 'Danach bist du eingeloggt und kannst direkt schreiben.'],
+      angebot: ['Danach geht es zurück zum Angebot.', 'Danach bist du eingeloggt und wieder beim Angebot.'],
+      inserat: ['Danach geht es direkt zu deinem Inserat.', 'Danach bist du eingeloggt und kannst dein Inserat einstellen.'],
+      gesuch: ['Danach geht es direkt mit den Gesuchen weiter.', 'Danach bist du eingeloggt und machst bei den Gesuchen weiter.'],
+      gewinnspiel: ['Danach siehst du, wie viele Lose du schon hast.', 'Danach bist du eingeloggt und siehst deine Lose.']
+    };
+    async function showWarum() {
+      const was = window.lrKonto && target ? window.lrKonto.was(target) : null, w = was && WARUM[was.art];
+      if (!w) return;
+      $('reg-h1').innerHTML = 'Noch kurz <em>dein Konto.</em>';
+      $('reg-lead').textContent = w[0]; $('done-next').textContent = w[1];
+      if (!was.id) return;
+      // Gemerktes Angebot zeigen
+      try {
+        const { data: l } = await sb.from('listings').select('title, image_urls').eq('id', was.id).maybeSingle();
+        if (l) $('merk').innerHTML = window.lrKonto.karte({ titel: l.title || 'Angebot', bild: Array.isArray(l.image_urls) ? l.image_urls[0] : '', zeile: was.tage ? 'Gemerkt: ' + was.tage : was.art === 'angebot' ? 'Danach geht es hier weiter' : 'Gemerkt' });
+      } catch { /* nur Komfort */ }
+    }
 
     /* ---------- Start ---------- */
     async function init() {
@@ -591,7 +669,9 @@
       if (pre && EMAIL_RE.test(pre)) $('email').value = pre;
       $('login-link').href = loginHref(pre || '');
       $('nav-login').href = loginHref('');
-      if (target) notice('info', 'Erstelle ein Konto oder logge dich ein, um fortzufahren.');
+      // Zuletzt gesuchter Ort als Vorschlag, spart Tippen
+      try { const l = JSON.parse(localStorage.getItem('locorent_last_place') || 'null'); const lb = l && (l.label || l.name); if (/^([^,]{2,60}, [^,]{4,30}|Berlin|Hamburg|Bremen)$/.test(lb || '')) setCity(lb); } catch { /* egal */ }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showWarum, { once: true }); else showWarum();
       try {
         const { data } = await sb.auth.getSession();
         session = data?.session || null;

@@ -25,7 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -351,9 +351,9 @@
     .top.lxs button.go:hover { background: #e4ff86; }
     .top.lxs button.go svg { stroke: #1e5a3a; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-suche lr-x lx-plain">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -444,6 +444,7 @@
             <fieldset class="group wide g-sort" id="g-sort">
               <legend>Sortieren nach</legend>
               <div class="chip-row sort-row" id="sort-row"></div>
+              <p class="so-note">„Beliebteste“ heißt: am häufigsten angesehen. Niemand kann sich einen besseren Platz kaufen. <a href="hilfe-faq.html#sortierung">So wird sortiert</a></p>
             </fieldset>
             <fieldset class="group wide">
               <legend>Verfügbar im Zeitraum <small>(belegte Angebote werden ausgeblendet)</small></legend>
@@ -553,7 +554,9 @@
             <option value="distance">Nächste zuerst</option>
           </select></label>
         <p class="info push" id="result-count" aria-live="polite"></p>
+        <button type="button" class="so-i" id="so-i" aria-expanded="false" aria-controls="so-box" aria-label="So werden die Ergebnisse sortiert" title="So wird sortiert"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/></svg></button>
       </div>
+      <div class="so-box" id="so-box" hidden><b>So wird sortiert</b><p>Ohne Ort stehen die neuesten Inserate oben, mit Ort die nächstgelegenen. Bei „Beliebteste“ zählt, wie oft ein Inserat angesehen wurde. Suchwort und Filter bestimmen nur, was erscheint. Private und gewerbliche Anbieter werden gleich behandelt, und niemand kann sich einen besseren Platz kaufen. <a href="hilfe-faq.html#sortierung">Mehr dazu</a></p></div>
       <div class="split" id="split">
         <div class="split-list">
       <div id="results" class="ogrid" aria-busy="true"></div>
@@ -1334,7 +1337,7 @@
 
       switch (state.sort) {
         case 'price_asc': query = query.order('price_per_day', { ascending: true }); break;
-        case 'price_desc': query = query.order('price_per_day', { ascending: false }); break;
+        case 'price_desc': query = query.order('price_per_day', { ascending: false, nullsFirst: false }); break;
         case 'popular': query = query.order('views', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }); break;
         default: query = query.order('created_at', { ascending: false });
       }
@@ -1587,8 +1590,8 @@
         const fav = card.querySelector('.fav');
         if (!loggedIn) {
           fav.setAttribute('aria-pressed', 'false');
-          fav.setAttribute('aria-label', 'Zum Merken bitte einloggen');
-          fav.addEventListener('click', () => toast('Zum Merken bitte einloggen.', loginHref(), 'Einloggen'));
+          fav.setAttribute('aria-label', `„${item.title || 'Angebot'}“ merken`);
+          fav.addEventListener('click', () => { if (!window.lrKonto?.merken(item)) toast('Zum Merken bitte einloggen.', loginHref(), 'Einloggen'); });
         } else {
           setFavState(fav, favoriteIds.has(String(item.id)), item.title);
           fav.addEventListener('click', async () => {
@@ -1842,6 +1845,8 @@
     }
 
     const CAT_SHORT = { 'audio-dj-equipment': 'Audio & DJ', 'auto-suv': 'Auto', 'baby-kind': 'Baby & Kind', 'basteln-diy': 'Basteln', 'beauty-wellness': 'Beauty', 'boote-wassersport': 'Wassersport', 'camping-wandern': 'Camping', 'computer-laptops': 'Computer', 'drohnen-modellbau': 'Drohnen', 'event-partyausstattung': 'Party & Event', 'fahrrad-ebike': 'Fahrrad', 'fitnessgeraete': 'Fitness', 'foto-film-kameraequipment': 'Foto & Film', 'gaming-unterhaltung': 'Gaming', 'garten-aussenbereich': 'Garten', 'haushalt-kueche': 'Haushalt', 'mode-accessoires': 'Mode', 'motorrad-roller': 'Motorrad', 'musikinstrumente': 'Musik', 'praesentation-workshop': 'Beamer & Co.', 'raeume-flaechen': 'Räume', 'reise-urlaub': 'Reise', 'smartphones-tablets': 'Smartphones', 'sonstiges': 'Sonstiges', 'spiele-buecher-filme': 'Spiele & Bücher', 'sport': 'Sport', 'tierbedarf': 'Tierbedarf', 'transport-umzug': 'Transport', 'werkzeuge-maschinen': 'Werkzeug', 'wintersport': 'Wintersport', 'wohnmobil-camper': 'Wohnmobil' };
+
+    $('so-i').addEventListener('click', () => { const auf = $('so-box').hidden; $('so-box').hidden = !auf; $('so-i').setAttribute('aria-expanded', String(auf)); });
 
     /* ---------- Handy: kompakte Suche mit Pillen (Filter · Preis · Kategorie · Sortieren) ---------- */
     (() => {

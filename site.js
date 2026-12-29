@@ -15,6 +15,119 @@
       if (sess && (sess.refresh_token || sess.access_token)) { loggedIn = true; userId = (sess.user && sess.user.id) || ''; }
     }
   } catch { /* egal */ }
+  // Gerade auf den Link in der Bestätigungs-Mail getippt? Dann steht das Login noch in der Adresse und ist gleich gespeichert
+  if (!loggedIn) try {
+    const at = (location.hash.match(/access_token=([^&]+)/) || [])[1];
+    if (at) { userId = JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; loggedIn = !!userId; }
+  } catch { /* egal */ }
+
+  /* ---------- Konto: Fenster für Besucher ohne Login, Name und Ort aus der Registrierung ---------- */
+  const kEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Weiterleitungsziel: nur Seiten dieser Website (gleiche Prüfung wie auf der Login-Seite)
+  const kZiel = (raw) => {
+    const v = String(raw || '').trim().replace(/^\.?\//, '');
+    return v.length <= 300 && !/^(login|register)\.html/i.test(v) && /^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_\-=&%.~+]*)?(#[A-Za-z0-9_\-]*)?$/.test(v) ? v : '';
+  };
+  const kTage = (von, bis) => {
+    const W = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], M = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    if (![von, bis].every(x => /^\d{4}-\d{2}-\d{2}$/.test(x || ''))) return '';
+    const a = new Date(von + 'T12:00:00'), b = new Date(bis + 'T12:00:00'), d = (x) => `${W[x.getDay()]}., ${x.getDate()}.`;
+    if (von === bis) return `${d(a)} ${M[a.getMonth()]}`;
+    return `${d(a)}${a.getMonth() === b.getMonth() ? '' : ' ' + M[a.getMonth()]} – ${d(b)} ${M[b.getMonth()]}`;
+  };
+  // Was wollte der Besucher gerade tun? Steht im Ziel der Weiterleitung, gespeichert wird dafür nichts
+  const kWas = (raw) => {
+    const ziel = kZiel(raw), f = ziel.split(/[?#]/)[0].toLowerCase(), q = new URLSearchParams(ziel.split('#')[0].split('?')[1] || '');
+    const tage = kTage(q.get('from'), q.get('to'));
+    const art = f === 'nachrichten.html' ? (q.get('gesuch') ? 'anbieten' : tage ? 'anfrage' : 'nachricht')
+      : f === 'mietobjekt.html' ? (q.get('merken') === '1' ? 'merken' : 'angebot') : f === 'inserate.html' ? 'inserat'
+      : f === 'gesuche.html' && /[?&]neu=1|#g-/.test(ziel) ? 'gesuch' : f === 'gewinnspiel.html' ? 'gewinnspiel' : '';
+    return { ziel, art, tage, id: (f === 'nachrichten.html' ? q.get('listing_id') : f === 'mietobjekt.html' ? q.get('id') : '') || '' };
+  };
+  const kBild = (u) => (/^https:\/\//.test(u || '') ? `<img src="${kEsc(u)}" alt="" />` : (window.lrIcon ? window.lrIcon('package') : ''));
+  const kKarte = (o) => (o.titel ? `<div class="lr-gm"><span class="lr-gm-p">${kBild(o.bild)}</span><span><b>${kEsc(o.titel)}</b>${o.zeile ? `<small>${kEsc(o.zeile)}</small>` : ''}</span></div>` : '');
+  const kText = (art, wer) => ({
+    anfrage: ['Fast geschafft!', `Deine Anfrage ist gemerkt. Damit ${wer || 'der Vermieter'} dir antworten kann, fehlt nur noch ein kostenloses Konto.`],
+    nachricht: [wer ? `Schreib ${wer} direkt` : 'Schreib direkt', 'Für den Chat brauchst du nur ein kostenloses Konto. Das dauert etwa eine Minute.'],
+    merken: ['Angebot merken', 'Mit einem kostenlosen Konto findest du es jederzeit in deinen Favoriten wieder.'],
+    inserat: ['Deine Sachen verleihen', 'Inserieren kostet nichts. Leg kurz ein Konto an, danach geht es direkt zu deinem Inserat.']
+  }[art] || ['Fast geschafft!', 'Dafür brauchst du nur noch ein kostenloses Konto.']);
+  let kJob = null, kReihe = Promise.resolve();
+  // Nach der Übernahme braucht das Login diese Angaben nicht mehr (nacheinander, damit sich zwei Änderungen nicht überschreiben)
+  const kWeg = (db, data) => (kReihe = kReihe.then(() => db.auth.updateUser({ data })).catch(() => {}));
+  window.lrKonto = {
+    was: kWas, karte: kKarte, tage: kTage,
+    // Adresse für Links in Mails: Supabase hängt das Login mit # an, ein eigenes #… würde es unlesbar machen
+    mailZiel(raw) {
+      const [a, h] = String(raw || '').split('#');
+      if (!h) return a;
+      return a + (a.includes('?') ? '&' : '?') + (/^inserate\.html/.test(a) && h === 'neu' ? 'neu=1' : 'zu=' + encodeURIComponent(h));
+    },
+    // o: art, ziel, titel, bild, zeile, wer. Gibt true zurück, wenn sich etwas geöffnet hat
+    fenster(o) {
+      const z = kZiel(o.ziel); if (!z) return false;
+      const zu = '?redirect=' + encodeURIComponent(z), last = document.activeElement;
+      if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) { location.href = 'register.html' + zu; return true; }
+      const [h, t] = kText(o.art, o.wer), d = document.createElement('dialog');
+      d.className = 'lr-kt'; d.setAttribute('aria-labelledby', 'lr-kt-h');
+      d.innerHTML = `<div class="lr-kt-b"><button type="button" class="lr-kt-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <h2 id="lr-kt-h">${kEsc(h)}</h2><p>${kEsc(t)}</p>${kKarte(o)}
+        <a class="lr-kt-go" href="register.html${zu}">Kostenlos registrieren</a><a class="lr-kt-in" href="login.html${zu}">Ich habe schon ein Konto</a>
+        <small class="lr-kt-s">Ohne Abo. Deine E-Mail-Adresse bleibt privat.</small></div>`;
+      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.lr-kt-x')) d.close(); });
+      d.addEventListener('close', () => { d.remove(); if (last && last.focus) last.focus({ preventScroll: true }); });
+      document.body.appendChild(d); d.showModal(); d.querySelector('.lr-kt-go').focus({ preventScroll: true });
+      return true;
+    },
+    // Herz auf einer Angebots-Karte: nach dem Registrieren ist das Angebot automatisch gemerkt
+    merken(l) {
+      const pr = Number(l && l.price_per_day);
+      return !!(l && l.id) && this.fenster({ art: 'merken', ziel: `mietobjekt.html?id=${encodeURIComponent(l.id)}&merken=1`, titel: l.title || 'Angebot', bild: Array.isArray(l.image_urls) ? l.image_urls[0] : '',
+        zeile: [String(l.city || l.location || '').split(',')[0].trim(), l.price_per_day != null && pr > 0 ? pr.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: pr % 1 ? 2 : 0 }) + ' / Tag' : ''].filter(Boolean).join(' · ') });
+    },
+    // Name und Ort aus der Registrierung ins Profil übernehmen, falls dort noch etwas fehlt. Gibt das ergänzte Profil zurück
+    profil(db, p) {
+      const v = (x) => String(x || '').trim();
+      if (!kJob) kJob = (async () => {
+        const { data } = await db.auth.getSession(), u = data && data.session && data.session.user, m = (u && u.user_metadata) || {};
+        if (!u || !(m.name || m.city)) return null;
+        const neu = {}, fertig = () => kWeg(db, { name: null, city: null, ref: null });
+        if (!v(p && p.name) && v(m.name).length > 1) neu.name = v(m.name).slice(0, 40);
+        if (!v(p && p.city) && v(m.city).length > 1) neu.city = v(m.city).slice(0, 80);
+        if (!Object.keys(neu).length) { fertig(); return null; }
+        const ref = /^[0-9a-f-]{36}$/.test(m.ref || '') && m.ref !== u.id ? { referred_by: m.ref } : {};
+        let r = await db.from('profiles').upsert({ id: u.id, ...neu, ...ref });
+        if (r.error && ref.referred_by) r = await db.from('profiles').upsert({ id: u.id, ...neu });
+        if (r.error) { console.error(r.error); return null; }
+        fertig();
+        try { if (ref.referred_by) localStorage.removeItem('lr_ref'); if (neu.name) sessionStorage.setItem('lr_name_' + u.id, neu.name.split(' ')[0]); } catch { /* egal */ }
+        return neu;
+      })().catch((e) => { console.error(e); return null; });
+      return kJob.then((neu) => (neu ? { ...(p || {}), ...neu } : p));
+    }
+  };
+  // „Inserat aufgeben“ ohne Login: Fenster statt Login-Seite
+  if (!loggedIn) document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="inserate.html"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (window.lrKonto.fenster({ art: 'inserat', ziel: a.getAttribute('href') === 'inserate.html' ? 'inserate.html#neu' : a.getAttribute('href') })) e.preventDefault();
+  });
+  // Nach dem Bestätigen der Mail: an die richtige Stelle springen (…&zu=lose) und gemerktes Ziel nachholen, falls man woanders gelandet ist
+  if (loggedIn) window.addEventListener('load', async () => {
+    try {
+      const u = new URL(location.href), zu = u.searchParams.get('zu');
+      if (zu && /^[A-Za-z0-9_-]+$/.test(zu)) {
+        if (typeof sb !== 'undefined' && sb && sb.auth) await sb.auth.getSession(); // erst das Login aus der Adresse lesen lassen
+        u.searchParams.delete('zu'); history.replaceState(null, '', u.pathname + u.search); location.hash = zu;
+      }
+      if (typeof sb === 'undefined' || !sb || !sb.auth) return;
+      const { data } = await sb.auth.getSession(), me = data && data.session && data.session.user, w = kZiel(me && me.user_metadata && me.user_metadata.weiter);
+      if (!w) return;
+      await kWeg(sb, { weiter: null });
+      const frisch = Date.now() - Date.parse(me.email_confirmed_at || me.confirmed_at || 0) < 15 * 60000;
+      if (frisch && w.split(/[?#]/)[0].toLowerCase() !== page) location.replace(w);
+    } catch { /* nur Komfort */ }
+  });
 
   const HEART = '<svg class="lr-i lr-hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.5-9.2C1 7.4 2.8 4 6.1 4c2 0 3.3 1.1 4.1 2.4h1.6C12.6 5.1 14 4 16 4c3.3 0 5 3.4 3.5 6.8C19.5 15.4 12 20 12 20z"/></svg>';
 
@@ -105,11 +218,13 @@
     const row = (href, icon, t, cls = '') => `<a href="${href}" class="${cls}"><span class="lr-sh-ic">${I(icon)}</span><span class="lr-sh-t">${t}</span>${chev}</a>`;
     const uid = (() => { try { const t = JSON.parse(localStorage.getItem('sb-flnjalgqtkqycsaymmbd-auth-token') || 'null'); return t && t.user && t.user.id; } catch { return null; } })();
     let name = ''; try { name = sessionStorage.getItem('lr_name_' + uid) || ''; } catch { /* egal */ }
+    // Wer beim Stöbern „Registrieren“ antippt, kommt danach auf dieselbe Seite zurück
+    const zurueck = /^(mietobjekt|vermieter-profil|search_results|gesuche|gewinnspiel|mieten|anlaesse|kategorien|angebote_\w+)\.html$/.test(page) ? '?redirect=' + here : '';
     const avImg = av && av.querySelector('img') ? `<img src="${av.querySelector('img').src}" alt="" />` : '';
     const ini = (name || 'Ich').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
     const head = loggedIn
       ? `<a class="lr-sh-me" href="profil.html"><span class="lr-sh-av">${avImg || ini.replace(/[<>&"]/g, '')}</span><span><b>${(name || 'Mein Profil').replace(/[<>&"]/g, '')}</b><small>Mein Profil ansehen</small></span>${chev}</a>`
-      : `<div class="lr-sh-in"><b>Willkommen bei Locorent</b><span>Mieten statt kaufen, in deiner Nähe.</span><div><a class="lr-sh-btn" href="login.html?redirect=${here}">Einloggen</a><a class="lr-sh-btn alt" href="register.html">Registrieren</a></div></div>`;
+      : `<div class="lr-sh-in"><b>Willkommen bei Locorent</b><span>Mieten statt kaufen, in deiner Nähe.</span><div><a class="lr-sh-btn" href="login.html?redirect=${here}">Einloggen</a><a class="lr-sh-btn alt" href="register.html${zurueck}">Registrieren</a></div></div>`;
     const main = loggedIn
       ? `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('nachrichten-inbox.html', 'chat', 'Nachrichten')}${row('favoriten.html', 'heart', 'Favoriten')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`
       : `<div class="lr-sh-g lr-sh-main"><h4>Menü</h4>${row('index.html', 'home', 'Start')}${row('inserate.html#neu', 'package', 'Inserat aufgeben')}</div>`;
@@ -356,7 +471,7 @@
           if (b.status === 'uebergeben' && to === T) items.push({ icon: 'repeat', t: 'Rückgabe heute: ' + title, s: own ? 'Du bekommst es heute zurück' : 'Bitte heute zurückgeben', href: 'buchungen.html' });
         });
         (ro && Array.isArray(ro.data) ? ro.data : []).filter(o => o.my_rating == null).forEach(o => items.push({ icon: 'star', t: 'Bewerte deine Miete: ' + (o.listing_title || 'Miete'), s: o.ends ? 'Noch bis ' + new Date(o.ends + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '', href: 'buchungen.html' }));
-        const p = pr && pr.data;
+        const p = pr && !pr.error ? await window.lrKonto.profil(sb, pr.data) : pr && pr.data;
         const miss = p ? [!(p.name || '').trim() && 'Name', !(p.city || '').trim() && 'Ort'].filter(Boolean) : [];
         if (miss.length) todo.push({ icon: 'user', t: 'Profil vervollständigen', s: miss.join(' und ') + (miss.length > 1 ? ' fehlen' : ' fehlt') + ' noch – sonst kannst du keine Nachrichten schreiben', href: 'profil.html#profil' });
         else if (p && !p.avatar_url) todo.push({ icon: 'camera', t: 'Profilbild hinzufügen', s: 'Mit Foto bekommst du mehr Anfragen', href: 'profil.html#profil' });
@@ -387,7 +502,8 @@
     else window.addEventListener('load', async () => {
       try {
         if (typeof sb === 'undefined' || !sb || !sb.from) return;
-        const { data } = await sb.from('profiles').select('avatar_url, name, city').eq('id', userId).maybeSingle();
+        const q = await sb.from('profiles').select('avatar_url, name, city').eq('id', userId).maybeSingle();
+        const data = q.error ? q.data : await window.lrKonto.profil(sb, q.data);
         try { sessionStorage.setItem('lr_pc_' + userId, data && data.name && data.city ? '1' : '0'); } catch { /* egal */ }
         const u = (data && data.avatar_url) || '';
         try { sessionStorage.setItem('lr_avatar_' + userId, u); if (data && data.name) sessionStorage.setItem('lr_name_' + userId, String(data.name).split(' ')[0]); } catch { /* egal */ }

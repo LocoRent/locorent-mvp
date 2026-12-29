@@ -27,7 +27,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -248,9 +248,9 @@
       .vw-cut { margin: 1.1rem -1.3rem 1rem; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-vw lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -291,7 +291,7 @@
           <div class="lx-glass">
             <div><b><span>0 €</span> Gebühren</b>Inserieren und vermieten kostet nichts.</div>
             <div><b>Du entscheidest</b>Preis, Kaution, Lieferung und wer mietet.</div>
-            <div><b>In Minuten online</b>Profil ausfüllen, Fotos hochladen, fertig.</div>
+            <div><b>In Minuten online</b>Konto anlegen, Fotos hochladen, fertig.</div>
           </div>
           <p class="livebar" id="livebar" hidden></p>
         </div>
@@ -484,7 +484,7 @@
       <section class="lx-final" id="final-cta" aria-labelledby="cta-title">
         <div>
           <h2 id="cta-title">Bereit für dein <em>erstes Inserat?</em></h2>
-          <p id="cta-text">Konto erstellen, Profil ausfüllen und loslegen. Es kostet nichts.</p>
+          <p id="cta-text">Konto erstellen und gleich das erste Inserat einstellen. Es kostet nichts.</p>
         </div>
         <div class="lx-acts">
           <a class="lx-btn lime" id="cta-btn" href="register.html?redirect=inserate.html%23neu">Jetzt Vermieter werden</a>
@@ -820,14 +820,21 @@
       new IntersectionObserver(([e]) => { ctaVisible = e.isIntersecting; update(); }).observe($('final-cta'));
     }
 
+    // Gerade registriert? Name und Ort aus der Anmeldung ins Profil übernehmen (site.js, wird nach dieser Seite geladen)
+    async function ausRegistrierung(p) {
+      if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+      return window.lrKonto?.profil ? window.lrKonto.profil(sb, p) : p;
+    }
+
     /* ---------- Fortschritt für Eingeloggte ---------- */
     async function applyUserState() {
       // Profil gilt als fertig mit Name und Ort (wie für Chat und Inserate nötig)
       try {
-        const [{ data }, lc] = await Promise.all([
+        const [q, lc] = await Promise.all([
           sb.from('profiles').select('name, city').eq('id', user.id).maybeSingle(),
           sb.from('listings').select('id', { count: 'exact', head: true }).eq('user_id', user.id)
         ]);
+        const data = q.error ? q.data : await ausRegistrierung(q.data);
         hasProfile = !!(data && String(data.name || '').trim() && String(data.city || '').trim());
         myListings = lc?.count || 0;
       } catch (e) { console.error(e); }

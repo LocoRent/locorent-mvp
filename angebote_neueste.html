@@ -27,7 +27,7 @@
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
   <link rel="canonical" href="https://www.locorent.de/angebote_neueste.html" />
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -124,9 +124,9 @@
     .day .fi { width: 22px; height: 22px; color: var(--leaf, #3f8f5b); }
     .day small::before { content: "· "; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-neu lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -518,7 +518,7 @@
       const mine = !!(user && it.user_id && String(it.user_id) === String(user.id));
       const fav = user
         ? `<button type="button" class="fav oc-fav" data-fav="${esc(it.id)}" aria-pressed="${isFav}" aria-label="${esc(isFav ? `„${title}" aus Favoriten entfernen` : `„${title}" zu Favoriten hinzufügen`)}">${ocCard.heart}</button>`
-        : `<button type="button" class="fav oc-fav" data-login aria-pressed="false" aria-label="Zum Merken bitte einloggen">${ocCard.heart}</button>`;
+        : `<button type="button" class="fav oc-fav" data-login="${esc(it.id)}" aria-pressed="false" aria-label="${esc(`„${title}“ merken`)}">${ocCard.heart}</button>`;
       return ocCard(it, { img: safeImg(Array.isArray(it.image_urls) ? it.image_urls[0] : ''), own: mine, fav, cls: isFreshForYou(it) ? 'fresh' : '', extra: esc(ageText(it.created_at)) });
     }
 
@@ -594,7 +594,8 @@
     }
 
     $('grid').addEventListener('click', (e) => {
-      if (e.target.closest('[data-login]')) { toast('Zum Merken bitte einloggen.', loginHref(), 'Einloggen'); return; }
+      const h = e.target.closest('[data-login]');
+      if (h) { const it = items.find(x => String(x.id) === h.dataset.login); if (!window.lrKonto?.merken(it)) toast('Zum Merken bitte einloggen.', loginHref(), 'Einloggen'); return; }
       const b = e.target.closest('[data-fav]');
       if (b && !b.disabled) toggleFavorite(b.dataset.fav, b);
     });

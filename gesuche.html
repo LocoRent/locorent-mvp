@@ -28,7 +28,7 @@
   <script src="pwa.js" defer></script>
   <script src="schutz.js" defer></script>
   <link rel="canonical" href="https://www.locorent.de/gesuche.html" />
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -135,9 +135,9 @@
     .modeswitch a:hover { color: var(--ink); background: #f4f8f1; }
     .modeswitch a[aria-current="page"] { background: #1f7a3a; color: #fff; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-gesuche lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -471,8 +471,8 @@
       const b = e.target.closest('[data-offer]'); if (!b) return;
       const g = items.find(x => String(x.id) === b.dataset.offer); if (!g) return;
       if (!user) {
-        openModal('Anbieten', `<p>Toll, dass du helfen kannst! Logge dich ein, um <b>„${esc(g.title)}“</b> eines deiner Inserate anzubieten.</p>
-          <a class="btn primary" href="login.html?redirect=${encodeURIComponent('gesuche.html#g-' + g.id)}">Einloggen</a> <a class="btn" href="register.html">Registrieren</a>`);
+        openModal('Anbieten', `<p>Toll, dass du helfen kannst! Mit einem kostenlosen Konto bietest du <b>„${esc(g.title)}“</b> direkt im Chat an.</p>
+          <div class="lx-acts g-konto"><a class="btn primary" href="register.html?redirect=${encodeURIComponent('gesuche.html#g-' + g.id)}">Kostenlos registrieren</a> <a class="btn" href="login.html?redirect=${encodeURIComponent('gesuche.html#g-' + g.id)}">Ich habe schon ein Konto</a></div>`);
         return;
       }
       openModal('Anbieten', '<p class="muted">Deine Inserate werden geladen …</p>');
@@ -517,7 +517,7 @@
         const back = new URLSearchParams({ neu: '1' }), t0 = $('g-title').value.trim(), c0 = $('g-cat').value;
         if (t0) back.set('q', t0.slice(0, 60)); if (c0) back.set('category', c0);
         gate.innerHTML = `<p>Zum Aufgeben eines Gesuchs brauchst du ein kostenloses Konto. So können dir Vermieter über den Chat antworten.</p>
-          <a class="btn primary" href="login.html?redirect=${encodeURIComponent('gesuche.html?' + back)}">Einloggen</a> <a class="btn" href="register.html">Registrieren</a>`;
+          <div class="lx-acts g-konto"><a class="btn primary" href="register.html?redirect=${encodeURIComponent('gesuche.html?' + back)}">Kostenlos registrieren</a> <a class="btn" href="login.html?redirect=${encodeURIComponent('gesuche.html?' + back)}">Ich habe schon ein Konto</a></div>`;
         return;
       }
       if (!profile?.name?.trim()) {
@@ -667,12 +667,18 @@
       await Promise.all([loadMine(), load()]);
     });
 
+    // Gerade registriert? Name und Ort aus der Anmeldung ins Profil übernehmen (site.js, wird nach dieser Seite geladen)
+    async function ausRegistrierung(p) {
+      if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+      return window.lrKonto?.profil ? window.lrKonto.profil(sb, p) : p;
+    }
+
     /* ---------- Start ---------- */
     async function init() {
       try { const { data } = await sb.auth.getSession(); user = data?.session?.user || null; } catch (e) { console.error(e); }
       renderNav();
       if (user) {
-        try { const { data } = await sb.from('profiles').select('name, city').eq('id', user.id).maybeSingle(); profile = data || null; } catch { /* egal */ }
+        try { const { data, error } = await sb.from('profiles').select('name, city').eq('id', user.id).maybeSingle(); profile = (error ? data : await ausRegistrierung(data)) || null; } catch { /* egal */ }
         if (profile?.city) $('g-loc').value = profile.city;
         loadMine();
       }

@@ -26,7 +26,7 @@
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
   <script src="schutz.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -218,9 +218,9 @@
       .success h2 { font-size: 1.45rem; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-inserate lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -2111,11 +2111,18 @@
       await loadListings();
     }
 
+    // Gerade registriert? Name und Ort aus der Anmeldung ins Profil übernehmen (site.js, wird nach dieser Seite geladen)
+    async function ausRegistrierung(p) {
+      if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+      return window.lrKonto?.profil ? window.lrKonto.profil(sb, p) : p;
+    }
+
     /* ---------- Profil prüfen ---------- */
     async function checkProfile() {
       try {
-        const { data, error } = await sb.from('profiles').select('name, city').eq('id', user.id).maybeSingle();
-        if (error) throw error;
+        const q = await sb.from('profiles').select('name, city').eq('id', user.id).maybeSingle();
+        if (q.error) throw q.error;
+        const data = await ausRegistrierung(q.data);
         profileOk = !!(data && String(data.name || '').trim());
         profileCity = String(data?.city || '').trim();
         // Kontotyp aus dem Profil als Vorauswahl für „Anbieter“ (SQL „Kontotyp“; fehlt es, bleibt „Privat“)
@@ -2136,7 +2143,7 @@
       counters();
       let session = null;
       try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { console.error(e); }
-      if (!session?.user) { location.href = 'login.html?redirect=' + encodeURIComponent('inserate.html'); return; }
+      if (!session?.user) { location.href = 'login.html?redirect=' + encodeURIComponent('inserate.html' + location.search + (window.lrLinkFehler ? '' : location.hash)) + (window.lrLinkFehler || ''); return; }
       user = session.user;
       await probeExtras();
       try {

@@ -4,6 +4,21 @@
 // Keine IP-Adresse, kein Konto, keine Eingaben. Auf dem Gerät wird nichts gespeichert.
 // Muss im <head> vor den anderen Skripten stehen (ohne defer), sonst verpasst es frühe Fehler.
 // Bewusst in altem JavaScript geschrieben, damit auch alte Handys melden können, dass etwas nicht läuft.
+
+// Vorab: Links aus unseren Mails, die abgelaufen oder schon benutzt sind (muss vor Supabase laufen).
+// Schon eingeloggt (Link zweimal angetippt)? Dann einfach auf der Seite bleiben, sonst meldet Supabase ab.
+// Nicht eingeloggt? Dann erklärt die Login-Seite, wie es weitergeht, und merkt sich das Ziel.
+(function () {
+  try {
+    var h = location.hash, seite = location.pathname.split('/').pop() || 'index.html';
+    if (seite.indexOf('.') < 0) seite += '.html';
+    if (!/[#&]error(_code)?=/.test(h) || /^(login|register|reset-password|update-password)\.html$/i.test(seite)) return;
+    if (localStorage.getItem('sb-flnjalgqtkqycsaymmbd-auth-token')) { history.replaceState(null, '', location.pathname + location.search); return; }
+    window.lrLinkFehler = h; // Seiten, die selbst zum Login schicken, hängen das an
+    location.replace('login.html?redirect=' + encodeURIComponent(seite + location.search) + h);
+  } catch (e) { /* egal */ }
+})();
+
 (function () {
   'use strict';
   window.lrFehler = function () {};

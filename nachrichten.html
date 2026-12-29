@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
   <script src="schutz.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -182,9 +182,9 @@
     .embed main { width: 100%; margin: 0; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-chat">
   <a class="skip" href="#input">Zum Eingabefeld springen</a>
@@ -230,7 +230,7 @@
 
     <p class="notice" id="listing-note" hidden></p>
     <p class="notice err" id="scam-warn" hidden><span>⚠️ <b>Vorsicht:</b> In dieser Unterhaltung geht es um Vorkasse, Überweisungen ins Ausland oder Links nach außen. Zahle nie vorab an Unbekannte und gib keine Codes oder Zugangsdaten weiter. <a href="sicher-mieten.html#betrug">Sicher mieten</a></span></p>
-    <p class="notice" id="profile-warn" hidden><span>Bitte ergänze Name und Wohnort in deinem <a href="profil.html">Profil</a>, damit du schreiben kannst.</span></p>
+    <p class="notice" id="profile-warn" hidden><span>Trag noch kurz Name und Ort in dein <a href="profil.html">Profil</a> ein, dann kannst du schreiben.<span id="pw-more"></span></span></p>
 
     <form class="composer" id="composer" autocomplete="off">
       <div class="quick" id="quick" role="group" aria-label="Schnellantworten" hidden></div>
@@ -775,7 +775,7 @@
       if (!bg) { bg = document.createElement('div'); bg.id = 'bk-sheet'; bg.className = 'lx-ov'; document.body.appendChild(bg); }
       bg.innerHTML = `<form class="lx-dlg" role="dialog" aria-modal="true" aria-labelledby="bks-t" id="bks-form" novalidate>
         <h2 id="bks-t">📅 Buchung anfragen</h2>
-        <p>${esc(partner.name)} kann annehmen oder ablehnen. Bezahlt wird nicht über Locorent, sondern direkt bei der Übergabe.</p>
+        <p>${esc(partner.name)} kann annehmen oder ablehnen. Bezahlt wird nicht über Locorent, sondern direkt bei der Übergabe.${listing.seller_type === 'gewerblich' ? ' Der Anbieter ist gewerblich, es gelten die gesetzlichen Verbraucherrechte.' : 'seller_type' in listing ? ' Vermietet wird privat, deshalb gibt es kein gesetzliches Widerrufsrecht.' : ''}</p>
         <div class="bks-grid">
           <div><label for="bks-from">Von</label><input type="date" id="bks-from" min="${bkToday()}" value="${f0}" required /></div>
           <div><label for="bks-to">Bis</label><input type="date" id="bks-to" min="${f0 || bkToday()}" value="${t0}" required /></div>
@@ -850,6 +850,12 @@
       return 'login.html?redirect=' + encodeURIComponent('nachrichten.html?' + p.toString());
     }
 
+    // Gerade registriert? Name und Ort aus der Anmeldung ins Profil übernehmen (site.js, wird nach dieser Seite geladen)
+    async function ausRegistrierung(p) {
+      if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+      return window.lrKonto?.profil ? window.lrKonto.profil(sb, p) : p;
+    }
+
     // Chat lässt sich nicht öffnen: nur die Meldung zeigen, ohne leeren Kopf und ohne Eingabefeld
     function closed(title, text) {
       ['partner-link', 'listing-link', 'composer'].forEach(id => { $(id).hidden = true; });
@@ -863,7 +869,7 @@
       }
       let session = null;
       try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { console.error(e); }
-      if (!session?.user) { location.href = loginTarget(); return; }
+      if (!session?.user) { location.href = loginTarget() + (window.lrLinkFehler || ''); return; }
       me = session.user;
       if (me.id === chatWith) { closed('Nicht möglich', 'Du kannst dir nicht selbst schreiben.'); return; }
 
@@ -875,7 +881,7 @@
       ]);
       myReviews = revs;
       listing = l.data || null;
-      myProfile = mine.data;
+      myProfile = mine.error ? mine.data : await ausRegistrierung(mine.data);
       iAmOwner = !!listing && listing.user_id === me.id;
       partner.name = p.data?.name || 'Locorent-Mitglied';
       partner.avatar = safeImg(p.data?.avatar_url || '');
@@ -913,8 +919,9 @@
 
       canWrite = !!(myProfile?.name?.trim() && myProfile?.city?.trim());
       $('profile-warn').hidden = canWrite;
+      if (validDate(params.get('from'))) $('pw-more').textContent = ' Dein Zeitraum bleibt gemerkt.';
       $('input').disabled = !canWrite;
-      if (!canWrite) $('input').placeholder = 'Erst Profil ergänzen, dann schreiben';
+      if (!canWrite) $('input').placeholder = 'Erst Profil ergänzen';
       $('tpl').disabled = !canWrite;
       $('plus-btn').disabled = !canWrite;
       // Übergabeprotokoll mit Inserat, Namen und Zeitraum vorausgefüllt öffnen

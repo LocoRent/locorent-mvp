@@ -25,7 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -254,9 +254,9 @@
     .gx-score, .gx-pz.main, .gx-final { background: #1e5a3a; }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-gewinnspiel lr-x gx-page">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -363,7 +363,7 @@
             </div>
             <div class="gx-slot" id="b-konto">
               <span class="gx-chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
-              <div><h3>Kostenloses Konto erstellen</h3><p>Dauert eine Minute und kostet nichts.</p><a class="gbtn dark" href="register.html">Jetzt registrieren</a><p class="ok">✓ Erledigt – du hast ein Konto.</p></div>
+              <div><h3>Kostenloses Konto erstellen</h3><p>Dauert eine Minute und kostet nichts.</p><a class="gbtn dark" href="register.html?redirect=gewinnspiel.html%23lose">Jetzt registrieren</a><p class="ok">✓ Erledigt – du hast ein Konto.</p></div>
               <span class="gx-los">+1 Los</span>
             </div>
             <div class="gx-slot" id="b-inserat">
@@ -580,6 +580,12 @@
       });
     }
 
+    // Gerade registriert? Name und Ort aus der Anmeldung ins Profil übernehmen (site.js, wird nach dieser Seite geladen)
+    async function ausRegistrierung(p) {
+      if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+      return window.lrKonto?.profil ? window.lrKonto.profil(sb, p) : p;
+    }
+
     /* ---------- Eingeloggt: Extras abhaken und Profilnamen zeigen ---------- */
     async function showMyProgress() {
       if (!user) return;
@@ -587,7 +593,8 @@
       $('b-konto').classList.add('done');
       $('b-inserat-btn').href = 'inserate.html#neu';
       try {
-        const { data: prof } = await sb.from('profiles').select('name').eq('id', user.id).maybeSingle();
+        const q = await sb.from('profiles').select('name, city').eq('id', user.id).maybeSingle();
+        const prof = q.error ? q.data : await ausRegistrierung(q.data);
         const name = (prof && prof.name || '').trim();
         $('my-name').hidden = false;
         if (name) {

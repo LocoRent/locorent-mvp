@@ -25,7 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -331,9 +331,9 @@
     /* ---------- Endgame-Akzente ---------- */
     .price-line strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 4vw, 2.8rem); letter-spacing: -0.05em; line-height: 1; }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-objekt lr-x lx-plain">
   <a class="skip" href="#page">Zum Inhalt springen</a>
@@ -589,6 +589,11 @@
       rating = landlordRating(revRes);
 
       render();
+      // Nach dem Registrieren über das Herz (…&merken=1): das Angebot gleich merken
+      if (params.get('merken') === '1') {
+        const u = new URL(location.href); u.searchParams.delete('merken'); history.replaceState(null, '', u.pathname + u.search);
+        if (currentUser && !isOwner && !isFavorite) toggleFavorite();
+      }
       // „Gewerbe geprüft“ am Anbieter (SQL Gewerbe-Prüfung; fehlt es, einfach ohne)
       sb.from('profiles').select('account_type, biz_status').eq('id', listing.user_id).maybeSingle().then(({ data: b, error: be }) => {
         if (be || !b || b.account_type !== 'gewerblich' || b.biz_status !== 'geprueft') return;
@@ -888,7 +893,7 @@
               </dl>
               <button type="button" class="lx-more" id="facts-more" aria-expanded="false" hidden>Alle Details anzeigen</button>
               ${Array.isArray(L.accessories) && L.accessories.length ? `<h3 class="acch">${L.is_bundle ? '📦 Im Paket enthalten' : 'Im Lieferumfang'}</h3><ul class="accs">${L.accessories.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
-              ${hasDetails && isBiz ? '<div class="bizinfo">🏢 <b>Gewerblicher Anbieter:</b> Hier gelten die gesetzlichen Verbraucherrechte. Pflichtangaben wie Impressum und Widerrufsbelehrung erhältst du vom Anbieter. <a href="vermieter-profil.html?id=' + encodeURIComponent(L.user_id) + '#impressum">Impressum ansehen</a></div>' : ''}
+              ${hasDetails && isBiz ? '<div class="bizinfo">🏢 <b>Gewerblicher Anbieter:</b> Hier gelten die gesetzlichen Verbraucherrechte. Pflichtangaben wie Impressum und Widerrufsbelehrung erhältst du vom Anbieter. <a href="vermieter-profil.html?id=' + encodeURIComponent(L.user_id) + '#impressum">Impressum ansehen</a></div>' : 'seller_type' in L ? '<div class="bizinfo">👤 <b>Privater Anbieter:</b> Du mietest von einer Privatperson. Die besonderen Regeln für Verbraucherverträge, zum Beispiel das Widerrufsrecht, gelten hier nicht.</div>' : ''}
             </section>
 
             <section class="block">
@@ -1077,7 +1082,7 @@
         });
         if ($('btn-msg-m')) $('btn-msg-m').addEventListener('click', () => {
           const url = `nachrichten.html?listing_id=${encodeURIComponent(listing.id)}&with=${encodeURIComponent(listing.user_id)}`;
-          if (!currentUser) return toast('Bitte logge dich ein, um eine Nachricht zu schreiben.', loginHref(url), 'Einloggen');
+          if (!currentUser) return ohneKonto('nachricht', url, 'Bitte logge dich ein, um eine Nachricht zu schreiben.');
           window.location.href = url;
         });
         updateCalc();
@@ -1152,8 +1157,18 @@
     });
 
     /* ---------- Favorit, Teilen ---------- */
+    // Besucher ohne Konto: Fenster mit dem gemerkten Angebot (site.js), sonst wie früher ein kurzer Hinweis
+    function ohneKonto(art, ziel, hinweis, from, to) {
+      const K = window.lrKonto, bp = from && to ? bestPrice(listing, from, to) : null, pr = Number(listing.price_per_day);
+      const n = $('d-qty') ? Math.max(1, Number($('d-qty').value) || 1) : 1;
+      const zeile = from && to && K ? [K.tage(from, to), bp ? eur.format(bp.total * n) : ''].filter(Boolean).join(' · ') : listing.price_per_day != null && pr > 0 ? `${eur.format(pr)} / Tag` : '';
+      const wer = profile?.name && !/^\d/.test(profile.name) ? profile.name.trim().split(/\s+/)[0] : '';
+      if (K && K.fenster({ art, ziel, wer, zeile, titel: listing.title || 'Angebot', bild: images[0] || '' })) return;
+      toast(hinweis, loginHref(ziel), 'Einloggen');
+    }
+
     async function toggleFavorite() {
-      if (!currentUser) return toast('Bitte logge dich ein, um Inserate zu merken.', loginHref(), 'Einloggen');
+      if (!currentUser) return ohneKonto('merken', `mietobjekt.html?id=${encodeURIComponent(listing.id)}&merken=1`, 'Bitte logge dich ein, um Inserate zu merken.');
       const btn = $('btn-fav');
       btn.disabled = true;
       if (isFavorite) {
@@ -1422,7 +1437,7 @@
       if (from && to) url += `&from=${from}&to=${to}`;
       if ($('d-qty') && Number($('d-qty').value) > 1) url += `&qty=${Number($('d-qty').value)}`;
       // Nicht eingeloggt: nach dem Login direkt im Chat landen, der gewählte Zeitraum bleibt erhalten
-      if (!currentUser) return toast('Bitte logge dich ein, um eine Anfrage zu senden.', loginHref(url), 'Einloggen');
+      if (!currentUser) return ohneKonto(from && to ? 'anfrage' : 'nachricht', url, 'Bitte logge dich ein, um eine Anfrage zu senden.', from, to);
       window.location.href = url;
     }
 

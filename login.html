@@ -26,7 +26,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026122811"></script>
+  <script src="fehler.js?v=2026122901"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -101,9 +101,9 @@
     }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026122811" />
-  <script src="site.js?v=2026122811" defer></script>
-  <script src="icons.js?v=2026122811" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026122901" />
+  <script src="site.js?v=2026122901" defer></script>
+  <script src="icons.js?v=2026122901" defer></script>
 </head>
 <body class="lx-page p-login lr-x lx-authl">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -147,9 +147,10 @@
       <!-- Login -->
       <section id="login">
         <span class="eyebrow">Login</span>
-        <h1>Willkommen <em>zurück</em></h1>
+        <h1 id="login-h1">Willkommen <em>zurück</em></h1>
         <p class="lead" id="lead">Melde dich an, um deine Inserate, Favoriten und Nachrichten zu verwalten.</p>
 
+        <div id="merk"></div>
         <div id="notice" role="status" aria-live="polite"></div>
 
         <form id="form" novalidate>
@@ -180,7 +181,7 @@
         <button type="button" class="btn" id="magic">Login-Link per E-Mail senden</button>
         <p class="hint" style="text-align:center;margin-top:0.5rem">Kein Passwort nötig. Wir schicken dir einen Link zum Einloggen.</p>
 
-        <div class="register">Noch kein Konto? <a href="register.html" id="reg-link">Jetzt kostenlos registrieren</a><small>In zwei Minuten startklar.</small></div>
+        <div class="register" id="reg-box">Noch kein Konto? <a href="register.html" id="reg-link">Jetzt kostenlos registrieren</a><small id="reg-small">Dauert etwa eine Minute.</small></div>
         <p class="trust">🔒 Deine Verbindung ist verschlüsselt. Wir fragen dich nie per Chat oder E-Mail nach deinem Passwort.</p>
       </section>
     </div>
@@ -376,6 +377,8 @@
       return 'register.html' + (qs ? '?' + qs : '');
     }
     ['reg-link', 'nav-reg'].forEach(id => $(id).addEventListener('click', () => { $(id).href = regHref(); }));
+    // Link für die Mail: ohne #…, weil Supabase dort das Login anhängt (site.js springt danach an die richtige Stelle)
+    const mailLink = () => new URL(window.lrKonto ? window.lrKonto.mailZiel(DEST) : DEST.split('#')[0], location.href).href;
 
     /* ---------- Login ---------- */
     $('form').addEventListener('submit', async (e) => {
@@ -433,7 +436,7 @@
       const email = $('email').value.trim();
       if (!EMAIL_RE.test(email)) { fieldErr('email', 'Bitte gib zuerst deine E-Mail-Adresse ein.'); $('email').focus(); return; }
       notice('', ''); busy(true);
-      const redirectTo = new URL(DEST, location.href).href;
+      const redirectTo = mailLink();
       let error = null;
       try { ({ error } = await supa.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo } })); }
       catch (err) { error = err; }
@@ -465,8 +468,34 @@
       const err = h.get('error') || params.get('error') || '';
       if (!code && !err) return '';
       history.replaceState(null, '', location.pathname + location.search.replace(/([?&])error(_code|_description)?=[^&]*/g, '$1').replace(/[?&]+$/, ''));
-      if (/otp_expired|expired/i.test(code + ' ' + (h.get('error_description') || ''))) return 'Der Link aus deiner E-Mail ist abgelaufen oder wurde schon benutzt. Fordere einfach unten einen neuen Login-Link an oder melde dich mit Passwort an.';
+      if (/otp_expired|expired/i.test(code + ' ' + (h.get('error_description') || ''))) return 'Der Link aus deiner E-Mail ist abgelaufen oder wurde schon benutzt. Meist ist dein Konto trotzdem schon bestätigt: Melde dich einfach mit deinem Passwort an oder fordere unten einen neuen Login-Link an.';
       return 'Der Link aus deiner E-Mail hat nicht funktioniert. Bitte melde dich mit Passwort an oder fordere einen neuen Login-Link an.';
+    }
+
+    /* ---------- Kam man über „Anfrage senden“, das Herz oder „Inserieren“? Dann vielleicht noch ohne Konto ---------- */
+    const OFFEN = {
+      anfrage: 'Deine Anfrage ist gemerkt. Danach schickst du sie mit einem Klick ab.',
+      nachricht: 'Danach kannst du direkt schreiben.',
+      merken: 'Danach ist das Angebot in deinen Favoriten.',
+      anbieten: 'Danach bietest du deine Sache direkt im Chat an.',
+      inserat: 'Danach geht es direkt zu deinen Inseraten.',
+      gesuch: 'Danach geht es direkt mit den Gesuchen weiter.',
+      gewinnspiel: 'Danach siehst du, wie viele Lose du schon hast.'
+    };
+    let linkFehler = false; // Link aus der Mail abgelaufen: Dann gibt es schon ein Konto
+    async function showOffen() {
+      const was = window.lrKonto && target ? window.lrKonto.was(target) : null;
+      if (!was || !OFFEN[was.art] || session) return;
+      $('login-h1').innerHTML = 'Kurz <em>einloggen</em>';
+      $('lead').textContent = OFFEN[was.art];
+      // Neue Besucher sehen den Weg zum Konto gleich oben
+      if (was.art === 'inserat') $('reg-small').textContent = 'Inserieren kostet nichts.';
+      if (!linkFehler) { $('reg-box').classList.add('top'); $('form').before($('reg-box')); }
+      if (!was.id) return;
+      try {
+        const { data: l } = await supa.from('listings').select('title, image_urls').eq('id', was.id).maybeSingle();
+        if (l) $('merk').innerHTML = window.lrKonto.karte({ titel: l.title || 'Angebot', bild: Array.isArray(l.image_urls) ? l.image_urls[0] : '', zeile: was.tage ? 'Gemerkt: ' + was.tage : 'Gemerkt' });
+      } catch { /* nur Komfort */ }
     }
 
     /* ---------- Start ---------- */
@@ -474,6 +503,7 @@
       if (params.get('email') && EMAIL_RE.test(params.get('email'))) $('email').value = params.get('email');
       if (reason) $('lead').textContent = reason;
       const linkErr = linkErrorFromUrl();
+      linkFehler = !!linkErr;
       const linkMsg = linkErr ? '' : linkMessageFromUrl();
       if (linkErr) noticeAny('error', esc(linkErr));
       else if (linkMsg) noticeAny('info', esc(linkMsg));
@@ -485,6 +515,7 @@
         session = data?.session || null;
       } catch (e) { console.error(e); }
       renderNav();
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showOffen, { once: true }); else showOffen();
       if (session) {
         $('login').hidden = true; $('already').hidden = false;
         $('who').innerHTML = `<span aria-hidden="true">👤</span><div><strong>Angemeldet als</strong>${esc(session.user?.email || '')}</div>`;
