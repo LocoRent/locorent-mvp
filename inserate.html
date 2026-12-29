@@ -26,7 +26,7 @@
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
   <script src="schutz.js" defer></script>
-  <script src="fehler.js?v=2026123005"></script>
+  <script src="fehler.js?v=2026123006"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -78,6 +78,19 @@
     .stat.hot b { color: var(--forest); }
 
     .runtime { margin: 0.7rem 0 0; font-size: 0.9rem; color: var(--muted); }
+    /* Hinweis auf den Aushang: kleines Blatt mit dem eigenen Inserat, so wie es aus dem Drucker kommt */
+    .ah-mini { position: relative; flex: none; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.45fr) minmax(0, 1fr); gap: 4px 5px; width: 86px; height: 121px; margin: -0.15rem 0.35rem -0.15rem 0.2rem; padding: 9px 8px 21px; overflow: hidden; border-radius: 5px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 40, 28, 0.08), 0 8px 20px rgba(18, 57, 42, 0.2); transform: rotate(-4deg); transition: transform 0.25s ease; }
+    .ah-tipp:hover .ah-mini { transform: rotate(0deg) scale(1.04); }
+    .ah-mini::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; border-top: 1px dashed #8fa396; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), #bccabf 0 20%); }
+    .ah-mini .t { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; min-height: 9px; font: 800 9px/1.06 var(--font-display); letter-spacing: -0.03em; color: var(--ink); -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .ah-mini .f { grid-row: 2 / 4; overflow: hidden; border-radius: 4px; background: #eaf3e4; }
+    .ah-mini .f img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ah-mini .p { font: 800 11px/1 var(--font-display); letter-spacing: -0.03em; color: #1f7a3a; white-space: nowrap; }
+    .ah-mini .q { align-self: end; padding: 3px; border-radius: 4px; background: #d8ff5c; }
+    .ah-mini .q svg { display: block; width: 100%; height: auto; padding: 2px; border-radius: 2px; background: #fff; fill: #12392a; }
+    body.lx-page main a.ah-tipp { margin: 0 0 1.25rem; }
+    .ah-tipp .btn { flex: none; }
+    @media (max-width: 760px) { body.lx-page main a.ah-tipp:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem 0.9rem; } .ah-mini { grid-row: 1 / 3; align-self: center; } .ah-tipp .btn { justify-self: start; } .ah-mini { width: 74px; height: 104px; padding: 8px 7px 18px; } .ah-mini::after { height: 13px; } .ah-mini .t { font-size: 8px; } .ah-mini .p { font-size: 10px; } }
     .cut-acts { display: inline-flex; align-items: center; gap: 0.9rem; }
     .notice.exp { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: center; justify-content: space-between; }
     .expwarn { margin-top: 0.45rem; font-size: 0.9rem; background: #fff7dd; color: #6b4a00; border-radius: var(--r-sm); padding: 0.45rem 0.6rem; }
@@ -219,10 +232,10 @@
       .success h2 { font-size: 1.45rem; }
     }
   </style>
-  <link rel="stylesheet" href="site.css?v=2026123005" />
-  <script src="site.js?v=2026123005" defer></script>
-  <script src="icons.js?v=2026123005" defer></script>
-  <script src="ausschnitt.js?v=2026123005" defer></script>
+  <link rel="stylesheet" href="site.css?v=2026123006" />
+  <script src="site.js?v=2026123006" defer></script>
+  <script src="icons.js?v=2026123006" defer></script>
+  <script src="ausschnitt.js?v=2026123006" defer></script>
 </head>
 <body class="lx-page p-inserate lr-x">
   <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -558,6 +571,12 @@
         <p class="sx-tip" id="sx-tip">💡 Tipp: Teile den Link in deiner Nachbarschafts- oder WhatsApp-Gruppe. Die ersten Anfragen kommen oft von Leuten aus deiner Nähe.</p>
         <button type="button" class="linkbtn sx-close" id="sx-close">Zu meinen Inseraten</button>
       </section>
+
+      <a class="lx-next ah-tipp" id="ah-tipp" href="aushang.html" hidden>
+        <span class="ah-mini" aria-hidden="true"><span class="t" id="ah-t"></span><span class="f" id="ah-f"></span><span class="p" id="ah-p"></span><span class="q"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM9 0h2v1H9zM12 1h1v2h-1zM8 3h2v2H8zM11 4h2v1h-2zM9 6h1v2H9zM12 6h1v1h-1zM0 8h2v1H0zM3 9h2v1H3zM6 8h2v2H6zM11 8h2v2h-2zM15 8h1v2h-1zM18 9h3v1h-3zM1 11h1v2H1zM4 11h3v1H4zM9 11h1v2H9zM13 11h3v1h-3zM17 11h1v2h-1zM20 12h1v2h-1zM8 14h2v1H8zM11 13h1v3h-1zM14 14h2v2h-2zM18 14h1v1h-1zM9 17h1v2H9zM12 18h2v1h-2zM15 17h3v1h-3zM19 16h2v2h-2zM8 20h3v1H8zM13 20h1v1h-1zM16 19h1v2h-1zM19 20h2v1h-2z"/></svg></span></span>
+        <span><b>Dein Aushang ist fertig</b><small>Mit Foto, Preis und QR-Code. Ausdrucken und in der Nachbarschaft aufhängen.</small></span>
+        <span class="btn small primary">Aushang ansehen</span>
+      </a>
 
       <div class="lx-bar" id="toolbar" hidden>
         <div class="tabs" role="group" aria-label="Inserate filtern">
@@ -1805,9 +1824,22 @@
     }
 
     /* ---------- Liste ---------- */
+    // Hinweis auf den Aushang: kleine Vorschau vom neuesten Inserat, das gerade sichtbar ist
+    function aushangHinweis() {
+      const l = listings.find(isActive);
+      $('ah-tipp').hidden = !l;
+      if (!l) return;
+      const img = safeImg(Array.isArray(l.image_urls) ? l.image_urls[0] : ''), p = Number(l.price_per_day);
+      $('ah-tipp').href = 'aushang.html?id=' + encodeURIComponent(l.id);
+      $('ah-t').textContent = l.title || 'Dein Inserat';
+      $('ah-p').textContent = p > 0 ? money(p) + ' €' : '';
+      const bild = img ? `<img src="${esc(thumbOf(img))}"${fullAttr(img)} alt="" />` : '';
+      if ($('ah-f').dataset.bild !== bild) { $('ah-f').dataset.bild = bild; $('ah-f').innerHTML = bild; }
+    }
     function renderStats() {
       const n = listings.length, active = listings.filter(isActive).length;
       $('stats').hidden = !n;
+      aushangHinweis();
       $('st-count').textContent = n;
       $('st-count-l').textContent = `von ${MAX_LISTINGS} Inseraten`;
       $('limit-t').textContent = `Du hast das Limit von ${MAX_LISTINGS} Inseraten erreicht.`;

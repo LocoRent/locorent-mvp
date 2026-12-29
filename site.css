@@ -151,7 +151,7 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
   .lr-act { position: relative; }
   .lr-avatar { cursor: pointer; transition: box-shadow 0.15s ease; }
   .lr-avatar[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--lr-green); }
-  .lr-pmenu { position: absolute; right: 0; top: calc(100% + 14px); z-index: 300; width: 290px; background: #fff; border-radius: 20px; padding: 0.45rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 22px 50px rgba(18, 57, 42, 0.22); animation: lrPm 0.14s ease; }
+  .lr-pmenu { position: absolute; right: 0; top: calc(100% + 14px); z-index: 300; width: 290px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; background: #fff; border-radius: 20px; padding: 0.45rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 22px 50px rgba(18, 57, 42, 0.22); animation: lrPm 0.14s ease; }
   @keyframes lrPm { from { opacity: 0; transform: translateY(-6px); } }
   .lr-pmenu[hidden] { display: none; }
   .lr-pmenu a { display: flex; align-items: center; gap: 0.75rem; padding: 0.62rem 0.8rem; border-radius: 12px; text-decoration: none; color: var(--lr-ink); font-weight: 600; font-size: 0.95rem; }
@@ -159,12 +159,15 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
   .lr-pmenu a[aria-current="page"] { color: var(--lr-green); background: #eef6ea; }
   .lr-pmenu a .lri { width: 20px; height: 20px; color: var(--lr-green); flex: none; }
   .lr-pmenu .lr-pm-out, .lr-pmenu .lr-pm-out .lri { color: #b42318; }
+  .lr-pmenu .lr-pm-out { position: sticky; bottom: 0; background: #fff; box-shadow: 0 -10px 12px -4px #fff, 0 0.45rem 0 #fff; } /* „Abmelden“ ist immer zu sehen, auch wenn das Menü auf kleinen Bildschirmen rollt */
+  .lr-pmenu .lr-pm-out:hover, .lr-pmenu .lr-pm-out:focus-visible { background: #fdf0ee; }
   .lr-pm-head { padding: 0.7rem 0.8rem !important; }
   .lr-pm-head b { display: block; font-size: 1rem; }
   .lr-pm-head small { color: #5b6b60; font-weight: 500; font-size: 0.8rem; }
   .lr-pm-av { width: 42px; height: 42px; border-radius: 50%; background: var(--lr-ink); color: #fff; display: grid; place-items: center; overflow: hidden; flex: none; }
   .lr-pm-av img { width: 100%; height: 100%; object-fit: cover; }
   .lr-pm-av .lr-i { width: 24px; height: 24px; }
+  @media (max-height: 860px) { .lr-pmenu > a:not(.lr-pm-head) { padding-top: 0.46rem; padding-bottom: 0.46rem; } } /* kleiner Bildschirm: Punkte enger, damit „Abmelden“ ohne Scrollen zu sehen ist */
   .lr-pm-sep { height: 1px; background: rgba(20, 40, 28, 0.08); margin: 0.3rem 0.6rem; }
 }
 
@@ -914,6 +917,7 @@ body.p-hilfe main .group-title .gname { color: var(--c-ink); }
 /* ---------- Beliebt: Platz-Nummer ---------- */
 body.p-beliebt main .rank { display: inline-flex; align-items: center; justify-content: center; gap: 0.2rem; min-width: 34px; height: 34px; padding: 0 0.7rem; font: 800 1rem/1 var(--f-dis); }
 body.p-beliebt main .rank .lri { width: 16px; height: 16px; margin: 0; }
+body.p-beliebt main .rank.r3 .lri { color: #2e1702; }
 
 /* ---------- Suchzeile mit Knopf (Startseite, Suche, Mieten, 404): weiße Zeile, Felder ohne eigenen Rahmen ---------- */
 body.lx-page .lx-find { display: flex; align-items: center; gap: 0.5rem; max-width: 540px; margin: 1.6rem 0 0; padding: 0.35rem 0.35rem 0.35rem 1.1rem; background: #fff; border: 1px solid var(--c-line-f); border-radius: 999px; box-shadow: var(--sh-box); }
@@ -1166,6 +1170,9 @@ body.lx-page main .xchips input { position: absolute; opacity: 0; pointer-events
 body.lx-page main .xchips span { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1.05rem; border: 1px solid var(--c-line-f); border-radius: 999px; background: #fff; color: var(--c-ink); font: 600 var(--t-s)/1.2 var(--f-txt); transition: background-color 0.15s; }
 body.lx-page main .xchips span:hover { background: var(--c-soft); }
 body.lx-page main .xchips input:checked + span { background: var(--c-forest); border-color: var(--c-forest); color: #fff; }
+/* Symbole darin: grün, auf dem gewählten grünen Knopf Limette (sonst kaum zu sehen) */
+body.lx-page main .xchips span svg { color: #1f7a3a; }
+body.lx-page main .xchips input:checked + span svg, body.lx-page :is(main, :where(.lxs)) :is(.chip, .presets button, .tagbtn):is([aria-pressed="true"], [aria-current="page"], [aria-current="true"], .on) .lri-g { color: var(--c-lime); }
 body.lx-page main .xchips input:focus-visible + span { box-shadow: 0 0 0 3px rgba(63, 143, 91, 0.35); }
 body.lx-page main :is(.accsug, .bio-ideas, #acc-quick), body.p-bewerten main #chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem; }
 body.lx-page main :is(.accsug, .bio-ideas, #acc-quick) button, body.p-bewerten main #chips .chip { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 38px; padding: 0 0.9rem; border: 1px dashed rgba(31, 122, 58, 0.45); border-radius: 999px; background: #fff; color: var(--c-forest); font: 600 var(--t-s)/1.2 var(--f-txt); cursor: pointer; }

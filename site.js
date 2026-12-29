@@ -320,6 +320,7 @@
       <div class="lr-pm-hint" id="lr-pm-hint" hidden></div>
       <div class="lr-pm-sep"></div>
       ${item('inserate.html', 'package', 'Meine Inserate')}
+      ${item('aushang.html', 'qr', 'Aushang mit QR-Code')}
       ${item('buchungen.html', 'calendar', 'Meine Buchungen')}
       ${item('nachrichten-inbox.html', 'chat', 'Nachrichten')}
       ${item('favoriten.html', 'heart', 'Favoriten')}
