@@ -169,6 +169,33 @@
   // Seiten mit eigener Suchleiste brauchen die Lupe oben nicht
   if (page === 'index.html' || page === '' || page === 'search_results.html') document.body.classList.add('lr-own-search');
 
+  /* ---------- Abmelden: klappt immer, auch ohne Netz, bei abgelaufener Anmeldung oder wenn der Server nicht antwortet ---------- */
+  const tokenWeg = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('sb-flnjalgqtkqycsaymmbd-auth-token')).forEach((k) => localStorage.removeItem(k)); } catch { /* egal */ } };
+  // In try, weil schon das Nachsehen einen Fehler wirft, wenn der Baustein von Supabase nicht geladen wurde
+  const konto = (() => { try { if (sb.auth) return sb; } catch { /* nicht da */ } try { if (supa.auth) return supa; } catch { /* nur login.html nennt es supa */ } return null; })();
+  if (konto) {
+    const echt = konto.auth.signOut.bind(konto.auth);
+    konto.auth.signOut = async (o) => {
+      if (o && o.scope === 'others') return echt(o); // nur andere Geräte: hier bleibt man eingeloggt
+      let r; try { r = await Promise.race([echt(o), new Promise((ok) => setTimeout(() => ok({ error: null }), 4000))]); } catch (e) { r = { error: e }; }
+      tokenWeg(); return r || { error: null };
+    };
+  }
+  let geht = false;
+  async function abmelden(knopf) {
+    if (geht) return; geht = true;
+    const t = knopf && (knopf.querySelector('span') || knopf.lastChild); if (t) t.textContent = 'Wird abgemeldet …';
+    const alt = $('logout-link'); // eigenes Abmelden der Seite, falls vorhanden (verwirft z. B. angefangene Änderungen ohne Rückfrage)
+    if (alt && konto) {
+      alt.click();
+      setTimeout(() => { try { if (!localStorage.getItem('sb-flnjalgqtkqycsaymmbd-auth-token')) return; } catch { /* egal */ } tokenWeg(); location.href = 'index.html'; }, 5000); // Sicherheitsnetz
+      return;
+    }
+    if (konto) await konto.auth.signOut(); else tokenWeg();
+    location.href = 'index.html';
+  }
+  if (!konto && $('logout-btn')) $('logout-btn').addEventListener('click', (e) => abmelden(e.currentTarget)); // Knopf im Profil, falls der Baustein für das Login fehlt
+
   /* ---------- Menü ---------- */
   const nav = $('lr-nav');
   if (nav) {
@@ -200,16 +227,7 @@
         }
       } catch { /* egal */ }
     });
-    nav.addEventListener('click', async (e) => {
-      const out = e.target.closest('#lr-logout');
-      if (!out) return;
-      e.preventDefault();
-      const old = $('logout-link');                 // Abmelden der Seite selbst, falls vorhanden
-      if (old) { old.click(); return; }
-      try { if (typeof sb !== 'undefined' && sb && sb.auth) await sb.auth.signOut(); } catch { /* egal */ }
-      try { localStorage.removeItem('sb-flnjalgqtkqycsaymmbd-auth-token'); } catch { /* egal */ }
-      location.href = 'index.html';
-    });
+    nav.addEventListener('click', (e) => { const a = e.target.closest('#lr-logout'); if (a) { e.preventDefault(); abmelden(a); } });
   }
 
   let sheetBuilt = false;
@@ -319,7 +337,7 @@
       const h = a.getAttribute('href').split('#')[0].toLowerCase();
       if (h === page && !a.getAttribute('href').includes('#') && !a.classList.contains('lr-pm-head')) a.setAttribute('aria-current', 'page');
     });
-    pmenu.querySelector('#lr-pm-out').addEventListener('click', (e) => { e.preventDefault(); closePm(); const o = $('lr-logout'); if (o) o.click(); });
+    pmenu.querySelector('#lr-pm-out').addEventListener('click', (e) => { e.preventDefault(); abmelden(e.currentTarget); });
     pmenu.addEventListener('click', (e) => { if (e.target.closest('a[href]:not(#lr-pm-out)')) closePm(); });
   }
   function openPm() { if (!pmenu) buildPmenu(); pmenu.hidden = false; av.setAttribute('aria-expanded', 'true'); const f = pmenu.querySelector('a'); if (f) f.focus(); }
@@ -331,7 +349,7 @@
       e.preventDefault();
       if (pmenu && !pmenu.hidden) closePm(); else openPm();
     });
-    document.addEventListener('click', (e) => { if (pmenu && !pmenu.hidden && !pmenu.contains(e.target) && !av.contains(e.target)) closePm(); });
+    document.addEventListener('click', (e) => { if (!geht && pmenu && !pmenu.hidden && !pmenu.contains(e.target) && !av.contains(e.target)) closePm(); });
     document.addEventListener('keydown', (e) => {
       if (!pmenu || pmenu.hidden) return;
       if (e.key === 'Escape') { closePm(); av.focus(); }
