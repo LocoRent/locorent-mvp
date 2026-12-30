@@ -1,6 +1,6 @@
 // Locorent Service Worker: macht die Seite installierbar und zeigt offline eine freundliche Meldung.
 // Seiten kommen immer frisch aus dem Netz (nur ohne Netz aus dem Speicher). Daten von Supabase werden nie gespeichert.
-const VERSION = 'locorent-v97';
+const VERSION = 'locorent-v98';
 const CORE = ['./', 'index.html', 'manifest.json', 'pwa.js', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'apple-touch-icon.png',
   'schrift-titel.woff2', 'schrift-text-400.woff2', 'schrift-text-500.woff2', 'schrift-text-600.woff2', 'schrift-text-700.woff2'];
 

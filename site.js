@@ -147,7 +147,7 @@
       const d = window.lrGw.daysLeft();
       const b = document.createElement('div');
       b.className = 'lr-gwbar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Gewinnspiel');
-      b.innerHTML = `<a href="gewinnspiel.html"><span class="lr-gw-dot" aria-hidden="true"></span><b>Gewinne AirPods Pro 3</b><span class="lr-gw-s">+ 2 × 50 € Gutschein · ${d >= 1 ? 'noch ' + d + (d === 1 ? ' Tag' : ' Tage') : 'nur noch heute'}</span><span class="lr-gw-go">Mitmachen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><button type="button" aria-label="Hinweis ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+      b.innerHTML = `<a href="gewinnspiel.html"><span class="lr-gw-dot" aria-hidden="true"></span><b>Gewinne AirPods Pro 3</b><span class="lr-gw-s">+ 2 × JBL Go 5 · ${d >= 1 ? 'noch ' + d + (d === 1 ? ' Tag' : ' Tage') : 'nur noch heute'}</span><span class="lr-gw-go">Mitmachen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><button type="button" aria-label="Hinweis ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
       b.querySelector('button').addEventListener('click', () => { b.remove(); try { localStorage.setItem('lr_gw_hide', '2027'); } catch { /* egal */ } });
       head.insertAdjacentElement('afterend', b);
     }
