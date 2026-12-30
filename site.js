@@ -175,12 +175,24 @@
   const konto = (() => { try { if (sb.auth) return sb; } catch { /* nicht da */ } try { if (supa.auth) return supa; } catch { /* nur login.html nennt es supa */ } return null; })();
   if (konto) {
     const echt = konto.auth.signOut.bind(konto.auth);
+    // Ohne Angabe nur auf diesem Gerät. Sonst wäre man nach dem Abmelden am PC auch am Handy raus.
     konto.auth.signOut = async (o) => {
       if (o && o.scope === 'others') return echt(o); // nur andere Geräte: hier bleibt man eingeloggt
-      let r; try { r = await Promise.race([echt(o), new Promise((ok) => setTimeout(() => ok({ error: null }), 4000))]); } catch (e) { r = { error: e }; }
+      let r; try { r = await Promise.race([echt(o || { scope: 'local' }), new Promise((ok) => setTimeout(() => ok({ error: null }), 4000))]); } catch (e) { r = { error: e }; }
       tokenWeg(); return r || { error: null };
     };
   }
+  // Gilt das gespeicherte Login noch? Es kann abgelaufen oder auf einem anderen Gerät beendet worden sein.
+  // Erst prüfen, dann Persönliches laden, sonst fragt die Seite ohne Anmeldung nach Buchungen (die Datenbank lehnt das ab).
+  const angemeldet = loggedIn && konto ? Promise.resolve().then(() => konto.auth.getSession()).then((r) => !!(r && r.data && r.data.session), () => false) : Promise.resolve(false);
+  // Endgültig abgemeldet (das gespeicherte Login ist dann schon gelöscht): einmal neu laden, damit oben „Einloggen“ steht.
+  // Nicht, wenn schon jemand getippt oder geklickt hat, und nicht auf Seiten, die sich selbst um das Login kümmern.
+  let beruehrt = false;
+  ['pointerdown', 'keydown', 'input'].forEach((n) => window.addEventListener(n, () => { beruehrt = true; }, { capture: true, once: true, passive: true }));
+  if (loggedIn && konto) angemeldet.then((ja) => {
+    if (ja || beruehrt || geht || /^(login|register|reset-password|update-password|profil|inserate|bearbeiten|nachrichten|nachrichten-inbox)\.html$/.test(page)) return;
+    try { if (!localStorage.getItem('sb-flnjalgqtkqycsaymmbd-auth-token')) location.reload(); } catch { /* egal */ }
+  });
   let geht = false;
   async function abmelden(knopf) {
     if (geht) return; geht = true;
@@ -462,6 +474,7 @@
     };
     window.addEventListener('load', async () => {
       if (typeof sb === 'undefined' || !sb || !sb.from) { paint([], []); return; }
+      if (!(await angemeldet)) { box.querySelector('.lr-bb-list').innerHTML = '<p class="lr-bb-empty">Das lädt gerade nicht. Versuch es gleich noch einmal.</p>'; return; }
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const tom = new Date(today); tom.setDate(today.getDate() + 1);
       const T = iso(today), M = iso(tom);
@@ -522,7 +535,7 @@
     if (cached !== null) showAvatar(cached);
     else window.addEventListener('load', async () => {
       try {
-        if (typeof sb === 'undefined' || !sb || !sb.from) return;
+        if (typeof sb === 'undefined' || !sb || !sb.from || !(await angemeldet)) return;
         const q = await sb.from('profiles').select('avatar_url, name, city').eq('id', userId).maybeSingle();
         const data = q.error ? q.data : await window.lrKonto.profil(sb, q.data);
         try { sessionStorage.setItem('lr_pc_' + userId, data && data.name && data.city ? '1' : '0'); } catch { /* egal */ }

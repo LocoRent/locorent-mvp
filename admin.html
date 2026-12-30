@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Locorent" />
   <script src="pwa.js" defer></script>
-  <script src="fehler.js?v=2026123007"></script>
+  <script src="fehler.js?v=2026123008"></script>
   <link rel="preload" href="schrift-titel.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="schrift-text-400.woff2" as="font" type="font/woff2" crossorigin />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -956,7 +956,7 @@ li span { flex: 1; } li small { display: block; color: #52675a; } li b { font-va
     // Abmelden klappt auch, wenn der Server nicht antwortet: nach 4 Sekunden wird das Login nur auf diesem Gerät gelöscht
     const abmelden = async (e) => {
       e.preventDefault();
-      try { await Promise.race([sb.auth.signOut(), new Promise(r => setTimeout(r, 4000))]); } catch { /* egal */ }
+      try { await Promise.race([sb.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 4000))]); } catch { /* egal */ }
       try { Object.keys(localStorage).filter(k => k.startsWith('sb-flnjalgqtkqycsaymmbd-auth-token')).forEach(k => localStorage.removeItem(k)); } catch { /* egal */ }
       location.href = 'index.html';
     };
