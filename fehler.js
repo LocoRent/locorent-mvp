@@ -19,6 +19,18 @@
   } catch (e) { /* egal */ }
 })();
 
+// Vorab: Kommt der Supabase-Baustein nicht von jsDelivr (Störung oder Filter im Firmennetz), holt ihn die Seite sofort von unpkg,
+// noch bevor ihr nächstes Skript läuft. Das geht nur mit document.write, denn nur darauf wartet der Browser.
+(function () {
+  function ersatz(e) {
+    var el = e.target, u = (el && el.tagName === 'SCRIPT' && el.src) || '';
+    if (window.supabase || document.readyState !== 'loading' || u.indexOf('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@') !== 0) return;
+    document.write('<script src="' + u.replace('cdn.jsdelivr.net/npm', 'unpkg.com') + '"><\/script>');
+  }
+  document.addEventListener('error', ersatz, true); // nicht geladen
+  document.addEventListener('load', ersatz, true); // etwas anderes geladen, zum Beispiel die Sperrseite eines Filters
+})();
+
 (function () {
   'use strict';
   window.lrFehler = function () {};
@@ -91,6 +103,9 @@
   // Fehlt die Datei wirklich, oder war nur kurz das Netz weg?
   function dateiFehlt(u) { status(u).then(function (s) { if (s === 404 || s === 403 || s === 410) senden('datei', 'Datei fehlt: ' + kurz(u), '', ''); }); }
 
+  // Nur melden, wenn unsere eigene Seite erreichbar ist, sonst war einfach das Netz weg
+  function bausteinFehlt(u, zusatz) { status(HIER + 'favicon-32.png').then(function (s) { if (s === 200) senden('baustein', 'Baustein lädt nicht' + zusatz + ': ' + kurz(u), '', ''); }); }
+
   // 1. Abgestürzte Skripte und Dateien, die nicht laden
   window.addEventListener('error', function (e) {
     try {
@@ -99,7 +114,8 @@
         var u = el.src || el.href || '';
         if (typeof u !== 'string') return;
         if (u.indexOf(HIER) === 0) dateiFehlt(u);
-        else if (CDN.test(u)) status(HIER + 'favicon-32.png').then(function (s) { if (s === 200) senden('baustein', 'Baustein lädt nicht: ' + kurz(u), '', ''); });
+        else if (/\/supabase-js@/.test(u)) return; // siehe Punkt 1b
+        else if (CDN.test(u)) bausteinFehlt(u, '');
         return;
       }
       var msg = String(e.message || (e.error && e.error.message) || '').replace(/^Uncaught /, '');
@@ -107,6 +123,12 @@
       senden('skript', msg, kurz(e.filename) + ':' + e.lineno + ':' + e.colno);
     } catch (x) { /* Der Melder darf nie selbst stören */ }
   }, true);
+
+  // 1b. Supabase erst melden, wenn auch der Ersatz von unpkg fehlt. Springt er ein, merkt der Besucher nichts.
+  window.addEventListener('load', function () {
+    var el = document.querySelector('script[src*="/supabase-js@"]');
+    if (el && !window.supabase) bausteinFehlt(el.src, ', auch der Ersatz nicht');
+  });
 
   window.addEventListener('unhandledrejection', function (e) {
     try {
